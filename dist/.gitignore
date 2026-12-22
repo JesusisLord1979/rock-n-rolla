@@ -1,0 +1,3 @@
+node_modules/
+tests/acceptance_browser_report.json
+tests/acceptance_node_report.json

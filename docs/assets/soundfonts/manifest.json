@@ -1,0 +1,1905 @@
+{
+  "manifestVersion": "2.0.0",
+  "activeBankId": "generaluser-gs-2.0.3",
+  "banks": [
+    {
+      "id": "generaluser-gs-2.0.3",
+      "name": "GeneralUser GS",
+      "version": "2.0.3",
+      "author": "S. Christian Collins",
+      "path": "assets/soundfonts/GeneralUser-GS.sf3",
+      "sizeBytes": 8116594,
+      "sha256": "1b17b95316dc8f57adf771f5660f2d7b015135d5c2fbc5e134c07bdf49081c44",
+      "sourceRepository": "https://github.com/mrbumpy409/GeneralUser-GS",
+      "sourceCommit": "684543d5e5efaef08d02be50dcda8d552478fa60",
+      "licenseFile": "licenses/GeneralUser-GS-LICENSE.txt",
+      "licenseNotes": "GeneralUser GS License v2.0 permits software use and commercial music creation, but the author cannot trace every individual sample; review before commercial software redistribution.",
+      "license": "GeneralUser GS License v2.0",
+      "source_upstream": "https://github.com/mrbumpy409/GeneralUser-GS",
+      "commit_or_version": "684543d5e5efaef08d02be50dcda8d552478fa60",
+      "bank_id": "generaluser-gs-2.0.3",
+      "filename": "GeneralUser-GS.sf3",
+      "size_compressed_bytes": 8116594,
+      "instruments": [
+        {
+          "name": "Grand Piano",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 0
+        },
+        {
+          "name": "Bright Grand Piano",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 1
+        },
+        {
+          "name": "Electric Grand Piano",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 2
+        },
+        {
+          "name": "Honky-Tonk Piano",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 3
+        },
+        {
+          "name": "Tine Electric Piano",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 4
+        },
+        {
+          "name": "FM Electric Piano",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 5
+        },
+        {
+          "name": "Harpsichord",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 6
+        },
+        {
+          "name": "Clavinet",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 7
+        },
+        {
+          "name": "Celeste",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 8
+        },
+        {
+          "name": "Glockenspiel",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 9
+        },
+        {
+          "name": "Music Box",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 10
+        },
+        {
+          "name": "Vibraphone",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 11
+        },
+        {
+          "name": "Marimba",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 12
+        },
+        {
+          "name": "Xylophone",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 13
+        },
+        {
+          "name": "Tubular Bells",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 14
+        },
+        {
+          "name": "Dulcimer",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 15
+        },
+        {
+          "name": "Tonewheel Organ",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 16
+        },
+        {
+          "name": "Percussive Organ",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 17
+        },
+        {
+          "name": "Rock Organ",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 18
+        },
+        {
+          "name": "Pipe Organ",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 19
+        },
+        {
+          "name": "Reed Organ",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 20
+        },
+        {
+          "name": "Accordion",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 21
+        },
+        {
+          "name": "Harmonica",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 22
+        },
+        {
+          "name": "Bandoneon",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 23
+        },
+        {
+          "name": "Nylon Guitar",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 24
+        },
+        {
+          "name": "Steel Guitar",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 25
+        },
+        {
+          "name": "Jazz Guitar",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 26
+        },
+        {
+          "name": "Clean Guitar",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 27
+        },
+        {
+          "name": "Muted Guitar",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 28
+        },
+        {
+          "name": "Overdrive Guitar",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 29
+        },
+        {
+          "name": "Distortion Guitar",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 30
+        },
+        {
+          "name": "Guitar Harmonics",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 31
+        },
+        {
+          "name": "Acoustic Bass",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 32
+        },
+        {
+          "name": "Finger Bass",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 33
+        },
+        {
+          "name": "Pick Bass",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 34
+        },
+        {
+          "name": "Fretless Bass",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 35
+        },
+        {
+          "name": "Slap Bass 1",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 36
+        },
+        {
+          "name": "Slap Bass 2",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 37
+        },
+        {
+          "name": "Synth Bass 1",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 38
+        },
+        {
+          "name": "Synth Bass 2",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 39
+        },
+        {
+          "name": "Violin",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 40
+        },
+        {
+          "name": "Viola",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 41
+        },
+        {
+          "name": "Cello",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 42
+        },
+        {
+          "name": "Double Bass",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 43
+        },
+        {
+          "name": "Tremolo Strings",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 44
+        },
+        {
+          "name": "Pizzicato Strings",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 45
+        },
+        {
+          "name": "Orchestral Harp",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 46
+        },
+        {
+          "name": "Timpani",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 47
+        },
+        {
+          "name": "Fast Strings",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 48
+        },
+        {
+          "name": "Slow Strings",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 49
+        },
+        {
+          "name": "Synth Strings 1",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 50
+        },
+        {
+          "name": "Synth Strings 2",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 51
+        },
+        {
+          "name": "Concert Choir",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 52
+        },
+        {
+          "name": "Voice Oohs",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 53
+        },
+        {
+          "name": "Synth Voice",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 54
+        },
+        {
+          "name": "Orchestra Hit",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 55
+        },
+        {
+          "name": "Trumpet",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 56
+        },
+        {
+          "name": "Trombone",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 57
+        },
+        {
+          "name": "Tuba",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 58
+        },
+        {
+          "name": "Muted Trumpet",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 59
+        },
+        {
+          "name": "French Horns",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 60
+        },
+        {
+          "name": "Brass Section",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 61
+        },
+        {
+          "name": "Synth Brass 1",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 62
+        },
+        {
+          "name": "Synth Brass 2",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 63
+        },
+        {
+          "name": "Soprano Sax",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 64
+        },
+        {
+          "name": "Alto Sax",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 65
+        },
+        {
+          "name": "Tenor Sax",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 66
+        },
+        {
+          "name": "Baritone Sax",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 67
+        },
+        {
+          "name": "Oboe",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 68
+        },
+        {
+          "name": "English Horn",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 69
+        },
+        {
+          "name": "Bassoon",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 70
+        },
+        {
+          "name": "Clarinet",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 71
+        },
+        {
+          "name": "Piccolo",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 72
+        },
+        {
+          "name": "Flute",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 73
+        },
+        {
+          "name": "Recorder",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 74
+        },
+        {
+          "name": "Pan Flute",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 75
+        },
+        {
+          "name": "Bottle Blow",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 76
+        },
+        {
+          "name": "Shakuhachi",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 77
+        },
+        {
+          "name": "Whistle",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 78
+        },
+        {
+          "name": "Ocarina",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 79
+        },
+        {
+          "name": "Square Lead",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 80
+        },
+        {
+          "name": "Saw Lead",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 81
+        },
+        {
+          "name": "Synth Calliope",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 82
+        },
+        {
+          "name": "Chiffer Lead",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 83
+        },
+        {
+          "name": "Charang",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 84
+        },
+        {
+          "name": "Solo Vox",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 85
+        },
+        {
+          "name": "5th Saw Wave",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 86
+        },
+        {
+          "name": "Bass & Lead",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 87
+        },
+        {
+          "name": "Fantasia",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 88
+        },
+        {
+          "name": "Warm Pad",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 89
+        },
+        {
+          "name": "Polysynth",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 90
+        },
+        {
+          "name": "Space Voice",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 91
+        },
+        {
+          "name": "Bowed Glass",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 92
+        },
+        {
+          "name": "Metal Pad",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 93
+        },
+        {
+          "name": "Halo Pad",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 94
+        },
+        {
+          "name": "Sweep Pad",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 95
+        },
+        {
+          "name": "Ice Rain",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 96
+        },
+        {
+          "name": "Soundtrack",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 97
+        },
+        {
+          "name": "Crystal",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 98
+        },
+        {
+          "name": "Atmosphere",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 99
+        },
+        {
+          "name": "Brightness",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 100
+        },
+        {
+          "name": "Goblin",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 101
+        },
+        {
+          "name": "Echo Drops",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 102
+        },
+        {
+          "name": "Star Theme",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 103
+        },
+        {
+          "name": "Sitar",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 104
+        },
+        {
+          "name": "Banjo",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 105
+        },
+        {
+          "name": "Shamisen",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 106
+        },
+        {
+          "name": "Koto",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 107
+        },
+        {
+          "name": "Kalimba",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 108
+        },
+        {
+          "name": "Bagpipes",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 109
+        },
+        {
+          "name": "Fiddle",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 110
+        },
+        {
+          "name": "Shenai",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 111
+        },
+        {
+          "name": "Tinker Bell",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 112
+        },
+        {
+          "name": "Agogo",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 113
+        },
+        {
+          "name": "Steel Drums",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 114
+        },
+        {
+          "name": "Wood Block",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 115
+        },
+        {
+          "name": "Taiko Drum",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 116
+        },
+        {
+          "name": "Melodic Tom",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 117
+        },
+        {
+          "name": "Synth Drum",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 118
+        },
+        {
+          "name": "Reverse Cymbal",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 119
+        },
+        {
+          "name": "Fret Noise",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 120
+        },
+        {
+          "name": "Breath Noise",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 121
+        },
+        {
+          "name": "Seashore",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 122
+        },
+        {
+          "name": "Birds",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 123
+        },
+        {
+          "name": "Telephone 1",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 124
+        },
+        {
+          "name": "Helicopter",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 125
+        },
+        {
+          "name": "Applause",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 126
+        },
+        {
+          "name": "Gun Shot",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 127
+        },
+        {
+          "name": "Synth Bass 101",
+          "msb": 1,
+          "lsb": 0,
+          "patch": 38
+        },
+        {
+          "name": "Tremolo Strings Mono",
+          "msb": 1,
+          "lsb": 0,
+          "patch": 44
+        },
+        {
+          "name": "Fast Strings Mono",
+          "msb": 1,
+          "lsb": 0,
+          "patch": 48
+        },
+        {
+          "name": "Slow Strings Mono",
+          "msb": 1,
+          "lsb": 0,
+          "patch": 49
+        },
+        {
+          "name": "Concert Choir Mono",
+          "msb": 1,
+          "lsb": 0,
+          "patch": 52
+        },
+        {
+          "name": "Trumpet 2",
+          "msb": 1,
+          "lsb": 0,
+          "patch": 56
+        },
+        {
+          "name": "Trombone 2",
+          "msb": 1,
+          "lsb": 0,
+          "patch": 57
+        },
+        {
+          "name": "Solo French Horn",
+          "msb": 1,
+          "lsb": 0,
+          "patch": 60
+        },
+        {
+          "name": "Brass Section Mono",
+          "msb": 1,
+          "lsb": 0,
+          "patch": 61
+        },
+        {
+          "name": "Square Wave",
+          "msb": 1,
+          "lsb": 0,
+          "patch": 80
+        },
+        {
+          "name": "Saw Wave",
+          "msb": 1,
+          "lsb": 0,
+          "patch": 81
+        },
+        {
+          "name": "Synth Mallet",
+          "msb": 1,
+          "lsb": 0,
+          "patch": 98
+        },
+        {
+          "name": "Cut Noise",
+          "msb": 1,
+          "lsb": 0,
+          "patch": 120
+        },
+        {
+          "name": "Fl. Key Click",
+          "msb": 1,
+          "lsb": 0,
+          "patch": 121
+        },
+        {
+          "name": "Rain",
+          "msb": 1,
+          "lsb": 0,
+          "patch": 122
+        },
+        {
+          "name": "Dog",
+          "msb": 1,
+          "lsb": 0,
+          "patch": 123
+        },
+        {
+          "name": "Telephone 2",
+          "msb": 1,
+          "lsb": 0,
+          "patch": 124
+        },
+        {
+          "name": "Car-Engine",
+          "msb": 1,
+          "lsb": 0,
+          "patch": 125
+        },
+        {
+          "name": "Laughing",
+          "msb": 1,
+          "lsb": 0,
+          "patch": 126
+        },
+        {
+          "name": "Machine Gun",
+          "msb": 1,
+          "lsb": 0,
+          "patch": 127
+        },
+        {
+          "name": "Echo Pan",
+          "msb": 2,
+          "lsb": 0,
+          "patch": 102
+        },
+        {
+          "name": "String Slap",
+          "msb": 2,
+          "lsb": 0,
+          "patch": 120
+        },
+        {
+          "name": "Thunder",
+          "msb": 2,
+          "lsb": 0,
+          "patch": 122
+        },
+        {
+          "name": "Horse Gallop",
+          "msb": 2,
+          "lsb": 0,
+          "patch": 123
+        },
+        {
+          "name": "Door Creaking",
+          "msb": 2,
+          "lsb": 0,
+          "patch": 124
+        },
+        {
+          "name": "Car-Stop",
+          "msb": 2,
+          "lsb": 0,
+          "patch": 125
+        },
+        {
+          "name": "Scream",
+          "msb": 2,
+          "lsb": 0,
+          "patch": 126
+        },
+        {
+          "name": "Lasergun",
+          "msb": 2,
+          "lsb": 0,
+          "patch": 127
+        },
+        {
+          "name": "Wind",
+          "msb": 3,
+          "lsb": 0,
+          "patch": 122
+        },
+        {
+          "name": "Bird 2",
+          "msb": 3,
+          "lsb": 0,
+          "patch": 123
+        },
+        {
+          "name": "Door",
+          "msb": 3,
+          "lsb": 0,
+          "patch": 124
+        },
+        {
+          "name": "Car-Pass",
+          "msb": 3,
+          "lsb": 0,
+          "patch": 125
+        },
+        {
+          "name": "Punch",
+          "msb": 3,
+          "lsb": 0,
+          "patch": 126
+        },
+        {
+          "name": "Explosion",
+          "msb": 3,
+          "lsb": 0,
+          "patch": 127
+        },
+        {
+          "name": "Stream",
+          "msb": 4,
+          "lsb": 0,
+          "patch": 122
+        },
+        {
+          "name": "Scratch",
+          "msb": 4,
+          "lsb": 0,
+          "patch": 124
+        },
+        {
+          "name": "Car-Crash",
+          "msb": 4,
+          "lsb": 0,
+          "patch": 125
+        },
+        {
+          "name": "Heart Beat",
+          "msb": 4,
+          "lsb": 0,
+          "patch": 126
+        },
+        {
+          "name": "Bubbles",
+          "msb": 5,
+          "lsb": 0,
+          "patch": 122
+        },
+        {
+          "name": "Windchime",
+          "msb": 5,
+          "lsb": 0,
+          "patch": 124
+        },
+        {
+          "name": "Siren",
+          "msb": 5,
+          "lsb": 0,
+          "patch": 125
+        },
+        {
+          "name": "Footsteps",
+          "msb": 5,
+          "lsb": 0,
+          "patch": 126
+        },
+        {
+          "name": "Train",
+          "msb": 6,
+          "lsb": 0,
+          "patch": 125
+        },
+        {
+          "name": "Jet Plane",
+          "msb": 7,
+          "lsb": 0,
+          "patch": 125
+        },
+        {
+          "name": "Chorused Tine EP",
+          "msb": 8,
+          "lsb": 0,
+          "patch": 4
+        },
+        {
+          "name": "Chorused FM EP",
+          "msb": 8,
+          "lsb": 0,
+          "patch": 5
+        },
+        {
+          "name": "Coupled Harpsichord",
+          "msb": 8,
+          "lsb": 0,
+          "patch": 6
+        },
+        {
+          "name": "Church Bells",
+          "msb": 8,
+          "lsb": 0,
+          "patch": 14
+        },
+        {
+          "name": "Detuned Tnwl. Organ",
+          "msb": 8,
+          "lsb": 0,
+          "patch": 16
+        },
+        {
+          "name": "Detuned Perc. Organ",
+          "msb": 8,
+          "lsb": 0,
+          "patch": 17
+        },
+        {
+          "name": "Pipe Organ 2",
+          "msb": 8,
+          "lsb": 0,
+          "patch": 19
+        },
+        {
+          "name": "Italian Accordion",
+          "msb": 8,
+          "lsb": 0,
+          "patch": 21
+        },
+        {
+          "name": "Ukulele",
+          "msb": 8,
+          "lsb": 0,
+          "patch": 24
+        },
+        {
+          "name": "12-String Guitar",
+          "msb": 8,
+          "lsb": 0,
+          "patch": 25
+        },
+        {
+          "name": "Hawaiian Guitar",
+          "msb": 8,
+          "lsb": 0,
+          "patch": 26
+        },
+        {
+          "name": "Chorused Clean Gt.",
+          "msb": 8,
+          "lsb": 0,
+          "patch": 27
+        },
+        {
+          "name": "Funk Guitar",
+          "msb": 8,
+          "lsb": 0,
+          "patch": 28
+        },
+        {
+          "name": "Feedback Guitar",
+          "msb": 8,
+          "lsb": 0,
+          "patch": 30
+        },
+        {
+          "name": "Guitar Feedback",
+          "msb": 8,
+          "lsb": 0,
+          "patch": 31
+        },
+        {
+          "name": "Acid Bass",
+          "msb": 8,
+          "lsb": 0,
+          "patch": 38
+        },
+        {
+          "name": "Beef FM Bass",
+          "msb": 8,
+          "lsb": 0,
+          "patch": 39
+        },
+        {
+          "name": "Orchestra Pad",
+          "msb": 8,
+          "lsb": 0,
+          "patch": 48
+        },
+        {
+          "name": "Synth Strings 3",
+          "msb": 8,
+          "lsb": 0,
+          "patch": 50
+        },
+        {
+          "name": "Brass Section 2",
+          "msb": 8,
+          "lsb": 0,
+          "patch": 61
+        },
+        {
+          "name": "Synth Brass 3",
+          "msb": 8,
+          "lsb": 0,
+          "patch": 62
+        },
+        {
+          "name": "Synth Brass 4",
+          "msb": 8,
+          "lsb": 0,
+          "patch": 63
+        },
+        {
+          "name": "Sine Wave",
+          "msb": 8,
+          "lsb": 0,
+          "patch": 80
+        },
+        {
+          "name": "Doctor Solo",
+          "msb": 8,
+          "lsb": 0,
+          "patch": 81
+        },
+        {
+          "name": "Taisho Koto",
+          "msb": 8,
+          "lsb": 0,
+          "patch": 107
+        },
+        {
+          "name": "Castanets",
+          "msb": 8,
+          "lsb": 0,
+          "patch": 115
+        },
+        {
+          "name": "Concert Bass Drum",
+          "msb": 8,
+          "lsb": 0,
+          "patch": 116
+        },
+        {
+          "name": "Melodic Tom 2",
+          "msb": 8,
+          "lsb": 0,
+          "patch": 117
+        },
+        {
+          "name": "808 Tom",
+          "msb": 8,
+          "lsb": 0,
+          "patch": 118
+        },
+        {
+          "name": "Starship",
+          "msb": 8,
+          "lsb": 0,
+          "patch": 125
+        },
+        {
+          "name": "Carillon",
+          "msb": 9,
+          "lsb": 0,
+          "patch": 14
+        },
+        {
+          "name": "Burst Noise",
+          "msb": 9,
+          "lsb": 0,
+          "patch": 125
+        },
+        {
+          "name": "Piano & Str.-Fade",
+          "msb": 11,
+          "lsb": 0,
+          "patch": 0
+        },
+        {
+          "name": "Piano & Str.-Sus",
+          "msb": 11,
+          "lsb": 0,
+          "patch": 1
+        },
+        {
+          "name": "Tine & FM EPs",
+          "msb": 11,
+          "lsb": 0,
+          "patch": 4
+        },
+        {
+          "name": "Piano & FM EP",
+          "msb": 11,
+          "lsb": 0,
+          "patch": 5
+        },
+        {
+          "name": "Harpsichord noVel",
+          "msb": 11,
+          "lsb": 0,
+          "patch": 6
+        },
+        {
+          "name": "Tinkling Bells",
+          "msb": 11,
+          "lsb": 0,
+          "patch": 8
+        },
+        {
+          "name": "Vibraphone No Trem.",
+          "msb": 11,
+          "lsb": 0,
+          "patch": 11
+        },
+        {
+          "name": "Bell Tower",
+          "msb": 11,
+          "lsb": 0,
+          "patch": 14
+        },
+        {
+          "name": "Tonewheel Org noVel",
+          "msb": 11,
+          "lsb": 0,
+          "patch": 16
+        },
+        {
+          "name": "Percussive Org noVel",
+          "msb": 11,
+          "lsb": 0,
+          "patch": 17
+        },
+        {
+          "name": "Rock Organ noVel",
+          "msb": 11,
+          "lsb": 0,
+          "patch": 18
+        },
+        {
+          "name": "Pipe Organ noVel",
+          "msb": 11,
+          "lsb": 0,
+          "patch": 19
+        },
+        {
+          "name": "Reed Organ noVel",
+          "msb": 11,
+          "lsb": 0,
+          "patch": 20
+        },
+        {
+          "name": "Wah Guitar (CC21)",
+          "msb": 11,
+          "lsb": 0,
+          "patch": 29
+        },
+        {
+          "name": "Techno Bass",
+          "msb": 11,
+          "lsb": 0,
+          "patch": 38
+        },
+        {
+          "name": "Pulse Bass",
+          "msb": 11,
+          "lsb": 0,
+          "patch": 39
+        },
+        {
+          "name": "Velo Strings",
+          "msb": 11,
+          "lsb": 0,
+          "patch": 49
+        },
+        {
+          "name": "Synth Strings 4",
+          "msb": 11,
+          "lsb": 0,
+          "patch": 50
+        },
+        {
+          "name": "Synth Strings 5",
+          "msb": 11,
+          "lsb": 0,
+          "patch": 51
+        },
+        {
+          "name": "Brass Section 3",
+          "msb": 11,
+          "lsb": 0,
+          "patch": 61
+        },
+        {
+          "name": "Whistlin'",
+          "msb": 11,
+          "lsb": 0,
+          "patch": 78
+        },
+        {
+          "name": "Sawtooth Stab",
+          "msb": 11,
+          "lsb": 0,
+          "patch": 81
+        },
+        {
+          "name": "Harpsi Pad",
+          "msb": 11,
+          "lsb": 0,
+          "patch": 88
+        },
+        {
+          "name": "Solar Wind",
+          "msb": 11,
+          "lsb": 0,
+          "patch": 89
+        },
+        {
+          "name": "Mystery Pad",
+          "msb": 11,
+          "lsb": 0,
+          "patch": 96
+        },
+        {
+          "name": "Synth Chime",
+          "msb": 11,
+          "lsb": 0,
+          "patch": 98
+        },
+        {
+          "name": "Bright Saw Stack",
+          "msb": 11,
+          "lsb": 0,
+          "patch": 100
+        },
+        {
+          "name": "Cymbal Crash",
+          "msb": 11,
+          "lsb": 0,
+          "patch": 119
+        },
+        {
+          "name": "Filter Snap",
+          "msb": 11,
+          "lsb": 0,
+          "patch": 121
+        },
+        {
+          "name": "Howling Winds",
+          "msb": 11,
+          "lsb": 0,
+          "patch": 122
+        },
+        {
+          "name": "Interference",
+          "msb": 11,
+          "lsb": 0,
+          "patch": 127
+        },
+        {
+          "name": "Bell Piano",
+          "msb": 12,
+          "lsb": 0,
+          "patch": 0
+        },
+        {
+          "name": "Bell Tine EP",
+          "msb": 12,
+          "lsb": 0,
+          "patch": 4
+        },
+        {
+          "name": "Coupled Harpsi noVel",
+          "msb": 12,
+          "lsb": 0,
+          "patch": 6
+        },
+        {
+          "name": "Christmas Bells",
+          "msb": 12,
+          "lsb": 0,
+          "patch": 10
+        },
+        {
+          "name": "Detun Tnwl Org noVel",
+          "msb": 12,
+          "lsb": 0,
+          "patch": 16
+        },
+        {
+          "name": "Detun Perc Org noVel",
+          "msb": 12,
+          "lsb": 0,
+          "patch": 17
+        },
+        {
+          "name": "Pipe Organ 2 noVel",
+          "msb": 12,
+          "lsb": 0,
+          "patch": 19
+        },
+        {
+          "name": "Clean Guitar 2",
+          "msb": 12,
+          "lsb": 0,
+          "patch": 27
+        },
+        {
+          "name": "Mean Saw Bass",
+          "msb": 12,
+          "lsb": 0,
+          "patch": 38
+        },
+        {
+          "name": "Full Orchestra",
+          "msb": 12,
+          "lsb": 0,
+          "patch": 48
+        },
+        {
+          "name": "Velo Strings Mono",
+          "msb": 12,
+          "lsb": 0,
+          "patch": 49
+        },
+        {
+          "name": "Square Lead 2",
+          "msb": 12,
+          "lsb": 0,
+          "patch": 80
+        },
+        {
+          "name": "Saw Lead 2",
+          "msb": 12,
+          "lsb": 0,
+          "patch": 81
+        },
+        {
+          "name": "Fantasia 2",
+          "msb": 12,
+          "lsb": 0,
+          "patch": 88
+        },
+        {
+          "name": "Solar Wind 2",
+          "msb": 12,
+          "lsb": 0,
+          "patch": 89
+        },
+        {
+          "name": "Tambourine",
+          "msb": 12,
+          "lsb": 0,
+          "patch": 119
+        },
+        {
+          "name": "White Noise Wave",
+          "msb": 12,
+          "lsb": 0,
+          "patch": 122
+        },
+        {
+          "name": "Shooting Star",
+          "msb": 12,
+          "lsb": 0,
+          "patch": 127
+        },
+        {
+          "name": "Woodwind Choir",
+          "msb": 13,
+          "lsb": 0,
+          "patch": 48
+        },
+        {
+          "name": "Square Lead 3",
+          "msb": 13,
+          "lsb": 0,
+          "patch": 80
+        },
+        {
+          "name": "Saw Lead 3",
+          "msb": 13,
+          "lsb": 0,
+          "patch": 81
+        },
+        {
+          "name": "Night Vision",
+          "msb": 13,
+          "lsb": 0,
+          "patch": 88
+        },
+        {
+          "name": "Mandolin",
+          "msb": 16,
+          "lsb": 0,
+          "patch": 25
+        },
+        {
+          "name": "Tin Whistle",
+          "msb": 24,
+          "lsb": 0,
+          "patch": 75
+        },
+        {
+          "name": "Tin Whistle Nm",
+          "msb": 25,
+          "lsb": 0,
+          "patch": 75
+        },
+        {
+          "name": "Tin Whistle Or",
+          "msb": 26,
+          "lsb": 0,
+          "patch": 75
+        },
+        {
+          "name": "Standard 1 Kit",
+          "msb": 120,
+          "lsb": 0,
+          "patch": 0
+        },
+        {
+          "name": "Standard 2 Kit",
+          "msb": 120,
+          "lsb": 0,
+          "patch": 1
+        },
+        {
+          "name": "Standard 3 Kit",
+          "msb": 120,
+          "lsb": 0,
+          "patch": 2
+        },
+        {
+          "name": "Room Kit",
+          "msb": 120,
+          "lsb": 0,
+          "patch": 8
+        },
+        {
+          "name": "Power Kit",
+          "msb": 120,
+          "lsb": 0,
+          "patch": 16
+        },
+        {
+          "name": "Electronic Kit",
+          "msb": 120,
+          "lsb": 0,
+          "patch": 24
+        },
+        {
+          "name": "808/909 Kit",
+          "msb": 120,
+          "lsb": 0,
+          "patch": 25
+        },
+        {
+          "name": "Dance Kit",
+          "msb": 120,
+          "lsb": 0,
+          "patch": 26
+        },
+        {
+          "name": "Jazz Kit",
+          "msb": 120,
+          "lsb": 0,
+          "patch": 32
+        },
+        {
+          "name": "Brush Kit",
+          "msb": 120,
+          "lsb": 0,
+          "patch": 40
+        },
+        {
+          "name": "Orchestral Kit",
+          "msb": 120,
+          "lsb": 0,
+          "patch": 48
+        },
+        {
+          "name": "SFX Kit",
+          "msb": 120,
+          "lsb": 0,
+          "patch": 56
+        },
+        {
+          "name": "CM-64/32L Kit",
+          "msb": 120,
+          "lsb": 0,
+          "patch": 127
+        },
+        {
+          "name": "Standard 1",
+          "msb": 128,
+          "lsb": 0,
+          "patch": 0
+        },
+        {
+          "name": "Standard 2",
+          "msb": 128,
+          "lsb": 0,
+          "patch": 1
+        },
+        {
+          "name": "Standard 3",
+          "msb": 128,
+          "lsb": 0,
+          "patch": 2
+        },
+        {
+          "name": "Room",
+          "msb": 128,
+          "lsb": 0,
+          "patch": 8
+        },
+        {
+          "name": "Power",
+          "msb": 128,
+          "lsb": 0,
+          "patch": 16
+        },
+        {
+          "name": "Electronic",
+          "msb": 128,
+          "lsb": 0,
+          "patch": 24
+        },
+        {
+          "name": "808/909",
+          "msb": 128,
+          "lsb": 0,
+          "patch": 25
+        },
+        {
+          "name": "Dance",
+          "msb": 128,
+          "lsb": 0,
+          "patch": 26
+        },
+        {
+          "name": "Jazz",
+          "msb": 128,
+          "lsb": 0,
+          "patch": 32
+        },
+        {
+          "name": "Brush",
+          "msb": 128,
+          "lsb": 0,
+          "patch": 40
+        },
+        {
+          "name": "Orchestral",
+          "msb": 128,
+          "lsb": 0,
+          "patch": 48
+        },
+        {
+          "name": "SFX",
+          "msb": 128,
+          "lsb": 0,
+          "patch": 56
+        },
+        {
+          "name": "CM-64/32L",
+          "msb": 128,
+          "lsb": 0,
+          "patch": 127
+        }
+      ]
+    },
+    {
+      "id": "workshop",
+      "name": "Workshop",
+      "path": "assets/soundfonts/Workshop.sf3",
+      "source_upstream": "tests/make_bank.py",
+      "commit_or_version": "0.19.0",
+      "license": "Workshop-generated samples; package declares ISC",
+      "licenseFile": "package.json",
+      "licenseNotes": "The project package declares ISC. The v0.19 archive contains no standalone license for these generated samples.",
+      "bank_id": "workshop",
+      "filename": "Workshop.sf3",
+      "sizeBytes": 2270820,
+      "size_compressed_bytes": 2270820,
+      "sha256": "9ceaa40a851cfd7392c15a29de38486434dc923fc4d48595ed151f99866019d9",
+      "instruments": [
+        {
+          "name": "Workshop Steel",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 25
+        },
+        {
+          "name": "Workshop Single Coil",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 27
+        },
+        {
+          "name": "Workshop Tenor",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 66
+        },
+        {
+          "name": "Workshop Flute",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 73
+        }
+      ]
+    },
+    {
+      "id": "direct",
+      "name": "direct",
+      "path": "assets/soundfonts/free/direct.sf3",
+      "source_upstream": "https://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html",
+      "commit_or_version": "2022-09-11",
+      "license": "CC0-1.0",
+      "licenseFile": "assets/soundfonts/free/direct-LICENSE.txt",
+      "provenanceFile": "assets/soundfonts/free/direct-README.txt",
+      "bank_id": "direct",
+      "filename": "direct.sf3",
+      "sizeBytes": 13560776,
+      "size_compressed_bytes": 13560776,
+      "sha256": "b850573ebfea1b9bdefd836151836c91df7a5de9fceaaa6f98d1963fe4ca5487",
+      "instruments": [
+        {
+          "name": "EGuitar Bridge Dir.",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 0
+        }
+      ]
+    },
+    {
+      "id": "clean",
+      "name": "clean",
+      "path": "assets/soundfonts/free/clean.sf3",
+      "source_upstream": "https://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html",
+      "commit_or_version": "2026-08-07",
+      "license": "CC0-1.0",
+      "licenseFile": "assets/soundfonts/free/clean-LICENSE.txt",
+      "provenanceFile": "assets/soundfonts/free/clean-README.txt",
+      "bank_id": "clean",
+      "filename": "clean.sf3",
+      "sizeBytes": 789232,
+      "size_compressed_bytes": 789232,
+      "sha256": "da2ddedd1d6258d4e5b67212ab2a38415f58f72b702777b400b682ff12e66af2",
+      "instruments": [
+        {
+          "name": "EGuitar Cl. Br. Sm.",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 0
+        }
+      ]
+    },
+    {
+      "id": "jazz",
+      "name": "jazz",
+      "path": "assets/soundfonts/free/jazz.sf3",
+      "source_upstream": "https://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html",
+      "commit_or_version": "2026-08-07",
+      "license": "CC0-1.0",
+      "licenseFile": "assets/soundfonts/free/jazz-LICENSE.txt",
+      "provenanceFile": "assets/soundfonts/free/jazz-README.txt",
+      "bank_id": "jazz",
+      "filename": "jazz.sf3",
+      "sizeBytes": 466240,
+      "size_compressed_bytes": 466240,
+      "sha256": "9d80586116cb53027f08b0391fc6ce42d9d409aab7a41ac33d4e7d71b3d523a8",
+      "instruments": [
+        {
+          "name": "EGuitar Jz. Br. Sm.",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 0
+        }
+      ]
+    },
+    {
+      "id": "tenor",
+      "name": "tenor",
+      "path": "assets/soundfonts/free/tenor.sf3",
+      "source_upstream": "https://freepats.zenvoid.org/Reed/saxophone.html",
+      "commit_or_version": "2020-07-17",
+      "license": "CC0-1.0",
+      "licenseFile": "assets/soundfonts/free/direct-LICENSE.txt",
+      "provenanceFile": "assets/soundfonts/free/tenor-readme.txt",
+      "bank_id": "tenor",
+      "filename": "tenor.sf3",
+      "sizeBytes": 3379552,
+      "size_compressed_bytes": 3379552,
+      "sha256": "03ad960640f864283fb0b250bb8b6b79e6a28e677f568138da19e8bc12830df4",
+      "instruments": [
+        {
+          "name": "Tenor Saxophone",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 0
+        }
+      ]
+    },
+    {
+      "id": "clarinet",
+      "name": "clarinet",
+      "path": "assets/soundfonts/free/clarinet.sf3",
+      "source_upstream": "https://freepats.zenvoid.org/Reed/clarinet.html",
+      "commit_or_version": "2019-08-18",
+      "license": "CC0-1.0",
+      "licenseFile": "assets/soundfonts/free/direct-LICENSE.txt",
+      "provenanceFile": "assets/soundfonts/free/clarinet-readme.txt",
+      "bank_id": "clarinet",
+      "filename": "clarinet.sf3",
+      "sizeBytes": 765284,
+      "size_compressed_bytes": 765284,
+      "sha256": "e44f602d0dccea3180ff879fcb078e0d6e3375aee101538367547ce48b9a9917",
+      "instruments": [
+        {
+          "name": "Instrument",
+          "msb": 0,
+          "lsb": 0,
+          "patch": 0
+        }
+      ]
+    }
+  ]
+}

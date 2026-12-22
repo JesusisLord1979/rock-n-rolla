@@ -1,0 +1,63 @@
+{
+  "timestamp": "2026-12-22T05:14:32.002Z",
+  "platform": "Desktop Headless Chromium (Linux x86_64)",
+  "untestedPlatforms": [
+    "Physical iPhone / iOS Safari (hardware unavailable in VM)",
+    "Bare file:// launch (blocked by browser worker/fetch CORS; requires local HTTP origin or packaged app)"
+  ],
+  "checks": {
+    "coldOfflineLaunch": {
+      "passed": true,
+      "externalRequests": 0,
+      "coldLoadAndInitialRenderMs": 4743,
+      "statusText": "SpessaSynth / GeneralUser GS 2.0.3 BETA",
+      "statusPill": "ready",
+      "synthModeSelectExists": false,
+      "title": "Neon Summer",
+      "lufs": -14,
+      "renderTimeMs": 1418
+    },
+    "transportMixerRegen": {
+      "passed": true,
+      "seekedSec": 18.96
+    },
+    "rapidClicksCancellation": {
+      "passed": true,
+      "status": "ready",
+      "transport": "stopped",
+      "seed": 538529
+    },
+    "fourCandidateRerank": {
+      "passed": true,
+      "rerankMs": 22603,
+      "count": 4,
+      "anyHasPcm": false,
+      "topScore": 93.5,
+      "topSeed": 554367
+    },
+    "qaPanel": {
+      "passed": true,
+      "p1": "CURRENT_RUN · PASS",
+      "p3": "CURRENT_RUN · 3/3",
+      "p4": "CURRENT_RUN · PASS"
+    },
+    "corruptAndMissingBankRetry": {
+      "passed": true,
+      "testedMissing404": true,
+      "testedCorruptHeader": true,
+      "retryRecovered": true
+    },
+    "threeMinuteBenchmark": {
+      "passed": true,
+      "musicalDurationSec": 184,
+      "renderedDurationSec": 186,
+      "renderMs": 2826,
+      "lufs": -14,
+      "memory": {
+        "usedJSHeapMB": 265.8,
+        "totalJSHeapMB": 317.8
+      }
+    }
+  },
+  "pageErrors": 0
+}

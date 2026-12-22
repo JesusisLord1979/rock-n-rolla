@@ -1,0 +1,8 @@
+# Byte-for-byte offline cache integrity and release checksums on all platforms.
+docs/** -text
+dist/** -text
+*.csv -text whitespace=cr-at-eol
+*.flac binary
+*.sf3 binary
+*.gz binary
+*.zip binary

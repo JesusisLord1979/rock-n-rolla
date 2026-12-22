@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Workshop listening panel</title>
+<style>
+body{max-width:42rem;margin:3rem auto;padding:0 1.2rem;font:1.1rem/1.5 system-ui,sans-serif;color:#201d1b;background:#fbfaf7}
+h1{font-size:1.85rem}audio{width:100%;margin:.4rem 0 1.2rem}button{font:inherit;padding:.5rem .85rem;cursor:pointer}
+fieldset{margin:1rem 0}label{display:block;padding:.55rem 0}#counter{color:#57534e}
+</style>
+<main>
+<h1>Workshop listening panel</h1>
+<p id="counter" aria-live="polite"></p>
+<p id="instructions">Listen to both clips, then identify the genre in clip A. Each pair contains one example of each genre shown.</p>
+<form id="test">
+<label>Clip A <audio id="clipA" controls></audio></label>
+<label>Clip B <audio id="clipB" controls></audio></label>
+<fieldset id="options"><legend>Which genre is clip A?</legend></fieldset>
+<button id="next">Next pair</button>
+</form>
+<a id="save" hidden download="listening-response.json">Download responses</a>
+</main>
+<script>
+const data = /*PANEL_DATA*/null;
+const answers = {};
+let index = 0;
+const get = id => document.getElementById(id);
+function show() {
+  const pair = data.trials[index];
+  get('counter').textContent = 'Pair ' + (index + 1) + ' of ' + data.trials.length;
+  get('clipA').src = 'audio/' + pair.files[0];
+  get('clipB').src = 'audio/' + pair.files[1];
+  get('options').querySelectorAll('label').forEach(label => label.remove());
+  pair.options.forEach(name => {
+    const label = document.createElement('label'), radio = document.createElement('input');
+    radio.type = 'radio'; radio.name = 'genre'; radio.required = true; radio.value = name;
+    label.append(radio, document.createTextNode(' ' + name)); get('options').append(label);
+  });
+  get('next').textContent = index + 1 === data.trials.length ? 'Finish session' : 'Next pair';
+}
+get('clipA').onplay = () => get('clipB').pause();
+get('clipB').onplay = () => get('clipA').pause();
+get('test').onsubmit = event => {
+  event.preventDefault();
+  answers[data.trials[index].id] = new FormData(get('test')).get('genre');
+  get('clipA').pause(); get('clipB').pause();
+  if (++index < data.trials.length) { show(); return; }
+  get('test').hidden = true; get('counter').textContent = 'Session complete';
+  get('instructions').textContent = 'Download your response file and return it to the panel facilitator.';
+  const link = get('save');
+  link.download = 'listening-response-' + data.session + '.json';
+  link.href = URL.createObjectURL(new Blob([JSON.stringify({panel:data.panel,session:data.session,answers})], {type:'application/json'}));
+  link.hidden = false;
+};
+if (data) show();
+</script></html>

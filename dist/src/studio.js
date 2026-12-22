@@ -1,0 +1,137 @@
+import {tone19} from './tone19.js';
+import {splitFuzz,garageTank} from "./garage.js";
+import {driveCab,room18,seatPlayers} from "./amp18.js";
+import {processGuitar} from "./guitar.js";
+// These are creative starting points, not measurements of specific hardware.
+export const media={
+ basement:['Basement tape · mono',65,9200,0,8,.00085,.3],
+ horn:['Acoustic horn · mono',330,2380,0,9,.0016,1.6],
+ disc:['Electric 78 · mono',155,4550,0,6,.001,1],
+ mono:['Mono tape',65,8700,0,5,.00022,.46],
+ early:['Twin-track tape',48,10400,.57,4,.00013,.31],
+ tape:['Multitrack tape',32,14800,.88,3,.00006,.17],
+ glass:['Glassy stereo',38,20000,1.15,1,0,0],
+ war:['Loudness war',25,20000,1,1,0,0],
+ modern:['Hyper-compressed',20,20000,1.2,1,0,0],
+ digital:['Digital stereo',0,0,1,0,0,0]
+};
+export function medium(year,eraMode=true){
+ if(eraMode)return year<1925?'horn':year<1949?'disc':year<1959?'mono':year<1967?'early':year<1980?'tape':year<1995?'glass':year<2010?'war':'modern';
+ return year<1925?'horn':year<1949?'disc':year<1959?'mono':year<1969?'early':year<1988?'tape':'digital';
+}
+export function printRecord(L,R,sr,id,peak){
+ if(!peak||!media[id]||id==='digital')return;
+ const [,lo,hi,width,drive,noise,wow]=media[id];
+ const a=1-Math.exp(-6.283*lo/sr),b=1-Math.exp(-6.283*Math.min(sr*.41,hi)/sr);
+ const length=Math.ceil(sr*.005),buf=new Float32Array(length);
+ for(const data of [L,R]){
+   buf.fill(0);
+   let low=0,high=0,high2=0,random=1431,pop=0,last=0;
+   for(let i=0;i<data.length;i++){
+     const x=data[i],t=i/sr;
+     buf[i%length]=x;
+     const delay=sr*.001*wow*(1.3+.82*Math.sin(8.15*t)+.13*Math.sin(39*t));
+     const j=Math.floor(delay),frac=delay-j,k=(i+length-j)%length;
+     const input=buf[k]*(1-frac)+buf[(k+length-1)%length]*frac;
+     low+=a*(input-low);
+     random=(Math.imul(random,1664525)+1013904223)>>>0;
+     const n=random/2147483648-1;
+     if(noise>=.001&&n>.99942)pop=12*last;
+     pop*=.68;
+     const hiss=(n-last*.6+pop)*noise*Math.min(1,i/(sr*.08),(data.length-i)/(sr*.15),peak*12);
+     last=n;
+     const v=(input-low)*drive;
+     high+=b*(v/(1+Math.abs(v))/drive+hiss-high);
+     high2+=b*(high-high2);
+     data[i]=high2;
+   }
+ }
+ for(let i=0;i<L.length;i++){
+   const m=(L[i]+R[i])*.5,s=(L[i]-R[i])*.5*width;
+   L[i]=m+s;R[i]=m-s;
+ }
+}
+export const amps={clean:[2,65,6100,.26],combo:[10,104,4070,.05],stack:[35,90,3450,-.15],fuzz:[80,165,2800,.38]};
+export function processRig(bundle,perf){
+ if(!perf.studio||bundle.rigApplied)return bundle;
+ bundle.rigApplied=true;
+ const {amp,cab,recording}=perf.studio;
+ bundle.recording=recording;
+ bundle.eraMode=!!perf.studio.eraMode;
+ bundle.matchLevel=!!perf.studio.matchLevel;
+ bundle.surface=!!perf.studio.surface;
+ for(const role of ['lead','chords']){
+   const p=perf.resolvedPrograms[role].program;
+   if(p<24||p>31||amp==='direct'||(amp==='auto'&&p<26))continue;
+   if(perf.studio.splitFuzz&&role==='lead'&&p>=26){
+     splitFuzz(bundle.stems.lead,bundle.sampleRate,perf.studio.garageDepth,cab,perf.studio.garageCircuit);
+     bundle.garagePedal=true;
+     continue;
+   }
+   if(perf.studio.splitFuzz&&role==='chords')continue;
+   const model=perf.studio.session18&&amp==="auto"&&perf.studio.style==="garage_punk_60s"?"fuzz":amp==='auto'?(p===30?'stack':p===29?'combo':'clean'):amp;
+   const [gain,hp,lp,bite]=amps[model]||amps.clean;
+   const stem=bundle.stems[role], sr=bundle.sampleRate;
+   const [cut,body,depth]=({small:[4900,190,.12],open:[6200,140,.2],closed:[3150,95,.45]})[cab]||[lp,125,.24];
+   const pole=f=>1-Math.exp(-6.283*f/sr);
+   const a=pole(hp),b=pole(cut),c=pole(body),d=pole(1550);
+   let peak=0;
+   for(const data of [stem.left,stem.right]){
+     if(!perf.studio.legacyDrive){
+       const garage=model==='fuzz'&&perf.studio.style==='garage_punk_60s';
+       peak=Math.max(peak,driveCab(data,sr,model,gain,hp,cut,body,depth,bite,garage));continue;
+     }
+     let bass=0,box=0,mid=0,y=0,z=0,prev=0;
+     for(let i=0;i<data.length;i++){
+       const x=data[i];bass+=a*(x-bass);mid+=d*(x-mid);
+       const u=(x-bass+bite*(x-mid))*gain;
+       const sat=q=>q/(1+Math.abs(q));
+       const clipped=(sat((prev+u)*.5)+sat(u))*.5;
+       prev=u;
+       y+=b*(clipped-y);z+=b*(y-z);box+=c*(z-box);
+       data[i]=(z+depth*box)*(1/gain+.063);
+       peak=Math.max(peak,Math.abs(data[i]));
+     }
+   }
+   stem.peak=peak;
+ }
+ processGuitar(bundle,perf);
+ room18(bundle,perf);
+ if(perf.studio.style==='garage_punk_60s'){
+   for(const role of ['lead','chords']){
+     if(role==='lead'||perf.resolvedPrograms[role]?.program===18)
+       garageTank(bundle.stems[role],bundle.sampleRate,role==='lead'&&['trash','bounce','minorDrop','twoChord'].includes(perf.studio.duo)?.75:.34);
+   }
+ }
+ seatPlayers(bundle,perf);
+ if(/^cuts[0-9]$/.test(perf.studio.duo))tone19(bundle,perf,Number(perf.studio.duo.slice(-1)));
+ return bundle;
+}
+
+// Search contiguous strings in standard tuning. Rank shape continuity,
+// register, bass inversion and hand stretch, retaining distinct chord tones.
+export function fretboard(notes,previous=4){
+ const tuning=[40,45,50,55,59,64],pcs=[...new Set(notes.map(n=>n%12))];
+ const count=Math.min(6,pcs.length);
+ let best=null;
+ for(let start=0;start<=6-count;start++)for(let pos=1;pos<=17;pos++){
+   const walk=(shape,left)=>{
+     if(shape.length===count){
+       const pitches=shape.map((f,i)=>tuning[start+i]+f);
+       const fingers=shape.filter(Boolean),hand=fingers.length?Math.min(...fingers):1;
+       const cost=Math.abs(hand-previous)*1.6+hand*.18+(pitches[0]%12===pcs[0]?0:5)+
+         pitches.reduce((v,n,i)=>v+Math.abs(n-notes[i]),0)+Math.max(0,...fingers)- (fingers.length?hand:0);
+       if(!best||cost<best.cost)best={pitches,hand,cost,start,shape};
+       return;
+     }
+     const open=tuning[start+shape.length];
+     for(const pc of left){
+       let f=(pc-open%12+12)%12;
+       if(f&&f<pos)f+=12;
+       if(!f||(f>=pos&&f<=pos+3))walk([...shape,f],left.filter(x=>x!==pc));
+     }
+   };
+   walk([],pcs);
+ }
+ return best||(notes.length>1?fretboard(notes.slice(0,-1),previous):{pitches:notes,hand:previous});
+}

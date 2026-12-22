@@ -1,0 +1,9 @@
+{
+  total: 8400,
+  min: 88,
+  counts: {
+    surf_rock: [ 100, 100 ],
+    garage_punk_60s: [ 100, 100 ],
+    punk_77: [ 100, 100 ]
+  }
+}

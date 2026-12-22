@@ -1,0 +1,161 @@
+# Song Workshop 0.20.0 Preview 1
+
+This working preview adds 35 parent profiles, all 361 canonical game IDs, 60 session recipes, a section note editor with undo and redo, project save and load, DAWproject export, local cabinet impulse loading and opt-in offline installation. The game export exposes `GENRE_CATALOG`, `createGenreSpec` and `composeGenreSong` alongside the original engine.
+
+The 29 original sessions matched the v0.19.0 reference scores and masters. The 22.05 kHz catalog run rendered 44,550 bars and passed the preset, finite PCM, clipping and loudness checks. Of the 64,980 genre pairs, 157 scored below 0.28. The acoustic distinction gate is still open, as are the human listening panel, performance targets and specialist bank expansion. This preview uses the seven original SoundFonts.
+
+The acoustic report in `tests/reports/preview-acoustic-matrix.json.gz` predates a fix that keeps Retry visible after changing the source of a failed SoundFont. The final Pages build matched all 1,011 recorded performance hashes, the renderer hash and the active bank hash. The browser acceptance test checks successful rendering and loudness. Use `node tests/acoustics/render_budget.mjs` for the separate time and memory limits.
+
+# Song Workshop 0.19.0 • Basement Circuit
+
+Choose sessions 20–29 under Studio sessions and press Load and play session. The ten arrangements also appear under Arrangement character in 1960s garage. Keep form and mode on Auto, meter at 4/4 and blend empty. The earlier sessions remain available.
+
+20 Red Light Running — snare pickup, two guitars and no keys
+21 Busy Being Gone — organ loop and clipped guitar replies
+22 The Cellar Shakes — toms, bass and fuzz in unison
+23 Last Car over the Bridge — minor surf guitar and spring
+24 Big Mouth Friday — tenor sax and maracas
+25 Bottle Full of Rain — amplified harmonica and guitar trading bars
+26 Borrowed Boots — steel-string strums, electric guitar and tambourine
+27 Your Porch Light — sustained organ break and sparse guitar
+28 No Time to Knock — chromatic unison and an accelerating drummer
+29 Tin Roof Army — banjo through drive, martial snare and drone
+
+All recordings are instrumental. Calls mark space for a singer in the score. There is no generated singing, shouting or speech. The second instrument uses the chords fader, even when it takes a solo. Presets use GeneralUser GS with modeled effects and the basement mono bus. The banjo is a processed acoustic sample.
+
+Change the song seed for another composition. The chosen lineup keeps its own instrumental roles and rhythmic vocabulary. The drummer's identity and groove variation influence fills, stops and pace. The lead player's activity can shorten later verses. For selected bands the organ player or bassist influences the riff seed. Players are deterministic. Song sections carry their local BPM. Audio and MIDI use scaled note positions against a fixed reference tempo. In a DAW, the beat grid therefore stays at the opening reference while the band moves around it. Tempo changes happen at section boundaries.
+
+For automated checks use node tests/check19.mjs. For exports set ID to 0 through 9 and OUT to an existing directory and run node tests/record19.mjs. The test uses the bundled SpessaSynth worker and writes stereo WAV with identical channels, performance MIDI and settings JSON. Distributed MP3s are mono and trimmed at the leading and trailing silence. Browser checks used Chromium via Python Playwright with CHROME17 pointing to its executable.
+
+Earlier releases follow.
+
+# Song Workshop 0.18.5 • Basement 45s
+
+Select sessions 16–19 and press Load and play session. Keep the recording chain on Basement tape for mono, or choose Compare with digital to hear the same performance without the recording chain. The starved pedal and guitar spring are part of the performance. The mono bus adds a short delayed room reflection, dulls the bass and saturates the shared mix. There is no record wear by default. The organ is the GeneralUser GS Rock Organ patch.
+
+All four recordings are instrumental. Each chorus marks four group calls in the score's calls array, in eighth-note units. Use the short instrumental stabs as cues for the words below. Leave the next bar free for the guitar answer. The rave-up doubles the beat without a MIDI tempo change. Times are rounded.
+
+16 • Get Off My Step • E D A E • 158 BPM
+Chant GET / OFF / MY / STEP at 0:30, 1:07 and 1:31. One-string break at 1:19. Rave at 1:43.
+
+17 • You Can Walk • A D E D • 148 BPM
+Chant YOU / CAN / WALK at 0:32, 1:11 and 1:37. Drum opening, then organ. Rave at 1:50.
+
+18 • Keep Your Lies • Am G F E • 131 BPM
+Chant KEEP / YOUR / LIES at 0:29, 1:06 and 1:35. Organ break at 1:21. Rave at 1:50.
+
+19 • Shut That Door • G F • 171 BPM
+Chant SHUT / THAT / DOOR at 0:34, 1:07 and 1:35. Hold DOOR over the last two hits. Claps and tambourine at 1:19. Rave at 1:47.
+
+For new songs select a raw arrangement character and change the seed. The progression stays fixed for each character. A seed varies the riff, accents and fills. Explicit form, meter, mode or blend overrides can invoke the general arranger. The presets target 2:00–2:45. Custom tempos can move outside that range.
+
+Run node tests/check185.mjs for arrangement checks. Set ID to 0, 1, 2 or 3 and OUT to an existing directory for node tests/raw185.mjs. The browser smoke test uses tests/browser185.py with Python Playwright and CHROME17 set to a Chromium executable. Earlier notes follow.
+
+# Song Workshop 0.18.4 • Garage singles
+
+Choose session 13, 14 or 15 in Studio sessions and press Load and play session. The three new arrangement choices are also available in 1960s garage under Arrangement character. They start with 100% starved fuzz on guitar and the combo organ from Wrong Number. The hooks are instrumental. The other choices and previous session numbers are preserved.
+
+13   Take Your Quarter Back • 164 BPM • seed 196610
+The low riff leads the band. Listen for the first stop just before 0:05 and the short riff reprise after the solo.
+
+14   Who Let You In • 141 BPM • seed 196627
+The organ starts alone. Twelve-bar verses give way to a short call and response at 0:27.
+
+15   Wallpaper Eyes • 126 BPM • seed 196652
+At 0:53 the bass stays on one note beneath a descending organ line and guitar feedback. After the stop the blues solo enters at 1:09.
+
+New seeds vary the riff, its rhythm, the hook, chords and drum fills within each arrangement. The band rests together while existing echo and spring effects can ring out.
+
+Tests: node tests/check184.mjs checks the new arrangements. For audio validation run node tests/singles184.mjs with ID set to 0, 1 and 2 in turn. Set OUT to an existing folder to save WAV, MIDI and settings. Browser checks use tests/browser184.py with Python Playwright and CHROME17 set to a Chromium executable. Previous releases follow.
+
+# Song Workshop 0.18.3 • Starved fuzz and combo organ
+
+Press Play Wrong Number for the 139 BPM remake (seed 669835). Arrangement character also offers Trading bars (Back Door Static, seed 671803 at 124 BPM) and Fuzz riff + organ (Outta My Way, seed 672104 at 157 BPM). Each duet uses the organ arrangement's chorus, with the clean GeneralUser GS guitar feeding the starved pedal at 100% depth. The organ is the GeneralUser GS Rock Organ preset on the chords fader. The guitar uses the lead fader. The organ has its own echo and spring.
+
+The workshop defaults to Starved at 100% for new garage selections. Kick the Door retains its earlier explicit pedal settings. All original arrangements and pedal choices remain selectable. The original Wrong Number uses Combo organ at 139 BPM with seed 669835. The new presets are instrumental.
+
+Run node tests/check183.mjs for paired MIDI events, organ hooks and section replay. Set ID to 0, 1 or 2 and run node tests/duo183.mjs for the full audio check. Set OUT to an existing folder for audio, MIDI and settings exports. Earlier notes follow.
+
+# Song Workshop 0.18.2 • Garage pedal audition
+
+Press Play Kick the Door in Studio sessions. The default is 1966 at 84% with the lower riff. Choose Starved at 100% for a more abrupt cutoff. To recall the previous example, set both pedal and phrasing to Original and use 100%. Match guitar or Fuzz enables the pedal on the lead. Bypass leaves the room active.
+
+The 1966 model couples two opposing clipping stages and high-passes the second output before blending. Starved increases bias and gate threshold. Both are listening experiments. The model has not been calibrated against hardware. The lower riff transposes the main fuzz line down an octave while the solo stays high. Automatic picking lets the notes ring longer. No additional banks are needed.
+
+Circuit reference for the opposite polarity and brighter second path
+https://vero-p2p.blogspot.com/2022/10/mosrite-fuzzrite-germanium-version.html
+
+The browser test tests/browser182.py plays the example and switches circuits. Set CHROME17 to the browser executable. Earlier notes follow.
+
+## 0.18.1 • Garage guitar
+
+In Studio sessions, load 07 Cheap Red Plastic. Garage fuzz depth sets the blend between the first clipping stage and the rectified second stage. Try First stage only, 45%, 84% (default) and 100%. To hear the direct sample with the room, select Single-coil clean and Bypass. The earlier Distorted electric sample remains available with other amp choices. The GeneralUser GS preset for the combo organ is named Rock Organ.
+
+The automatic and Fuzz settings in 1960s garage route the germanium guitar to GeneralUser GS program 27. Only electric guitar leads reach the new pedal. The harp, sax and organ arrangements keep their featured instruments. Choose Fuzz lead to pair the pedal with organ accompaniment. Specialist banks remain manual overrides. The pedal uses 4× processing, a 246 Hz input high-pass, envelope gate, asymmetric clipping, partial rectification, DC removal and a 1.37 kHz mid peak. The default cabinet rolls off at 3.8 kHz. This is an original effect inspired by two-transistor fuzz, not a measured circuit model.
+
+The studio applies the mono spring after the instrument effects to the lead and accompanying organ separately. Era processing can still place each mono stem in stereo. MIDI exports contain the clean notes and omit the pedal and room. The worker's shared room function intentionally skips this effect so it runs once, after the pedal. Other genres using the same room ID stay unchanged.
+
+Run node tests/garage181.mjs to check program routing, the organ reference with echo and spring, matched notes at different depths and audio levels. The -1 test uses the same rendered take with the pedal bypassed. Set CHROME17 to a Chromium executable and run python tests/browser181.py with Playwright installed to verify the controls.
+
+# Version 0.18.0 • Shared swing and new arrangements
+
+Select a song and press **Load and play session**. These twelve settings reproduce the scores in the companion album. Use a new seed to generate another performance and score. For garage and ragtime, **Arrangement character** chooses a specific sound or lets the seed decide. This resets instrument overrides, meter and form. Choose General arranger for the earlier approach.
+
+- 01–03. Listen for separate piano bass and chord attacks under the syncopated melody. The brisk, concert and minor-key rags have different tempos and returns. The score groups two short 2/4 measures into each 4/4 bar. In A Letter from Sedalia, the final D strain starts around 2:11.
+- 04–07. A blues verse gives way to a shorter pop hook. Compare the space after the harmonica phrases, the organ riff, the tenor attacks and the driven guitar. The bridge in Cheap Red Plastic starts around 1:25.
+- 08–10. Compare the upright slap and 112 ms guitar echo with Bakersfield's 87 ms echo and train beat. Honky-tonk keeps its steel-style slides and uses 99 ms. A second guitar voice on MIDI channel 5 lets a neighboring string sustain independently.
+- 11–12. The Chicago shuffle places the offbeat two thirds through the beat. Zydeco uses a root-fifth push, short button phrases, expression swells and alternating scrapes. The rubboard uses GM 69, 70, 73 and 74. The slap click and rubboard are percussion approximations.
+
+All styles use the same swing calculation for lead, bass, chords and drums. Genre-specific swing amounts and small player offsets remain. In the five featured rhythm styles, coincident accents also share their timing offsets. Guitar articulation uses sample attacks and changes in level in place of synthesized taps, noise and squeaks. Driven guitar uses 2× oversampling and filtered speaker models. These are approximations without measured cabinet impulses. MIDI exports omit the workshop audio effects. Songs are instrumental.
+
+## Verification
+
+Run from this directory with Node 24. Rebuild with node tests/bundle.mjs. Run node tests/verify18.mjs for 120 arrangement checks, timing probes across 28 styles and three isolated echo tests. For a full audio check, run node tests/listen18.mjs once with each argument 0 through 3. Set OUT to an existing directory to save WAV, MIDI and settings. Browser testing used Python Playwright and Chromium with a phone-sized viewport. Physical iOS playback remains unverified. Test logs for prior releases describe those releases only.
+
+# Version 0.17.0 • Recording and performance
+
+See START_HERE.md for eight era chains, surface wear, loudness matching, the new playing techniques and specialist banks. Older notes below describe previous versions.
+
+**Version 0.16.0** — Read [START_HERE.md](START_HERE.md) for the new studio features and verification. Earlier release notes follow.
+
+# Song Workshop 0.15.0 • Playing as a band
+
+## Listening
+Keep the style and band name fixed. Generate a few songs, then try New take on a favorite. The written pitches, positions and chords stay fixed on a retake. Studio, Live and Rehearsal change the players' timing and accents. They do not simulate a venue or audience. The band name is a seed for player identities. It is independent of the title.
+
+Try Reharmonize, Change groove and New melody separately. The small section arrow varies a section while preserving the hook and chart. Section seeds now travel with bookmarks and retakes. Bookmarks are session recipes. Export MusicSpec JSON to retain the full event lists. Keep old scores or builds to reproduce songs from earlier versions.
+
+## Coding handoff
+All 28 style profiles live in three layers. src/arrangement.js chooses genre charts, phrase lengths, section roles and chord voicings. src/players.js supplies persistent player identity and the lead phrasing palette to src/composer.js. src/rhythm.js writes final bass and drum parts using the active rhythm style. The final performance pass adds bounded timing offsets, dynamics, gate and picking instructions. src/performance.js maps that same performance into MIDI and SpessaSynth. The output remains four stems. No additional audio engine or server dependency was introduced.
+
+Use composeFullSong(spec, seed) from dist/rnr_engine.esm.js. Example optional fields for the game are below.
+
+~~~js
+const spec = {
+  primaryStyleId: "garage_punk_60s", meter: "4/4", structure: "auto", bpm: 148,
+  bandId: "b42", take: "studio", takeSeed: 2, performance: 78,
+  songwriting: 75, complexity: 60, catchiness: 70, cards: ["hook","riff"],
+  players: {
+    lead: { id: "p211", skill: 84, touch: 0.8 },
+    chords: { id: "p213", skill: 55 },
+    bass: { id: "p245", skill: 77 },
+    drums: { id: "p249", skill: 69, activity: 0.68 }
+  }
+}
+~~~
+
+Keep player IDs stable across lineup changes. Skill uses 0–100. Activity and touch use 0–1. Unspecified players derive from band ID and role. Increasing takeSeed produces another performance. Songwriting steers chord targeting and motif reuse. Complexity steers density and subdivisions. Catchiness steers hook returns. Riff, hook and solo are optional musical influences. Solo flourishes apply to solos only. They do not force a solo into a form. The Workshop selector exposes one influence at a time. The game owns placement limits, rarity, duration, inventory and scoring. These are integration hooks. No game save or economic systems were changed.
+
+## Playback corrections
+1. Integrated stereo loudness uses sample-rate-aware K weighting, overlapping 400 ms blocks, absolute and relative gating and post-limiter remeasurement. 88% master is the calibrated −14 LUFS reference. Fader changes intentionally adjust output. Gain bypass and mute are retained. A linked limiter estimates intermediate peaks with three windowed sinc phases near transients. UI peak is the sample peak. See tests/wav-audit.tsv for independent FFmpeg ebur128=peak=true measurements of the uncompressed outputs. Lossy files may meter differently.
+2. The worker yields inside synthesis, then checks job ownership. A request epoch covers cold initialization races.
+3. Distinctiveness QA owns a temporary worker and prevents duplicate runs. This costs additional memory while testing.
+4. Year and tempo update their labels immediately and share a 250 ms trailing delay. Committing a change flushes the pending work.
+5. Program-aware compensation and revised chord velocities raise accompaniment. The paired comp-before and comp-after reports isolate the change on identical v0.14 four-bar test scores. Columns are style, patch, lead peak, comp peak, comp RMS relative to lead in dB.
+
+## Validation and limits
+Use Node 24 from the project root. Run node tests/melody.mjs, architecture.mjs, catalog.mjs, takes.mjs, worker_cancel.mjs and isolated_ui.mjs individually under tests/. Pass dist/app.bundle.js to isolated_ui.mjs to check the packaged UI. node tests/preview.mjs renders all 34 WAV/MIDI pairs. FFmpeg checks the WAVs with ebur128. The shipped audio collection is separate from the app. The MIDI examples are included here.
+
+tests/catalog.csv counts exact first-four-bar patterns in the first verse over 100 seeds per style, with the band, tempo and 4/4 meter held fixed. The last column compares combined patterns without dynamics or microtiming. Empty drum parts count as one pattern. This is a repetition check, not an evaluation of perceived musicality. tests/diversity.txt reports style, layout count, v0.13 and current opening verse chord counts, then bass onset prefix count. tests/rendered.txt reports name, bars, sample peak, integrated loudness, raw comp peak and form. Unsuffixed files use seed 12345. Two extra seeds are 43210 and 77777.
+
+The simulated DOM tests used actual Node workers and the packaged SF2. No physical iPhone, real browser layout or sustained mobile memory tests were run. The legacy npm suites were not run. Use a local HTTP origin as described in README.md. App/ESM bundles were built with tests/bundle.mjs and the packaged worker was patched in sync with source. Prefer npm run build for a full dependency-based rebuild. GeneralUser GS remains an approximation, particularly expressive guitar, organ and steel. Read the supplied license and review its sample provenance caveat before a commercial release.

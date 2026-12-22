@@ -1,0 +1,157 @@
+// canonical.json follows the exact order, IDs and display names in the supplied
+// data/Rock_N_Rolla_361_Canonical_Genres.csv. Each row adds an authored family,
+// representative tempo, lead timbre, sixteenth-note accent pattern and era.
+import {STYLE_CATALOG, SCALES} from '../composer.js';
+import {MELODIC_INSTRUMENT_MAP, DRUM_KIT_MAP} from '../instrument_map.js';
+import {compileRegistry, freezeDeep} from './resolver.js';
+import {traditions} from './archetypes/traditions.js';
+import variants from './archetypes/variants.json' with {type:'json'};
+import canonical from './canonical.json' with {type:'json'};
+import heavy from './archetypes/heavy.json' with {type:'json'};
+import {families, colors} from './archetypes/families.js';
+import {performGenre} from './perform.js';
+
+export const CATALOG_TARGET_COUNT = 361;
+const styles = new Map(STYLE_CATALOG.map(style => [style.id,style]));
+const forms = {
+  riff:     [['intro','verse','chorus','verse','solo','chorus','outro'],[2,8,4,8,8,4,2]],
+  chorus:   [['intro','verse','chorus','verse','chorus','bridge','chorus'],[4,8,8,8,8,4,8]],
+  strophic: [['verse','verse','solo','verse','outro'],[8,8,8,8,2]],
+  strains:  [['verse','verse','bridge','bridge','solo','outro'],[8,8,8,8,8,4]],
+  aaba:     [['verse','verse','bridge','verse','solo','verse'],[8,8,8,8,8,8]],
+  twelve:   [['verse','solo','verse'],[12,12,12]],
+  beats:    [['intro','verse','chorus','verse','chorus','outro'],[4,16,8,16,8,4]],
+  dance:    [['intro','verse','chorus','bridge','chorus','outro'],[8,8,8,8,16,8]]
+};
+const sectionEnergy = {intro:.66,verse:.78,chorus:.95,solo:1,bridge:.68,outro:.7};
+const bank = 'generaluser-gs-2.0.3';
+const bands = {basement:[62,9200],horn:[200,2750],disc:[90,5500],mono:[40,13000],early:[40,16000],tape:[35,17000],glass:[38,20000],war:[25,20000],modern:[20,21000]};
+const roles = ['lead','comp','bass','drums'];
+
+function instrumentation(style) {
+  return Object.fromEntries(roles.map(role => {
+    const instrument = style.dna[role];
+    const map = (role === 'drums' ? DRUM_KIT_MAP : MELODIC_INSTRUMENT_MAP)[instrument];
+    if (!map) throw new Error('Unknown v0.19 instrument ' + instrument);
+    if (map.silent) return [role,{instrument,silent:true}];
+    return [role,{instrument,patch:{bank, msb:role==='drums'?128:map.bankMSB, lsb:map.bankLSB, program:map.program},
+      gainDb:Math.round(200*Math.log10(map.cc7/127))/10,pan:{lead:5,comp:-13,bass:0,drums:0}[role],velocity:[24,122]}];
+  }));
+}
+
+function blueprint(style, tradition, delta = {}) {
+  const era = delta.era ?? tradition.era;
+  const [form, bars] = forms[tradition.form];
+  const matrix = style.chords.map((_,i,all) => all.map((__,j) =>
+    j === (i+1)%all.length ? .85 : j === i ? .15 : 0));
+  return {
+    instrumentation: instrumentation(style),
+    groove:{meter:'4/4',bpm:{min:tradition.tempo[0],default:style.bpm,max:tradition.tempo[1]},
+      subdivision:tradition.grid,swing:.5+style.swing/4,timingMs:Object.fromEntries(roles.map((role,i)=>[role,tradition.pocket[i]])),
+      ghostDensity:tradition.ghost,velocityJitter:tradition.jitter},
+    harmony:{scale:style.scale,pitchClasses:SCALES[style.scale].degrees,voicing:tradition.voicing,
+      progression:style.chords,transitions:matrix,cadence:tradition.cadence,maxLeap:tradition.maxLeap,contour:tradition.contour},
+    gestures:{lead:style.dna.gesture,comp:tradition.comp,bass:tradition.bass,drums:tradition.drums,accentPattern:'048c',gate:.78},
+    arrangement:{form,bars,energy:form.map(s=>sectionEnergy[s]),rare:[{type:tradition.rare,probability:.15}],forbidden:tradition.forbidden},
+    dsp:{era,highPassHz:bands[era][0],lowPassHz:bands[era][1],bus:['basement','horn','disc','mono'].includes(era)?'mono':'stereo',
+      surface:['horn','disc'].includes(era),targetLufs:-14,room:style.dna.room,amp:delta.amp??tradition.amp}
+  };
+}
+
+const records = Object.entries(traditions).map(([name,t]) => ({id:name+'_base',delta:blueprint(styles.get(t.source),t)}));
+for (const style of STYLE_CATALOG) {
+  const variant = variants[style.id];
+  if (!variant || !Object.hasOwn(traditions,variant.parent)) throw new Error('Missing archetype for ' + style.id);
+  const t = traditions[variant.parent];
+  const p = blueprint(style,t,variant);
+  // Preserve v0.19 patch assignments and harmonic material; only the differences
+  // between this style and its parent are compiled as child overrides.
+  const delta = style.id === t.source ? {} : {
+    instrumentation:p.instrumentation, groove:{bpm:{default:style.bpm},swing:p.groove.swing,...variant.groove},
+    harmony:{scale:p.harmony.scale,pitchClasses:p.harmony.pitchClasses,progression:p.harmony.progression,transitions:p.harmony.transitions,...variant.harmony},
+    gestures:{lead:style.dna.gesture,...variant.gestures}, dsp:p.dsp
+  };
+  if (delta.groove) delta.groove.bpm = {...variant.groove?.bpm,default:style.bpm};
+  records.push({id:'legacy_'+style.id,parent:variant.parent+'_base',delta});
+}
+
+const legacy = compileRegistry(records);
+const familyRecords = Object.entries(families).map(([id, family]) => {
+  const [style,,,,subdivision,accentPattern,lead,comp,gate] = family;
+  const p = legacy['legacy_'+style];
+  const delta = {
+    ...p, instrumentation:instrumentation({...styles.get(style),dna:{...styles.get(style).dna,lead}}),
+    groove:{...p.groove,subdivision}, gestures:{...p.gestures,comp,accentPattern,gate}
+  };
+  return {id:'family_'+id,delta};
+});
+
+const byFamily = new Map(familyRecords.map(record=>[record.id,record.delta]));
+const keyData = {
+  garage:'blues_hex',hip_hop:'dorian',trap:'aeolian',drill:'phrygian',
+  punk:'aeolian',post_punk:'dorian',indie:'ionian',psych:'mixolydian',rnb:'dorian',
+  house:'dorian',techno:'aeolian',breaks:'aeolian',electro:'dorian',disco:'mixolydian'
+};
+const details = new Map();
+const canonicalRecords = canonical.map(([id,name,familyId,tempo,color,riff,era]) => {
+  const [source,,wave,group] = families[familyId];
+  const parent = 'family_'+familyId, p = byFamily.get(parent);
+  const style = styles.get(source), overrides = heavy[id] ?? {};
+  const bpm = overrides.bpm ?? tempo;
+  const scale = overrides.mode ?? keyData[familyId] ?? style.scale;
+  const lead = overrides.lead ?? colors[color];
+  if (!lead || !SCALES[scale]) throw new Error(id + ': unknown timbre or mode');
+  const patchDNA = {...style.dna,lead,comp:overrides.comp??style.dna.comp,bass:overrides.bass??style.dna.bass};
+  // Basement uses clean DI before its two-stage pedal.
+  if (source==='garage_punk_60s' && patchDNA.lead==='germanium_fuzz_guitar') patchDNA.lead='clean_twang_guitar';
+  const recording = overrides.era ?? era;
+  const [low,high] = bands[recording];
+  const width = ['jazz_combo','metal','folk'].includes(familyId)?26:16;
+  const min = Math.max(40,bpm-width), max = Math.min(260,bpm+width);
+  const delta = {
+    instrumentation:instrumentation({...style,dna:patchDNA}),
+    groove:{bpm:{min,default:bpm,max},swing:['straight_8th','straight_16th','double_time','half_time'].includes(p.groove.subdivision)?0.5:
+      p.groove.subdivision==='shuffle'?.665:p.groove.subdivision==='swung_8th'?.62:.575},
+    harmony:{scale,pitchClasses:SCALES[scale].degrees,maxLeap:overrides.maxLeap??p.harmony.maxLeap},
+    gestures:{accentPattern:overrides.riff??riff,gate:overrides.gate??p.gestures.gate},
+    dsp:{era:recording,highPassHz:low,lowPassHz:high,bus:['horn','disc','mono','basement'].includes(recording)?'mono':'stereo',surface:['horn','disc'].includes(recording)}
+  };
+  details.set(id,{id,name,wave,parent,group,family:familyId,source,year:{horn:1918,disc:1940,mono:1955,basement:1966,early:1965,tape:1975,glass:1986,war:1998,modern:2016}[recording]});
+  return {id,parent,delta};
+});
+if (new Set(details.keys()).size!==CATALOG_TARGET_COUNT) throw new Error('Canonical catalog must contain exactly 361 unique IDs');
+const registry = compileRegistry([...familyRecords,...canonicalRecords]);
+export const ARCHETYPE_PROFILES = freezeDeep(Object.fromEntries(familyRecords.map(r=>[r.id,registry[r.id]])));
+export const GENRE_CATALOG = freezeDeep(canonicalRecords.map(({id})=>{
+  const profile=registry[id], info=details.get(id);
+  return {...info,tags:[info.group,profile.groove.subdivision,profile.harmony.scale],profile};
+}));
+const alias = {
+  classic_arena_rock:'arena_rock',sanctified_gospel:'holiness_pentecostal_gospel',urban_gospel:'urban_contemporary_gospel',
+  p_funk:'p_funk_parliament_funkadelic',bakersfield_country:'bakersfield_sound',ny_drill:'brooklyn_drill_ny_drill',
+  punk_77:'punk_rock_u_s_original',chicago_house:'house_chicago_house'
+};
+function genreInfo(id) {
+  if (id==='synthpop') return {id,name:styles.get(id).name,source:id,family:'synth_pop',year:1984};
+  const entry=details.get(id)??details.get(alias[id]);
+  if (!entry) throw new RangeError('Unknown genre ID '+id);
+  return entry;
+}
+export function getGenreProfile(id) {
+  const info=genreInfo(id);
+  return registry[info.id]??legacy['legacy_'+info.source];
+}
+export function createGenreSpec(id, overrides = {}) {
+  const info=genreInfo(id), p=getGenreProfile(id);
+  const bpm=overrides.bpm??p.groove.bpm.default;
+  if (!Number.isFinite(bpm) || bpm < p.groove.bpm.min || bpm > p.groove.bpm.max) throw new RangeError(info.name+' tempo range is '+p.groove.bpm.min+'–'+p.groove.bpm.max+' BPM');
+  const meter=overrides.meter??p.groove.meter;
+  if (!['4/4','3/4','6/8','5/4','7/8','12/8'].includes(meter)) throw new RangeError('Unsupported meter '+meter);
+  return {year:info.year,key:'auto',mode:p.harmony.scale,meter,structure:'auto',
+    recording:p.dsp.era,amp:p.dsp.amp,eraMode:true,matchLevel:true,surface:p.dsp.surface,targetLufs:p.dsp.targetLufs,
+    ...overrides,primaryStyleId:info.source,genreId:info.id,genreDNA:true,bpm};
+}
+
+export function composeGenreSong(id, seed, options = {}) {
+  return performGenre(createGenreSpec(id,options),seed,getGenreProfile(id),genreInfo(id).family);
+}

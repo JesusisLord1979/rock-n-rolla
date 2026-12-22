@@ -1,0 +1,59 @@
+28 styles passed • saved section replay, live take notes, different performance, persistent player identity.
+surf_rock 8 23
+garage_punk_60s 6 20
+classic_arena_rock 3 27
+yacht_rock 2 10
+rockabilly 8 23
+ragtime 16 39
+bebop 13 29
+cool_jazz 6 24
+soul_jazz 11 25
+sanctified_gospel 7 24
+urban_gospel 3 16
+motown_sound 3 24
+neo_soul 1 11
+p_funk 8 31
+bluegrass 22 47
+appalachian_folk 8 23
+honky_tonk 2 17
+bakersfield_country 5 21
+delta_blues 12 30
+chicago_blues 19 34
+boom_bap 1 11
+g_funk 0 14
+ny_drill 2 17
+thrash_metal 12 29
+punk_77 10 27
+synthpop 5 27
+chicago_house 2 24
+zydeco 12 26
+Comparisons 672 flags >=88 0
+22050 horn -14 -1.2 15.43
+22050 disc -14 -4.1 12.72
+22050 mono -14 -2.7 13.57
+22050 early -14 -3.3 13.09
+22050 tape -14 -5.4 10.71
+22050 glass -14 -1.3 15.22
+22050 war -8.2 -2.4 8.14
+22050 modern -6.6 -3.1 5.16
+22050 digital -14 -1.3 15.36
+44100 horn -14 -2 14.63
+44100 disc -14 -4.4 12.39
+44100 mono -14 -3.1 13.22
+44100 early -14 -3.4 13.03
+44100 tape -14 -5.6 10.51
+44100 glass -14 -1.3 15.16
+44100 war -8.2 -2.8 7.73
+44100 modern -6.5 -3.3 4.86
+44100 digital -14 -1.2 15.54
+Workshop Steel peak 0.164 quiet/loud/held RMS 0.0181 0.0566 0.0004
+Workshop Single Coil peak 0.1634 quiet/loud/held RMS 0.0167 0.0484 0.0015
+Workshop Tenor peak 0.1631 quiet/loud/held RMS 0.0175 0.0596 0.0850
+Workshop Flute peak 0.1629 quiet/loud/held RMS 0.0218 0.0669 0.0880
+House band · 1 saved · Closest to “Neon Summer” at 9% — melody 1%, rhythm 38%, harmony 0%, form 0%
+PASS · catalog, search, band isolation, mono mix, synth pad, specialist worker {
+  lead: 'Grand Piano',
+  chords: 'Warm Pad',
+  bass: 'Pick Bass',
+  drums: 'Standard 1'
+}

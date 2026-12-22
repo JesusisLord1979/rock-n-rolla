@@ -1,0 +1,69 @@
+import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {pathToFileURL} from 'node:url';
+import {resolve} from 'node:path';
+import {validateGenre, patchKey} from './schema.js';
+import {GENRE_CATALOG, ARCHETYPE_PROFILES} from './catalog_361.js';
+
+// Read the directory of presets directly from RIFF's pdta/phdr chunk. The
+// percussion bank is 128 in SF3 storage (channel 10 selects it on MIDI).
+function chunks(data, start, end) {
+  const list = [];
+  while (start < end) {
+    if (start + 8 > end) throw new Error('Truncated RIFF chunk header');
+    const tag = data.toString('ascii', start, start + 4);
+    const size = data.readUInt32LE(start + 4);
+    const body = start + 8;
+    start = body + size + (size & 1);
+    if (start > end) throw new Error('Truncated RIFF chunk ' + tag);
+    list.push({tag, body, size});
+  }
+  return list;
+}
+
+export function inspectPresets(data) {
+  if (data.length < 12 || data.toString('ascii', 0,4) !== 'RIFF' ||
+      data.toString('ascii', 8,12) !== 'sfbk' || data.readUInt32LE(4) !== data.length - 8) {
+    throw new Error('Invalid SoundFont RIFF header');
+  }
+  const pdta = chunks(data,12,data.length).find(c => c.tag === 'LIST' && data.toString('ascii',c.body,c.body+4) === 'pdta');
+  if (!pdta) throw new Error('Missing SoundFont pdta');
+  const phdr = chunks(data,pdta.body+4,pdta.body+pdta.size).find(c => c.tag === 'phdr');
+  if (!phdr || phdr.size < 76 || phdr.size % 38) throw new Error('Invalid preset headers');
+  const result = [];
+  for (let p = phdr.body; p < phdr.body+phdr.size-38; p += 38) {
+    const name = data.toString('latin1',p,p+20).split('\0')[0].trim();
+    result.push({name, msb:data.readUInt16LE(p+22), lsb:0, patch:data.readUInt16LE(p+20)});
+  }
+  return result;
+}
+
+export async function auditBanks(root = new URL('../../', import.meta.url)) {
+  const manifest = JSON.parse(await readFile(new URL('assets/soundfonts/manifest.json', root)));
+  const presets = new Set(), banks = new Set();
+  for (const bank of manifest.banks) {
+    if (!bank.id || bank.bank_id !== bank.id || banks.has(bank.id)) throw new Error('Duplicate or missing bank ID ' + bank.id);
+    banks.add(bank.id);
+    if (![bank.source_upstream,bank.commit_or_version,bank.license,bank.licenseFile].every(Boolean)) throw new Error('Missing provenance for ' + bank.id);
+    await readFile(new URL(bank.licenseFile,root));
+    if (bank.provenanceFile) await readFile(new URL(bank.provenanceFile,root));
+    const data = await readFile(new URL(bank.path,root));
+    if (data.length !== bank.size_compressed_bytes || data.length !== bank.sizeBytes ||
+        createHash('sha256').update(data).digest('hex') !== bank.sha256) throw new Error('Bank checksum/size mismatch: ' + bank.id);
+    const rows = inspectPresets(data);
+    if (rows.length !== bank.instruments.length) throw new Error('Preset count mismatch: ' + bank.id);
+    rows.forEach((row,i) => {
+      if (!['name','msb','lsb','patch'].every(k => row[k] === bank.instruments[i][k])) throw new Error('Preset mismatch: ' + bank.id + ' ' + row.name);
+      const key = patchKey({bank:bank.id,msb:row.msb,lsb:row.lsb,program:row.patch});
+      if (presets.has(key)) throw new Error('Duplicate exact preset: ' + key);
+      presets.add(key);
+    });
+  }
+  for (const [id,profile] of Object.entries(ARCHETYPE_PROFILES)) validateGenre(profile,presets,id);
+  for (const entry of GENRE_CATALOG) validateGenre(entry.profile,presets,entry.id);
+  return {banks:banks.size,presets:presets.size,genres:GENRE_CATALOG.length};
+}
+
+if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+  console.log(JSON.stringify(await auditBanks()));
+}

@@ -1,0 +1,23 @@
+{
+  lead: 'Clean Guitar',
+  chords: 'Rock Organ',
+  bass: 'Pick Bass',
+  drums: 'Standard 1'
+} {
+  style: 'garage_punk_60s',
+  session18: 'fuzz',
+  legacyDrive: false,
+  eraMode: true,
+  matchLevel: true,
+  surface: false,
+  amp: 'fuzz',
+  cab: 'auto',
+  recording: 'early',
+  garageCircuit: 'reverse',
+  garageDepth: 0.84,
+  splitFuzz: true
+}
+84 -14 -4.1 [ '-28.0', '-31.8', '-32.9', '-30.0' ]
+0 -14 -4 [ '-25.7', '-31.8', '-32.9', '-30.0' ]
+100 -14 -4.4 [ '-25.8', '-31.8', '-32.9', '-30.0' ]
+-1 -14 -2.6 [ '-31.4', '-31.8', '-32.9', '-30.0' ]

@@ -1,0 +1,499 @@
+{
+  "source_manifest_sha256": "0a8e8b316e08b5d1562fa045940548b588b739b0c8d74d01ce44530828ad6a3e",
+  "sessions": {
+    "session_01": {
+      "title": "Tin Roof Cakewalk",
+      "seed": 183701,
+      "frames": 4621938,
+      "rate": 44100,
+      "presets": {
+        "lead": "Honky-Tonk Piano",
+        "chords": "Honky-Tonk Piano",
+        "bass": "Honky-Tonk Piano",
+        "drums": "SILENT (zero_kit_solo)"
+      },
+      "float32_left": "7ce13e1836478726dbff92bc24c277dbf4c1af41aace29ff28a4df28efc06f4a",
+      "float32_right": "7ce13e1836478726dbff92bc24c277dbf4c1af41aace29ff28a4df28efc06f4a",
+      "wav_sha256": "da54ef161f811c1ff77297aa867cc35ba138c7de13006f9f5c2a32b28c6d1619",
+      "score_sha256": "33fb5f2c59d3748121477fd1d00f1f193b191e6e2113db4efd0d4e171c8e72d2",
+      "flac_sha256": "106c3305f6c15a7f9dc9570c88f339d7f5d5ffd2592b6d8790b251fcef9b0151"
+    },
+    "session_02": {
+      "title": "A Letter from Sedalia",
+      "seed": 187055,
+      "frames": 7529951,
+      "rate": 44100,
+      "presets": {
+        "lead": "Grand Piano",
+        "chords": "Grand Piano",
+        "bass": "Grand Piano",
+        "drums": "SILENT (zero_kit_solo)"
+      },
+      "float32_left": "e670d491d3b7dbe9cc6ed602fbdf792d5a9000df53d29c18d264709451203752",
+      "float32_right": "e670d491d3b7dbe9cc6ed602fbdf792d5a9000df53d29c18d264709451203752",
+      "wav_sha256": "9ce2bb5944e20278b68853d625f1dbb13498f58e8d1c1026cfa6e81da37dcf26",
+      "score_sha256": "bd50635b1e275879f92604a0362e2166d6406a4eabb2a9debc7f54b7aa942085",
+      "flac_sha256": "dca83e97eacbc207e11e39f6943b3fdee26222b48a7928c36840b184e4f03fdf"
+    },
+    "session_03": {
+      "title": "The Empty Ballroom",
+      "seed": 187218,
+      "frames": 7989929,
+      "rate": 44100,
+      "presets": {
+        "lead": "Grand Piano",
+        "chords": "Grand Piano",
+        "bass": "Grand Piano",
+        "drums": "SILENT (zero_kit_solo)"
+      },
+      "float32_left": "437f0d43d41a25930d38e9a47a5ab9e09cdde353ec1f573c2f810b7f6973abe9",
+      "float32_right": "437f0d43d41a25930d38e9a47a5ab9e09cdde353ec1f573c2f810b7f6973abe9",
+      "wav_sha256": "b5283cd04cc12868bfb803a54e3f484593039928ab653a9ce94d1da90d3a8894",
+      "score_sha256": "dd6b56b1f21b26ee6a08b9d52db18c6a3322d599e5fbc4bec066c16b79cbf377",
+      "flac_sha256": "eed0d1627c7559b6f2e016a7a6a2a8363a1cdb58f096f958b7a703319882234a"
+    },
+    "session_04": {
+      "title": "Get Your Coat",
+      "seed": 188117,
+      "frames": 4613233,
+      "rate": 44100,
+      "presets": {
+        "lead": "Harmonica",
+        "chords": "Clean Guitar",
+        "bass": "Pick Bass",
+        "drums": "Standard 1"
+      },
+      "float32_left": "90828d0b121168aa5e9ad881d59f2b59f014f296844816409975571fc22439c4",
+      "float32_right": "614949d77780773deeb48f53c9ae8627df6a85fab4e37752ba87c9728bf8b50a",
+      "wav_sha256": "c492d68b2d00d63c8f088eacd977fb57ea9a536f1cbdeb4b66cdec6173535773",
+      "score_sha256": "5f5a8101e45eacf318ab1d5dc59ca167ef498a5ee5ef4e2679cb51ae05d3c733",
+      "flac_sha256": "5564514c9cd392cbc9014072ac9dce7a35875ba17198933b414f128854b34643"
+    },
+    "session_05": {
+      "title": "Busy Signal",
+      "seed": 182462,
+      "frames": 4952030,
+      "rate": 44100,
+      "presets": {
+        "lead": "Rock Organ",
+        "chords": "Clean Guitar",
+        "bass": "Pick Bass",
+        "drums": "Standard 1"
+      },
+      "float32_left": "642a5c9ef27d9b3d9c784ba3c7c6af5fed17d16b0271c23a603b9c4816323411",
+      "float32_right": "73b060fa90e1f5df1460403f01ba6f2ffbaf8c9fc42234d1ea1ded7246a46d61",
+      "wav_sha256": "63062184909412aa44e0e3e6085995c254f4736021ecc60f45f1d781a59cb9a5",
+      "score_sha256": "a115aace6de91a3ab9b885012b06097953ccbe1d2e226500a3da707ca0cd0fb4",
+      "flac_sha256": "273e0e80bad9d2287b237d2191b53d75d2661bd44bb00fb8cf0f6491ca7038eb"
+    },
+    "session_06": {
+      "title": "No Good After Midnight",
+      "seed": 186008,
+      "frames": 4696260,
+      "rate": 44100,
+      "presets": {
+        "lead": "Tenor Sax",
+        "chords": "Clean Guitar",
+        "bass": "Pick Bass",
+        "drums": "Standard 1"
+      },
+      "float32_left": "6d826f3111d750c6f410a1839279ba5e5dee302f32018f05a3b56703c491f58c",
+      "float32_right": "6e444574ddd57db8114cbd0074baea77ec77e0dd7676f2aa3313ee7afab3c415",
+      "wav_sha256": "8b44f1d39ed1c582cf67cb3a085d4aed579f38d64cc8d91066fb479ad5959a2c",
+      "score_sha256": "3bd9aab8805eb2346bb1587c275e13eea9ed004f3633b816fbb37b2664003c03",
+      "flac_sha256": "7117c2a4c3ee61b35c8ef110ea66fe1461587c9d97674f71ee9c1d64ba0201d2"
+    },
+    "session_07": {
+      "title": "Cheap Red Plastic",
+      "seed": 184924,
+      "frames": 5037120,
+      "rate": 44100,
+      "presets": {
+        "lead": "Clean Guitar",
+        "chords": "Rock Organ",
+        "bass": "Pick Bass",
+        "drums": "Standard 1"
+      },
+      "float32_left": "5472d9bf86ffc7719f7536099a0238a53aad15364bf25497eeaf6aec69dba45c",
+      "float32_right": "d66021c5231cea5a143e2d4fac5e94e29f8b9622ab77c6e1951b29821e910967",
+      "wav_sha256": "566dceca032e3dbe0cbfbfaaefd95a76a63c232af8b971fdcccad38e4b367984",
+      "score_sha256": "d545fc4af838f9b4148966e88e4d42dc01f36e8458b67dd5069a512c3f21d068",
+      "flac_sha256": "755581c82574f482906890d704fdb66e40d5f98dd393aebca4334ebb73360bb4"
+    },
+    "session_08": {
+      "title": "Loose Change in the Dash",
+      "seed": 183313,
+      "frames": 2065484,
+      "rate": 44100,
+      "presets": {
+        "lead": "EGuitar Bridge Dir.",
+        "chords": "Clean Guitar",
+        "bass": "Acoustic Bass",
+        "drums": "Standard 1"
+      },
+      "float32_left": "28eff75f3b128922b9c30c3a490788dca583735d3938bc6dc17f3f1fc028e037",
+      "float32_right": "28eff75f3b128922b9c30c3a490788dca583735d3938bc6dc17f3f1fc028e037",
+      "wav_sha256": "635cdd6d207c3250265ce7e1fd187f0ada850feaf4fca94c1347b1572e179d0b",
+      "score_sha256": "bee973be5ec3f9b5e242ac13e4f52e1912453652268050720cb27d1a20e18db1",
+      "flac_sha256": "f6dd0361c08222df2c5abc0f02fb4a90d5e65882402fa6371b512c6cb2802918"
+    },
+    "session_09": {
+      "title": "Second Shift in Kern County",
+      "seed": 185711,
+      "frames": 2621745,
+      "rate": 44100,
+      "presets": {
+        "lead": "EGuitar Bridge Dir.",
+        "chords": "Jazz Guitar",
+        "bass": "Pick Bass",
+        "drums": "Standard 1"
+      },
+      "float32_left": "4ac0223d294e97f9884e32ef3f55fef657dc31c0843545d4bede45672242474d",
+      "float32_right": "6b44a67410a1155611abe6da01078acdd0cd2fd50e80d958ed3defd29b16bfd5",
+      "wav_sha256": "b027d12f87093cc51b4918be41731f2fde68c0dac04ae6a861216426ac3bc5a8",
+      "score_sha256": "0e2c093dc8ef70e9783e9217b4e64f5c155e980bb209ca0ed049cc3fbc6750c6",
+      "flac_sha256": "e8f7834b7318aba597ed6509d4ecbb407b87d1416dca00a2770dc3fa718ad3d9"
+    },
+    "session_10": {
+      "title": "Last Booth by the Bandstand",
+      "seed": 185546,
+      "frames": 3543120,
+      "rate": 44100,
+      "presets": {
+        "lead": "Jazz Guitar",
+        "chords": "Clean Guitar",
+        "bass": "Acoustic Bass",
+        "drums": "Standard 1"
+      },
+      "float32_left": "ca1fd5957ed2c5562a76062862c39a235a4fd00e8219c08d1e704d411faa7014",
+      "float32_right": "ca1fd5957ed2c5562a76062862c39a235a4fd00e8219c08d1e704d411faa7014",
+      "wav_sha256": "ce47287134a8ebb5f5a1b00c1904888db0176967aa4d9a7f3680cba18b5e13f9",
+      "score_sha256": "d1a2a0e100fa4e8eb9afbf22ea5d9a17d4474ced6d7d02be7f31c73d54ac6f74",
+      "flac_sha256": "790b6cb0dcd3b26eea7d950ca43ea79e55a323dab646fbd26a8c53d4ccf7f410"
+    },
+    "session_11": {
+      "title": "West Side Slow Burn",
+      "seed": 188226,
+      "frames": 5026044,
+      "rate": 44100,
+      "presets": {
+        "lead": "Harmonica",
+        "chords": "Overdrive Guitar",
+        "bass": "Acoustic Bass",
+        "drums": "Brush"
+      },
+      "float32_left": "b96d76b2a5ad143511eb47e24de2e12e6daa7c69b2706144c46ba857a5c4f360",
+      "float32_right": "b96d76b2a5ad143511eb47e24de2e12e6daa7c69b2706144c46ba857a5c4f360",
+      "wav_sha256": "e7f88799b35263ca53ec9986a16d8469671200f7d615ab2848b7ca58f79a921b",
+      "score_sha256": "ae8bab72462aea5d68c0aa1011ef4b20a46d89ff71894c6ac701c48dfefe257f",
+      "flac_sha256": "49daf968146f149796a958283d40ee8998b68f1d8f49cdfd740200b294a2ca21"
+    },
+    "session_12": {
+      "title": "Saturday on the Bayou",
+      "seed": 184746,
+      "frames": 3796027,
+      "rate": 44100,
+      "presets": {
+        "lead": "Accordion",
+        "chords": "Clean Guitar",
+        "bass": "Finger Bass",
+        "drums": "Standard 1"
+      },
+      "float32_left": "019a4dd98fcdab97f48f571e181cc287718953b1448b6afa24a11fbdd0c3328f",
+      "float32_right": "019a4dd98fcdab97f48f571e181cc287718953b1448b6afa24a11fbdd0c3328f",
+      "wav_sha256": "3e3f82a3d695ea02a42e559d629dc7cb575eff0b0b8e2521b6c55e80ea21cb10",
+      "score_sha256": "0b41a3348b94581720978767172ec3e2c600a325cfc083f71dd54820306d4597",
+      "flac_sha256": "139c99b0aff136f33862767b63bb368b04d5b5c08cdefcdbfc3787c1f6855c6d"
+    },
+    "session_13": {
+      "title": "Take Your Quarter Back",
+      "seed": 196610,
+      "frames": 3884242,
+      "rate": 44100,
+      "presets": {
+        "lead": "Clean Guitar",
+        "chords": "Rock Organ",
+        "bass": "Pick Bass",
+        "drums": "Standard 1"
+      },
+      "float32_left": "312d3673e4a072a9d19bc6c119626aeed7a0c7107ed9aba56a86cb993d4f6c1b",
+      "float32_right": "9801ba46fe6ab75ba23f472e6a84682e2e3c016e9b295d9917c483482d7340f7",
+      "wav_sha256": "5af70815dffa28a17f3269adf03552a91982a36339c1a721c5f6df2f42a07e2f",
+      "score_sha256": "9299455d4cef1db192f9c0b59e32d793cf3fd51f14e67ae11ca0753da3040759",
+      "flac_sha256": "8fb515c641310e2a7f7d314efa0b21ab07742dc4c7eb5ce042197c414e727ad1"
+    },
+    "session_14": {
+      "title": "Who Let You In",
+      "seed": 196627,
+      "frames": 5095333,
+      "rate": 44100,
+      "presets": {
+        "lead": "Clean Guitar",
+        "chords": "Rock Organ",
+        "bass": "Pick Bass",
+        "drums": "Standard 1"
+      },
+      "float32_left": "76d8ca6d511d8fc8d3a509295ab5d08d83b1402dc6d32e0ceace56a8d5c7563c",
+      "float32_right": "57f61a28050ec5d648ff53202acdb927c946f35e4e7ba063735a780e0ad59046",
+      "wav_sha256": "f9fcb9509bcf6624ce66b92fda10df87e47307f82d9954acfa4961e0f692bdf0",
+      "score_sha256": "048f834916e9042369ce8243ad866cca5fe7feec0832f045502afbc3f2c177fa",
+      "flac_sha256": "4b4f243e545a60a2a0ab51aa29de712b5fa8aae91a9d863b7dd25a4a0d8edb14"
+    },
+    "session_15": {
+      "title": "Wallpaper Eyes",
+      "seed": 196652,
+      "frames": 4845120,
+      "rate": 44100,
+      "presets": {
+        "lead": "Clean Guitar",
+        "chords": "Rock Organ",
+        "bass": "Pick Bass",
+        "drums": "Standard 1"
+      },
+      "float32_left": "72ed7ed4734b1e7da404253ed5fa1a06e1811dafe28d0eab4f04b27271f745a8",
+      "float32_right": "5e42c16979f0e6963a86b194ca487eae55cc047131270c40ca66de21e765b88b",
+      "wav_sha256": "b4a19c6705e4cb0eeecd9bb5ddbc798b5ec244a406316e27bc131616969c4e01",
+      "score_sha256": "2d4dec7b8013289fe0a816a79fd360d65661bf52776e0cf904e7932c15a76ded",
+      "flac_sha256": "07675ccce6d867e858add130a681704aae159133963e6f7bec15b0b3b95c56f0"
+    },
+    "session_16": {
+      "title": "Get Off My Step",
+      "seed": 196421,
+      "frames": 6102994,
+      "rate": 44100,
+      "presets": {
+        "lead": "Clean Guitar",
+        "chords": "Rock Organ",
+        "bass": "Pick Bass",
+        "drums": "Standard 1"
+      },
+      "float32_left": "99a987dadf99be608392cda7567304dbcd16b3c33f51534af1468e4000b7b649",
+      "float32_right": "99a987dadf99be608392cda7567304dbcd16b3c33f51534af1468e4000b7b649",
+      "wav_sha256": "31c77fe216e169d6f494377f390b1762a06b80d0230e470084fceff354150a79",
+      "score_sha256": "a1aa81f0a2142f953cbcab6b63188f3e37ea494c45d37c324b20efbd51e0e27c",
+      "flac_sha256": "78f3e4204159783515fa0f3d7ee3354e8b010cfdc5d11cdb472e23db08285371"
+    },
+    "session_17": {
+      "title": "You Can Walk",
+      "seed": 196532,
+      "frames": 6505823,
+      "rate": 44100,
+      "presets": {
+        "lead": "Clean Guitar",
+        "chords": "Rock Organ",
+        "bass": "Pick Bass",
+        "drums": "Standard 1"
+      },
+      "float32_left": "5d070a64e9272c2e77a38e537e7d69bde347643a03f055907de62488185d8fd8",
+      "float32_right": "5d070a64e9272c2e77a38e537e7d69bde347643a03f055907de62488185d8fd8",
+      "wav_sha256": "0f7bdcf32ea566530a32c76af9ddf7372e9acd9806974137016ea2d43db75c9a",
+      "score_sha256": "dd33dfebe06273835a31d1e127148c337c5f3e9f9f1a8b9d7d1cdd18be70a9a0",
+      "flac_sha256": "503614c2a2abe0de38ac2cb0dacdb095bc7ab8ded5bcad4735dc74186ab99e20"
+    },
+    "session_18": {
+      "title": "Keep Your Lies",
+      "seed": 196643,
+      "frames": 6362250,
+      "rate": 44100,
+      "presets": {
+        "lead": "Clean Guitar",
+        "chords": "Rock Organ",
+        "bass": "Pick Bass",
+        "drums": "Standard 1"
+      },
+      "float32_left": "f98c9d12a13e93f86cc3a4dafc97ec3144be8c9f0475bf5283869178f7eb8ca0",
+      "float32_right": "f98c9d12a13e93f86cc3a4dafc97ec3144be8c9f0475bf5283869178f7eb8ca0",
+      "wav_sha256": "bcb7934c4abcc261cdb83a0b49a14205463ab413f50794a5fa842d42a573b9c9",
+      "score_sha256": "31ef9f9562c0ec3690be98a042a147322d2e84921371c453be9409e145a7b178",
+      "flac_sha256": "bcb5ea32e657dafd74453e13e74b6169ec9cc74808439c804ec1f51e2cd0f418"
+    },
+    "session_19": {
+      "title": "Shut That Door",
+      "seed": 196754,
+      "frames": 6144910,
+      "rate": 44100,
+      "presets": {
+        "lead": "Clean Guitar",
+        "chords": "Rock Organ",
+        "bass": "Pick Bass",
+        "drums": "Standard 1"
+      },
+      "float32_left": "298a0e9225cb6bc9ceb661e01342709e16eaa291ceaad6774130ce1aa5343919",
+      "float32_right": "298a0e9225cb6bc9ceb661e01342709e16eaa291ceaad6774130ce1aa5343919",
+      "wav_sha256": "746f32fdd583dad2632db8557ee6c30158d647e1b827ca8c830e2d4744c246b9",
+      "score_sha256": "e67c49071463e7e19d61471dad2836bdb6461efab37dbe031d7212bd310d5a89",
+      "flac_sha256": "a3017dbf3b951ce15166779791bd2844c7d8b792549dd6e72b24d64eba8cad0e"
+    },
+    "session_20": {
+      "title": "Red Light Running",
+      "seed": 196605,
+      "frames": 5249846,
+      "rate": 44100,
+      "presets": {
+        "lead": "Clean Guitar",
+        "chords": "Clean Guitar",
+        "bass": "Pick Bass",
+        "drums": "Standard 1"
+      },
+      "float32_left": "9d346c31c1060437ad8cc5c6a4684a6201f6343b4b33d38441c922dc60ca3d95",
+      "float32_right": "9d346c31c1060437ad8cc5c6a4684a6201f6343b4b33d38441c922dc60ca3d95",
+      "wav_sha256": "911928af29751e8045956b6c2833fa3b2c13639280b22a6bbd4d1afa93b047bc",
+      "score_sha256": "6b949ab0fdb0f35aa6666be2b0e42a42ec5e172ae31e4cb2c6a9ea26dafe6fbe",
+      "flac_sha256": "a3ddd9a0f8b214ec9d826026e91db15d3191e32b2e0644c565ed6dc988ad3500"
+    },
+    "session_21": {
+      "title": "Busy Being Gone",
+      "seed": 196528,
+      "frames": 6079368,
+      "rate": 44100,
+      "presets": {
+        "lead": "Clean Guitar",
+        "chords": "Rock Organ",
+        "bass": "Pick Bass",
+        "drums": "Standard 1"
+      },
+      "float32_left": "c5214d47350a4f546d34673edaba6500b951ac9189c7ec3975862ae3125f41f8",
+      "float32_right": "c5214d47350a4f546d34673edaba6500b951ac9189c7ec3975862ae3125f41f8",
+      "wav_sha256": "0a6ebc2c340d80d05a4c761c61117cf74c6543b7bc12884339e1ab7e19d08374",
+      "score_sha256": "3925a8fc1766655f7b096962b7a14fd5d10bb724b320057a2a7b258b1abfc313",
+      "flac_sha256": "5e365903bd17f08692b2085b4a742a01f3f10630df8ff9120fe84dbcdf276e8d"
+    },
+    "session_22": {
+      "title": "The Cellar Shakes",
+      "seed": 196611,
+      "frames": 5286064,
+      "rate": 44100,
+      "presets": {
+        "lead": "Clean Guitar",
+        "chords": "Muted Guitar",
+        "bass": "Pick Bass",
+        "drums": "Standard 1"
+      },
+      "float32_left": "2fce59c1100e58f30e0992b8767e0af6f21edaff40f22d9de5ddc27bad597f7d",
+      "float32_right": "2fce59c1100e58f30e0992b8767e0af6f21edaff40f22d9de5ddc27bad597f7d",
+      "wav_sha256": "19b557165b181ae854ce055fdcd33652d7157b64cd843339550adff5638c4151",
+      "score_sha256": "30220bbf36e0b7b59265f585da3569bcaf2e5681280198fa299d8e347cd9888e",
+      "flac_sha256": "ecc8d3a8a4dfc05a3c83135520d1d475ea82818e05a49ed1fa0fc15a2a5c4a6e"
+    },
+    "session_23": {
+      "title": "Last Car over the Bridge",
+      "seed": 196506,
+      "frames": 5044847,
+      "rate": 44100,
+      "presets": {
+        "lead": "Clean Guitar",
+        "chords": "Rock Organ",
+        "bass": "Pick Bass",
+        "drums": "Standard 1"
+      },
+      "float32_left": "a80494506d7771a1b498e36dbb5ca50ee86a303c7ed67465508bf043aed80698",
+      "float32_right": "a80494506d7771a1b498e36dbb5ca50ee86a303c7ed67465508bf043aed80698",
+      "wav_sha256": "c2868eb70c96686f80c25a4b8b18859db0f0b3467c50675f58c40f4026811ba5",
+      "score_sha256": "811b978ac0241fca4c67683f48d6c5f7ec0258301d0235bb8335f74e6ecf4626",
+      "flac_sha256": "425085dc690792335e3f6c1c87c48033aaa0b9a70f28f36a5177a2b1281c3685"
+    },
+    "session_24": {
+      "title": "Big Mouth Friday",
+      "seed": 196421,
+      "frames": 4320820,
+      "rate": 44100,
+      "presets": {
+        "lead": "Clean Guitar",
+        "chords": "Tenor Sax",
+        "bass": "Pick Bass",
+        "drums": "Standard 1"
+      },
+      "float32_left": "f8a5a89cb5be3d7b35632679064754c6ce0dc1cd32259449bd380e1ea6812129",
+      "float32_right": "f8a5a89cb5be3d7b35632679064754c6ce0dc1cd32259449bd380e1ea6812129",
+      "wav_sha256": "ef95795bf72efe5ed56c8505b142ee89aa4b869a45ccd6d4a114b971ab53907a",
+      "score_sha256": "da3980eb12b4af2844045daf9afe0200244ae736c4caddae1cddefe5f79fbe74",
+      "flac_sha256": "c4c21366cce5c15f6be6a314caf4819f213f37341351bd44fabaa3201b23683a"
+    },
+    "session_25": {
+      "title": "Bottle Full of Rain",
+      "seed": 196525,
+      "frames": 4890161,
+      "rate": 44100,
+      "presets": {
+        "lead": "Clean Guitar",
+        "chords": "Harmonica",
+        "bass": "Pick Bass",
+        "drums": "Standard 1"
+      },
+      "float32_left": "8c84c659cc0bc2e082a8da6929d445d8deda39f4f2ea476457e3db30e1a580e8",
+      "float32_right": "8c84c659cc0bc2e082a8da6929d445d8deda39f4f2ea476457e3db30e1a580e8",
+      "wav_sha256": "020bc6c64d8c286074fd2b83292a21aaaf7820551b5f1ad4626a34b1b9d6ac9c",
+      "score_sha256": "9d9c36668b697dfcd54145784afcfa784fbd09b394c95914c92d6226f3c20305",
+      "flac_sha256": "0f0fb86d29a668ded46c4164a642c28e5dbf06026fcd621b5c5cd714b74ebf41"
+    },
+    "session_26": {
+      "title": "Borrowed Boots",
+      "seed": 196619,
+      "frames": 6482042,
+      "rate": 44100,
+      "presets": {
+        "lead": "Clean Guitar",
+        "chords": "Steel Guitar",
+        "bass": "Pick Bass",
+        "drums": "Standard 1"
+      },
+      "float32_left": "78476d4ea9ab10ca0bda4f2959b47e34749dafb45c8685d18a94de4273f8201e",
+      "float32_right": "78476d4ea9ab10ca0bda4f2959b47e34749dafb45c8685d18a94de4273f8201e",
+      "wav_sha256": "b04171ffbd99b342b65ad3e09a2085573054c2f9ec84203a8ec332a0dc7e0a53",
+      "score_sha256": "8c3767e6fcc2cd4993bc3e1b475c96a861afb132fcc8c685fa0a00df3ded1ab9",
+      "flac_sha256": "5574dd86443ea9cd890a32d94d6e6ce43fcbbec6c2553e745415c5d5eb6864fb"
+    },
+    "session_27": {
+      "title": "Your Porch Light",
+      "seed": 196616,
+      "frames": 4774500,
+      "rate": 44100,
+      "presets": {
+        "lead": "Clean Guitar",
+        "chords": "Rock Organ",
+        "bass": "Pick Bass",
+        "drums": "Standard 1"
+      },
+      "float32_left": "8fe14b7c0edb32b6d6004cf2f386a87b917bae89a5e334f3a490e40e0d3f96e4",
+      "float32_right": "8fe14b7c0edb32b6d6004cf2f386a87b917bae89a5e334f3a490e40e0d3f96e4",
+      "wav_sha256": "56176e8e37de526735c59933b0e990e43af6b0ce7110edef6f9acfd5f29aef30",
+      "score_sha256": "23c9624d2c07301bd4f8008d8c0b68f17497c9b89eeec41c585958360127e631",
+      "flac_sha256": "dd237cec3f8afdb5d71def34fa42aaf5458b8262d1fdec9806a95c210bc48e52"
+    },
+    "session_28": {
+      "title": "No Time to Knock",
+      "seed": 196627,
+      "frames": 4566220,
+      "rate": 44100,
+      "presets": {
+        "lead": "Clean Guitar",
+        "chords": "Clean Guitar",
+        "bass": "Pick Bass",
+        "drums": "Standard 1"
+      },
+      "float32_left": "ef1ae3945fb13b430c9ebc438f71f7dd77a251594722a6180d688692b3774590",
+      "float32_right": "ef1ae3945fb13b430c9ebc438f71f7dd77a251594722a6180d688692b3774590",
+      "wav_sha256": "e306b19593e69e2aff68938067173a0b2d806639bdf5319b24175b23a5f2d787",
+      "score_sha256": "39237bea2a9e108dfb655e9bc133651705925f5e60cb8c255bb7785214d8afbb",
+      "flac_sha256": "8c0df1f727411e8f65d9c65faeca3238f3fbeef1fcfd07f5bad825cc48599f56"
+    },
+    "session_29": {
+      "title": "Tin Roof Army",
+      "seed": 196629,
+      "frames": 4936499,
+      "rate": 44100,
+      "presets": {
+        "lead": "Clean Guitar",
+        "chords": "Banjo",
+        "bass": "Pick Bass",
+        "drums": "Standard 1"
+      },
+      "float32_left": "92ffefb6894bf90cd94df60db6f6ade69e31344650142f9a789718343d832e86",
+      "float32_right": "92ffefb6894bf90cd94df60db6f6ade69e31344650142f9a789718343d832e86",
+      "wav_sha256": "899e5f8c0c5995532db609463ce00e2645577ed2d53f8c2f869db489885dbb68",
+      "score_sha256": "01172dc2ea2527b6a9e256595a3cea8cd2a83358b72d3c5afdd858201b93a005",
+      "flac_sha256": "2e343ced00851bdef09e5f7b48e98e7f3ce18e11c9e66eab740c8cafbd2f325a"
+    }
+  },
+  "chromium": "156.0.8078.79"
+}

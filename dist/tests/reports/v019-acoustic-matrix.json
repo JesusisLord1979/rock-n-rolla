@@ -1,0 +1,6345 @@
+{
+  "seed": 12345,
+  "rendererSha256": "c79a8685a95ac937074d50c0cf60b8a64ea091737487a8006c529c136d6fa945",
+  "engineSha256": "912da4ba8e110ee7d1f091725abf717df9a68b28ba6859cfd47e776e3357ad3c",
+  "bank": {
+    "id": "generaluser-gs-2.0.3",
+    "sha256": "1b17b95316dc8f57adf771f5660f2d7b015135d5c2fbc5e134c07bdf49081c44"
+  },
+  "sampleRate": 22050,
+  "targetBars": 100,
+  "rosterChecked": false,
+  "allPlayable": true,
+  "rows": [
+    {
+      "id": "surf_rock",
+      "name": "Surf Rock (1963)",
+      "bars": 104,
+      "takes": [
+        {
+          "seed": 12345,
+          "bars": 28,
+          "seconds": 44.21052631578947,
+          "lufs": -14,
+          "peak": 0.7702442407608032,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Clean Guitar",
+            "chords": "Clean Guitar",
+            "bass": "Pick Bass",
+            "drums": "Standard 1"
+          },
+          "rendererMs": 1811.3
+        },
+        {
+          "seed": 2654448114,
+          "bars": 52,
+          "seconds": 82.10526315789474,
+          "lufs": -14,
+          "peak": 0.8022481799125671,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Clean Guitar",
+            "chords": "Clean Guitar",
+            "bass": "Pick Bass",
+            "drums": "Standard 1"
+          },
+          "rendererMs": 1330.2
+        },
+        {
+          "seed": 1013916587,
+          "bars": 24,
+          "seconds": 37.89473684210526,
+          "lufs": -14,
+          "peak": 0.8032364249229431,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Clean Guitar",
+            "chords": "Clean Guitar",
+            "bass": "Pick Bass",
+            "drums": "Standard 1"
+          },
+          "rendererMs": 429.1
+        }
+      ],
+      "failures": [],
+      "features": {
+        "centroidHz": 767.5261002102739,
+        "low": 0.5271684493738531,
+        "mid": 0.41755924509039016,
+        "high": 0.055272305535756766,
+        "attacksPerSecond": 22.59903846153846,
+        "ioiEntropy": 2.1665981949000406,
+        "pitchClassEntropy": 2.939312279913372,
+        "drumMelodicRms": 0.9596413461538791
+      }
+    },
+    {
+      "id": "garage_punk_60s",
+      "name": "Garage Fuzz Punk (1966)",
+      "bars": 114,
+      "takes": [
+        {
+          "seed": 12345,
+          "bars": 30,
+          "seconds": 48.64864864864865,
+          "lufs": -14,
+          "peak": 0.7088733911514282,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Clean Guitar",
+            "chords": "Rock Organ",
+            "bass": "Pick Bass",
+            "drums": "Standard 1"
+          },
+          "rendererMs": 674.3
+        },
+        {
+          "seed": 2654448114,
+          "bars": 46,
+          "seconds": 74.5945945945946,
+          "lufs": -14,
+          "peak": 0.7335003018379211,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Clean Guitar",
+            "chords": "Rock Organ",
+            "bass": "Pick Bass",
+            "drums": "Standard 1"
+          },
+          "rendererMs": 868.9
+        },
+        {
+          "seed": 1013916587,
+          "bars": 38,
+          "seconds": 61.62162162162163,
+          "lufs": -14,
+          "peak": 0.6913848519325256,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Clean Guitar",
+            "chords": "Rock Organ",
+            "bass": "Pick Bass",
+            "drums": "Standard 1"
+          },
+          "rendererMs": 813.4
+        }
+      ],
+      "failures": [],
+      "features": {
+        "centroidHz": 738.9173877292903,
+        "low": 0.5244118487453354,
+        "mid": 0.4289569057894833,
+        "high": 0.04663124546518122,
+        "attacksPerSecond": 22.01067251461988,
+        "ioiEntropy": 1.2530935817924223,
+        "pitchClassEntropy": 2.9410304811050154,
+        "drumMelodicRms": 0.8733462743702114
+      }
+    },
+    {
+      "id": "classic_arena_rock",
+      "name": "Classic Arena Rock (1975)",
+      "bars": 124,
+      "takes": [
+        {
+          "seed": 12345,
+          "bars": 38,
+          "seconds": 70.15384615384616,
+          "lufs": -14,
+          "peak": 0.5560829043388367,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Overdrive Guitar",
+            "chords": "Overdrive Guitar",
+            "bass": "Pick Bass",
+            "drums": "Power"
+          },
+          "rendererMs": 961.9
+        },
+        {
+          "seed": 2654448114,
+          "bars": 46,
+          "seconds": 84.92307692307693,
+          "lufs": -14,
+          "peak": 0.5712611079216003,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Overdrive Guitar",
+            "chords": "Overdrive Guitar",
+            "bass": "Pick Bass",
+            "drums": "Power"
+          },
+          "rendererMs": 1312.4
+        },
+        {
+          "seed": 1013916587,
+          "bars": 40,
+          "seconds": 73.84615384615385,
+          "lufs": -14,
+          "peak": 0.5846589207649231,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Overdrive Guitar",
+            "chords": "Overdrive Guitar",
+            "bass": "Pick Bass",
+            "drums": "Power"
+          },
+          "rendererMs": 643.7
+        }
+      ],
+      "failures": [],
+      "features": {
+        "centroidHz": 466.4604798052772,
+        "low": 0.6148511588618403,
+        "mid": 0.35787113512069796,
+        "high": 0.027277706017461704,
+        "attacksPerSecond": 17.040658602150536,
+        "ioiEntropy": 2.413572528291127,
+        "pitchClassEntropy": 2.9310023432706847,
+        "drumMelodicRms": 0.9912686873539197
+      }
+    },
+    {
+      "id": "yacht_rock",
+      "name": "Yacht Rock (1978)",
+      "bars": 124,
+      "takes": [
+        {
+          "seed": 12345,
+          "bars": 42,
+          "seconds": 91.63636363636363,
+          "lufs": -14,
+          "peak": 0.6116159558296204,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Tine Electric Piano",
+            "chords": "Tine Electric Piano",
+            "bass": "Finger Bass",
+            "drums": "Power"
+          },
+          "rendererMs": 809.4
+        },
+        {
+          "seed": 2654448114,
+          "bars": 36,
+          "seconds": 78.54545454545453,
+          "lufs": -14,
+          "peak": 0.6084662675857544,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Tine Electric Piano",
+            "chords": "Tine Electric Piano",
+            "bass": "Finger Bass",
+            "drums": "Power"
+          },
+          "rendererMs": 423.8
+        },
+        {
+          "seed": 1013916587,
+          "bars": 46,
+          "seconds": 100.36363636363636,
+          "lufs": -14,
+          "peak": 0.5968863368034363,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Tine Electric Piano",
+            "chords": "Tine Electric Piano",
+            "bass": "Finger Bass",
+            "drums": "Power"
+          },
+          "rendererMs": 536.4
+        }
+      ],
+      "failures": [],
+      "features": {
+        "centroidHz": 242.19913594053585,
+        "low": 0.7329150942005059,
+        "mid": 0.2634086865888844,
+        "high": 0.0036762192106097958,
+        "attacksPerSecond": 13.328629032258066,
+        "ioiEntropy": 1.8825245528985608,
+        "pitchClassEntropy": 3.167019804552037,
+        "drumMelodicRms": 0.9768702941659808
+      }
+    },
+    {
+      "id": "rockabilly",
+      "name": "Sun Rockabilly (1955)",
+      "bars": 126,
+      "takes": [
+        {
+          "seed": 12345,
+          "bars": 42,
+          "seconds": 63.797468354430386,
+          "lufs": -14,
+          "peak": 0.7434941530227661,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Clean Guitar",
+            "chords": "Clean Guitar",
+            "bass": "Acoustic Bass",
+            "drums": "Standard 1"
+          },
+          "rendererMs": 430.7
+        },
+        {
+          "seed": 2654448114,
+          "bars": 44,
+          "seconds": 66.83544303797468,
+          "lufs": -14,
+          "peak": 0.7478109002113342,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Clean Guitar",
+            "chords": "Clean Guitar",
+            "bass": "Acoustic Bass",
+            "drums": "Standard 1"
+          },
+          "rendererMs": 360.9
+        },
+        {
+          "seed": 1013916587,
+          "bars": 40,
+          "seconds": 60.75949367088608,
+          "lufs": -14,
+          "peak": 0.7447522282600403,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Clean Guitar",
+            "chords": "Clean Guitar",
+            "bass": "Acoustic Bass",
+            "drums": "Standard 1"
+          },
+          "rendererMs": 407.3
+        }
+      ],
+      "failures": [],
+      "features": {
+        "centroidHz": 453.431696963237,
+        "low": 0.6812120528901259,
+        "mid": 0.2871862183813866,
+        "high": 0.031601728728487564,
+        "attacksPerSecond": 9.075595238095238,
+        "ioiEntropy": 2.4515952527640663,
+        "pitchClassEntropy": 2.7486540807925635,
+        "drumMelodicRms": 0.6499481087341241
+      }
+    },
+    {
+      "id": "ragtime",
+      "name": "Ragtime Parlor Piano (1912)",
+      "bars": 132,
+      "takes": [
+        {
+          "seed": 12345,
+          "bars": 40,
+          "seconds": 88.88888888888889,
+          "lufs": -14,
+          "peak": 0.8417079448699951,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Honky-Tonk Piano",
+            "chords": "Honky-Tonk Piano",
+            "bass": "Honky-Tonk Piano",
+            "drums": "SILENT (zero_kit_solo)"
+          },
+          "rendererMs": 681.7
+        },
+        {
+          "seed": 2654448114,
+          "bars": 44,
+          "seconds": 97.77777777777779,
+          "lufs": -14,
+          "peak": 0.7836095690727234,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Honky-Tonk Piano",
+            "chords": "Honky-Tonk Piano",
+            "bass": "Honky-Tonk Piano",
+            "drums": "SILENT (zero_kit_solo)"
+          },
+          "rendererMs": 614.8
+        },
+        {
+          "seed": 1013916587,
+          "bars": 48,
+          "seconds": 106.66666666666667,
+          "lufs": -14,
+          "peak": 0.8475726842880249,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Honky-Tonk Piano",
+            "chords": "Honky-Tonk Piano",
+            "bass": "Honky-Tonk Piano",
+            "drums": "SILENT (zero_kit_solo)"
+          },
+          "rendererMs": 918.7
+        }
+      ],
+      "failures": [],
+      "features": {
+        "centroidHz": 712.5299144375024,
+        "low": 0.050432307161532054,
+        "mid": 0.934110646398554,
+        "high": 0.015457046439913913,
+        "attacksPerSecond": 7.206818181818181,
+        "ioiEntropy": 2.1374053108234143,
+        "pitchClassEntropy": 2.9291659326746626,
+        "drumMelodicRms": 0
+      }
+    },
+    {
+      "id": "bebop",
+      "name": "Bebop Quintet (1947)",
+      "bars": 108,
+      "takes": [
+        {
+          "seed": 12345,
+          "bars": 60,
+          "seconds": 92.3076923076923,
+          "lufs": -14,
+          "peak": 0.6240595579147339,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Tenor Sax",
+            "chords": "Tine Electric Piano",
+            "bass": "Acoustic Bass",
+            "drums": "Brush"
+          },
+          "rendererMs": 746.8
+        },
+        {
+          "seed": 2654448114,
+          "bars": 48,
+          "seconds": 73.84615384615385,
+          "lufs": -14,
+          "peak": 0.6228885650634766,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Tenor Sax",
+            "chords": "Tine Electric Piano",
+            "bass": "Acoustic Bass",
+            "drums": "Brush"
+          },
+          "rendererMs": 617.3
+        }
+      ],
+      "failures": [],
+      "features": {
+        "centroidHz": 371.6179942193233,
+        "low": 0.7488746443376987,
+        "mid": 0.2364309583352221,
+        "high": 0.014694397327079254,
+        "attacksPerSecond": 19.596296296296295,
+        "ioiEntropy": 1.8055803524334106,
+        "pitchClassEntropy": 3.111241786403325,
+        "drumMelodicRms": 0.11389090094887902
+      }
+    },
+    {
+      "id": "cool_jazz",
+      "name": "Cool Jazz Quartet (1959)",
+      "bars": 108,
+      "takes": [
+        {
+          "seed": 12345,
+          "bars": 52,
+          "seconds": 111.42857142857143,
+          "lufs": -14,
+          "peak": 0.7822441458702087,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Muted Trumpet",
+            "chords": "Tine Electric Piano",
+            "bass": "Acoustic Bass",
+            "drums": "Brush"
+          },
+          "rendererMs": 827.7
+        },
+        {
+          "seed": 2654448114,
+          "bars": 56,
+          "seconds": 120,
+          "lufs": -14,
+          "peak": 0.7835384011268616,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Muted Trumpet",
+            "chords": "Tine Electric Piano",
+            "bass": "Acoustic Bass",
+            "drums": "Brush"
+          },
+          "rendererMs": 988
+        }
+      ],
+      "failures": [],
+      "features": {
+        "centroidHz": 316.20599529077793,
+        "low": 0.8530339776775744,
+        "mid": 0.11257503299310256,
+        "high": 0.03439098932932316,
+        "attacksPerSecond": 11.264814814814814,
+        "ioiEntropy": 1.8573653240097243,
+        "pitchClassEntropy": 3.2166445238143657,
+        "drumMelodicRms": 0.12494768189277278
+      }
+    },
+    {
+      "id": "soul_jazz",
+      "name": "Soul Jazz Organ Trio (1964)",
+      "bars": 148,
+      "takes": [
+        {
+          "seed": 12345,
+          "bars": 44,
+          "seconds": 86.55737704918033,
+          "lufs": -14,
+          "peak": 0.7579632997512817,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Tonewheel Organ",
+            "chords": "Tonewheel Organ",
+            "bass": "Finger Bass",
+            "drums": "Brush"
+          },
+          "rendererMs": 545.6
+        },
+        {
+          "seed": 2654448114,
+          "bars": 44,
+          "seconds": 86.55737704918033,
+          "lufs": -14,
+          "peak": 0.7565199732780457,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Tonewheel Organ",
+            "chords": "Tonewheel Organ",
+            "bass": "Finger Bass",
+            "drums": "Brush"
+          },
+          "rendererMs": 567.8
+        },
+        {
+          "seed": 1013916587,
+          "bars": 60,
+          "seconds": 118.0327868852459,
+          "lufs": -14,
+          "peak": 0.7572822570800781,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Tonewheel Organ",
+            "chords": "Tonewheel Organ",
+            "bass": "Finger Bass",
+            "drums": "Brush"
+          },
+          "rendererMs": 841.9
+        }
+      ],
+      "failures": [],
+      "features": {
+        "centroidHz": 246.42526573416828,
+        "low": 0.733430100636526,
+        "mid": 0.26194256262298565,
+        "high": 0.004627336740488342,
+        "attacksPerSecond": 13.419313063063063,
+        "ioiEntropy": 1.7884620810309644,
+        "pitchClassEntropy": 3.0899917726589914,
+        "drumMelodicRms": 0.5386817826272252
+      }
+    },
+    {
+      "id": "sanctified_gospel",
+      "name": "Sanctified Choir & B3 Gospel (1968)",
+      "bars": 102,
+      "takes": [
+        {
+          "seed": 12345,
+          "bars": 38,
+          "seconds": 80,
+          "lufs": -14,
+          "peak": 0.5866829752922058,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Tonewheel Organ",
+            "chords": "Fast Strings",
+            "bass": "Finger Bass",
+            "drums": "Standard 1"
+          },
+          "rendererMs": 810.9
+        },
+        {
+          "seed": 2654448114,
+          "bars": 26,
+          "seconds": 54.73684210526316,
+          "lufs": -14,
+          "peak": 0.588621199131012,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Tonewheel Organ",
+            "chords": "Fast Strings",
+            "bass": "Finger Bass",
+            "drums": "Standard 1"
+          },
+          "rendererMs": 598.2
+        },
+        {
+          "seed": 1013916587,
+          "bars": 38,
+          "seconds": 80,
+          "lufs": -14,
+          "peak": 0.5827012062072754,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Tonewheel Organ",
+            "chords": "Fast Strings",
+            "bass": "Finger Bass",
+            "drums": "Standard 1"
+          },
+          "rendererMs": 760.7
+        }
+      ],
+      "failures": [],
+      "features": {
+        "centroidHz": 266.5452947090483,
+        "low": 0.6809926966980747,
+        "mid": 0.31324583318636995,
+        "high": 0.005761470115555381,
+        "attacksPerSecond": 16.326960784313727,
+        "ioiEntropy": 1.3548228392250974,
+        "pitchClassEntropy": 2.8909272191819375,
+        "drumMelodicRms": 0.6355555016203521
+      }
+    },
+    {
+      "id": "urban_gospel",
+      "name": "Urban Contemporary Gospel (1996)",
+      "bars": 108,
+      "takes": [
+        {
+          "seed": 12345,
+          "bars": 38,
+          "seconds": 89.41176470588236,
+          "lufs": -14,
+          "peak": 0.3650536835193634,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Fast Strings",
+            "chords": "Tine Electric Piano",
+            "bass": "Slap Bass 1",
+            "drums": "Standard 1"
+          },
+          "rendererMs": 535.6
+        },
+        {
+          "seed": 2654448114,
+          "bars": 44,
+          "seconds": 103.52941176470588,
+          "lufs": -14,
+          "peak": 0.36800485849380493,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Fast Strings",
+            "chords": "Tine Electric Piano",
+            "bass": "Slap Bass 1",
+            "drums": "Standard 1"
+          },
+          "rendererMs": 582.2
+        },
+        {
+          "seed": 1013916587,
+          "bars": 26,
+          "seconds": 61.1764705882353,
+          "lufs": -14,
+          "peak": 0.37752777338027954,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Fast Strings",
+            "chords": "Tine Electric Piano",
+            "bass": "Slap Bass 1",
+            "drums": "Standard 1"
+          },
+          "rendererMs": 353.5
+        }
+      ],
+      "failures": [],
+      "features": {
+        "centroidHz": 331.62002112807374,
+        "low": 0.7974279250285606,
+        "mid": 0.17484187782515145,
+        "high": 0.02773019714628802,
+        "attacksPerSecond": 11.872453703703703,
+        "ioiEntropy": 2.194604278562616,
+        "pitchClassEntropy": 2.8842690049887616,
+        "drumMelodicRms": 0.6609131464735711
+      }
+    },
+    {
+      "id": "motown_sound",
+      "name": "Motown Hitsville Soul (1965)",
+      "bars": 110,
+      "takes": [
+        {
+          "seed": 12345,
+          "bars": 40,
+          "seconds": 78.68852459016394,
+          "lufs": -14,
+          "peak": 0.7492219805717468,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Tenor Sax",
+            "chords": "Tine Electric Piano",
+            "bass": "Finger Bass",
+            "drums": "Standard 1"
+          },
+          "rendererMs": 506
+        },
+        {
+          "seed": 2654448114,
+          "bars": 28,
+          "seconds": 55.08196721311475,
+          "lufs": -14,
+          "peak": 0.7877479195594788,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Tenor Sax",
+            "chords": "Tine Electric Piano",
+            "bass": "Finger Bass",
+            "drums": "Standard 1"
+          },
+          "rendererMs": 357.7
+        },
+        {
+          "seed": 1013916587,
+          "bars": 42,
+          "seconds": 82.62295081967213,
+          "lufs": -14,
+          "peak": 0.7429715991020203,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Tenor Sax",
+            "chords": "Tine Electric Piano",
+            "bass": "Finger Bass",
+            "drums": "Standard 1"
+          },
+          "rendererMs": 473.6
+        }
+      ],
+      "failures": [],
+      "features": {
+        "centroidHz": 455.75793892393955,
+        "low": 0.7386287189604712,
+        "mid": 0.2188393999310168,
+        "high": 0.04253188110851178,
+        "attacksPerSecond": 19.764924242424243,
+        "ioiEntropy": 1.4222131407988492,
+        "pitchClassEntropy": 2.738836504134886,
+        "drumMelodicRms": 0.8119254208242189
+      }
+    },
+    {
+      "id": "neo_soul",
+      "name": "Neo-Soul Rhodes Pocket (1998)",
+      "bars": 110,
+      "takes": [
+        {
+          "seed": 12345,
+          "bars": 32,
+          "seconds": 87.27272727272727,
+          "lufs": -14,
+          "peak": 0.3721446692943573,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Tine Electric Piano",
+            "chords": "Tine Electric Piano",
+            "bass": "Finger Bass",
+            "drums": "808/909"
+          },
+          "rendererMs": 486.3
+        },
+        {
+          "seed": 2654448114,
+          "bars": 40,
+          "seconds": 109.09090909090908,
+          "lufs": -14,
+          "peak": 0.38355904817581177,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Tine Electric Piano",
+            "chords": "Tine Electric Piano",
+            "bass": "Finger Bass",
+            "drums": "808/909"
+          },
+          "rendererMs": 574.9
+        },
+        {
+          "seed": 1013916587,
+          "bars": 38,
+          "seconds": 103.63636363636363,
+          "lufs": -14,
+          "peak": 0.38395339250564575,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Tine Electric Piano",
+            "chords": "Tine Electric Piano",
+            "bass": "Finger Bass",
+            "drums": "808/909"
+          },
+          "rendererMs": 469.8
+        }
+      ],
+      "failures": [],
+      "features": {
+        "centroidHz": 203.30498961819308,
+        "low": 0.7678032728305039,
+        "mid": 0.23067810401390207,
+        "high": 0.0015186231555940014,
+        "attacksPerSecond": 10.91,
+        "ioiEntropy": 2.1127859769258066,
+        "pitchClassEntropy": 2.95317235313671,
+        "drumMelodicRms": 0.6108011839247377
+      }
+    },
+    {
+      "id": "p_funk",
+      "name": "P-Funk Clavinet & Slap (1974)",
+      "bars": 120,
+      "takes": [
+        {
+          "seed": 12345,
+          "bars": 42,
+          "seconds": 93.33333333333334,
+          "lufs": -14,
+          "peak": 0.7186216711997986,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Clavinet",
+            "chords": "Tenor Sax",
+            "bass": "Slap Bass 1",
+            "drums": "Standard 1"
+          },
+          "rendererMs": 505.2
+        },
+        {
+          "seed": 2654448114,
+          "bars": 42,
+          "seconds": 93.33333333333334,
+          "lufs": -14,
+          "peak": 0.7608762979507446,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Clavinet",
+            "chords": "Tenor Sax",
+            "bass": "Slap Bass 1",
+            "drums": "Standard 1"
+          },
+          "rendererMs": 495.5
+        },
+        {
+          "seed": 1013916587,
+          "bars": 36,
+          "seconds": 80,
+          "lufs": -14,
+          "peak": 0.7279968857765198,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Clavinet",
+            "chords": "Tenor Sax",
+            "bass": "Slap Bass 1",
+            "drums": "Standard 1"
+          },
+          "rendererMs": 441.5
+        }
+      ],
+      "failures": [],
+      "features": {
+        "centroidHz": 329.7552653449416,
+        "low": 0.777981797547949,
+        "mid": 0.2008354223913538,
+        "high": 0.021182780060697157,
+        "attacksPerSecond": 16.1925,
+        "ioiEntropy": 2.784939663046406,
+        "pitchClassEntropy": 2.7667781089089725,
+        "drumMelodicRms": 0.8845225964689758
+      }
+    },
+    {
+      "id": "bluegrass",
+      "name": "Bluegrass Scruggs Banjo (1954)",
+      "bars": 128,
+      "takes": [
+        {
+          "seed": 12345,
+          "bars": 32,
+          "seconds": 49.87012987012987,
+          "lufs": -14,
+          "peak": 0.6520292162895203,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Banjo",
+            "chords": "Steel Guitar",
+            "bass": "Acoustic Bass",
+            "drums": "Standard 1"
+          },
+          "rendererMs": 284.1
+        },
+        {
+          "seed": 2654448114,
+          "bars": 52,
+          "seconds": 81.03896103896105,
+          "lufs": -14,
+          "peak": 0.6360777616500854,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Banjo",
+            "chords": "Steel Guitar",
+            "bass": "Acoustic Bass",
+            "drums": "Standard 1"
+          },
+          "rendererMs": 451.1
+        },
+        {
+          "seed": 1013916587,
+          "bars": 44,
+          "seconds": 68.57142857142857,
+          "lufs": -14,
+          "peak": 0.6234131455421448,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Banjo",
+            "chords": "Steel Guitar",
+            "bass": "Acoustic Bass",
+            "drums": "Standard 1"
+          },
+          "rendererMs": 577
+        }
+      ],
+      "failures": [],
+      "features": {
+        "centroidHz": 347.2357879691617,
+        "low": 0.7371974358600508,
+        "mid": 0.24714120013748642,
+        "high": 0.01566136400246284,
+        "attacksPerSecond": 14.5427734375,
+        "ioiEntropy": 3.3722099412846895,
+        "pitchClassEntropy": 2.5571504891609504,
+        "drumMelodicRms": 0.03778254588491584
+      }
+    },
+    {
+      "id": "appalachian_folk",
+      "name": "Appalachian Acoustic Folk (1938)",
+      "bars": 116,
+      "takes": [
+        {
+          "seed": 12345,
+          "bars": 32,
+          "seconds": 71.11111111111111,
+          "lufs": -14,
+          "peak": 0.8230785131454468,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Steel Guitar",
+            "chords": "Steel Guitar",
+            "bass": "Acoustic Bass",
+            "drums": "SILENT (zero_kit_solo)"
+          },
+          "rendererMs": 245.7
+        },
+        {
+          "seed": 2654448114,
+          "bars": 32,
+          "seconds": 71.11111111111111,
+          "lufs": -14,
+          "peak": 0.7661058306694031,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Steel Guitar",
+            "chords": "Steel Guitar",
+            "bass": "Acoustic Bass",
+            "drums": "SILENT (zero_kit_solo)"
+          },
+          "rendererMs": 319.8
+        },
+        {
+          "seed": 1013916587,
+          "bars": 52,
+          "seconds": 115.55555555555556,
+          "lufs": -14,
+          "peak": 0.8279586434364319,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Steel Guitar",
+            "chords": "Steel Guitar",
+            "bass": "Acoustic Bass",
+            "drums": "SILENT (zero_kit_solo)"
+          },
+          "rendererMs": 410.9
+        }
+      ],
+      "failures": [],
+      "features": {
+        "centroidHz": 343.3257509441832,
+        "low": 0.7284099912684739,
+        "mid": 0.2440941206347286,
+        "high": 0.02749588809679758,
+        "attacksPerSecond": 4.286637931034483,
+        "ioiEntropy": 2.7129390104527498,
+        "pitchClassEntropy": 2.5980708722139516,
+        "drumMelodicRms": 0
+      }
+    },
+    {
+      "id": "honky_tonk",
+      "name": "Honky-Tonk Pedal Steel (1955)",
+      "bars": 120,
+      "takes": [
+        {
+          "seed": 12345,
+          "bars": 34,
+          "seconds": 69.15254237288136,
+          "lufs": -14,
+          "peak": 0.7899678945541382,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Jazz Guitar",
+            "chords": "Clean Guitar",
+            "bass": "Acoustic Bass",
+            "drums": "Standard 1"
+          },
+          "rendererMs": 323.7
+        },
+        {
+          "seed": 2654448114,
+          "bars": 52,
+          "seconds": 105.76271186440678,
+          "lufs": -14,
+          "peak": 0.7601231336593628,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Jazz Guitar",
+            "chords": "Clean Guitar",
+            "bass": "Acoustic Bass",
+            "drums": "Standard 1"
+          },
+          "rendererMs": 555.2
+        },
+        {
+          "seed": 1013916587,
+          "bars": 34,
+          "seconds": 69.15254237288136,
+          "lufs": -14,
+          "peak": 0.7410999536514282,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Jazz Guitar",
+            "chords": "Clean Guitar",
+            "bass": "Acoustic Bass",
+            "drums": "Standard 1"
+          },
+          "rendererMs": 377
+        }
+      ],
+      "failures": [],
+      "features": {
+        "centroidHz": 360.9870308445317,
+        "low": 0.5270740116531999,
+        "mid": 0.46633246028052594,
+        "high": 0.0065935280662740075,
+        "attacksPerSecond": 7.420069444444445,
+        "ioiEntropy": 2.740454745179657,
+        "pitchClassEntropy": 2.9726493579677196,
+        "drumMelodicRms": 0.5688482131114196
+      }
+    },
+    {
+      "id": "bakersfield_country",
+      "name": "Bakersfield Telecaster Twang (1962)",
+      "bars": 114,
+      "takes": [
+        {
+          "seed": 12345,
+          "bars": 40,
+          "seconds": 72.72727272727272,
+          "lufs": -14,
+          "peak": 0.7923202514648438,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Clean Guitar",
+            "chords": "Jazz Guitar",
+            "bass": "Pick Bass",
+            "drums": "Standard 1"
+          },
+          "rendererMs": 455.8
+        },
+        {
+          "seed": 2654448114,
+          "bars": 40,
+          "seconds": 72.72727272727272,
+          "lufs": -14,
+          "peak": 0.7995117902755737,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Clean Guitar",
+            "chords": "Jazz Guitar",
+            "bass": "Pick Bass",
+            "drums": "Standard 1"
+          },
+          "rendererMs": 423.2
+        },
+        {
+          "seed": 1013916587,
+          "bars": 34,
+          "seconds": 61.81818181818181,
+          "lufs": -14,
+          "peak": 0.8063990473747253,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Clean Guitar",
+            "chords": "Jazz Guitar",
+            "bass": "Pick Bass",
+            "drums": "Standard 1"
+          },
+          "rendererMs": 376.9
+        }
+      ],
+      "failures": [],
+      "features": {
+        "centroidHz": 579.8002450988919,
+        "low": 0.6461929219872158,
+        "mid": 0.3107356487217686,
+        "high": 0.04307142929101563,
+        "attacksPerSecond": 8.076315789473686,
+        "ioiEntropy": 2.685133251749584,
+        "pitchClassEntropy": 2.676135421189894,
+        "drumMelodicRms": 0.6597217997447022
+      }
+    },
+    {
+      "id": "delta_blues",
+      "name": "Delta Resonator Slide Blues (1928)",
+      "bars": 108,
+      "takes": [
+        {
+          "seed": 12345,
+          "bars": 36,
+          "seconds": 93.91304347826087,
+          "lufs": -14,
+          "peak": 0.7417197823524475,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Steel Guitar",
+            "chords": "Steel Guitar",
+            "bass": "Acoustic Bass",
+            "drums": "SILENT (zero_kit_solo)"
+          },
+          "rendererMs": 351.3
+        },
+        {
+          "seed": 2654448114,
+          "bars": 36,
+          "seconds": 93.91304347826087,
+          "lufs": -14,
+          "peak": 0.7309378981590271,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Steel Guitar",
+            "chords": "Steel Guitar",
+            "bass": "Acoustic Bass",
+            "drums": "SILENT (zero_kit_solo)"
+          },
+          "rendererMs": 362.8
+        },
+        {
+          "seed": 1013916587,
+          "bars": 36,
+          "seconds": 93.91304347826087,
+          "lufs": -14,
+          "peak": 0.7416568398475647,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Steel Guitar",
+            "chords": "Steel Guitar",
+            "bass": "Acoustic Bass",
+            "drums": "SILENT (zero_kit_solo)"
+          },
+          "rendererMs": 378.8
+        }
+      ],
+      "failures": [],
+      "features": {
+        "centroidHz": 325.5861162605181,
+        "low": 0.7180516008708037,
+        "mid": 0.2597341740278398,
+        "high": 0.022214225101356608,
+        "attacksPerSecond": 4.42962962962963,
+        "ioiEntropy": 2.754984955038538,
+        "pitchClassEntropy": 2.9286190269273673,
+        "drumMelodicRms": 0
+      }
+    },
+    {
+      "id": "chicago_blues",
+      "name": "Chicago Electric Blues (1954)",
+      "bars": 100,
+      "takes": [
+        {
+          "seed": 12345,
+          "bars": 50,
+          "seconds": 111.11111111111111,
+          "lufs": -14,
+          "peak": 0.6100648045539856,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Harmonica",
+            "chords": "Overdrive Guitar",
+            "bass": "Acoustic Bass",
+            "drums": "Brush"
+          },
+          "rendererMs": 937.8
+        },
+        {
+          "seed": 2654448114,
+          "bars": 50,
+          "seconds": 111.11111111111111,
+          "lufs": -14,
+          "peak": 0.6445429921150208,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Harmonica",
+            "chords": "Overdrive Guitar",
+            "bass": "Acoustic Bass",
+            "drums": "Brush"
+          },
+          "rendererMs": 853.2
+        }
+      ],
+      "failures": [],
+      "features": {
+        "centroidHz": 394.88886549306324,
+        "low": 0.5314409260148277,
+        "mid": 0.45517860526868714,
+        "high": 0.013380468716485197,
+        "attacksPerSecond": 7.1235,
+        "ioiEntropy": 2.576098296257164,
+        "pitchClassEntropy": 3.066976812868957,
+        "drumMelodicRms": 0.4044375095391551
+      }
+    },
+    {
+      "id": "boom_bap",
+      "name": "Boom-Bap SP-1200 (1988)",
+      "bars": 118,
+      "takes": [
+        {
+          "seed": 12345,
+          "bars": 40,
+          "seconds": 104.34782608695653,
+          "lufs": -14,
+          "peak": 0.8659643530845642,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Saw Lead",
+            "chords": "Tine Electric Piano",
+            "bass": "Synth Bass 1",
+            "drums": "808/909"
+          },
+          "rendererMs": 660.6
+        },
+        {
+          "seed": 2654448114,
+          "bars": 24,
+          "seconds": 62.608695652173914,
+          "lufs": -14,
+          "peak": 0.8659643530845642,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Saw Lead",
+            "chords": "Tine Electric Piano",
+            "bass": "Synth Bass 1",
+            "drums": "808/909"
+          },
+          "rendererMs": 385.6
+        },
+        {
+          "seed": 1013916587,
+          "bars": 24,
+          "seconds": 62.608695652173914,
+          "lufs": -14,
+          "peak": 0.8659643530845642,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Saw Lead",
+            "chords": "Tine Electric Piano",
+            "bass": "Synth Bass 1",
+            "drums": "808/909"
+          },
+          "rendererMs": 480.7
+        },
+        {
+          "seed": 3668352356,
+          "bars": 30,
+          "seconds": 78.26086956521739,
+          "lufs": -14,
+          "peak": 0.8659643530845642,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Saw Lead",
+            "chords": "Tine Electric Piano",
+            "bass": "Synth Bass 1",
+            "drums": "808/909"
+          },
+          "rendererMs": 386.1
+        }
+      ],
+      "failures": [],
+      "features": {
+        "centroidHz": 403.81091092258873,
+        "low": 0.683573591849421,
+        "mid": 0.2906819711726907,
+        "high": 0.02574443697788821,
+        "attacksPerSecond": 8.176694915254236,
+        "ioiEntropy": 2.104696325438359,
+        "pitchClassEntropy": 2.891207521928875,
+        "drumMelodicRms": 0.5509872791276861
+      }
+    },
+    {
+      "id": "g_funk",
+      "name": "West Coast G-Funk (1992)",
+      "bars": 116,
+      "takes": [
+        {
+          "seed": 12345,
+          "bars": 46,
+          "seconds": 117.4468085106383,
+          "lufs": -14,
+          "peak": 0.8659643530845642,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Square Lead",
+            "chords": "Clavinet",
+            "bass": "Synth Bass 1",
+            "drums": "808/909"
+          },
+          "rendererMs": 465.6
+        },
+        {
+          "seed": 2654448114,
+          "bars": 38,
+          "seconds": 97.02127659574468,
+          "lufs": -14,
+          "peak": 0.8659643530845642,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Square Lead",
+            "chords": "Clavinet",
+            "bass": "Synth Bass 1",
+            "drums": "808/909"
+          },
+          "rendererMs": 495.2
+        },
+        {
+          "seed": 1013916587,
+          "bars": 32,
+          "seconds": 81.70212765957447,
+          "lufs": -14,
+          "peak": 0.8659643530845642,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Square Lead",
+            "chords": "Clavinet",
+            "bass": "Synth Bass 1",
+            "drums": "808/909"
+          },
+          "rendererMs": 495.2
+        }
+      ],
+      "failures": [],
+      "features": {
+        "centroidHz": 582.7215891137296,
+        "low": 0.5114426779247799,
+        "mid": 0.45070086075830745,
+        "high": 0.037856461316912525,
+        "attacksPerSecond": 10.483836206896552,
+        "ioiEntropy": 1.9513908056692635,
+        "pitchClassEntropy": 2.707001875062531,
+        "drumMelodicRms": 0.6161014371994192
+      }
+    },
+    {
+      "id": "ny_drill",
+      "name": "Brooklyn NY Drill (2018)",
+      "bars": 130,
+      "takes": [
+        {
+          "seed": 12345,
+          "bars": 44,
+          "seconds": 74.36619718309859,
+          "lufs": -14,
+          "peak": 0.27958938479423523,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Tine Electric Piano",
+            "chords": "Saw Lead",
+            "bass": "Synth Bass 1",
+            "drums": "808/909"
+          },
+          "rendererMs": 462.9
+        },
+        {
+          "seed": 2654448114,
+          "bars": 46,
+          "seconds": 77.74647887323944,
+          "lufs": -14,
+          "peak": 0.2785767614841461,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Tine Electric Piano",
+            "chords": "Saw Lead",
+            "bass": "Synth Bass 1",
+            "drums": "808/909"
+          },
+          "rendererMs": 647.7
+        },
+        {
+          "seed": 1013916587,
+          "bars": 40,
+          "seconds": 67.6056338028169,
+          "lufs": -14,
+          "peak": 0.28218257427215576,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Tine Electric Piano",
+            "chords": "Saw Lead",
+            "bass": "Synth Bass 1",
+            "drums": "808/909"
+          },
+          "rendererMs": 462.7
+        }
+      ],
+      "failures": [],
+      "features": {
+        "centroidHz": 155.9389030650324,
+        "low": 0.8847970280457748,
+        "mid": 0.11008397683390916,
+        "high": 0.005118995120316177,
+        "attacksPerSecond": 13.453589743589744,
+        "ioiEntropy": 2.589733141650999,
+        "pitchClassEntropy": 2.8198388209772696,
+        "drumMelodicRms": 0.5214493290161069
+      }
+    },
+    {
+      "id": "thrash_metal",
+      "name": "Bay Area Thrash Metal (1986)",
+      "bars": 112,
+      "takes": [
+        {
+          "seed": 12345,
+          "bars": 44,
+          "seconds": 59.99999999999999,
+          "lufs": -14,
+          "peak": 0.8562319278717041,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Distortion Guitar",
+            "chords": "Distortion Guitar",
+            "bass": "Pick Bass",
+            "drums": "Power"
+          },
+          "rendererMs": 700.2
+        },
+        {
+          "seed": 2654448114,
+          "bars": 32,
+          "seconds": 43.63636363636363,
+          "lufs": -14,
+          "peak": 0.8515634536743164,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Distortion Guitar",
+            "chords": "Distortion Guitar",
+            "bass": "Pick Bass",
+            "drums": "Power"
+          },
+          "rendererMs": 420
+        },
+        {
+          "seed": 1013916587,
+          "bars": 36,
+          "seconds": 49.090909090909086,
+          "lufs": -14,
+          "peak": 0.8517958521842957,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Distortion Guitar",
+            "chords": "Distortion Guitar",
+            "bass": "Pick Bass",
+            "drums": "Power"
+          },
+          "rendererMs": 503
+        }
+      ],
+      "failures": [],
+      "features": {
+        "centroidHz": 1037.1568853174883,
+        "low": 0.5951679784857685,
+        "mid": 0.23273685939306174,
+        "high": 0.1720951621211698,
+        "attacksPerSecond": 28.89464285714286,
+        "ioiEntropy": 1.5200246638129058,
+        "pitchClassEntropy": 2.927987071210092,
+        "drumMelodicRms": 1.6164549784466853
+      }
+    },
+    {
+      "id": "punk_77",
+      "name": "1977 NYC Punk Rock (1977)",
+      "bars": 102,
+      "takes": [
+        {
+          "seed": 12345,
+          "bars": 40,
+          "seconds": 53.33333333333333,
+          "lufs": -14,
+          "peak": 0.5582925081253052,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Overdrive Guitar",
+            "chords": "Distortion Guitar",
+            "bass": "Pick Bass",
+            "drums": "Power"
+          },
+          "rendererMs": 717.3
+        },
+        {
+          "seed": 2654448114,
+          "bars": 38,
+          "seconds": 50.666666666666664,
+          "lufs": -14,
+          "peak": 0.5649341344833374,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Overdrive Guitar",
+            "chords": "Distortion Guitar",
+            "bass": "Pick Bass",
+            "drums": "Power"
+          },
+          "rendererMs": 660.3
+        },
+        {
+          "seed": 1013916587,
+          "bars": 24,
+          "seconds": 32,
+          "lufs": -14,
+          "peak": 0.5341512560844421,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Overdrive Guitar",
+            "chords": "Distortion Guitar",
+            "bass": "Pick Bass",
+            "drums": "Power"
+          },
+          "rendererMs": 388
+        }
+      ],
+      "failures": [],
+      "features": {
+        "centroidHz": 422.94760809896366,
+        "low": 0.7290555297319783,
+        "mid": 0.23659302731306853,
+        "high": 0.034351442954953196,
+        "attacksPerSecond": 26.735294117647058,
+        "ioiEntropy": 1.2047482528967843,
+        "pitchClassEntropy": 2.521375813924094,
+        "drumMelodicRms": 1.2952692133189867
+      }
+    },
+    {
+      "id": "synthpop",
+      "name": "80s Neon Synthpop (1984)",
+      "bars": 124,
+      "takes": [
+        {
+          "seed": 12345,
+          "bars": 36,
+          "seconds": 69.67741935483872,
+          "lufs": -14,
+          "peak": 0.8659643530845642,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Saw Lead",
+            "chords": "Tine Electric Piano",
+            "bass": "Synth Bass 2",
+            "drums": "Electronic"
+          },
+          "rendererMs": 483.4
+        },
+        {
+          "seed": 2654448114,
+          "bars": 40,
+          "seconds": 77.41935483870968,
+          "lufs": -14,
+          "peak": 0.8659643530845642,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Saw Lead",
+            "chords": "Tine Electric Piano",
+            "bass": "Synth Bass 2",
+            "drums": "Electronic"
+          },
+          "rendererMs": 508.6
+        },
+        {
+          "seed": 1013916587,
+          "bars": 48,
+          "seconds": 92.90322580645162,
+          "lufs": -14,
+          "peak": 0.8659643530845642,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Saw Lead",
+            "chords": "Tine Electric Piano",
+            "bass": "Synth Bass 2",
+            "drums": "Electronic"
+          },
+          "rendererMs": 511.4
+        }
+      ],
+      "failures": [],
+      "features": {
+        "centroidHz": 599.041233339467,
+        "low": 0.5440371468011914,
+        "mid": 0.4087929182032928,
+        "high": 0.04716993499551582,
+        "attacksPerSecond": 14.249999999999998,
+        "ioiEntropy": 1.3470869575549338,
+        "pitchClassEntropy": 2.714659864304372,
+        "drumMelodicRms": 0.9011357497175561
+      }
+    },
+    {
+      "id": "chicago_house",
+      "name": "Chicago House (1986)",
+      "bars": 118,
+      "takes": [
+        {
+          "seed": 12345,
+          "bars": 48,
+          "seconds": 91.42857142857142,
+          "lufs": -14,
+          "peak": 0.8659643530845642,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Tine Electric Piano",
+            "chords": "Saw Lead",
+            "bass": "Synth Bass 2",
+            "drums": "Electronic"
+          },
+          "rendererMs": 556.4
+        },
+        {
+          "seed": 2654448114,
+          "bars": 36,
+          "seconds": 68.57142857142857,
+          "lufs": -14,
+          "peak": 0.8659643530845642,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Tine Electric Piano",
+            "chords": "Saw Lead",
+            "bass": "Synth Bass 2",
+            "drums": "Electronic"
+          },
+          "rendererMs": 499.1
+        },
+        {
+          "seed": 1013916587,
+          "bars": 34,
+          "seconds": 64.76190476190476,
+          "lufs": -14,
+          "peak": 0.8659643530845642,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Tine Electric Piano",
+            "chords": "Saw Lead",
+            "bass": "Synth Bass 2",
+            "drums": "Electronic"
+          },
+          "rendererMs": 402.4
+        }
+      ],
+      "failures": [],
+      "features": {
+        "centroidHz": 396.5740718743955,
+        "low": 0.5465299809674398,
+        "mid": 0.4368295817303393,
+        "high": 0.016640437302220923,
+        "attacksPerSecond": 15.451906779661018,
+        "ioiEntropy": 2.477153849627506,
+        "pitchClassEntropy": 2.829767600842385,
+        "drumMelodicRms": 1.1084926380767146
+      }
+    },
+    {
+      "id": "zydeco",
+      "name": "Louisiana Zydeco Two-Step (1958)",
+      "bars": 136,
+      "takes": [
+        {
+          "seed": 12345,
+          "bars": 48,
+          "seconds": 85.97014925373135,
+          "lufs": -14,
+          "peak": 0.6766883134841919,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Accordion",
+            "chords": "Clean Guitar",
+            "bass": "Finger Bass",
+            "drums": "Standard 1"
+          },
+          "rendererMs": 445.2
+        },
+        {
+          "seed": 2654448114,
+          "bars": 46,
+          "seconds": 82.38805970149254,
+          "lufs": -14,
+          "peak": 0.6717931032180786,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Accordion",
+            "chords": "Clean Guitar",
+            "bass": "Finger Bass",
+            "drums": "Standard 1"
+          },
+          "rendererMs": 459.6
+        },
+        {
+          "seed": 1013916587,
+          "bars": 42,
+          "seconds": 75.22388059701493,
+          "lufs": -14,
+          "peak": 0.6951920390129089,
+          "clips": 0,
+          "actualPresets": {
+            "lead": "Accordion",
+            "chords": "Clean Guitar",
+            "bass": "Finger Bass",
+            "drums": "Standard 1"
+          },
+          "rendererMs": 397.6
+        }
+      ],
+      "failures": [],
+      "features": {
+        "centroidHz": 424.3762081623344,
+        "low": 0.5973909384388464,
+        "mid": 0.38276757046764953,
+        "high": 0.019841491093504197,
+        "attacksPerSecond": 9.401348039215685,
+        "ioiEntropy": 2.721537880265016,
+        "pitchClassEntropy": 2.6499237045995043,
+        "drumMelodicRms": 0.5809831664450892
+      }
+    }
+  ],
+  "errors": [],
+  "matrix": {
+    "minimum": 0.28,
+    "groups": [
+      [
+        "centroidHz",
+        "low",
+        "mid",
+        "high"
+      ],
+      [
+        "attacksPerSecond",
+        "ioiEntropy"
+      ],
+      [
+        "pitchClassEntropy"
+      ],
+      [
+        "drumMelodicRms"
+      ]
+    ],
+    "normalization": {
+      "centroidHz": {
+        "mean": 438.4531673771047,
+        "sd": 191.2471076567541
+      },
+      "low": {
+        "mean": 0.650340207316083,
+        "sd": 0.15528396479607517
+      },
+      "mid": {
+        "mean": 0.32038875012899487,
+        "sd": 0.15441881498815327
+      },
+      "high": {
+        "mean": 0.029271042554922178,
+        "sd": 0.031112437210861998
+      },
+      "attacksPerSecond": {
+        "mean": 13.690532636663773,
+        "sd": 6.204925268723791
+      },
+      "ioiEntropy": {
+        "mean": 2.1565626840850234,
+        "sd": 0.5521377767671029
+      },
+      "pitchClassEntropy": {
+        "mean": 2.863193230311223,
+        "sd": 0.17644191827149086
+      },
+      "drumMelodicRms": {
+        "mean": 0.6319277423281173,
+        "sd": 0.3956784058953295
+      }
+    },
+    "pairs": [
+      {
+        "a": "rockabilly",
+        "b": "bakersfield_country",
+        "distance": 0.6584923179453159,
+        "axes": [
+          0.40206494795643427,
+          0.32003118921766,
+          0.4110058443769871,
+          0.024701097823275196
+        ],
+        "pass": true
+      },
+      {
+        "a": "bakersfield_country",
+        "b": "zydeco",
+        "distance": 0.6857252153177122,
+        "axes": [
+          0.6193349498454613,
+          0.1580329962743126,
+          0.14855719574561504,
+          0.19899653892267785
+        ],
+        "pass": true
+      },
+      {
+        "a": "urban_gospel",
+        "b": "neo_soul",
+        "distance": 0.7234082084756646,
+        "axes": [
+          0.5759930827103152,
+          0.15168745418981602,
+          0.3905157505821658,
+          0.1266482117856332
+        ],
+        "pass": true
+      },
+      {
+        "a": "honky_tonk",
+        "b": "chicago_blues",
+        "distance": 0.7246804157920547,
+        "axes": [
+          0.14578918164392554,
+          0.21318253969293743,
+          0.5346090987068952,
+          0.4155159875359911
+        ],
+        "pass": true
+      },
+      {
+        "a": "urban_gospel",
+        "b": "boom_bap",
+        "distance": 0.7622925733411657,
+        "axes": [
+          0.5583225957407209,
+          0.43662063922817695,
+          0.03932465146653522,
+          0.2778161903911537
+        ],
+        "pass": true
+      },
+      {
+        "a": "classic_arena_rock",
+        "b": "chicago_house",
+        "distance": 0.7954515684473216,
+        "axes": [
+          0.419959137926509,
+          0.19852032738488667,
+          0.573756754744243,
+          0.29626067274898155
+        ],
+        "pass": true
+      },
+      {
+        "a": "rockabilly",
+        "b": "zydeco",
+        "distance": 0.8212781459598277,
+        "axes": [
+          0.45838436874015376,
+          0.3476950774264982,
+          0.5595630401226022,
+          0.17429544109940265
+        ],
+        "pass": true
+      },
+      {
+        "a": "neo_soul",
+        "b": "boom_bap",
+        "distance": 0.8837357448413546,
+        "axes": [
+          0.7332611690214619,
+          0.3116568286783705,
+          0.35119109911563057,
+          0.15116797860552048
+        ],
+        "pass": true
+      },
+      {
+        "a": "soul_jazz",
+        "b": "neo_soul",
+        "distance": 0.9625565492898328,
+        "axes": [
+          0.19417199126318485,
+          0.5042715532132859,
+          0.7754360237217416,
+          0.18226772101530994
+        ],
+        "pass": true
+      },
+      {
+        "a": "rockabilly",
+        "b": "boom_bap",
+        "distance": 0.9741916484211774,
+        "axes": [
+          0.1608612370602227,
+          0.45592041342897727,
+          0.8079340926058437,
+          0.2501041960642567
+        ],
+        "pass": true
+      },
+      {
+        "a": "urban_gospel",
+        "b": "ny_drill",
+        "distance": 1.0060930176333955,
+        "axes": [
+          0.6827242009093522,
+          0.5371525748549657,
+          0.3651637017024119,
+          0.35246759838179603
+        ],
+        "pass": true
+      },
+      {
+        "a": "rockabilly",
+        "b": "urban_gospel",
+        "distance": 1.0858554260601283,
+        "axes": [
+          0.6145291683786965,
+          0.4581566106452646,
+          0.7686094411393085,
+          0.02771199432689699
+        ],
+        "pass": true
+      },
+      {
+        "a": "rockabilly",
+        "b": "g_funk",
+        "distance": 1.0966588833840423,
+        "axes": [
+          0.838746897427265,
+          0.6603932438826431,
+          0.23606751807097456,
+          0.08554086103869538
+        ],
+        "pass": true
+      },
+      {
+        "a": "g_funk",
+        "b": "synthpop",
+        "distance": 1.165165865768738,
+        "axes": [
+          0.23162671670997634,
+          0.8849552695947585,
+          0.04340232364770359,
+          0.7203686333934993
+        ],
+        "pass": true
+      },
+      {
+        "a": "motown_sound",
+        "b": "synthpop",
+        "distance": 1.179242514427187,
+        "axes": [
+          0.9574795146605289,
+          0.6357967777019249,
+          0.137023220260582,
+          0.22546170719494943
+        ],
+        "pass": true
+      },
+      {
+        "a": "neo_soul",
+        "b": "ny_drill",
+        "distance": 1.179925606030291,
+        "axes": [
+          0.5595223505466792,
+          0.6761015789338772,
+          0.7556794522845777,
+          0.22581938659616282
+        ],
+        "pass": true
+      },
+      {
+        "a": "bakersfield_country",
+        "b": "g_funk",
+        "distance": 1.1839593865923845,
+        "axes": [
+          0.6330301353654998,
+          0.9789157110368998,
+          0.17493832630601255,
+          0.11024195886197058
+        ],
+        "pass": true
+      },
+      {
+        "a": "yacht_rock",
+        "b": "soul_jazz",
+        "distance": 1.1966624378753936,
+        "axes": [
+          0.01951922035516047,
+          0.1209055339112848,
+          0.4365631061351448,
+          1.1074360010808157
+        ],
+        "pass": true
+      },
+      {
+        "a": "surf_rock",
+        "b": "garage_punk_60s",
+        "distance": 1.2029705143912963,
+        "axes": [
+          0.16223277298389707,
+          1.1718185777914958,
+          0.00973805549427001,
+          0.21809396342568085
+        ],
+        "pass": true
+      },
+      {
+        "a": "surf_rock",
+        "b": "classic_arena_rock",
+        "distance": 1.203698507844653,
+        "axes": [
+          0.9690261712730451,
+          0.7080050195747968,
+          0.04709729254870743,
+          0.07993193646359145
+        ],
+        "pass": true
+      },
+      {
+        "a": "g_funk",
+        "b": "zydeco",
+        "distance": 1.2168454111765257,
+        "axes": [
+          0.6165801549981554,
+          0.9939894058261439,
+          0.32349552205162757,
+          0.08875458006070727
+        ],
+        "pass": true
+      },
+      {
+        "a": "rockabilly",
+        "b": "p_funk",
+        "distance": 1.2287747713799249,
+        "axes": [
+          0.5548424529535397,
+          0.9165288996876385,
+          0.10271951412657847,
+          0.5928412676553916
+        ],
+        "pass": true
+      },
+      {
+        "a": "honky_tonk",
+        "b": "boom_bap",
+        "distance": 1.2530379149251638,
+        "axes": [
+          0.8274415997418838,
+          0.818750188955925,
+          0.46157872707737335,
+          0.045140027147345496
+        ],
+        "pass": true
+      },
+      {
+        "a": "p_funk",
+        "b": "ny_drill",
+        "distance": 1.253047362831198,
+        "axes": [
+          0.6912226671739339,
+          0.3998982824685166,
+          0.3007262253103181,
+          0.9175968717102906
+        ],
+        "pass": true
+      },
+      {
+        "a": "urban_gospel",
+        "b": "p_funk",
+        "distance": 1.2644452589849664,
+        "axes": [
+          0.14866029326842353,
+          0.9021870314436435,
+          0.6658899270127301,
+          0.5651292733284945
+        ],
+        "pass": true
+      },
+      {
+        "a": "sanctified_gospel",
+        "b": "neo_soul",
+        "distance": 1.2780045884276356,
+        "axes": [
+          0.4261385418787979,
+          1.150362620673738,
+          0.3527797394437529,
+          0.06256171003216889
+        ],
+        "pass": true
+      },
+      {
+        "a": "bebop",
+        "b": "cool_jazz",
+        "distance": 1.2876292218933425,
+        "axes": [
+          0.6280911703696481,
+          0.9517603113531997,
+          0.5973792307611272,
+          0.027943857383055305
+        ],
+        "pass": true
+      },
+      {
+        "a": "p_funk",
+        "b": "chicago_house",
+        "distance": 1.3362254130390419,
+        "axes": [
+          1.0840451002748892,
+          0.4031063388046539,
+          0.3569984533748427,
+          0.5660405983009004
+        ],
+        "pass": true
+      },
+      {
+        "a": "bebop",
+        "b": "soul_jazz",
+        "distance": 1.3437479628709634,
+        "axes": [
+          0.37762478887874085,
+          0.704263834901628,
+          0.12043631101106078,
+          1.0735761046073309
+        ],
+        "pass": true
+      },
+      {
+        "a": "soul_jazz",
+        "b": "sanctified_gospel",
+        "distance": 1.3454448024630699,
+        "axes": [
+          0.24331523121530735,
+          0.6466893815205251,
+          1.1282157631654945,
+          0.24482943104747884
+        ],
+        "pass": true
+      },
+      {
+        "a": "sanctified_gospel",
+        "b": "motown_sound",
+        "distance": 1.3507184970642516,
+        "axes": [
+          0.8495811499749623,
+          0.40117994282827557,
+          0.8619874264404104,
+          0.44574057258642186
+        ],
+        "pass": true
+      },
+      {
+        "a": "classic_arena_rock",
+        "b": "p_funk",
+        "distance": 1.3588247020902977,
+        "axes": [
+          0.8196227052797944,
+          0.4853212609488854,
+          0.9307552081190857,
+          0.2697799255519188
+        ],
+        "pass": true
+      },
+      {
+        "a": "sanctified_gospel",
+        "b": "urban_gospel",
+        "distance": 1.3837879605271073,
+        "axes": [
+          0.7035508265563354,
+          1.1892662729212635,
+          0.037736011138412885,
+          0.06408650175346434
+        ],
+        "pass": true
+      },
+      {
+        "a": "classic_arena_rock",
+        "b": "urban_gospel",
+        "distance": 1.419118656247826,
+        "axes": [
+          0.9061755985768783,
+          0.6523163017614912,
+          0.26486528110635565,
+          0.8349091988804134
+        ],
+        "pass": true
+      },
+      {
+        "a": "boom_bap",
+        "b": "g_funk",
+        "distance": 1.4342314271356829,
+        "axes": [
+          0.9123188654440184,
+          0.32813658742674484,
+          1.0440016106768184,
+          0.16456333502556134
+        ],
+        "pass": true
+      },
+      {
+        "a": "soul_jazz",
+        "b": "urban_gospel",
+        "distance": 1.437341091507568,
+        "axes": [
+          0.5562938347228458,
+          0.5491939450183436,
+          1.1659517743039074,
+          0.30891593280094315
+        ],
+        "pass": true
+      },
+      {
+        "a": "sanctified_gospel",
+        "b": "boom_bap",
+        "distance": 1.4380283889840666,
+        "axes": [
+          0.48716122782068333,
+          1.3360077402654142,
+          0.0015886403281223343,
+          0.21372968863768937
+        ],
+        "pass": true
+      },
+      {
+        "a": "chicago_blues",
+        "b": "boom_bap",
+        "distance": 1.4394852112898877,
+        "axes": [
+          0.750784515326225,
+          0.6155255874405692,
+          0.9961878257842686,
+          0.3703759603886456
+        ],
+        "pass": true
+      },
+      {
+        "a": "rockabilly",
+        "b": "ny_drill",
+        "distance": 1.4467410571785646,
+        "axes": [
+          1.2428255361356844,
+          0.5293483788776094,
+          0.4034457394368966,
+          0.32475560405489906
+        ],
+        "pass": true
+      },
+      {
+        "a": "soul_jazz",
+        "b": "boom_bap",
+        "distance": 1.452626181738226,
+        "axes": [
+          0.5647211528693754,
+          0.7217734931974785,
+          1.126627122837372,
+          0.03109974240978946
+        ],
+        "pass": true
+      },
+      {
+        "a": "bluegrass",
+        "b": "appalachian_folk",
+        "distance": 1.476136924242716,
+        "axes": [
+          0.19280695148989452,
+          1.441839422756967,
+          0.23191984905784715,
+          0.09548801582796161
+        ],
+        "pass": true
+      },
+      {
+        "a": "neo_soul",
+        "b": "honky_tonk",
+        "distance": 1.4789853585657415,
+        "axes": [
+          1.1660376931936394,
+          0.8968424800409791,
+          0.11038762796174278,
+          0.106027951458175
+        ],
+        "pass": true
+      },
+      {
+        "a": "boom_bap",
+        "b": "ny_drill",
+        "distance": 1.486015123604627,
+        "axes": [
+          1.1364773924504912,
+          0.864567188520531,
+          0.40448835316894716,
+          0.07465140799064235
+        ],
+        "pass": true
+      },
+      {
+        "a": "p_funk",
+        "b": "bakersfield_country",
+        "distance": 1.5219364734716052,
+        "axes": [
+          0.9261716731963778,
+          0.9337021283607126,
+          0.5137253585035656,
+          0.5681401698321163
+        ],
+        "pass": true
+      },
+      {
+        "a": "cool_jazz",
+        "b": "soul_jazz",
+        "distance": 1.523474884432124,
+        "axes": [
+          0.8026835274106321,
+          0.2609002297318081,
+          0.717815541772188,
+          1.0456322472242756
+        ],
+        "pass": true
+      },
+      {
+        "a": "rockabilly",
+        "b": "neo_soul",
+        "distance": 1.5355494714923248,
+        "axes": [
+          0.8789653249735286,
+          0.48163528907893594,
+          1.1591251917214742,
+          0.09893621745873624
+        ],
+        "pass": true
+      },
+      {
+        "a": "p_funk",
+        "b": "zydeco",
+        "distance": 1.5425499499978674,
+        "axes": [
+          0.8641816139183979,
+          0.7781603785993343,
+          0.6622825542491806,
+          0.7671367087547942
+        ],
+        "pass": true
+      },
+      {
+        "a": "bakersfield_country",
+        "b": "boom_bap",
+        "distance": 1.5562691476497135,
+        "axes": [
+          0.5549261480073807,
+          0.7434366890756307,
+          1.2189399369828309,
+          0.27480529388753194
+        ],
+        "pass": true
+      },
+      {
+        "a": "yacht_rock",
+        "b": "neo_soul",
+        "distance": 1.588458428448607,
+        "axes": [
+          0.18813168675996794,
+          0.40364391502046815,
+          1.2119991298568864,
+          0.9251682800655059
+        ],
+        "pass": true
+      },
+      {
+        "a": "rockabilly",
+        "b": "chicago_house",
+        "distance": 1.6081573446713904,
+        "axes": [
+          0.7090475283766314,
+          0.727374634447444,
+          0.45971796750142113,
+          1.1588818659562918
+        ],
+        "pass": true
+      },
+      {
+        "a": "classic_arena_rock",
+        "b": "boom_bap",
+        "distance": 1.6092201903352814,
+        "axes": [
+          0.3517527606634505,
+          1.0848194544717906,
+          0.2255406296398204,
+          1.1127253892715672
+        ],
+        "pass": true
+      },
+      {
+        "a": "garage_punk_60s",
+        "b": "synthpop",
+        "distance": 1.6092457211353248,
+        "axes": [
+          0.37691326414405885,
+          0.8925525482179582,
+          1.2829752647119126,
+          0.07023247903676585
+        ],
+        "pass": true
+      },
+      {
+        "a": "delta_blues",
+        "b": "chicago_blues",
+        "distance": 1.6189199078575476,
+        "axes": [
+          0.9025027409916191,
+          0.38305057909315043,
+          0.7841548499189335,
+          1.0221369261332465
+        ],
+        "pass": true
+      },
+      {
+        "a": "neo_soul",
+        "b": "chicago_blues",
+        "distance": 1.618995061760258,
+        "axes": [
+          1.1810394386047167,
+          0.7336634083485076,
+          0.6449967266686379,
+          0.5215439389941661
+        ],
+        "pass": true
+      },
+      {
+        "a": "rockabilly",
+        "b": "honky_tonk",
+        "distance": 1.6213746109556608,
+        "axes": [
+          0.8959565007071233,
+          0.41526433510769334,
+          1.269512819683217,
+          0.20496416891691122
+        ],
+        "pass": true
+      },
+      {
+        "a": "classic_arena_rock",
+        "b": "neo_soul",
+        "distance": 1.6228814075414792,
+        "axes": [
+          1.0280442961352754,
+          0.7978021644751633,
+          0.12565046947581016,
+          0.9615574106660466
+        ],
+        "pass": true
+      },
+      {
+        "a": "soul_jazz",
+        "b": "chicago_blues",
+        "distance": 1.627664704118805,
+        "axes": [
+          0.992438094198926,
+          1.2378353104978126,
+          0.13043929705310361,
+          0.33927621797885615
+        ],
+        "pass": true
+      },
+      {
+        "a": "surf_rock",
+        "b": "chicago_house",
+        "distance": 1.6377797986809017,
+        "axes": [
+          1.1548957061484968,
+          0.9063983393744821,
+          0.6208540472929505,
+          0.376192609212573
+        ],
+        "pass": true
+      },
+      {
+        "a": "boom_bap",
+        "b": "zydeco",
+        "distance": 1.6422933571617129,
+        "axes": [
+          0.4216643535703129,
+          0.8022040068185756,
+          1.367497132728446,
+          0.07580875496485406
+        ],
+        "pass": true
+      },
+      {
+        "a": "classic_arena_rock",
+        "b": "rockabilly",
+        "distance": 1.6560458988687405,
+        "axes": [
+          0.3225366605818942,
+          0.90899548802483,
+          1.0334747222456642,
+          0.8626211932073103
+        ],
+        "pass": true
+      },
+      {
+        "a": "urban_gospel",
+        "b": "honky_tonk",
+        "distance": 1.6795997287012605,
+        "axes": [
+          1.3303727270572736,
+          0.863783111768793,
+          0.5009033785439085,
+          0.23267616324380822
+        ],
+        "pass": true
+      },
+      {
+        "a": "urban_gospel",
+        "b": "motown_sound",
+        "distance": 1.6824189074247786,
+        "axes": [
+          0.4669648900810029,
+          1.3369468748163886,
+          0.8242514153019975,
+          0.3816540708329575
+        ],
+        "pass": true
+      },
+      {
+        "a": "urban_gospel",
+        "b": "bakersfield_country",
+        "distance": 1.698771567556661,
+        "axes": [
+          0.9552666718744515,
+          0.7627510321352429,
+          1.1796152855162956,
+          0.0030108965036217917
+        ],
+        "pass": true
+      },
+      {
+        "a": "neo_soul",
+        "b": "p_funk",
+        "distance": 1.7080689179460953,
+        "axes": [
+          0.46858382471333015,
+          1.0504187655906638,
+          1.0564056775948958,
+          0.6917774851141277
+        ],
+        "pass": true
+      },
+      {
+        "a": "delta_blues",
+        "b": "boom_bap",
+        "distance": 1.7109542493841576,
+        "axes": [
+          0.25963438970401687,
+          0.9358975933214524,
+          0.21203297586533504,
+          1.392512886521892
+        ],
+        "pass": true
+      },
+      {
+        "a": "garage_punk_60s",
+        "b": "motown_sound",
+        "distance": 1.7148559692102578,
+        "axes": [
+          1.2210742973939,
+          0.33527056823299817,
+          1.1459520444513305,
+          0.15522922815818357
+        ],
+        "pass": true
+      },
+      {
+        "a": "classic_arena_rock",
+        "b": "honky_tonk",
+        "distance": 1.7211752219720158,
+        "axes": [
+          0.6243024309441225,
+          1.1735578940060145,
+          0.23603809743755294,
+          1.0675853621242215
+        ],
+        "pass": true
+      },
+      {
+        "a": "sanctified_gospel",
+        "b": "synthpop",
+        "distance": 1.7301249855464342,
+        "axes": [
+          1.2201140121950376,
+          0.2368955260272589,
+          0.9990106467009924,
+          0.6712022797813713
+        ],
+        "pass": true
+      },
+      {
+        "a": "p_funk",
+        "b": "boom_bap",
+        "distance": 1.738145957305213,
+        "axes": [
+          0.46893585801629756,
+          1.2622859713463321,
+          0.7052145784792653,
+          0.8429454637196483
+        ],
+        "pass": true
+      },
+      {
+        "a": "appalachian_folk",
+        "b": "zydeco",
+        "distance": 1.7383362877419177,
+        "axes": [
+          0.6630412243191373,
+          0.582971024640768,
+          0.2938804615905777,
+          1.4683216414867462
+        ],
+        "pass": true
+      },
+      {
+        "a": "motown_sound",
+        "b": "g_funk",
+        "distance": 1.7521407627650345,
+        "axes": [
+          1.102079515617799,
+          1.2561575344297293,
+          0.1804255439082856,
+          0.49490692619854987
+        ],
+        "pass": true
+      },
+      {
+        "a": "urban_gospel",
+        "b": "chicago_house",
+        "distance": 1.7621453906587818,
+        "axes": [
+          1.1970248107998918,
+          0.5452786069352316,
+          0.3088914736378874,
+          1.131169871629395
+        ],
+        "pass": true
+      },
+      {
+        "a": "honky_tonk",
+        "b": "delta_blues",
+        "distance": 1.7728016194742355,
+        "axes": [
+          0.9472192371581041,
+          0.34129505803404575,
+          0.2495457512120383,
+          1.4376529136692375
+        ],
+        "pass": true
+      },
+      {
+        "a": "classic_arena_rock",
+        "b": "yacht_rock",
+        "distance": 1.7770216335005897,
+        "axes": [
+          0.8518787057660047,
+          0.8009231780706273,
+          1.3376495993326967,
+          0.03638913060054069
+        ],
+        "pass": true
+      },
+      {
+        "a": "classic_arena_rock",
+        "b": "sanctified_gospel",
+        "distance": 1.7787250968424202,
+        "axes": [
+          0.6774772083711182,
+          1.3583470201831291,
+          0.22712926996794275,
+          0.8989957006338777
+        ],
+        "pass": true
+      },
+      {
+        "a": "g_funk",
+        "b": "chicago_house",
+        "distance": 1.781709600217047,
+        "axes": [
+          0.6065298565871854,
+          0.879718856896374,
+          0.6957854855723957,
+          1.2444227269949872
+        ],
+        "pass": true
+      },
+      {
+        "a": "garage_punk_60s",
+        "b": "sanctified_gospel",
+        "distance": 1.7970637414178903,
+        "axes": [
+          1.5333414938249144,
+          0.6606824867851028,
+          0.2839646180109202,
+          0.6009698007446054
+        ],
+        "pass": true
+      },
+      {
+        "a": "urban_gospel",
+        "b": "g_funk",
+        "distance": 1.8020849660354186,
+        "axes": [
+          1.4502582736832816,
+          0.3493696649790633,
+          1.004676959210283,
+          0.11325285536559236
+        ],
+        "pass": true
+      },
+      {
+        "a": "urban_gospel",
+        "b": "zydeco",
+        "distance": 1.811783301690277,
+        "axes": [
+          0.9710895370848824,
+          0.7312282128713706,
+          1.3281724812619107,
+          0.20200743542629965
+        ],
+        "pass": true
+      },
+      {
+        "a": "synthpop",
+        "b": "chicago_house",
+        "distance": 1.828313658287117,
+        "axes": [
+          0.7274747769180233,
+          1.4537106999138298,
+          0.6523831619246921,
+          0.524054093601488
+        ],
+        "pass": true
+      },
+      {
+        "a": "rockabilly",
+        "b": "synthpop",
+        "distance": 1.8292979483857357,
+        "axes": [
+          0.7467605062777433,
+          1.5324991199139235,
+          0.19266519442327099,
+          0.6348277723548039
+        ],
+        "pass": true
+      },
+      {
+        "a": "garage_punk_60s",
+        "b": "classic_arena_rock",
+        "distance": 1.8339876404120636,
+        "axes": [
+          0.8613430814416949,
+          1.5904556163077164,
+          0.05683534804297744,
+          0.2980258998892723
+        ],
+        "pass": true
+      },
+      {
+        "a": "soul_jazz",
+        "b": "honky_tonk",
+        "distance": 1.8363296279975145,
+        "axes": [
+          0.9849775707336321,
+          1.3977924798224126,
+          0.6650483957599989,
+          0.07623976955713495
+        ],
+        "pass": true
+      },
+      {
+        "a": "ny_drill",
+        "b": "zydeco",
+        "distance": 1.8374599026748235,
+        "axes": [
+          1.4780028791300075,
+          0.49167287201543974,
+          0.9630087795594988,
+          0.1504601629554964
+        ],
+        "pass": true
+      },
+      {
+        "a": "chicago_house",
+        "b": "zydeco",
+        "distance": 1.858782560558894,
+        "axes": [
+          0.25571866306368124,
+          0.7572219412084441,
+          1.0192810076240233,
+          1.3331773070556945
+        ],
+        "pass": true
+      },
+      {
+        "a": "boom_bap",
+        "b": "chicago_house",
+        "distance": 1.8605923531601005,
+        "axes": [
+          0.6636390406812429,
+          0.9564993128960462,
+          0.34821612510442257,
+          1.4089860620205485
+        ],
+        "pass": true
+      },
+      {
+        "a": "bakersfield_country",
+        "b": "chicago_house",
+        "distance": 1.8712316108800513,
+        "axes": [
+          0.824362137681411,
+          0.8817079086291673,
+          0.8707238118784083,
+          1.1341807681330167
+        ],
+        "pass": true
+      },
+      {
+        "a": "rockabilly",
+        "b": "motown_sound",
+        "distance": 1.8725687402605027,
+        "axes": [
+          0.33770751594998294,
+          1.7949347386683765,
+          0.05564197416268897,
+          0.40936606515985446
+        ],
+        "pass": true
+      },
+      {
+        "a": "honky_tonk",
+        "b": "chicago_house",
+        "distance": 1.874859681785519,
+        "axes": [
+          0.2185781461409982,
+          0.9754377022419048,
+          0.8097948521817959,
+          1.363846034873203
+        ],
+        "pass": true
+      },
+      {
+        "a": "motown_sound",
+        "b": "p_funk",
+        "distance": 1.8750752001749043,
+        "axes": [
+          0.49567074066212896,
+          1.7920591542296933,
+          0.15836148828926744,
+          0.18347520249553703
+        ],
+        "pass": true
+      },
+      {
+        "a": "classic_arena_rock",
+        "b": "motown_sound",
+        "distance": 1.8767731963801315,
+        "axes": [
+          0.6499100886414075,
+          1.3070115216922356,
+          1.0891166964083532,
+          0.4532551280474559
+        ],
+        "pass": true
+      },
+      {
+        "a": "appalachian_folk",
+        "b": "delta_blues",
+        "distance": 1.8777286431178033,
+        "axes": [
+          0.11416066916984453,
+          0.05625863774778462,
+          1.8734105701843586,
+          0
+        ],
+        "pass": true
+      },
+      {
+        "a": "sanctified_gospel",
+        "b": "g_funk",
+        "distance": 1.8872230503902527,
+        "axes": [
+          1.202277148611432,
+          1.013458617197738,
+          1.042412970348696,
+          0.049166353612128025
+        ],
+        "pass": true
+      },
+      {
+        "a": "honky_tonk",
+        "b": "zydeco",
+        "distance": 1.8961260947102654,
+        "axes": [
+          0.44415039432828785,
+          0.22708043171723724,
+          1.8290758598058192,
+          0.030668727817508575
+        ],
+        "pass": true
+      },
+      {
+        "a": "classic_arena_rock",
+        "b": "soul_jazz",
+        "distance": 1.9071420632181457,
+        "axes": [
+          0.8400546574936952,
+          0.9006698738329054,
+          0.9010864931975517,
+          1.1438251316813566
+        ],
+        "pass": true
+      },
+      {
+        "a": "bluegrass",
+        "b": "zydeco",
+        "distance": 1.9077478171024616,
+        "axes": [
+          0.663843254446195,
+          1.0186637015070614,
+          0.5258003106484248,
+          1.3728336256587845
+        ],
+        "pass": true
+      },
+      {
+        "a": "urban_gospel",
+        "b": "chicago_blues",
+        "distance": 1.9136411938541182,
+        "axes": [
+          1.279844692901458,
+          0.7290960334501552,
+          1.0355124772508038,
+          0.6481921507797993
+        ],
+        "pass": true
+      },
+      {
+        "a": "yacht_rock",
+        "b": "urban_gospel",
+        "distance": 1.9293625950593722,
+        "axes": [
+          0.5740009181196192,
+          0.43275250171176094,
+          1.6025148804390523,
+          0.7985200682798727
+        ],
+        "pass": true
+      },
+      {
+        "a": "appalachian_folk",
+        "b": "bakersfield_country",
+        "distance": 1.9300267925483057,
+        "axes": [
+          0.7493494681091672,
+          0.4333333581042181,
+          0.4424376573361927,
+          1.667318180409424
+        ],
+        "pass": true
+      },
+      {
+        "a": "rockabilly",
+        "b": "sanctified_gospel",
+        "distance": 1.930180862957358,
+        "axes": [
+          0.6467616778484523,
+          1.6296568358381398,
+          0.8063454522777214,
+          0.03637450742656735
+        ],
+        "pass": true
+      },
+      {
+        "a": "classic_arena_rock",
+        "b": "g_funk",
+        "distance": 1.9344051014984402,
+        "axes": [
+          0.5678950843926641,
+          0.9532415689454818,
+          1.2695422403166388,
+          0.9481620542460057
+        ],
+        "pass": true
+      },
+      {
+        "a": "motown_sound",
+        "b": "punk_77",
+        "distance": 1.936138254542633,
+        "axes": [
+          0.16998871421941134,
+          0.8417437468229461,
+          1.2324774766741409,
+          1.2215571668640133
+        ],
+        "pass": true
+      },
+      {
+        "a": "bebop",
+        "b": "neo_soul",
+        "distance": 1.9382764520297477,
+        "axes": [
+          0.492476596548154,
+          1.065200193321078,
+          0.8958723347328024,
+          1.255843825622641
+        ],
+        "pass": true
+      },
+      {
+        "a": "bakersfield_country",
+        "b": "ny_drill",
+        "distance": 1.946345893171029,
+        "axes": [
+          1.6162840731815047,
+          0.6248493912768264,
+          0.8144515838138837,
+          0.34945670187817424
+        ],
+        "pass": true
+      },
+      {
+        "a": "sanctified_gospel",
+        "b": "ny_drill",
+        "distance": 1.9496156875992234,
+        "axes": [
+          0.9731920928687118,
+          1.6150562356187572,
+          0.4028997128408248,
+          0.2883810966283317
+        ],
+        "pass": true
+      },
+      {
+        "a": "classic_arena_rock",
+        "b": "synthpop",
+        "distance": 1.9553574056751635,
+        "axes": [
+          0.5491087559356052,
+          1.4023527445870985,
+          1.226139916668935,
+          0.22779342085250642
+        ],
+        "pass": true
+      },
+      {
+        "a": "neo_soul",
+        "b": "chicago_house",
+        "distance": 1.9556307427845254,
+        "axes": [
+          1.1258622903035471,
+          0.6968851477391036,
+          0.6994072242200532,
+          1.257818083415028
+        ],
+        "pass": true
+      },
+      {
+        "a": "yacht_rock",
+        "b": "sanctified_gospel",
+        "distance": 1.9558273712365493,
+        "axes": [
+          0.24324001522987762,
+          0.7572793385498996,
+          1.5647788693006393,
+          0.8626065700333371
+        ],
+        "pass": true
+      },
+      {
+        "a": "surf_rock",
+        "b": "synthpop",
+        "distance": 1.9658311108534618,
+        "axes": [
+          0.46340289673426666,
+          1.4165993442733276,
+          1.2732372092176425,
+          0.14786148438891497
+        ],
+        "pass": true
+      },
+      {
+        "a": "motown_sound",
+        "b": "boom_bap",
+        "distance": 1.9660393043037323,
+        "axes": [
+          0.42043821555533545,
+          1.5836279880178117,
+          0.8635760667685327,
+          0.6594702612241112
+        ],
+        "pass": true
+      },
+      {
+        "a": "neo_soul",
+        "b": "delta_blues",
+        "distance": 1.9675990208871783,
+        "axes": [
+          0.4973298519222114,
+          1.1053476053966702,
+          0.13915812325029553,
+          1.5436808651274125
+        ],
+        "pass": true
+      },
+      {
+        "a": "boom_bap",
+        "b": "synthpop",
+        "distance": 1.9829025719936497,
+        "axes": [
+          0.8527629323965248,
+          1.191803032894406,
+          1.0005992870291147,
+          0.8849319684190606
+        ],
+        "pass": true
+      },
+      {
+        "a": "soul_jazz",
+        "b": "ny_drill",
+        "distance": 1.9835808748024173,
+        "axes": [
+          0.7316781014135572,
+          1.0261719613948002,
+          1.5311154760063193,
+          0.04355166558085288
+        ],
+        "pass": true
+      },
+      {
+        "a": "honky_tonk",
+        "b": "bakersfield_country",
+        "distance": 1.9898160120508708,
+        "axes": [
+          1.035309760845092,
+          0.1030162410077833,
+          1.6805186640602043,
+          0.22966526674018642
+        ],
+        "pass": true
+      },
+      {
+        "a": "rockabilly",
+        "b": "appalachian_folk",
+        "distance": 1.9915316180330271,
+        "axes": [
+          0.36025463352128717,
+          0.6402016042087094,
+          0.8534435017131798,
+          1.6426170825861488
+        ],
+        "pass": true
+      },
+      {
+        "a": "motown_sound",
+        "b": "chicago_house",
+        "distance": 1.9930167383466562,
+        "axes": [
+          1.0382098719890438,
+          1.4376599653321633,
+          0.5153599416641101,
+          0.7495158007964374
+        ],
+        "pass": true
+      },
+      {
+        "a": "bebop",
+        "b": "sanctified_gospel",
+        "distance": 1.993761602432646,
+        "axes": [
+          0.45355124590008483,
+          0.6870599943866711,
+          1.2486520741765552,
+          1.31840553565481
+        ],
+        "pass": true
+      },
+      {
+        "a": "delta_blues",
+        "b": "ny_drill",
+        "distance": 2.003605057918203,
+        "axes": [
+          0.891773946568877,
+          1.0499119156317853,
+          0.6165213290342821,
+          1.3178614785312497
+        ],
+        "pass": true
+      },
+      {
+        "a": "honky_tonk",
+        "b": "g_funk",
+        "distance": 2.0044172149580732,
+        "axes": [
+          0.7704412063870724,
+          1.0691466874215672,
+          1.5055803377541916,
+          0.11942330787821585
+        ],
+        "pass": true
+      },
+      {
+        "a": "surf_rock",
+        "b": "motown_sound",
+        "distance": 2.0068351486321188,
+        "axes": [
+          1.2585385300637928,
+          1.006536461363466,
+          1.1362139889570606,
+          0.3733231915838644
+        ],
+        "pass": true
+      },
+      {
+        "a": "p_funk",
+        "b": "g_funk",
+        "distance": 2.0094979395342745,
+        "axes": [
+          1.378522157578827,
+          1.2501118607308566,
+          0.338787032197553,
+          0.6783821286940869
+        ],
+        "pass": true
+      },
+      {
+        "a": "bakersfield_country",
+        "b": "synthpop",
+        "distance": 2.016728449132534,
+        "axes": [
+          0.4646225894809011,
+          1.852401762169175,
+          0.21834064995371616,
+          0.6101266745315287
+        ],
+        "pass": true
+      },
+      {
+        "a": "sanctified_gospel",
+        "b": "chicago_house",
+        "distance": 2.0293792052428534,
+        "axes": [
+          0.7026455336909596,
+          1.4407917272602495,
+          0.34662748477630023,
+          1.1952563733828592
+        ],
+        "pass": true
+      },
+      {
+        "a": "classic_arena_rock",
+        "b": "bakersfield_country",
+        "distance": 2.0344260745533447,
+        "axes": [
+          0.430935057829486,
+          1.0791432875930531,
+          1.4444805666226512,
+          0.8379200953840351
+        ],
+        "pass": true
+      },
+      {
+        "a": "classic_arena_rock",
+        "b": "ny_drill",
+        "distance": 2.051807242125137,
+        "axes": [
+          1.478213708940856,
+          0.4669015010478839,
+          0.6300289828087675,
+          1.1873767972622093
+        ],
+        "pass": true
+      },
+      {
+        "a": "honky_tonk",
+        "b": "ny_drill",
+        "distance": 2.0541911884830633,
+        "axes": [
+          1.71617690707257,
+          0.7141541059557679,
+          0.8660670802463205,
+          0.11979143513798785
+        ],
+        "pass": true
+      },
+      {
+        "a": "urban_gospel",
+        "b": "delta_blues",
+        "distance": 2.0583029943508935,
+        "axes": [
+          0.3859890847514134,
+          1.1110552466045633,
+          0.2513576273318703,
+          1.6703290769130457
+        ],
+        "pass": true
+      },
+      {
+        "a": "rockabilly",
+        "b": "delta_blues",
+        "distance": 2.0799651298920763,
+        "axes": [
+          0.3955368963394375,
+          0.6567204918621057,
+          1.0199670684711788,
+          1.6426170825861488
+        ],
+        "pass": true
+      },
+      {
+        "a": "rockabilly",
+        "b": "chicago_blues",
+        "distance": 2.086236857566457,
+        "axes": [
+          0.7985119525096812,
+          0.27369940920744595,
+          1.8041219183901123,
+          0.6204801564529023
+        ],
+        "pass": true
+      },
+      {
+        "a": "yacht_rock",
+        "b": "boom_bap",
+        "distance": 2.089272446379595,
+        "axes": [
+          0.5808116909533825,
+          0.6524214137869456,
+          1.563190228972517,
+          1.0763362586710263
+        ],
+        "pass": true
+      },
+      {
+        "a": "urban_gospel",
+        "b": "synthpop",
+        "distance": 2.090468144216692,
+        "axes": [
+          1.3512718136585689,
+          1.1186970343619673,
+          0.9612746355625795,
+          0.607115778027907
+        ],
+        "pass": true
+      },
+      {
+        "a": "classic_arena_rock",
+        "b": "chicago_blues",
+        "distance": 2.0905369719709377,
+        "axes": [
+          0.5062590741317382,
+          1.149156154205097,
+          0.7706471961444481,
+          1.4831013496602126
+        ],
+        "pass": true
+      },
+      {
+        "a": "motown_sound",
+        "b": "neo_soul",
+        "distance": 2.101145951384325,
+        "axes": [
+          0.9382686493251763,
+          1.3418031796380336,
+          1.2147671658841632,
+          0.5083022826185907
+        ],
+        "pass": true
+      },
+      {
+        "a": "cool_jazz",
+        "b": "neo_soul",
+        "distance": 2.1056914299993914,
+        "axes": [
+          0.7666564256803275,
+          0.32959938331723193,
+          1.4932515654939296,
+          1.2278999682395855
+        ],
+        "pass": true
+      },
+      {
+        "a": "p_funk",
+        "b": "honky_tonk",
+        "distance": 2.1104277893544205,
+        "axes": [
+          1.20555613773928,
+          1.0013189902935162,
+          1.1667933055566386,
+          0.7978054365723027
+        ],
+        "pass": true
+      },
+      {
+        "a": "neo_soul",
+        "b": "g_funk",
+        "distance": 2.1226749140165198,
+        "axes": [
+          1.5855363857538953,
+          0.212322930965777,
+          1.3951927097924488,
+          0.013395356420040853
+        ],
+        "pass": true
+      },
+      {
+        "a": "neo_soul",
+        "b": "zydeco",
+        "distance": 2.1357151242878114,
+        "axes": [
+          0.9820182141448538,
+          0.7983427010578934,
+          1.7186882318440764,
+          0.07535922364066643
+        ],
+        "pass": true
+      },
+      {
+        "a": "classic_arena_rock",
+        "b": "zydeco",
+        "distance": 2.1359900285544597,
+        "axes": [
+          0.1898591533335912,
+          0.955741327528678,
+          1.5930377623682663,
+          1.036916634306713
+        ],
+        "pass": true
+      },
+      {
+        "a": "sanctified_gospel",
+        "b": "p_funk",
+        "distance": 2.1364461246308983,
+        "axes": [
+          0.5645707233618799,
+          1.8315730914495227,
+          0.7036259381511429,
+          0.6292157750819589
+        ],
+        "pass": true
+      },
+      {
+        "a": "bebop",
+        "b": "chicago_blues",
+        "distance": 2.1429418591514104,
+        "axes": [
+          0.9979929431655302,
+          1.730339562880925,
+          0.2508756080641644,
+          0.7342998866284747
+        ],
+        "pass": true
+      },
+      {
+        "a": "synthpop",
+        "b": "zydeco",
+        "distance": 2.1519764792952127,
+        "axes": [
+          0.6618367506515753,
+          1.8449066315663543,
+          0.3668978456993312,
+          0.8091232134542066
+        ],
+        "pass": true
+      },
+      {
+        "a": "yacht_rock",
+        "b": "chicago_blues",
+        "distance": 2.1664636638767205,
+        "axes": [
+          0.9950347832495164,
+          1.1353425108855573,
+          0.5670024031882485,
+          1.4467122190596722
+        ],
+        "pass": true
+      },
+      {
+        "a": "bebop",
+        "b": "urban_gospel",
+        "distance": 2.169811283810511,
+        "axes": [
+          0.34501280503726384,
+          1.011419117959585,
+          1.2863880853149683,
+          1.382492037408274
+        ],
+        "pass": true
+      },
+      {
+        "a": "bebop",
+        "b": "boom_bap",
+        "distance": 2.1747317083472635,
+        "axes": [
+          0.3371752586981509,
+          1.3565746987129033,
+          1.247063433848433,
+          1.1046758470171205
+        ],
+        "pass": true
+      },
+      {
+        "a": "cool_jazz",
+        "b": "chicago_blues",
+        "distance": 2.178911480554165,
+        "axes": [
+          1.568185421344772,
+          1.0343957718062213,
+          0.8482548388252916,
+          0.7063560292454194
+        ],
+        "pass": true
+      },
+      {
+        "a": "neo_soul",
+        "b": "bakersfield_country",
+        "distance": 2.181167207719932,
+        "axes": [
+          1.2788044767324844,
+          0.8009693140638725,
+          1.5701310360984615,
+          0.12363731528201143
+        ],
+        "pass": true
+      },
+      {
+        "a": "surf_rock",
+        "b": "g_funk",
+        "distance": 2.1898252495051076,
+        "axes": [
+          0.5708375955922103,
+          1.4078763674059838,
+          1.3166395328653462,
+          0.8682301177824143
+        ],
+        "pass": true
+      },
+      {
+        "a": "garage_punk_60s",
+        "b": "chicago_house",
+        "distance": 2.192259056289657,
+        "axes": [
+          1.0193614708036705,
+          1.7366862212873295,
+          0.6305921027872204,
+          0.5942865726382538
+        ],
+        "pass": true
+      },
+      {
+        "a": "motown_sound",
+        "b": "ny_drill",
+        "distance": 2.196380497934569,
+        "axes": [
+          1.1495413538666124,
+          1.659200353624923,
+          0.45908771359958556,
+          0.7341216692147535
+        ],
+        "pass": true
+      },
+      {
+        "a": "garage_punk_60s",
+        "b": "g_funk",
+        "distance": 2.213721182471301,
+        "axes": [
+          0.43971079897376636,
+          1.5891070954732889,
+          1.3263775883596163,
+          0.6501361543567334
+        ],
+        "pass": true
+      },
+      {
+        "a": "surf_rock",
+        "b": "p_funk",
+        "distance": 2.2151866310145154,
+        "axes": [
+          1.6597291639678529,
+          1.077085484294015,
+          0.9778525006677932,
+          0.18984798908832737
+        ],
+        "pass": true
+      },
+      {
+        "a": "yacht_rock",
+        "b": "honky_tonk",
+        "distance": 2.2152087389429087,
+        "axes": [
+          0.9847127433136413,
+          1.288633773121145,
+          1.1016115018951436,
+          1.031196231523681
+        ],
+        "pass": true
+      },
+      {
+        "a": "bluegrass",
+        "b": "bakersfield_country",
+        "distance": 2.221418107638961,
+        "axes": [
+          0.8318624916444761,
+          1.1477347651888625,
+          0.6743575063940399,
+          1.5718301645814623
+        ],
+        "pass": true
+      },
+      {
+        "a": "motown_sound",
+        "b": "bakersfield_country",
+        "distance": 2.2241485246683665,
+        "axes": [
+          0.5313852125258997,
+          2.09528418080783,
+          0.35536387021429816,
+          0.3846649673365793
+        ],
+        "pass": true
+      },
+      {
+        "a": "sanctified_gospel",
+        "b": "honky_tonk",
+        "distance": 2.2303969575803,
+        "axes": [
+          0.7432844487420737,
+          2.044321973772939,
+          0.4631673674054957,
+          0.16858966149034388
+        ],
+        "pass": true
+      },
+      {
+        "a": "ny_drill",
+        "b": "chicago_house",
+        "distance": 2.2389135727277565,
+        "axes": [
+          1.6540075823856337,
+          0.2695295855427467,
+          0.05627222806452454,
+          1.483637470011191
+        ],
+        "pass": true
+      },
+      {
+        "a": "surf_rock",
+        "b": "urban_gospel",
+        "distance": 2.2433115050174983,
+        "axes": [
+          1.6939925016188508,
+          1.2229164316808783,
+          0.3119625736550631,
+          0.754977262416822
+        ],
+        "pass": true
+      },
+      {
+        "a": "surf_rock",
+        "b": "sanctified_gospel",
+        "distance": 2.2462773470631117,
+        "axes": [
+          1.6456037212508587,
+          1.2616198536673875,
+          0.2742265625166502,
+          0.8190637641702863
+        ],
+        "pass": true
+      },
+      {
+        "a": "cool_jazz",
+        "b": "delta_blues",
+        "distance": 2.268817993033071,
+        "axes": [
+          0.6744226113002266,
+          1.3886001080701016,
+          1.6324096887442252,
+          0.31578089688782696
+        ],
+        "pass": true
+      },
+      {
+        "a": "punk_77",
+        "b": "synthpop",
+        "distance": 2.2737707523511164,
+        "axes": [
+          0.9592636296319286,
+          1.4344408424347215,
+          1.095454256413559,
+          0.9960954596690639
+        ],
+        "pass": true
+      },
+      {
+        "a": "p_funk",
+        "b": "synthpop",
+        "distance": 2.284674937056112,
+        "axes": [
+          1.3003494515474037,
+          1.8546740628074687,
+          0.29538470854984944,
+          0.041986504699412404
+        ],
+        "pass": true
+      },
+      {
+        "a": "appalachian_folk",
+        "b": "ny_drill",
+        "distance": 2.2899591371520676,
+        "axes": [
+          0.9006554895387474,
+          1.0565051338609643,
+          1.2568892411500765,
+          1.3178614785312497
+        ],
+        "pass": true
+      },
+      {
+        "a": "yacht_rock",
+        "b": "chicago_house",
+        "distance": 2.298778635126074,
+        "axes": [
+          0.9390345131891922,
+          0.7990414596736868,
+          1.9114063540769397,
+          0.33264980334952227
+        ],
+        "pass": true
+      },
+      {
+        "a": "rockabilly",
+        "b": "soul_jazz",
+        "distance": 2.302963108503821,
+        "axes": [
+          0.7181721221317099,
+          0.9829878589341638,
+          1.934561215443216,
+          0.2812039384740462
+        ],
+        "pass": true
+      },
+      {
+        "a": "delta_blues",
+        "b": "zydeco",
+        "distance": 2.313337872690967,
+        "axes": [
+          0.6146624018478801,
+          0.5681887346369593,
+          1.579530108593781,
+          1.4683216414867462
+        ],
+        "pass": true
+      },
+      {
+        "a": "motown_sound",
+        "b": "zydeco",
+        "distance": 2.320902928918788,
+        "axes": [
+          0.7926279216763642,
+          2.0405230184038152,
+          0.5039210659599132,
+          0.5836615062592572
+        ],
+        "pass": true
+      },
+      {
+        "a": "soul_jazz",
+        "b": "delta_blues",
+        "distance": 2.3231006864775154,
+        "axes": [
+          0.3538609400556586,
+          1.6067517020306903,
+          0.9145941469720371,
+          1.3614131441121025
+        ],
+        "pass": true
+      },
+      {
+        "a": "surf_rock",
+        "b": "boom_bap",
+        "distance": 2.3238655325904642,
+        "axes": [
+          1.2457122604565014,
+          1.645465959821721,
+          0.27263792218852784,
+          1.0327934528079756
+        ],
+        "pass": true
+      },
+      {
+        "a": "bluegrass",
+        "b": "ny_drill",
+        "distance": 2.330664870526089,
+        "axes": [
+          0.8376443772374393,
+          1.0097530621790265,
+          1.4888090902079236,
+          1.222373462703288
+        ],
+        "pass": true
+      },
+      {
+        "a": "g_funk",
+        "b": "ny_drill",
+        "distance": 2.330756495589116,
+        "axes": [
+          2.0453296258964087,
+          0.8847890502016155,
+          0.6395132575078711,
+          0.23921474301620368
+        ],
+        "pass": true
+      },
+      {
+        "a": "yacht_rock",
+        "b": "cool_jazz",
+        "distance": 2.3324586505981455,
+        "axes": [
+          0.8180494994993956,
+          0.23738693878894432,
+          0.2812524356370432,
+          2.1530682483050914
+        ],
+        "pass": true
+      },
+      {
+        "a": "sanctified_gospel",
+        "b": "chicago_blues",
+        "distance": 2.33531221440246,
+        "axes": [
+          0.7554275842307818,
+          1.8831556011568342,
+          0.9977764661123909,
+          0.584105649026335
+        ],
+        "pass": true
+      },
+      {
+        "a": "cool_jazz",
+        "b": "boom_bap",
+        "distance": 2.3425580979668275,
+        "axes": [
+          0.8379025513796541,
+          0.47347358554420005,
+          1.8444426646095602,
+          1.076731989634065
+        ],
+        "pass": true
+      },
+      {
+        "a": "chicago_blues",
+        "b": "ny_drill",
+        "distance": 2.349687602521212,
+        "axes": [
+          1.7178489173480607,
+          0.7215817053043928,
+          1.4006761789532156,
+          0.29572455239800327
+        ],
+        "pass": true
+      },
+      {
+        "a": "surf_rock",
+        "b": "rockabilly",
+        "distance": 2.351968621043849,
+        "axes": [
+          1.115015388878707,
+          1.5837483149666705,
+          1.0805720147943716,
+          0.7826892567437189
+        ],
+        "pass": true
+      },
+      {
+        "a": "yacht_rock",
+        "b": "bebop",
+        "distance": 2.3521760463718913,
+        "axes": [
+          0.3951066439063038,
+          0.7210221475884985,
+          0.31612679512408404,
+          2.1810121056881466
+        ],
+        "pass": true
+      },
+      {
+        "a": "rockabilly",
+        "b": "bluegrass",
+        "distance": 2.354116168458522,
+        "axes": [
+          0.438198903819414,
+          1.3335001698103857,
+          1.085363350771027,
+          1.5471290667581872
+        ],
+        "pass": true
+      },
+      {
+        "a": "appalachian_folk",
+        "b": "boom_bap",
+        "distance": 2.3605002794352856,
+        "axes": [
+          0.26343181638361457,
+          0.8962687081986591,
+          1.6613775943190237,
+          1.392512886521892
+        ],
+        "pass": true
+      },
+      {
+        "a": "appalachian_folk",
+        "b": "g_funk",
+        "distance": 2.368678871425499,
+        "axes": [
+          1.1640657016555893,
+          1.2041391835165824,
+          0.6173759836422053,
+          1.5570762215474534
+        ],
+        "pass": true
+      },
+      {
+        "a": "chicago_blues",
+        "b": "g_funk",
+        "distance": 2.3739165309265498,
+        "axes": [
+          0.6326387914791533,
+          0.8869694858880343,
+          2.040189436461087,
+          0.5349392954142069
+        ],
+        "pass": true
+      },
+      {
+        "a": "bakersfield_country",
+        "b": "delta_blues",
+        "distance": 2.3755460670741058,
+        "axes": [
+          0.7967952257392431,
+          0.4250918641910754,
+          1.4309729128481659,
+          1.667318180409424
+        ],
+        "pass": true
+      },
+      {
+        "a": "cool_jazz",
+        "b": "urban_gospel",
+        "distance": 2.379179513818259,
+        "axes": [
+          0.2928980953552988,
+          0.43740803785888455,
+          1.8837673160760955,
+          1.3545481800252186
+        ],
+        "pass": true
+      },
+      {
+        "a": "bebop",
+        "b": "delta_blues",
+        "distance": 2.380002035016184,
+        "axes": [
+          0.2112611406786368,
+          2.113206143956799,
+          1.035030457983098,
+          0.28783703950477163
+        ],
+        "pass": true
+      },
+      {
+        "a": "garage_punk_60s",
+        "b": "soul_jazz",
+        "distance": 2.3907584270236724,
+        "axes": [
+          1.6908390886479947,
+          1.1952626054929651,
+          0.8442511451545743,
+          0.8457992317920843
+        ],
+        "pass": true
+      },
+      {
+        "a": "garage_punk_60s",
+        "b": "boom_bap",
+        "distance": 2.400341492326012,
+        "axes": [
+          1.159025347456461,
+          1.9169841086882304,
+          0.2823759776827979,
+          0.8146994893822948
+        ],
+        "pass": true
+      },
+      {
+        "a": "garage_punk_60s",
+        "b": "urban_gospel",
+        "distance": 2.4199982694234,
+        "axes": [
+          1.635840528645978,
+          1.669934854214622,
+          0.32170062914933306,
+          0.5368832989911411
+        ],
+        "pass": true
+      },
+      {
+        "a": "soul_jazz",
+        "b": "motown_sound",
+        "distance": 2.4230301646550454,
+        "axes": [
+          0.8308709888413061,
+          0.8619355619149746,
+          1.990203189605905,
+          0.6905700036339006
+        ],
+        "pass": true
+      },
+      {
+        "a": "chicago_blues",
+        "b": "chicago_house",
+        "distance": 2.4287953252474024,
+        "axes": [
+          0.09303009400094148,
+          0.9575181165892115,
+          1.3444039508886911,
+          1.7793620224091944
+        ],
+        "pass": true
+      },
+      {
+        "a": "sanctified_gospel",
+        "b": "zydeco",
+        "distance": 2.432245864471954,
+        "axes": [
+          0.5870317302496514,
+          1.920022265330408,
+          1.3659084924003235,
+          0.1379209336728353
+        ],
+        "pass": true
+      },
+      {
+        "a": "neo_soul",
+        "b": "synthpop",
+        "distance": 2.435700758345933,
+        "axes": [
+          1.5685740725632786,
+          1.0518872193675324,
+          1.3517903861447453,
+          0.7337639898135402
+        ],
+        "pass": true
+      },
+      {
+        "a": "soul_jazz",
+        "b": "chicago_house",
+        "distance": 2.440238918759535,
+        "axes": [
+          0.9349870553647042,
+          0.9118966261632224,
+          1.4748432479417948,
+          1.4400858044303382
+        ],
+        "pass": true
+      },
+      {
+        "a": "bebop",
+        "b": "ny_drill",
+        "distance": 2.446966395804435,
+        "axes": [
+          0.8369866354567264,
+          1.2241422564681217,
+          1.6515517870173801,
+          1.0300244390264781
+        ],
+        "pass": true
+      },
+      {
+        "a": "chicago_blues",
+        "b": "zydeco",
+        "distance": 2.4505007594158084,
+        "axes": [
+          0.3417474565256771,
+          0.3194921979350171,
+          2.3636849585127147,
+          0.4461847153534997
+        ],
+        "pass": true
+      },
+      {
+        "a": "soul_jazz",
+        "b": "p_funk",
+        "distance": 2.454798404197807,
+        "axes": [
+          0.42187391790585416,
+          1.314708546257451,
+          1.8318417013166375,
+          0.8740452061294377
+        ],
+        "pass": true
+      },
+      {
+        "a": "bakersfield_country",
+        "b": "chicago_blues",
+        "distance": 2.484148134037657,
+        "axes": [
+          0.9036887337606558,
+          0.17688631395865673,
+          2.2151277627670996,
+          0.6451812542761776
+        ],
+        "pass": true
+      },
+      {
+        "a": "surf_rock",
+        "b": "yacht_rock",
+        "distance": 2.4855018382860963,
+        "axes": [
+          1.8060636022913412,
+          1.1173327257867658,
+          1.2905523067839892,
+          0.04354280586305076
+        ],
+        "pass": true
+      },
+      {
+        "a": "garage_punk_60s",
+        "b": "yacht_rock",
+        "distance": 2.4977333450420875,
+        "axes": [
+          1.703243938558197,
+          1.2762025714396623,
+          1.2808142512897192,
+          0.2616367692887316
+        ],
+        "pass": true
+      },
+      {
+        "a": "surf_rock",
+        "b": "honky_tonk",
+        "distance": 2.5119758706584108,
+        "axes": [
+          1.3291420686172355,
+          1.8794270986741557,
+          0.18894080488884551,
+          0.9876534256606302
+        ],
+        "pass": true
+      },
+      {
+        "a": "sanctified_gospel",
+        "b": "bakersfield_country",
+        "distance": 2.512994827054835,
+        "axes": [
+          1.0212090754045917,
+          1.9459189644206982,
+          1.2173512966547086,
+          0.06107560524984255
+        ],
+        "pass": true
+      },
+      {
+        "a": "bebop",
+        "b": "honky_tonk",
+        "distance": 2.525832774244327,
+        "axes": [
+          1.0401516173662917,
+          1.832717394276943,
+          0.7854847067710596,
+          1.149815874164466
+        ],
+        "pass": true
+      },
+      {
+        "a": "surf_rock",
+        "b": "soul_jazz",
+        "distance": 2.5305170499090854,
+        "axes": [
+          1.7926195248581727,
+          1.1527642835039271,
+          0.8539892006488443,
+          1.063893195217765
+        ],
+        "pass": true
+      },
+      {
+        "a": "bluegrass",
+        "b": "delta_blues",
+        "distance": 2.532654530311087,
+        "axes": [
+          0.1405590713884588,
+          1.3975149308692068,
+          2.1053304192422058,
+          0.09548801582796161
+        ],
+        "pass": true
+      },
+      {
+        "a": "surf_rock",
+        "b": "neo_soul",
+        "distance": 2.539943123826902,
+        "axes": [
+          1.9719826575069688,
+          1.3338520879015303,
+          0.07855317692710273,
+          0.8816254742024552
+        ],
+        "pass": true
+      },
+      {
+        "a": "surf_rock",
+        "b": "bakersfield_country",
+        "distance": 2.55444560396089,
+        "axes": [
+          0.7388119991233334,
+          1.7832550615413045,
+          1.4915778591713587,
+          0.7579881589204437
+        ],
+        "pass": true
+      },
+      {
+        "a": "yacht_rock",
+        "b": "ny_drill",
+        "distance": 2.5600902796454985,
+        "axes": [
+          0.7328251570100823,
+          0.9058134011831586,
+          1.9676785821414642,
+          1.1509876666616687
+        ],
+        "pass": true
+      },
+      {
+        "a": "p_funk",
+        "b": "bluegrass",
+        "distance": 2.577149788636735,
+        "axes": [
+          0.2229088374344082,
+          0.775241096195591,
+          1.1880828648976054,
+          2.1399703344135785
+        ],
+        "pass": true
+      },
+      {
+        "a": "urban_gospel",
+        "b": "appalachian_folk",
+        "distance": 2.5902967078749186,
+        "axes": [
+          0.3172048721653309,
+          1.0899372134690202,
+          1.6220529428524884,
+          1.6703290769130457
+        ],
+        "pass": true
+      },
+      {
+        "a": "garage_punk_60s",
+        "b": "neo_soul",
+        "distance": 2.6019831415781396,
+        "axes": [
+          1.8742638295239682,
+          1.6770336250843245,
+          0.06881512143283272,
+          0.6635315107767743
+        ],
+        "pass": true
+      },
+      {
+        "a": "cool_jazz",
+        "b": "sanctified_gospel",
+        "distance": 2.6034064110452424,
+        "axes": [
+          0.9785729694068476,
+          0.8642898603592762,
+          1.8460313049376826,
+          1.2904616782717546
+        ],
+        "pass": true
+      },
+      {
+        "a": "yacht_rock",
+        "b": "p_funk",
+        "distance": 2.6145631743613116,
+        "axes": [
+          0.4400689191332476,
+          1.2008947936854413,
+          2.268404807451782,
+          0.23339079495137813
+        ],
+        "pass": true
+      },
+      {
+        "a": "soul_jazz",
+        "b": "g_funk",
+        "distance": 2.616872107473342,
+        "axes": [
+          1.3937941306186257,
+          0.3942643906012185,
+          2.1706287335141905,
+          0.1956630774353508
+        ],
+        "pass": true
+      },
+      {
+        "a": "p_funk",
+        "b": "chicago_blues",
+        "distance": 2.6191021105235177,
+        "axes": [
+          1.1632429944467881,
+          1.0675404356675684,
+          1.7014024042635338,
+          1.213321424108294
+        ],
+        "pass": true
+      },
+      {
+        "a": "delta_blues",
+        "b": "g_funk",
+        "distance": 2.6224580544629448,
+        "axes": [
+          1.157602596908038,
+          1.239004936532025,
+          1.2560345865421534,
+          1.5570762215474534
+        ],
+        "pass": true
+      },
+      {
+        "a": "classic_arena_rock",
+        "b": "bebop",
+        "distance": 2.663587791072621,
+        "axes": [
+          0.6657525298621041,
+          0.8313220841048946,
+          1.0215228042086126,
+          2.2174012362886875
+        ],
+        "pass": true
+      },
+      {
+        "a": "garage_punk_60s",
+        "b": "rockabilly",
+        "distance": 2.667835454610091,
+        "axes": [
+          1.0397357429283383,
+          2.1280863946612185,
+          1.0903100702886417,
+          0.564595293318038
+        ],
+        "pass": true
+      },
+      {
+        "a": "cool_jazz",
+        "b": "honky_tonk",
+        "distance": 2.6960749006381968,
+        "axes": [
+          1.620771427196175,
+          1.2128521587034107,
+          1.382863937532187,
+          1.1218720167814105
+        ],
+        "pass": true
+      },
+      {
+        "a": "garage_punk_60s",
+        "b": "bebop",
+        "distance": 2.6995350538645217,
+        "axes": [
+          1.4479405233403304,
+          0.7591667655071338,
+          0.9646874561656351,
+          1.9193753363994153
+        ],
+        "pass": true
+      },
+      {
+        "a": "surf_rock",
+        "b": "chicago_blues",
+        "distance": 2.7009321740308776,
+        "axes": [
+          1.190543152696268,
+          1.839900199782379,
+          0.7235499035957407,
+          1.4031694131966215
+        ],
+        "pass": true
+      },
+      {
+        "a": "cool_jazz",
+        "b": "ny_drill",
+        "distance": 2.722344162265184,
+        "axes": [
+          0.6382695295296398,
+          0.9705222978686506,
+          2.2489310177785073,
+          1.0020805816434226
+        ],
+        "pass": true
+      },
+      {
+        "a": "ragtime",
+        "b": "chicago_blues",
+        "distance": 2.732203856706286,
+        "axes": [
+          2.3440122446540888,
+          0.5619015650300333,
+          0.7810552137743423,
+          1.0221369261332465
+        ],
+        "pass": true
+      },
+      {
+        "a": "honky_tonk",
+        "b": "synthpop",
+        "distance": 2.7356041309691506,
+        "axes": [
+          0.922100119129852,
+          1.9468041201196604,
+          1.4621780141064882,
+          0.8397919412717152
+        ],
+        "pass": true
+      },
+      {
+        "a": "surf_rock",
+        "b": "zydeco",
+        "distance": 2.750607043549894,
+        "axes": [
+          1.0921941205801762,
+          1.6634567625048111,
+          1.6401350549169738,
+          0.9569846978431216
+        ],
+        "pass": true
+      },
+      {
+        "a": "soul_jazz",
+        "b": "synthpop",
+        "distance": 2.758255510277904,
+        "axes": [
+          1.383940459897813,
+          0.5731282311653788,
+          2.127226409866487,
+          0.9160317108288502
+        ],
+        "pass": true
+      },
+      {
+        "a": "yacht_rock",
+        "b": "rockabilly",
+        "distance": 2.758797643618834,
+        "axes": [
+          0.7348673574097863,
+          0.8752396447776515,
+          2.371124321578361,
+          0.8262320626067696
+        ],
+        "pass": true
+      },
+      {
+        "a": "yacht_rock",
+        "b": "motown_sound",
+        "distance": 2.7697108558054784,
+        "axes": [
+          0.8501905610283712,
+          0.9410113286952673,
+          2.4267662957410496,
+          0.41686599744691516
+        ],
+        "pass": true
+      },
+      {
+        "a": "p_funk",
+        "b": "delta_blues",
+        "distance": 2.7768667094511996,
+        "axes": [
+          0.2720323207359318,
+          1.341033193816461,
+          0.9172475543446004,
+          2.23545835024154
+        ],
+        "pass": true
+      },
+      {
+        "a": "ny_drill",
+        "b": "synthpop",
+        "distance": 2.7847944737854,
+        "axes": [
+          1.9844582541360463,
+          1.5940066490035514,
+          0.5961109338601676,
+          0.959583376409703
+        ],
+        "pass": true
+      },
+      {
+        "a": "appalachian_folk",
+        "b": "honky_tonk",
+        "distance": 2.7848879145880376,
+        "axes": [
+          1.026187863973874,
+          0.3588171148547369,
+          2.122956321396397,
+          1.4376529136692375
+        ],
+        "pass": true
+      },
+      {
+        "a": "garage_punk_60s",
+        "b": "p_funk",
+        "distance": 2.79072673251748,
+        "axes": [
+          1.588643282753689,
+          2.0708054650455487,
+          0.9875905561620631,
+          0.028245974337353458
+        ],
+        "pass": true
+      },
+      {
+        "a": "sanctified_gospel",
+        "b": "delta_blues",
+        "distance": 2.7959322462120735,
+        "axes": [
+          0.3714812758650267,
+          2.248018990562534,
+          0.21362161619345738,
+          1.6062425751595815
+        ],
+        "pass": true
+      },
+      {
+        "a": "p_funk",
+        "b": "appalachian_folk",
+        "distance": 2.7959835670141184,
+        "axes": [
+          0.238010600324853,
+          1.3599093030866387,
+          0.9561630158397583,
+          2.23545835024154
+        ],
+        "pass": true
+      },
+      {
+        "a": "bluegrass",
+        "b": "g_funk",
+        "distance": 2.802060549479083,
+        "axes": [
+          1.2120622335343278,
+          1.8774730278879637,
+          0.8492958327000524,
+          1.4615882057194918
+        ],
+        "pass": true
+      },
+      {
+        "a": "neo_soul",
+        "b": "appalachian_folk",
+        "distance": 2.8142684867777845,
+        "axes": [
+          0.5712004977795677,
+          1.077243587984215,
+          2.012568693434654,
+          1.5436808651274125
+        ],
+        "pass": true
+      },
+      {
+        "a": "bebop",
+        "b": "motown_sound",
+        "distance": 2.8392411970848843,
+        "axes": [
+          0.5028537371662238,
+          0.491343160586012,
+          2.1106395006169656,
+          1.7641461082412317
+        ],
+        "pass": true
+      },
+      {
+        "a": "surf_rock",
+        "b": "bebop",
+        "distance": 2.8634491250433456,
+        "axes": [
+          1.533037610511326,
+          0.5752012612997041,
+          0.9744255116599051,
+          2.137469299825096
+        ],
+        "pass": true
+      },
+      {
+        "a": "ragtime",
+        "b": "honky_tonk",
+        "distance": 2.87040095871224,
+        "axes": [
+          2.348312173566268,
+          0.772690113462784,
+          0.2464461150674471,
+          1.4376529136692375
+        ],
+        "pass": true
+      },
+      {
+        "a": "rockabilly",
+        "b": "bebop",
+        "distance": 2.893856496890729,
+        "axes": [
+          0.44051569836432614,
+          1.4566768842905744,
+          2.054997526454277,
+          1.3547800430813772
+        ],
+        "pass": true
+      },
+      {
+        "a": "surf_rock",
+        "b": "thrash_metal",
+        "distance": 2.8961600227251383,
+        "axes": [
+          2.104220484425165,
+          1.0956204505547915,
+          0.06418661060947073,
+          1.6599683543674504
+        ],
+        "pass": true
+      },
+      {
+        "a": "urban_gospel",
+        "b": "bluegrass",
+        "distance": 2.9010488253355105,
+        "axes": [
+          0.3629052723776075,
+          1.5385202531776045,
+          1.8539727919103355,
+          1.5748410610850843
+        ],
+        "pass": true
+      },
+      {
+        "a": "garage_punk_60s",
+        "b": "honky_tonk",
+        "distance": 2.9021291307622232,
+        "axes": [
+          1.1853302394593441,
+          2.528440294674967,
+          0.1792027493945755,
+          0.7695594622349493
+        ],
+        "pass": true
+      },
+      {
+        "a": "punk_77",
+        "b": "chicago_house",
+        "distance": 2.9048356617145177,
+        "axes": [
+          0.9227903992005009,
+          2.0757575505076535,
+          1.747837418338251,
+          0.47204136606757585
+        ],
+        "pass": true
+      },
+      {
+        "a": "motown_sound",
+        "b": "honky_tonk",
+        "distance": 2.909268725104534,
+        "axes": [
+          1.225222280216886,
+          2.197552733105146,
+          1.325154793845906,
+          0.6143302340767657
+        ],
+        "pass": true
+      },
+      {
+        "a": "soul_jazz",
+        "b": "zydeco",
+        "distance": 2.9139041483112567,
+        "axes": [
+          0.7881361684368993,
+          1.2796849364333804,
+          2.494124255565818,
+          0.10690849737464353
+        ],
+        "pass": true
+      },
+      {
+        "a": "bluegrass",
+        "b": "boom_bap",
+        "distance": 2.9199281724542856,
+        "axes": [
+          0.3127688734578503,
+          1.7780065916053658,
+          1.8932974433768708,
+          1.2970248706939305
+        ],
+        "pass": true
+      },
+      {
+        "a": "soul_jazz",
+        "b": "bakersfield_country",
+        "distance": 2.9206013874582095,
+        "axes": [
+          1.1158968154429534,
+          1.299778457415508,
+          2.345567059820203,
+          0.30590503629732135
+        ],
+        "pass": true
+      },
+      {
+        "a": "surf_rock",
+        "b": "ny_drill",
+        "distance": 2.930573646941479,
+        "axes": [
+          2.350209144081679,
+          1.17466793892316,
+          0.6771262753574749,
+          1.107444860798618
+        ],
+        "pass": true
+      },
+      {
+        "a": "garage_punk_60s",
+        "b": "punk_77",
+        "distance": 2.9378914944006977,
+        "axes": [
+          1.2423776775045996,
+          0.5419611420429316,
+          2.3784295211254713,
+          1.0663279387058298
+        ],
+        "pass": true
+      },
+      {
+        "a": "p_funk",
+        "b": "punk_77",
+        "distance": 2.9484359982184096,
+        "axes": [
+          0.3773237050879248,
+          2.353477101218814,
+          1.3908389649634083,
+          1.0380819643684762
+        ],
+        "pass": true
+      },
+      {
+        "a": "garage_punk_60s",
+        "b": "chicago_blues",
+        "distance": 2.9605994809104317,
+        "axes": [
+          1.049880573355956,
+          2.397700751119091,
+          0.7138118481014707,
+          1.1850754497709404
+        ],
+        "pass": true
+      },
+      {
+        "a": "classic_arena_rock",
+        "b": "delta_blues",
+        "distance": 2.9810419646913826,
+        "axes": [
+          0.5946960569162478,
+          1.5021805883209416,
+          0.013507653774485373,
+          2.505238275793459
+        ],
+        "pass": true
+      },
+      {
+        "a": "garage_punk_60s",
+        "b": "bakersfield_country",
+        "distance": 2.98447239368252,
+        "axes": [
+          0.690376962764613,
+          2.425905995701348,
+          1.5013159146656287,
+          0.5398941954947629
+        ],
+        "pass": true
+      },
+      {
+        "a": "yacht_rock",
+        "b": "synthpop",
+        "distance": 3.006874683474401,
+        "axes": [
+          1.3965698617675775,
+          0.6937115384906262,
+          2.5637895160016315,
+          0.19140429025196573
+        ],
+        "pass": true
+      },
+      {
+        "a": "sanctified_gospel",
+        "b": "punk_77",
+        "distance": 3.012366053018746,
+        "axes": [
+          0.6810709896810604,
+          1.201593343040574,
+          2.0944649031145515,
+          1.6672977394504351
+        ],
+        "pass": true
+      },
+      {
+        "a": "ragtime",
+        "b": "g_funk",
+        "distance": 3.0173454575008676,
+        "axes": [
+          2.213200469332691,
+          0.44295817183706193,
+          1.2591342226867446,
+          1.5570762215474534
+        ],
+        "pass": true
+      },
+      {
+        "a": "appalachian_folk",
+        "b": "chicago_blues",
+        "distance": 3.0301251747209776,
+        "axes": [
+          0.9690279439735136,
+          0.36773028211229736,
+          2.657565420103292,
+          1.0221369261332465
+        ],
+        "pass": true
+      },
+      {
+        "a": "chicago_blues",
+        "b": "synthpop",
+        "distance": 3.0502148679258383,
+        "axes": [
+          0.7771449144653666,
+          1.7711295131670515,
+          1.9967871128133834,
+          1.2553079288077063
+        ],
+        "pass": true
+      },
+      {
+        "a": "bebop",
+        "b": "p_funk",
+        "distance": 3.06155336335298,
+        "axes": [
+          0.211941968568031,
+          1.312848578916569,
+          1.9522780123276982,
+          1.9476213107367688
+        ],
+        "pass": true
+      },
+      {
+        "a": "garage_punk_60s",
+        "b": "thrash_metal",
+        "distance": 3.064942459346531,
+        "axes": [
+          2.2647301615976363,
+          0.8557374880663154,
+          0.07392466610374074,
+          1.8780623177931313
+        ],
+        "pass": true
+      },
+      {
+        "a": "bebop",
+        "b": "g_funk",
+        "distance": 3.079314471822887,
+        "axes": [
+          1.2284093413452224,
+          1.0551023490618323,
+          2.291065044525251,
+          1.2692391820426818
+        ],
+        "pass": true
+      },
+      {
+        "a": "g_funk",
+        "b": "punk_77",
+        "distance": 3.0897478308698654,
+        "axes": [
+          1.0720325439476255,
+          2.084280602767478,
+          1.0520519327658553,
+          1.7164640930625632
+        ],
+        "pass": true
+      },
+      {
+        "a": "bluegrass",
+        "b": "honky_tonk",
+        "distance": 3.1055267842083576,
+        "axes": [
+          0.9919692271093421,
+          1.146056398583015,
+          2.354876170454244,
+          1.342164897841276
+        ],
+        "pass": true
+      },
+      {
+        "a": "yacht_rock",
+        "b": "g_funk",
+        "distance": 3.1164530822165637,
+        "axes": [
+          1.403788943862109,
+          0.3359721144984206,
+          2.607191839649335,
+          0.911772923645465
+        ],
+        "pass": true
+      },
+      {
+        "a": "classic_arena_rock",
+        "b": "cool_jazz",
+        "distance": 3.121154434437679,
+        "axes": [
+          1.177455261186052,
+          0.9698642681539452,
+          1.6189020349697398,
+          2.189457378905632
+        ],
+        "pass": true
+      },
+      {
+        "a": "surf_rock",
+        "b": "punk_77",
+        "distance": 3.1241448973755124,
+        "axes": [
+          1.3002053532419255,
+          1.3189189675733823,
+          2.3686914656312017,
+          0.8482339752801489
+        ],
+        "pass": true
+      },
+      {
+        "a": "garage_punk_60s",
+        "b": "zydeco",
+        "distance": 3.1318806562514228,
+        "axes": [
+          0.9691182753859624,
+          2.366737293289807,
+          1.6498731104112438,
+          0.7388907344174407
+        ],
+        "pass": true
+      },
+      {
+        "a": "classic_arena_rock",
+        "b": "punk_77",
+        "distance": 3.1484245803088777,
+        "axes": [
+          0.5615116707539719,
+          1.9018923350599912,
+          2.3215941730824943,
+          0.7683020388165575
+        ],
+        "pass": true
+      },
+      {
+        "a": "motown_sound",
+        "b": "chicago_blues",
+        "distance": 3.170781079849935,
+        "axes": [
+          1.1293682998059364,
+          2.0637526313767713,
+          1.8597638925528013,
+          1.0298462216127569
+        ],
+        "pass": true
+      },
+      {
+        "a": "neo_soul",
+        "b": "bluegrass",
+        "distance": 3.180197680088356,
+        "axes": [
+          0.45366251508226546,
+          1.66518955698936,
+          2.244488542492501,
+          1.448192849299451
+        ],
+        "pass": true
+      },
+      {
+        "a": "rockabilly",
+        "b": "cool_jazz",
+        "distance": 3.1927172192310835,
+        "axes": [
+          0.8697499146970661,
+          0.8008630357084396,
+          2.652376757215404,
+          1.3268361856983217
+        ],
+        "pass": true
+      },
+      {
+        "a": "garage_punk_60s",
+        "b": "ny_drill",
+        "distance": 3.213189536968508,
+        "axes": [
+          2.27611211404394,
+          1.9700692924696475,
+          0.686864330851745,
+          0.8893508973729372
+        ],
+        "pass": true
+      },
+      {
+        "a": "yacht_rock",
+        "b": "delta_blues",
+        "distance": 3.2150326926459694,
+        "axes": [
+          0.3724456965825682,
+          1.5089325344545956,
+          1.351157253107182,
+          2.468849145192918
+        ],
+        "pass": true
+      },
+      {
+        "a": "sanctified_gospel",
+        "b": "appalachian_folk",
+        "distance": 3.237049250629484,
+        "axes": [
+          0.48553456368981995,
+          2.2153621501727314,
+          1.6597889539909012,
+          1.6062425751595815
+        ],
+        "pass": true
+      },
+      {
+        "a": "delta_blues",
+        "b": "chicago_house",
+        "distance": 3.2469884002359284,
+        "axes": [
+          0.8223760787418899,
+          1.3055098017854803,
+          0.5602491009697577,
+          2.8014989485424406
+        ],
+        "pass": true
+      },
+      {
+        "a": "bebop",
+        "b": "chicago_house",
+        "distance": 3.267561125510765,
+        "axes": [
+          0.9223737630035937,
+          0.9812080748302324,
+          1.5952795589528557,
+          2.513661909037669
+        ],
+        "pass": true
+      },
+      {
+        "a": "motown_sound",
+        "b": "appalachian_folk",
+        "distance": 3.2929292367147895,
+        "axes": [
+          0.39059284268081773,
+          2.4173742104320692,
+          0.7978015275504908,
+          2.0519831477460033
+        ],
+        "pass": true
+      },
+      {
+        "a": "rockabilly",
+        "b": "punk_77",
+        "distance": 3.3132893556358747,
+        "axes": [
+          0.2426371840461354,
+          2.5690175637213533,
+          1.2881194508368299,
+          1.6309232320238678
+        ],
+        "pass": true
+      },
+      {
+        "a": "yacht_rock",
+        "b": "bakersfield_country",
+        "distance": 3.3284853221944775,
+        "axes": [
+          1.1319550279549706,
+          1.1894503801865994,
+          2.7821301659553477,
+          0.8015309647834945
+        ],
+        "pass": true
+      },
+      {
+        "a": "bebop",
+        "b": "synthpop",
+        "distance": 3.331501719123514,
+        "axes": [
+          1.1714954902127634,
+          0.8461530918614503,
+          2.2476627208775475,
+          1.9896078154361811
+        ],
+        "pass": true
+      },
+      {
+        "a": "ragtime",
+        "b": "delta_blues",
+        "distance": 3.339175926276266,
+        "axes": [
+          3.2286800140428404,
+          0.851887096861465,
+          0.0030996361445912203,
+          0
+        ],
+        "pass": true
+      },
+      {
+        "a": "appalachian_folk",
+        "b": "synthpop",
+        "distance": 3.3400639510042796,
+        "axes": [
+          1.0880043627774236,
+          2.08539940171989,
+          0.6607783072899088,
+          2.2774448549409527
+        ],
+        "pass": true
+      },
+      {
+        "a": "ragtime",
+        "b": "boom_bap",
+        "distance": 3.3428651824277917,
+        "axes": [
+          3.0290927182209875,
+          0.1181979374982381,
+          0.21513261200992626,
+          1.392512886521892
+        ],
+        "pass": true
+      },
+      {
+        "a": "urban_gospel",
+        "b": "punk_77",
+        "distance": 3.3812738640671443,
+        "axes": [
+          0.39595352664825284,
+          2.115611906941138,
+          2.0567288919761384,
+          1.6032112376969707
+        ],
+        "pass": true
+      },
+      {
+        "a": "bebop",
+        "b": "zydeco",
+        "distance": 3.3828364064497394,
+        "axes": [
+          0.6987816648501913,
+          1.6510043869886077,
+          2.6145605665768787,
+          1.1804846019819746
+        ],
+        "pass": true
+      },
+      {
+        "a": "garage_punk_60s",
+        "b": "cool_jazz",
+        "distance": 3.3978220305546816,
+        "axes": [
+          1.851792875310369,
+          1.4486173835944838,
+          1.5620666869267623,
+          1.8914314790163598
+        ],
+        "pass": true
+      },
+      {
+        "a": "yacht_rock",
+        "b": "zydeco",
+        "distance": 3.402787302794095,
+        "axes": [
+          0.7963213150161186,
+          1.163980280589606,
+          2.930687361700963,
+          1.0005275037061723
+        ],
+        "pass": true
+      },
+      {
+        "a": "motown_sound",
+        "b": "delta_blues",
+        "distance": 3.402840538032989,
+        "axes": [
+          0.4943268781405734,
+          2.442825211430219,
+          1.0756090426338678,
+          2.0519831477460033
+        ],
+        "pass": true
+      },
+      {
+        "a": "bebop",
+        "b": "bakersfield_country",
+        "distance": 3.4128905790602655,
+        "axes": [
+          0.8193945818602166,
+          1.7298190023218272,
+          2.4660033708312636,
+          1.3794811409046523
+        ],
+        "pass": true
+      },
+      {
+        "a": "motown_sound",
+        "b": "bluegrass",
+        "distance": 3.428451272071301,
+        "axes": [
+          0.5247798512958988,
+          2.5672329302145553,
+          1.029721376608338,
+          1.9564951319180417
+        ],
+        "pass": true
+      },
+      {
+        "a": "bakersfield_country",
+        "b": "punk_77",
+        "distance": 3.4324454722631654,
+        "axes": [
+          0.5626932770284946,
+          2.848820874153715,
+          0.8771136064598428,
+          1.6062221342005927
+        ],
+        "pass": true
+      },
+      {
+        "a": "bluegrass",
+        "b": "chicago_house",
+        "distance": 3.4359112962789533,
+        "axes": [
+          0.8780894419214711,
+          1.150944794435662,
+          1.545081318272448,
+          2.706010932714479
+        ],
+        "pass": true
+      },
+      {
+        "a": "bluegrass",
+        "b": "chicago_blues",
+        "distance": 3.4455344179291845,
+        "axes": [
+          0.9537032122062077,
+          1.3245203979150242,
+          2.8894852691611392,
+          0.9266489103052847
+        ],
+        "pass": true
+      },
+      {
+        "a": "punk_77",
+        "b": "zydeco",
+        "distance": 3.452988183400869,
+        "axes": [
+          0.6768599160055703,
+          2.770447463393815,
+          0.7285564107142277,
+          1.8052186731232704
+        ],
+        "pass": true
+      },
+      {
+        "a": "cool_jazz",
+        "b": "motown_sound",
+        "distance": 3.4642403139884426,
+        "axes": [
+          0.6358613398660216,
+          1.117531925336775,
+          2.708018731378093,
+          1.7362022508581765
+        ],
+        "pass": true
+      },
+      {
+        "a": "appalachian_folk",
+        "b": "chicago_house",
+        "distance": 3.4734958479336306,
+        "axes": [
+          0.8844463919508498,
+          1.3077226703177727,
+          1.313161469214601,
+          2.8014989485424406
+        ],
+        "pass": true
+      },
+      {
+        "a": "cool_jazz",
+        "b": "p_funk",
+        "distance": 3.478331132610352,
+        "axes": [
+          0.43172129889101113,
+          1.3139598951339293,
+          2.5496572430888254,
+          1.919677453353713
+        ],
+        "pass": true
+      },
+      {
+        "a": "ragtime",
+        "b": "zydeco",
+        "distance": 3.484830465619262,
+        "axes": [
+          2.619387104202831,
+          0.7887770411561774,
+          1.5826297447383721,
+          1.4683216414867462
+        ],
+        "pass": true
+      },
+      {
+        "a": "classic_arena_rock",
+        "b": "bluegrass",
+        "distance": 3.507192002358884,
+        "axes": [
+          0.6447871547185647,
+          1.2602674999583166,
+          2.118838073016691,
+          2.4097502599654974
+        ],
+        "pass": true
+      },
+      {
+        "a": "soul_jazz",
+        "b": "appalachian_folk",
+        "distance": 3.5091544062891376,
+        "axes": [
+          0.4503871633956538,
+          1.576356558136315,
+          2.788004717156396,
+          1.3614131441121025
+        ],
+        "pass": true
+      },
+      {
+        "a": "surf_rock",
+        "b": "cool_jazz",
+        "distance": 3.510959969528674,
+        "axes": [
+          1.8923561346757742,
+          1.3509849838470502,
+          1.5718047424210324,
+          2.1095254424420404
+        ],
+        "pass": true
+      },
+      {
+        "a": "delta_blues",
+        "b": "synthpop",
+        "distance": 3.5184545911409315,
+        "axes": [
+          1.1040196337991748,
+          2.122128951265004,
+          1.2126322628944497,
+          2.2774448549409527
+        ],
+        "pass": true
+      },
+      {
+        "a": "classic_arena_rock",
+        "b": "appalachian_folk",
+        "distance": 3.5311767110893775,
+        "axes": [
+          0.6107938361772524,
+          1.5031502427300094,
+          1.886918223958844,
+          2.505238275793459
+        ],
+        "pass": true
+      },
+      {
+        "a": "sanctified_gospel",
+        "b": "bluegrass",
+        "distance": 3.567309847297723,
+        "axes": [
+          0.3852040012567513,
+          2.59159716969472,
+          1.8917088030487483,
+          1.5107545593316198
+        ],
+        "pass": true
+      },
+      {
+        "a": "cool_jazz",
+        "b": "g_funk",
+        "distance": 3.5781808108526287,
+        "axes": [
+          1.7020671692825744,
+          0.14973594073527507,
+          2.8884442752863784,
+          1.2412953246596263
+        ],
+        "pass": true
+      },
+      {
+        "a": "bebop",
+        "b": "appalachian_folk",
+        "distance": 3.6040011365175224,
+        "axes": [
+          0.22968148795952872,
+          2.0962326279470136,
+          2.9084410281674566,
+          0.28783703950477163
+        ],
+        "pass": true
+      },
+      {
+        "a": "rockabilly",
+        "b": "ragtime",
+        "distance": 3.60433961021502,
+        "axes": [
+          3.0065178004864572,
+          0.45525638823176606,
+          1.02306670461577,
+          1.6426170825861488
+        ],
+        "pass": true
+      },
+      {
+        "a": "surf_rock",
+        "b": "delta_blues",
+        "distance": 3.605133281491444,
+        "axes": [
+          1.5020479980748669,
+          2.2034187050318126,
+          0.060604946323192806,
+          2.4253063393298677
+        ],
+        "pass": true
+      },
+      {
+        "a": "motown_sound",
+        "b": "thrash_metal",
+        "distance": 3.639093335860317,
+        "axes": [
+          2.619414510542519,
+          1.0479268668654178,
+          1.0720273783475898,
+          2.033291545951315
+        ],
+        "pass": true
+      },
+      {
+        "a": "ny_drill",
+        "b": "punk_77",
+        "distance": 3.6400944538078086,
+        "axes": [
+          1.061733056455619,
+          2.331724264710471,
+          1.6915651902737265,
+          1.955678836078767
+        ],
+        "pass": true
+      },
+      {
+        "a": "thrash_metal",
+        "b": "synthpop",
+        "distance": 3.6412869537789434,
+        "axes": [
+          2.3863526961147405,
+          1.6835199474951283,
+          1.2090505986081719,
+          1.8078298387563654
+        ],
+        "pass": true
+      },
+      {
+        "a": "ragtime",
+        "b": "bakersfield_country",
+        "distance": 3.661932866346782,
+        "axes": [
+          2.8410165489055963,
+          0.7084231051969722,
+          1.434072548992757,
+          1.667318180409424
+        ],
+        "pass": true
+      },
+      {
+        "a": "classic_arena_rock",
+        "b": "thrash_metal",
+        "distance": 3.666329443636982,
+        "axes": [
+          2.7947818140743177,
+          1.7704121199044833,
+          0.0170893180607633,
+          1.580036417903859
+        ],
+        "pass": true
+      },
+      {
+        "a": "bluegrass",
+        "b": "synthpop",
+        "distance": 3.692679652109013,
+        "axes": [
+          1.1621525791022238,
+          2.593730662556803,
+          0.8926981563477561,
+          2.181956839112991
+        ],
+        "pass": true
+      },
+      {
+        "a": "boom_bap",
+        "b": "punk_77",
+        "distance": 3.715734513372323,
+        "axes": [
+          0.2715801205068288,
+          2.408572724626213,
+          2.0960535434426735,
+          1.8810274280881245
+        ],
+        "pass": true
+      },
+      {
+        "a": "cool_jazz",
+        "b": "bakersfield_country",
+        "distance": 3.7170482401648424,
+        "axes": [
+          1.161741879074087,
+          1.1206415277108261,
+          3.0633826015923913,
+          1.3515372835215969
+        ],
+        "pass": true
+      },
+      {
+        "a": "thrash_metal",
+        "b": "punk_77",
+        "distance": 3.722641198709429,
+        "axes": [
+          2.7685414535549033,
+          0.47284287587516927,
+          2.304504855021731,
+          0.8117343790873016
+        ],
+        "pass": true
+      },
+      {
+        "a": "cool_jazz",
+        "b": "chicago_house",
+        "distance": 3.747814243424286,
+        "axes": [
+          1.483864900997113,
+          0.9261262108218216,
+          2.192658789713983,
+          2.4857180516546133
+        ],
+        "pass": true
+      },
+      {
+        "a": "ragtime",
+        "b": "synthpop",
+        "distance": 3.755061463308968,
+        "axes": [
+          2.4014753794384203,
+          1.2917598374082895,
+          1.2157318990390409,
+          2.2774448549409527
+        ],
+        "pass": true
+      },
+      {
+        "a": "neo_soul",
+        "b": "punk_77",
+        "distance": 3.769644372573579,
+        "axes": [
+          0.7899962821024232,
+          2.1458575242651645,
+          2.4472446425583043,
+          1.729859449482604
+        ],
+        "pass": true
+      },
+      {
+        "a": "ragtime",
+        "b": "sanctified_gospel",
+        "distance": 3.7761321607411396,
+        "axes": [
+          3.089908513216384,
+          1.443833842194526,
+          0.2167212523380486,
+          1.6062425751595815
+        ],
+        "pass": true
+      },
+      {
+        "a": "bebop",
+        "b": "bluegrass",
+        "distance": 3.7766159236011867,
+        "axes": [
+          0.08319448177480657,
+          2.0873528514564956,
+          3.1403608772253038,
+          0.19234902367681003
+        ],
+        "pass": true
+      },
+      {
+        "a": "garage_punk_60s",
+        "b": "ragtime",
+        "distance": 3.7769438104245983,
+        "axes": [
+          2.2935422959146936,
+          2.031910465887564,
+          0.06724336567287159,
+          2.2072123759041866
+        ],
+        "pass": true
+      },
+      {
+        "a": "ragtime",
+        "b": "bebop",
+        "distance": 3.7785247325643145,
+        "axes": [
+          3.3099077225487616,
+          1.4744587618652223,
+          1.0319308218385066,
+          0.28783703950477163
+        ],
+        "pass": true
+      },
+      {
+        "a": "ragtime",
+        "b": "soul_jazz",
+        "distance": 3.8044445042978294,
+        "axes": [
+          3.329955899641382,
+          0.8372118611771734,
+          0.9114945108274459,
+          1.3614131441121025
+        ],
+        "pass": true
+      },
+      {
+        "a": "cool_jazz",
+        "b": "zydeco",
+        "distance": 3.8068951579101724,
+        "axes": [
+          1.2560320491066375,
+          1.126910291572738,
+          3.211939797338006,
+          1.152540744598919
+        ],
+        "pass": true
+      },
+      {
+        "a": "surf_rock",
+        "b": "ragtime",
+        "distance": 3.8141259850464055,
+        "axes": [
+          2.363036266961994,
+          1.7544796751561866,
+          0.05750531017860158,
+          2.4253063393298677
+        ],
+        "pass": true
+      },
+      {
+        "a": "cool_jazz",
+        "b": "appalachian_folk",
+        "distance": 3.8187869066826114,
+        "axes": [
+          0.5997328580423927,
+          1.3538687805254568,
+          3.505820258928584,
+          0.31578089688782696
+        ],
+        "pass": true
+      },
+      {
+        "a": "garage_punk_60s",
+        "b": "delta_blues",
+        "distance": 3.821138493285778,
+        "axes": [
+          1.4179936691371955,
+          2.7773474267559406,
+          0.07034300181746281,
+          2.2072123759041866
+        ],
+        "pass": true
+      },
+      {
+        "a": "classic_arena_rock",
+        "b": "ragtime",
+        "distance": 3.8589417966448836,
+        "axes": [
+          2.689637496609741,
+          1.175140324128213,
+          0.010408017629894153,
+          2.505238275793459
+        ],
+        "pass": true
+      },
+      {
+        "a": "ragtime",
+        "b": "appalachian_folk",
+        "distance": 3.86029378816029,
+        "axes": [
+          3.275143279705008,
+          0.8087113662211799,
+          1.8765102063289498,
+          0
+        ],
+        "pass": true
+      },
+      {
+        "a": "ragtime",
+        "b": "neo_soul",
+        "distance": 3.863478211135344,
+        "axes": [
+          3.513675315244786,
+          0.42318688741855265,
+          0.1360584871057043,
+          1.5436808651274125
+        ],
+        "pass": true
+      },
+      {
+        "a": "soul_jazz",
+        "b": "bluegrass",
+        "distance": 3.8673107486379297,
+        "axes": [
+          0.32148494242106485,
+          2.0322964946782465,
+          3.019924566214243,
+          1.265925128284141
+        ],
+        "pass": true
+      },
+      {
+        "a": "cool_jazz",
+        "b": "synthpop",
+        "distance": 3.8709163090459504,
+        "axes": [
+          1.5807640952549227,
+          0.7367419873213076,
+          2.845041951638675,
+          1.9616639580531257
+        ],
+        "pass": true
+      },
+      {
+        "a": "ragtime",
+        "b": "chicago_house",
+        "distance": 3.881356650123946,
+        "axes": [
+          2.4139185418287292,
+          1.0354557260376267,
+          0.5633487371143489,
+          2.8014989485424406
+        ],
+        "pass": true
+      },
+      {
+        "a": "thrash_metal",
+        "b": "chicago_house",
+        "distance": 3.913392803907766,
+        "axes": [
+          3.083407085134923,
+          1.9619595271322818,
+          0.5566674366834797,
+          1.2837757451548775
+        ],
+        "pass": true
+      },
+      {
+        "a": "surf_rock",
+        "b": "bluegrass",
+        "distance": 3.9649182989020537,
+        "axes": [
+          1.5409281063202822,
+          1.7963263233021984,
+          2.1659353655653986,
+          2.329818323501906
+        ],
+        "pass": true
+      },
+      {
+        "a": "ragtime",
+        "b": "urban_gospel",
+        "distance": 4.00034891582634,
+        "axes": [
+          3.5860817704492685,
+          0.5367133870952868,
+          0.25445726347646147,
+          1.6703290769130457
+        ],
+        "pass": true
+      },
+      {
+        "a": "surf_rock",
+        "b": "appalachian_folk",
+        "distance": 4.078192327458602,
+        "axes": [
+          1.4712501175807697,
+          2.20103359664844,
+          1.9340155165075514,
+          2.4253063393298677
+        ],
+        "pass": true
+      },
+      {
+        "a": "soul_jazz",
+        "b": "punk_77",
+        "distance": 4.165520772493694,
+        "axes": [
+          0.6694080945245614,
+          1.6916131697553964,
+          3.222680666280046,
+          1.912127170497914
+        ],
+        "pass": true
+      },
+      {
+        "a": "yacht_rock",
+        "b": "punk_77",
+        "distance": 4.195146643729176,
+        "axes": [
+          0.6884926062618142,
+          1.7571682985467758,
+          3.6592437724151905,
+          0.8046911694170981
+        ],
+        "pass": true
+      },
+      {
+        "a": "ragtime",
+        "b": "cool_jazz",
+        "distance": 4.244732183835153,
+        "axes": [
+          3.862758741593979,
+          0.5852156819359414,
+          1.629310052599634,
+          0.31578089688782696
+        ],
+        "pass": true
+      },
+      {
+        "a": "garage_punk_60s",
+        "b": "appalachian_folk",
+        "distance": 4.263674312961581,
+        "axes": [
+          1.3978472314671602,
+          2.7522676729332773,
+          1.9437535720018215,
+          2.2072123759041866
+        ],
+        "pass": true
+      },
+      {
+        "a": "cool_jazz",
+        "b": "bluegrass",
+        "distance": 4.283525127960047,
+        "axes": [
+          0.6528003132575074,
+          1.975654120685087,
+          3.737740107986431,
+          0.22029288105986533
+        ],
+        "pass": true
+      },
+      {
+        "a": "ragtime",
+        "b": "bluegrass",
+        "distance": 4.290000517850845,
+        "axes": [
+          3.278697822871722,
+          1.7887564870131478,
+          2.108430055386797,
+          0.09548801582796161
+        ],
+        "pass": true
+      },
+      {
+        "a": "p_funk",
+        "b": "thrash_metal",
+        "distance": 4.316908903538015,
+        "axes": [
+          3.1079847276571617,
+          2.1724473643620117,
+          0.9136658900583224,
+          1.849816343455778
+        ],
+        "pass": true
+      },
+      {
+        "a": "yacht_rock",
+        "b": "appalachian_folk",
+        "distance": 4.3481460890831345,
+        "axes": [
+          0.4696359723208118,
+          1.4807979999933474,
+          3.2245678232915407,
+          2.468849145192918
+        ],
+        "pass": true
+      },
+      {
+        "a": "ragtime",
+        "b": "motown_sound",
+        "distance": 4.378979831431197,
+        "axes": [
+          3.3036684462353363,
+          1.6991150370485892,
+          1.078708678778459,
+          2.0519831477460033
+        ],
+        "pass": true
+      },
+      {
+        "a": "g_funk",
+        "b": "thrash_metal",
+        "distance": 4.39361600255482,
+        "axes": [
+          2.576106374068686,
+          2.1695879079540172,
+          1.2524529222558753,
+          2.528198472149865
+        ],
+        "pass": true
+      },
+      {
+        "a": "garage_punk_60s",
+        "b": "bluegrass",
+        "distance": 4.40394549045801,
+        "axes": [
+          1.4533891581630791,
+          2.844197818333781,
+          2.1756734210596687,
+          2.1117243600762254
+        ],
+        "pass": true
+      },
+      {
+        "a": "ragtime",
+        "b": "ny_drill",
+        "distance": 4.409633961333313,
+        "axes": [
+          4.059784104326365,
+          0.9177884735151833,
+          0.6196209651788734,
+          1.3178614785312497
+        ],
+        "pass": true
+      },
+      {
+        "a": "yacht_rock",
+        "b": "ragtime",
+        "distance": 4.4270754736691,
+        "axes": [
+          3.33065730096589,
+          0.7702231837035513,
+          1.3480576169625909,
+          2.468849145192918
+        ],
+        "pass": true
+      },
+      {
+        "a": "sanctified_gospel",
+        "b": "thrash_metal",
+        "distance": 4.431085272439828,
+        "axes": [
+          3.368804188384365,
+          1.4477423824072568,
+          0.21003995190717945,
+          2.4790321185377366
+        ],
+        "pass": true
+      },
+      {
+        "a": "urban_gospel",
+        "b": "thrash_metal",
+        "distance": 4.432493962104135,
+        "axes": [
+          3.0404531829842028,
+          2.12350933746054,
+          0.24777596304559232,
+          2.4149456167842724
+        ],
+        "pass": true
+      },
+      {
+        "a": "yacht_rock",
+        "b": "thrash_metal",
+        "distance": 4.434214328030947,
+        "axes": [
+          3.4426606353919023,
+          1.8336290159898254,
+          1.3547389173934599,
+          1.6164255485043997
+        ],
+        "pass": true
+      },
+      {
+        "a": "ragtime",
+        "b": "p_funk",
+        "distance": 4.440250774337741,
+        "axes": [
+          3.4835667893704194,
+          1.3176784039728375,
+          0.9203471904891916,
+          2.23545835024154
+        ],
+        "pass": true
+      },
+      {
+        "a": "honky_tonk",
+        "b": "punk_77",
+        "distance": 4.452708352142725,
+        "axes": [
+          1.096162308064501,
+          2.951791741211033,
+          2.557632270520047,
+          1.835887400940779
+        ],
+        "pass": true
+      },
+      {
+        "a": "bluegrass",
+        "b": "punk_77",
+        "distance": 4.461842249771842,
+        "axes": [
+          0.3622888568781344,
+          3.104135402350096,
+          0.20275610006580294,
+          3.1780522987820548
+        ],
+        "pass": true
+      },
+      {
+        "a": "rockabilly",
+        "b": "thrash_metal",
+        "distance": 4.588973313774809,
+        "axes": [
+          2.7449305054685484,
+          2.554293855398416,
+          1.0163854041849008,
+          2.4426576111111693
+        ],
+        "pass": true
+      },
+      {
+        "a": "appalachian_folk",
+        "b": "punk_77",
+        "distance": 4.608282563931862,
+        "axes": [
+          0.23678075584687813,
+          3.2054942973861937,
+          0.4346759491236501,
+          3.2735403146100164
+        ],
+        "pass": true
+      },
+      {
+        "a": "yacht_rock",
+        "b": "bluegrass",
+        "distance": 4.621088231266193,
+        "axes": [
+          0.33981438745039744,
+          1.9128075030553473,
+          3.456487672349388,
+          2.373361129364957
+        ],
+        "pass": true
+      },
+      {
+        "a": "bebop",
+        "b": "punk_77",
+        "distance": 4.63321497131179,
+        "axes": [
+          0.34910815235895554,
+          1.1197987754583452,
+          3.3431169772911065,
+          2.985703275105245
+        ],
+        "pass": true
+      },
+      {
+        "a": "bakersfield_country",
+        "b": "thrash_metal",
+        "distance": 4.643144487059689,
+        "axes": [
+          2.4124594530994803,
+          2.8026542131060905,
+          1.427391248561888,
+          2.417956513287894
+        ],
+        "pass": true
+      },
+      {
+        "a": "boom_bap",
+        "b": "thrash_metal",
+        "distance": 4.671094924578573,
+        "axes": [
+          2.8965064857685876,
+          2.4768851149866684,
+          0.2084513115790571,
+          2.692761807175426
+        ],
+        "pass": true
+      },
+      {
+        "a": "soul_jazz",
+        "b": "thrash_metal",
+        "distance": 4.818186630546571,
+        "axes": [
+          3.4240549378792995,
+          1.7967475135570588,
+          0.918175811258315,
+          2.7238615495852154
+        ],
+        "pass": true
+      },
+      {
+        "a": "chicago_blues",
+        "b": "punk_77",
+        "distance": 4.871849143156936,
+        "axes": [
+          1.0123133056450382,
+          2.842421844429463,
+          3.0922413692269424,
+          2.25140338847677
+        ],
+        "pass": true
+      },
+      {
+        "a": "neo_soul",
+        "b": "thrash_metal",
+        "distance": 4.881918960827265,
+        "axes": [
+          3.546305360233033,
+          2.1855839484441217,
+          0.14273978753657346,
+          2.5415938285699053
+        ],
+        "pass": true
+      },
+      {
+        "a": "thrash_metal",
+        "b": "zydeco",
+        "distance": 5.04224111762244,
+        "axes": [
+          2.964731558338944,
+          2.7023148407693105,
+          1.575948444307503,
+          2.616953052210572
+        ],
+        "pass": true
+      },
+      {
+        "a": "honky_tonk",
+        "b": "thrash_metal",
+        "distance": 5.130806359410372,
+        "axes": [
+          3.289291896632455,
+          2.9037489798462386,
+          0.25312741549831624,
+          2.647621780028081
+        ],
+        "pass": true
+      },
+      {
+        "a": "bebop",
+        "b": "thrash_metal",
+        "distance": 5.140728755055258,
+        "axes": [
+          3.1098698199706845,
+          1.120961175903604,
+          1.0386121222693758,
+          3.7974376541925463
+        ],
+        "pass": true
+      },
+      {
+        "a": "ny_drill",
+        "b": "thrash_metal",
+        "distance": 5.152031845704366,
+        "axes": [
+          3.6791382646407405,
+          2.2300454777226117,
+          0.6129396647480042,
+          2.7674132151660684
+        ],
+        "pass": true
+      },
+      {
+        "a": "delta_blues",
+        "b": "punk_77",
+        "distance": 5.153254687077165,
+        "axes": [
+          0.33122270435239604,
+          3.225367547740233,
+          2.308086519308009,
+          3.2735403146100164
+        ],
+        "pass": true
+      },
+      {
+        "a": "chicago_blues",
+        "b": "thrash_metal",
+        "distance": 5.279613531931167,
+        "axes": [
+          3.144252554240783,
+          2.8257128521510144,
+          0.7877365142052114,
+          3.063137767564072
+        ],
+        "pass": true
+      },
+      {
+        "a": "cool_jazz",
+        "b": "punk_77",
+        "distance": 5.336764201958513,
+        "axes": [
+          0.6312624855000529,
+          1.9510788510226449,
+          3.9404962080522337,
+          2.9577594177221895
+        ],
+        "pass": true
+      },
+      {
+        "a": "cool_jazz",
+        "b": "thrash_metal",
+        "distance": 5.513574404688791,
+        "axes": [
+          3.048100867608483,
+          2.0550018553636296,
+          1.635991353030503,
+          3.769493796809491
+        ],
+        "pass": true
+      },
+      {
+        "a": "ragtime",
+        "b": "punk_77",
+        "distance": 5.742639538849975,
+        "axes": [
+          3.2466909420283043,
+          2.5257195338322105,
+          2.3111861554526,
+          3.2735403146100164
+        ],
+        "pass": true
+      },
+      {
+        "a": "delta_blues",
+        "b": "thrash_metal",
+        "distance": 6.032475441665749,
+        "axes": [
+          3.070326568970866,
+          3.2053662135377277,
+          0.0035816642862779267,
+          4.085274693697318
+        ],
+        "pass": true
+      },
+      {
+        "a": "bluegrass",
+        "b": "thrash_metal",
+        "distance": 6.198572112455127,
+        "axes": [
+          3.128104730837826,
+          2.881234364357374,
+          2.1017487549559277,
+          3.9897866778693563
+        ],
+        "pass": true
+      },
+      {
+        "a": "ragtime",
+        "b": "thrash_metal",
+        "distance": 6.222069332877964,
+        "axes": [
+          3.9103794519832125,
+          2.594911436236068,
+          0.006681300430869147,
+          4.085274693697318
+        ],
+        "pass": true
+      },
+      {
+        "a": "appalachian_folk",
+        "b": "thrash_metal",
+        "distance": 6.265765539862784,
+        "axes": [
+          2.9792641782729805,
+          3.1934422331233185,
+          1.8698289058980806,
+          4.085274693697318
+        ],
+        "pass": true
+      }
+    ]
+  },
+  "passed": true,
+  "scope": "playable-catalog"
+}

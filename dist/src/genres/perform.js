@@ -1,0 +1,221 @@
+// The six-axis catalog calls the original Basement Circuit writers and player
+// engine. It returns the same score that MIDI, WAV and section editing consume.
+import {composeSymbolicSection, resolveEffectiveDNA, SCALES, hashStr, mulberry32} from '../composer.js';
+import {architecture} from '../arrangement.js';
+import {performBand} from '../players.js';
+import {applyRootsPlaying} from './roots_playing.js';
+
+const fields = {lead:'leadEvents',comp:'compEvents',bass:'bassEvents',drums:'drumEvents'};
+const forms = {
+  full:['intro','verse','chorus','verse','chorus','bridge','chorus'],showcase:['intro','verse','chorus','solo','chorus','outro'],
+  'verse-chorus':['verse','chorus','verse','chorus'],epic:['intro','verse','chorus','bridge','solo','chorus','outro'],simple:['verse']
+};
+const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
+
+function sourcePlans(spec, dna, profile, seed) {
+  const {form,bars} = profile.arrangement;
+  const custom = spec.structure !== 'auto' && forms[spec.structure];
+  const keys = custom || form;
+  const random = label => mulberry32(hashStr(label))();
+  const plans = architecture({...spec,structure:'genre'},dna,seed,random,keys);
+  return plans.map((plan,i)=>{
+    const count = custom ? plan.bars : bars[i];
+    const head=plan.tokens;
+    const rand=mulberry32(hashStr(seed+'/chart/'+i));
+    let state=0;
+    const tokens = Array.from({length:count},(_,bar)=>{
+      if (count===12 && ['delta_blues','chicago_blues'].includes(spec.primaryStyleId)) {
+        return bar===8?'5:7':bar===9||bar===4||bar===5?'4:7':bar===11?'5:7':'1:7';
+      }
+      if (!bar) return head[0];
+      let choice=rand();
+      const row=profile.harmony.transitions[state];
+      let next=0;
+      while (next<row.length-1 && choice>=row[next]) choice-=row[next++];
+      state=next;
+      return head[state%head.length];
+    });
+    if (plan.final) tokens[count-1]=head.at(-1);
+    return {...plan,bars:count,tokens};
+  });
+}
+function voiceChord(chord,rule,index) {
+  const root=40+(chord[0]-4+12)%12;
+  const body=chord.map(n=>52+(n-4+12)%12).sort((a,b)=>a-b);
+  switch(rule) {
+    case 'chug': return index%4 ? [root] : [root,root+7];
+    case 'power': return [root,root+7,root+12];
+    case 'pedal': return [root];
+    case 'boogie': return [root,root+(index%4>=2?9:7)];
+    case 'thumb': return index%2?body:[root];
+    case 'octave': return [root+(index%2?12:0)];
+    case 'roll': return [body[index%body.length]];
+    case 'drone': return [root,body.at(-1)];
+    case 'shell': return chord.length>=4?[52+(chord[1]+8)%12,60+chord[3]]:body;
+    case 'scratch': case 'chop': case 'dyad': return body.slice(-2);
+    default: return body;
+  }
+}
+function playComp(sec,profile,energy) {
+  const {accentPattern,comp,gate}=profile.gestures;
+  const pattern=[...accentPattern].map(c=>parseInt(c,16)/16*sec.eighthsPerBar);
+  sec.compEvents=[];
+  for(let bar=0;bar<sec.bars;bar++){
+    const chord=sec.chords[bar], w=sec.eighthsPerBar;
+    for (let j=0;j<pattern.length;j++){
+      const t=pattern[j];
+      if(sec.texture==='breakdown' && bar===0 && j>1)continue;
+      const length=(pattern[j+1]??w)-t;
+      const clipped=['chop','scratch','stab','chug'].includes(comp);
+      sec.compEvents.push({step8:bar*w+t,duration8:Math.max(.1,length*gate),chordMidis:voiceChord(chord,comp,j),
+        velocity:(j%2?.183:.21)*energy,strumMs:clipped?3:9,muted:clipped,upstroke:comp==='chop'||comp==='stab'});
+    }
+  }
+}
+function resizeMeter(sec,width) {
+  const factor=width/sec.eighthsPerBar;
+  if(factor===1)return;
+  for(const field of Object.values(fields))for(const e of sec[field]){
+    e.step8*=factor;
+    if(e.duration8!=null)e.duration8*=factor;
+  }
+  sec.eighthsPerBar=width;
+  sec.gridEighths=width*sec.bars;
+}
+function realizeRare(section, type, tonic) {
+  const w=section.eighthsPerBar, start=section.gridEighths-w;
+  const cut = (role,at) => {
+    const field=fields[role];
+    section[field]=section[field].filter(e=>e.step8<at);
+    for(const e of section[field]) if(e.duration8) e.duration8=Math.min(e.duration8,at-e.step8);
+  };
+  if(type==='stop_time'){
+    for(const role of Object.keys(fields))cut(role,start+w/4);
+  }else if(type==='drum_pickup'){
+    cut('drums',start+w/2);
+    for(const [i,hit] of ['snare','midtom','lowtom','snare'].entries()) section.drumEvents.push({
+      step8:start+w/2+i*w/8,type:hit,velocity:.27+i*.022});
+  }else if(type==='bass_walkdown'){
+    cut('bass',start+w/2);
+    const root=36+tonic;
+    for(let i=0;i<4;i++)section.bassEvents.push({step8:start+w/2+i*w/8,midi:root+3-i,duration8:w*.11,velocity:.32});
+  }
+}
+function musicianScore(spec,role,key,fallback) {
+  const player=spec.players?.[role==='comp'?'chords':role]??{};
+  const serviceKey={technicalAbility:'Technical Ability',stageEnergy:'Stage Energy',creativeFlair:'Creative Flair',chemicalStability:'Chemical Stability'}[key];
+  const get = stats => stats?.[key] ?? stats?.[serviceKey];
+  const n=Number(get(player)??get(player.attributes)??get(spec.musician)??get(spec.musician?.attributes)??get(spec)??fallback);
+  return Number.isFinite(n)?clamp(n,0,100):fallback;
+}
+function shapePlaying(sec,profile,spec,tonic,progress) {
+  const chemistry=clamp(Number(spec.bandChemistry??75),0,100)/100;
+  const fatigue=clamp(Number(spec.fatigue??0),0,100)/100;
+  const morale=clamp(Number(spec.morale??100),0,100)/100;
+  const phase=mulberry32(hashStr(sec.seed+'/shared pulse'))()*2-1;
+  const allowed=(SCALES[spec.mode]?.degrees??profile.harmony.pitchClasses);
+  const kitRandom=mulberry32(hashStr(sec.seed+'/snare grace'));
+  if(!profile.instrumentation.drums.silent && profile.groove.ghostDensity){
+    const width=sec.eighthsPerBar;
+    for(let bar=0;bar<sec.bars;bar++){
+      const t=bar*width+width*11/16;
+      if(kitRandom()>=profile.groove.ghostDensity || !sec.drumEvents.some(e=>e.type==='snare' && e.step8>=bar*width && e.step8<(bar+1)*width)) continue;
+      if(!sec.drumEvents.some(e=>e.type==='snare'&&Math.abs(e.step8-t)<.15))sec.drumEvents.push({step8:t,type:'snare',ghost:true,velocity:.13});
+    }
+    sec.drumEvents.sort((a,b)=>a.step8-b.step8);
+  }
+  for (const [role,field] of Object.entries(fields)) {
+    const target=profile.instrumentation[role];
+    if (target.silent) {sec[field]=[];continue;}
+    const ability=musicianScore(spec,role,'technicalAbility',spec.performance??75);
+    const energy=musicianScore(spec,role,'stageEnergy',50)/100;
+    const stability=musicianScore(spec,role,'chemicalStability',75)/100;
+    const jitter=clamp(15-(ability-35)*13/60,1,24)*(1+fatigue*progress)*(1+(1-stability)*.12);
+    const flair=musicianScore(spec,role,'creativeFlair',50);
+    const shared=role==='drums'||role==='bass'?chemistry*.7:chemistry*.2;
+    const random=mulberry32(hashStr(sec.seed+'/pocket/'+role+'/'+(spec.take??0)));
+    let previous=null;
+    const velocityScale={lead:340,comp:460,bass:290,drums:240}[role];
+    sec[field]=sec[field].filter(event=>{
+      if (role==='drums' && event.ghost && random()>(ability+50)/140)return false;
+      const error=((random()*2-1)*(1-shared)+phase*shared)*jitter;
+      event.offsetMs=+(profile.groove.timingMs[role]+error-4*(energy-.5)*2).toFixed(2);
+      const velocity=event.velocity*velocityScale+(energy-.5)*24+(random()*2-1)*profile.groove.velocityJitter-fatigue*progress*10-(1-morale)*4;
+      event.velocity=clamp(velocity,...target.velocity)/velocityScale;
+      if(event.duration8)event.duration8=clamp(event.duration8*(1-.14*(energy-.5)),.04,sec.gridEighths-event.step8);
+      if(role==='lead' && Number.isFinite(event.midi)){
+        if(previous!=null){
+          let n=event.midi;
+          while(n-previous>profile.harmony.maxLeap && n-12>=previous-profile.harmony.maxLeap)n-=12;
+          while(previous-n>profile.harmony.maxLeap && n+12<=previous+profile.harmony.maxLeap)n+=12;
+          event.midi=clamp(n,previous-profile.harmony.maxLeap,previous+profile.harmony.maxLeap);
+          // A brief unaccented approach is only available where the style
+          // already admits chromaticism. Land accented notes back in its mode.
+          const mayPass=flair>65 && event.step8%2!==0 && /enclosure|chromatic|turn|blues/.test(profile.harmony.contour);
+          if(mayPass && random()<(flair-65)/160)event.midi+=Math.sign(previous-event.midi);
+          else if(!allowed.includes((event.midi-tonic+120)%12)){
+            const lo=Math.max(0,previous-profile.harmony.maxLeap),hi=Math.min(127,previous+profile.harmony.maxLeap);
+            let best=previous, distance=Infinity;
+            for(let n=lo;n<=hi;n++)if(allowed.includes((n-tonic+120)%12) && Math.abs(n-event.midi)<distance){
+              best=n;distance=Math.abs(n-event.midi);
+            }
+            event.midi=best;
+          }
+          event.prevMidi=previous;
+        }
+        previous=event.midi;
+      }
+      return true;
+    });
+  }
+}
+
+export function performGenre(spec, masterSeed, profile, family) {
+  const raw=masterSeed??spec.seed64??0;
+  if ((typeof raw==='number' && (!Number.isSafeInteger(raw) || raw<0)) ||
+      !['bigint','number','string'].includes(typeof raw) || !/^[0-9]{1,20}$/.test(String(raw))) {
+    throw new RangeError('Supply an unsigned 64-bit seed as a decimal string, bigint or safe integer');
+  }
+  const bits=BigInt(raw);
+  if(bits>0xffffffffffffffffn)throw new RangeError('Seed exceeds 64 bits');
+  const seedText=bits.toString();
+  spec={...spec,seed64:seedText};
+  const seed=bits<=0xffffffffn?Number(bits):hashStr('wide seed/'+seedText);
+  const dna=resolveEffectiveDNA(spec);
+  for(const role of Object.keys(fields))dna[role]=profile.instrumentation[role].instrument;
+  dna.swing=(profile.groove.swing-.5)*4;
+  dna.scaleId=spec.mode&&spec.mode!=='auto'?spec.mode:profile.harmony.scale;
+  if(!Object.hasOwn(SCALES,dna.scaleId))throw new Error('Unsupported mode '+dna.scaleId);
+  dna.room=profile.dsp.room; dna.gesture=profile.gestures.lead;
+  const tonic=spec.key!=null&&spec.key!=='auto'?((Number(spec.key)%12)+12)%12:dna.primaryStyle.tonic;
+  if(!Number.isInteger(tonic))throw new RangeError('Invalid tonic');
+  const [num,den]=spec.meter.split('/').map(Number);
+  const sourceMeter=['4/4','3/4','6/8'].includes(spec.meter)?spec.meter:'4/4';
+  const baseSpec={...spec,meter:sourceMeter};
+  const plans=sourcePlans(baseSpec,dna,profile,seed);
+  const sections=plans.map((p,i)=>composeSymbolicSection(p.key,i,plans.length,baseSpec,dna,tonic,
+    spec.sectionSeeds?.[i]??hashStr(seed+'::sec::'+i+'::'+p.key),seed,plans));
+  const song=performBand({version:'0.20.0',seed,sourceSeed:seedText,spec:structuredClone(spec),effDNA:dna,tonic,bpm:spec.bpm,meter:sourceMeter,
+    sections,totalBars:sections.reduce((s,x)=>s+x.bars,0)});
+  song.genreMix=Object.fromEntries(Object.entries(profile.instrumentation).filter(([,v])=>!v.silent).map(([role,v])=>
+    [role==='comp'?'chords':role,{gainDb:v.gainDb,pan:v.pan,velocity:[...v.velocity]}]));
+  song.meter=spec.meter;
+  song.totalEighths=song.totalBars*num*8/den;
+  song.durationSec=+(song.totalEighths*30/spec.bpm).toFixed(3);
+  const rareRoll=mulberry32(hashStr(seed+'/rare'));
+  const occurrence=profile.arrangement.rare[Math.floor(rareRoll()*profile.arrangement.rare.length)];
+  const chance=clamp(occurrence.probability+(musicianScore(spec,'lead','creativeFlair',50)-50)/1000,.1,.2);
+  const selected=rareRoll()<chance?Math.floor(rareRoll()*Math.max(1,sections.length-1)):-1;
+  for(const [i,sec] of sections.entries()){
+    resizeMeter(sec,num*8/den);
+    const energy=spec.structure==='auto'?profile.arrangement.energy[i]:sec.energy;
+    playComp(sec,profile,energy);
+    applyRootsPlaying(sec,family,profile,tonic,mulberry32(hashStr(sec.seed+'/roots')),spec.genreId);
+    if(i===selected && !(occurrence.type==='drum_pickup'&&profile.instrumentation.drums.silent)){
+      realizeRare(sec,occurrence.type,tonic);
+      sec.rareOccurrence=occurrence.type;
+    }
+    shapePlaying(sec,profile,spec,tonic,i/Math.max(1,sections.length-1));
+  }
+  return song;
+}

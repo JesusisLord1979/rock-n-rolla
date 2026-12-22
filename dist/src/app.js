@@ -1,0 +1,1921 @@
+import {readCabinetImpulse, applyCabinet, validateImpulse} from './project/cabinet.ts';
+import {bindOfflineInstall} from './offline.js';
+import {exportDawProject} from './project/dawproject.js';
+import {STUDIO_SESSIONS,studioSessionSpec} from './genres/sessions.js';
+import {bindScoreEditor} from './project/editor.js';
+import {GENRE_CATALOG, getGenreProfile, createGenreSpec, composeGenreSong} from './genres/catalog_361.js';
+import {sides19,sideRecipe,rawRecipe,singleRecipe} from './set18.js';
+import {set18,sessionRecipe} from "./set18.js";
+import {eraTarget} from "./eras.js";
+import {specialistBanks,bankPath,specialistPerformance} from "./banks.js";
+import {fingerprint,nearest} from "./catalog.js";
+import {media,medium} from "./studio.js";
+// Rock N Rolla — Song Workshop v0.19.0 Application Controller
+// Sole Audio Engine: SpessaSynth (spessasynth_core) + GeneralUser GS SF2
+
+import {
+  PMG,
+  hashStr,
+  clamp,
+  PC_NAMES,
+  SCALES,
+  MAJOR_GENRES,
+  STYLE_CATALOG,
+  getStyleById,
+  parsePromptToMusicSpec,
+  composeFullSong,
+  regenerateSingleSection
+} from "./composer.js";
+import { MAPPING_VERSION } from "./instrument_map.js";
+import { buildPerformance } from "./performance.js";
+import { encodeSongToMIDI } from "./midi.js";
+import {
+  mixAndMasterStems,
+  encodeStereoWAV,
+  computeFFTSpectralCentroid,
+  runFaultInjectionSuite
+} from "./dsp.js";
+import {
+  createSpessaAudioEngine,
+  RENDERER_VERSION
+} from "./engine.js";
+
+const $ = id => document.getElementById(id);
+const setText = (id, v) => { const el = $(id); if (el) el.textContent = v; };
+
+function showToast(msg, tone) {
+  const box = $("toastContainer");
+  if (!box) return;
+  const el = document.createElement("div");
+  const color = tone === "error" ? "bg-rose-950/95 border-rose-500 text-rose-200"
+    : (tone === "success" ? "bg-emerald-950/95 border-emerald-500 text-emerald-200" : "bg-slate-900/95 border-sky-500 text-sky-200");
+  el.className = `pointer-events-auto px-3.5 py-2.5 rounded-lg border text-xs font-semibold shadow-xl transition-all ${color}`;
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 250); }, 3200);
+}
+
+// ==========================================================================
+// 1. AUTOMATED CRITICS & ORIGINALITY FIREWALL
+// ==========================================================================
+const sessionFingerprintArchive = [];
+
+function extractMelodicTrigrams(song) {
+  const set = new Set();
+  song.sections.forEach(sec => {
+    const notes = sec.leadEvents.map(e => e.midi);
+    for (let i = 0; i + 2 < notes.length; i++) {
+      set.add(`${notes[i + 1] - notes[i]},${notes[i + 2] - notes[i + 1]}`);
+    }
+  });
+  return set;
+}
+
+function checkOriginalityAgainstArchive(song, title) {
+  const trigrams = extractMelodicTrigrams(song);
+  let maxSim = 0;
+  let closestTitle = "None (First track in session)";
+
+  sessionFingerprintArchive.forEach(entry => {
+    if (entry.seed === song.seed && entry.style === song.spec.primaryStyleId) return;
+    let inter = 0;
+    trigrams.forEach(g => { if (entry.trigrams.has(g)) inter++; });
+    const union = trigrams.size + entry.trigrams.size - inter;
+    const sim = union > 0 ? inter / union : 0;
+    if (sim > maxSim) { maxSim = sim; closestTitle = `${entry.title} (Seed #${entry.seed})`; }
+  });
+
+  const match=nearest(song,readCatalog(song));
+  if(match && match.score/100>=maxSim){maxSim=match.score/100;closestTitle=match.title+" (band catalog)";}
+  const noveltyPct = Number(((1 - maxSim) * 100).toFixed(1));
+  return {
+    noveltyPct,
+    maxSimilarityPct: Number((maxSim * 100).toFixed(1)),
+    closestMatch: closestTitle,
+    trigramCount: trigrams.size,
+    passed: maxSim < 0.88,
+    trigrams
+  };
+}
+
+function indexSongInArchive(song, title, trigrams) {
+  if (sessionFingerprintArchive.some(e => e.seed === song.seed && e.style === song.spec.primaryStyleId)) return;
+  sessionFingerprintArchive.unshift({ seed: song.seed, style: song.spec.primaryStyleId, title, trigrams });
+  if (sessionFingerprintArchive.length > 40) sessionFingerprintArchive.pop();
+}
+
+function evaluateCandidateCritics(song, mixed, title) {
+  // 1. Control Adherence (20 pts)
+  const bpmOk = Math.abs(song.bpm - song.spec.bpm) <= 1 ? 8 : 4;
+  const meterOk = song.meter === song.spec.meter ? 6 : 2;
+  const instOk = song.spec.instrumental ? 6 : 0;
+  const controlPts = bpmOk + meterOk + instOk;
+
+  // 2. Anti-Yodel & Melodic Pocket (25 pts)
+  let transitions = 0, yodels = 0, pocketHits = 0, sustainedCount = 0, totalNotes = 0;
+  song.sections.forEach(sec => {
+    const m = sec.leadEvents.map(e => e.midi);
+    totalNotes += m.length;
+    sec.leadEvents.forEach(e => { if (e.sustained) sustainedCount++; });
+    for (let i = 1; i < m.length; i++) {
+      transitions++;
+      if (Math.abs(m[i] - m[i - 1]) <= 4) pocketHits++;
+      if (i >= 2) {
+        const d1 = m[i - 1] - m[i - 2], d2 = m[i] - m[i - 1];
+        if (Math.abs(d1) > 4 && Math.abs(d2) > 4 && d1 * d2 < 0) yodels++;
+      }
+    }
+  });
+  const antiYodelPct = transitions > 0 ? ((transitions - yodels) / transitions) * 100 : 100;
+  const pocketPct = transitions > 0 ? (pocketHits / transitions) * 100 : 100;
+  const melodicPts = Number(clamp((antiYodelPct / 100) * 13 + (pocketPct / 100) * 12, 0, 25).toFixed(1));
+
+  // 3. Structural & Energy Coherence (20 pts)
+  const uniqueSecs = new Set(song.sections.map(s => s.key)).size;
+  const sustainRatio = totalNotes > 0 ? sustainedCount / totalNotes : 0;
+  const structPts = Number(clamp(10 + Math.min(5, uniqueSecs * 1.5) + Math.min(5, sustainRatio * 20), 0, 20).toFixed(1));
+
+  // 4. Audio Quality & -14 LUFS Mastering (20 pts)
+  const fft = computeFFTSpectralCentroid(mixed.left, mixed.right, mixed.sampleRate);
+  const lufsErr = Math.abs(mixed.metrics.lufs - (mixed.metrics.targetLufs??-14));
+  const audioPts = Number(clamp(
+    (mixed.metrics.nanCount === 0 ? 6 : 0) +
+    (mixed.metrics.clippingRatio === 0 ? 6 : 0) +
+    (fft.status === "MEASURED" ? 4 : 0) +
+    clamp(4 - lufsErr * 0.6, 0, 4),
+    0, 20
+  ).toFixed(1));
+
+  // 5. Originality Firewall (15 pts)
+  const orig = checkOriginalityAgainstArchive(song, title);
+  const origPts = Number(clamp((orig.noveltyPct / 100) * 15, 0, 15).toFixed(1));
+
+  const total = Number(clamp(controlPts + melodicPts + structPts + audioPts + origPts, 0, 100).toFixed(1));
+
+  return {
+    total,
+    breakdown: {
+      controlAdherence: { score: controlPts, max: 20, label: "Control Adherence (BPM/Meter/Instrumental)" },
+      melodicPocket:    { score: melodicPts, max: 25, label: `Anti-Yodel (${antiYodelPct.toFixed(0)}%) & Pocket (${pocketPct.toFixed(0)}%)` },
+      structuralForm:   { score: structPts,  max: 20, label: `Form Coherence & Sustain (${(sustainRatio * 100).toFixed(0)}%)` },
+      audioMastering:   { score: audioPts,   max: 20, label: `Mastering (${mixed.metrics.lufs} LUFS · FFT ${fft.centroidHz || "SILENT"} Hz)` },
+      originality:      { score: origPts,    max: 15, label: `Originality Firewall (${orig.noveltyPct}% Novel)` }
+    },
+    fft,
+    originality: orig
+  };
+}
+
+// ==========================================================================
+// 2. STATE & SPESSASYNTH ENGINE INSTANCE
+// ==========================================================================
+const playerDefaults={garageCircuit:"starve",garagePart:"low",garageDepth:100,session18:"auto",library17:"base",mode17:"era",wear17:"off",level17:"era",rate17:"44100",technique:"auto",arrangementFlavor:"auto",leadGear:"",rhythmGear:"",amp:"auto",cab:"auto",fingering:"fretted",interplay:"auto",recording:"auto",bandId:"",take:"studio",performanceSkill:78,inspire:"",complexity:50,songwriting:70,takeSeed:0};
+function loadBand(spec){
+  for(const [k,value] of Object.entries(playerDefaults)){
+    state[k]=(k==="performanceSkill"?spec.performance:k==="inspire"?spec.cards?.[0]:spec[k])??value;
+  }
+}
+const state = {
+  ...playerDefaults,
+  title: "Neon Summer",
+  titleEdited: false,
+  seed: 12345,
+  genre: "Rock",
+  subgenre: "surf_rock",
+  blendSubgenre: "",
+  blendRole: "rhythm",
+  year: 1963,
+  bpm: 152,
+  key: "auto",
+  mode: "auto",
+  meter: "4/4",
+  energyCurve: "arc",
+  structure: "auto", melodyVariation:0, grooveVariation:0, harmonyVariation:0,
+  masterVolume: 0.88,
+  stereoWidth: 1.0,
+  normalizeLufs: true,
+  instruments: {
+    lead:   { name: "🎸 Lead Voice",   vol: 1.0, muted: false, solo: false },
+    chords: { name: "🎹 Harmony/Comp", vol: 1.0, muted: false, solo: false },
+    bass:   { name: "🎸 Bass Groove",  vol: 1.0, muted: false, solo: false },
+    drums:  { name: "🥁 Drum Kit",     vol: 1.0, muted: false, solo: false }
+  },
+  song: null,
+  performance: null,
+  stemBundle: null,
+  mixedMaster: null,
+  critics: null,
+  candidates: [],
+  savedRecipes: [],
+  lastQaReport: null,
+  engineStatus: "loading",
+  engineError: null,
+  bankInfo: null
+};
+
+function composeScore(spec, seed) {
+  return spec.genreDNA ? composeGenreSong(spec.genreId ?? spec.primaryStyleId, seed, spec) : composeFullSong(spec, seed);
+}
+let genreMode = false;
+let canonicalId = null;
+let cabinetImpulse=null, cabinetImportRevision=0;
+let renderSeq = 0;
+let pendingSliderRender = null;
+let pilotEngine = null;
+
+function clearPendingSlider() {
+  if (pendingSliderRender !== null) clearTimeout(pendingSliderRender);
+  pendingSliderRender = null;
+}
+
+function commitSliderEdit() {
+  if (pendingSliderRender === null) return;
+  clearPendingSlider();
+  generateAndRender(false);
+}
+
+// Use one shared timer. A second edit, genre switch or explicit generation
+// supersedes the old request, even while the worker is still busy.
+function bindScoreSlider(id, field, label) {
+  const input = $(id);
+  if (!input) return;
+  input.addEventListener("input", () => {
+    const value = Number(input.value);
+    if (!Number.isFinite(value) || value === state[field]) return;
+    state[field] = value;
+    setText(label, value);
+    if (pendingSliderRender === null) {
+      ++renderSeq;
+      engine.cancelActiveRender("SLIDER_EDIT");
+    }
+    clearPendingSlider();
+    pendingSliderRender = setTimeout(commitSliderEdit, 250);
+    syncActionAvailability();
+  });
+  input.addEventListener("change", commitSliderEdit);
+}
+
+function updateEngineStatusUI({ status, error, bankInfo }) {
+  state.engineStatus = status;
+  state.engineError = error || null;
+  if (bankInfo) state.bankInfo = bankInfo;
+
+  const pill = $("engineStatusPill");
+  const retryBtn = $("retryEngineBtn");
+  const errBox = $("engineErrorMsg");
+  const statusText = $("engineStatusText");
+
+  if (statusText) {
+    const bankLabel = bankInfo?.name ? bankInfo.name : "GeneralUser GS";
+    statusText.textContent = `SpessaSynth / ${bankLabel}`;
+  }
+
+  if (pill) {
+    pill.textContent = status;
+    if (status === "ready") {
+      pill.className = "font-mono text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+    } else if (status === "failed") {
+      pill.className = "font-mono text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40";
+    } else {
+      pill.className = "font-mono text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40";
+    }
+  }
+
+  if (retryBtn) {
+    if (status === "failed") retryBtn.classList.remove("hidden");
+    else retryBtn.classList.add("hidden");
+  }
+
+  if (errBox) {
+    if (error) {
+      errBox.textContent = error;
+      errBox.classList.remove("hidden");
+    } else {
+      errBox.textContent = "";
+      errBox.classList.add("hidden");
+    }
+  }
+
+  syncActionAvailability();
+}
+
+function syncActionAvailability() {
+  const pending = pendingSliderRender !== null;
+  for (const id of ["exportMidiBtn", "exportJsonBtn", "saveRecipeBtn"]) {
+    if ($(id)) $(id).disabled = pending;
+  }
+  const audioReady = !pending && state.engineStatus === "ready" && Boolean(state.stemBundle && state.mixedMaster);
+  const playBtn = $("playBtn");
+  const mixerPlayBtn = $("mixerPlayBtn");
+  const exportWavBtn = $("exportWavBtn");
+  if (playBtn) playBtn.disabled = !audioReady;
+  if (mixerPlayBtn) mixerPlayBtn.disabled = !audioReady;
+  if (exportWavBtn) exportWavBtn.disabled = !audioReady;
+  if ($("exportDawBtn")) $("exportDawBtn").disabled=!audioReady;
+  document.querySelectorAll("button[data-dl-stem]").forEach(btn => {
+    btn.disabled = !audioReady;
+    btn.classList.toggle("opacity-40", !audioReady);
+  });
+}
+
+const engine = createSpessaAudioEngine({
+  workerUrl: "dist/spessa_worker.bundle.js",
+  manifestUrl: "assets/soundfonts/manifest.json",
+  onStatusChange: updateEngineStatusUI
+});
+
+// ==========================================================================
+// 3. UNIFIED MASTER WEBAUDIO TRANSPORT (NO DOUBLE MASTER GAIN)
+// ==========================================================================
+let audioCtx = null, unityGain = null, analyser = null;
+let activeSource = null, activeSourceGain = null, cachedMasterBuffer = null;
+let transportState = "stopped", anchorCtxTime = 0, pausedAtSec = 0, totalDurSec = 24;
+let progTimer = null, animId = null, vizMode = "both";
+let mixerDebounceTimer = null;
+
+function unlockAudioCtxSync() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    audioCtx = new AC();
+    unityGain = audioCtx.createGain();
+    unityGain.gain.value = 1.0; // Master volume is already baked into mixAndMasterStems()
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 1024;
+    unityGain.connect(analyser).connect(audioCtx.destination);
+  }
+  if (audioCtx.state === "suspended" || audioCtx.state === "interrupted") {
+    try { audioCtx.resume(); } catch (_) {}
+  }
+  return audioCtx;
+}
+
+async function ensureAudioCtx() {
+  unlockAudioCtxSync();
+  if (audioCtx && (audioCtx.state === "suspended" || audioCtx.state === "interrupted")) {
+    await audioCtx.resume();
+  }
+  return audioCtx;
+}
+
+function buildMasterAudioBuffer() {
+  if (!audioCtx || !state.mixedMaster) return null;
+  const { left, right, sampleRate, length } = state.mixedMaster;
+  const ab = audioCtx.createBuffer(2, length, sampleRate);
+  ab.getChannelData(0).set(left);
+  ab.getChannelData(1).set(right);
+  return ab;
+}
+
+function stopSources() {
+  if (activeSource) {
+    try { activeSource.stop(0); activeSource.disconnect(); } catch (_) {}
+    activeSource = null;
+  }
+  if (activeSourceGain) {
+    try { activeSourceGain.disconnect(); } catch (_) {}
+    activeSourceGain = null;
+  }
+  if (progTimer) { clearInterval(progTimer); progTimer = null; }
+  if (animId) { cancelAnimationFrame(animId); animId = null; }
+}
+
+function fmtTime(sec) {
+  const s = Math.max(0, Math.floor(sec || 0));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+function updateTransportUI(curSec) {
+  const c = typeof curSec === "number" ? curSec : pausedAtSec;
+  const pct = totalDurSec > 0 ? clamp((c / totalDurSec) * 100, 0, 100) : 0;
+  const bar = $("progBar");
+  if (bar) bar.style.width = `${pct.toFixed(1)}%`;
+  setText("timeElapsedLbl", fmtTime(c));
+  setText("timeTotalLbl", fmtTime(totalDurSec));
+
+  const pill = $("transportStatusPill");
+  const playBtn = $("playBtn");
+  const stopBtn = $("stopBtn");
+
+  if (state.engineStatus === "loading" || state.engineStatus === "rendering") {
+    if (playBtn) playBtn.textContent = state.engineStatus === "loading" ? "⏳ Loading SF2..." : "⏳ Rendering...";
+    if (stopBtn) stopBtn.disabled = true;
+    if (pill) {
+      pill.textContent = state.engineStatus === "loading" ? "⏳ Loading SF2" : "⏳ Rendering";
+      pill.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/50";
+    }
+    setText("nowPlayingLbl", state.engineStatus === "loading" ? "Loading GeneralUser GS SoundFont..." : "Rendering 4 stems via SpessaSynth...");
+    return;
+  }
+
+  if (state.engineStatus === "failed") {
+    if (playBtn) playBtn.textContent = "▶ Play";
+    if (stopBtn) stopBtn.disabled = true;
+    if (pill) {
+      pill.textContent = "⚠ Audio Failed";
+      pill.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-400/50";
+    }
+    setText("nowPlayingLbl", `Audio engine failed: ${state.engineError || "Retry required"}`);
+    return;
+  }
+
+  if (transportState === "playing") {
+    if (playBtn) playBtn.textContent = "⏸ Pause";
+    if (stopBtn) stopBtn.disabled = false;
+    if (pill) {
+      pill.textContent = "▶ Playing";
+      pill.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-400/50";
+    }
+    setText("nowPlayingLbl", `Playing "${state.title}" · ${state.meter} @ ${state.bpm} BPM`);
+  } else if (transportState === "paused") {
+    if (playBtn) playBtn.textContent = `▶ Resume (${fmtTime(c)})`;
+    if (stopBtn) stopBtn.disabled = false;
+    if (pill) {
+      pill.textContent = `⏸ Paused (${fmtTime(c)})`;
+      pill.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/50";
+    }
+    setText("nowPlayingLbl", `Paused at ${fmtTime(c)} — Click Resume to continue`);
+  } else {
+    if (playBtn) playBtn.textContent = "▶ Play";
+    if (stopBtn) stopBtn.disabled = c <= 0.01;
+    if (pill) {
+      pill.textContent = "● Ready";
+      pill.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35";
+    }
+    setText("nowPlayingLbl", "Ready · Click Play to listen");
+  }
+}
+
+async function startPlay(offsetSec) {
+  const seq = renderSeq;
+  await ensureAudioCtx();
+  if (seq !== renderSeq || pendingSliderRender !== null) return;
+  if (!state.stemBundle || !state.mixedMaster) {
+    if (state.song && !await renderCurrentSongAudio()) return;
+    if (!state.stemBundle || !state.mixedMaster) return;
+  }
+  if (!cachedMasterBuffer) {
+    cachedMasterBuffer = buildMasterAudioBuffer();
+  }
+  if (!cachedMasterBuffer) return;
+
+  stopSources();
+
+  const off = clamp(offsetSec || 0, 0, Math.max(0.05, totalDurSec - 0.05));
+  const startAt = audioCtx.currentTime + 0.015;
+  anchorCtxTime = startAt - off;
+  pausedAtSec = off;
+  transportState = "playing";
+
+  const src = audioCtx.createBufferSource();
+  const gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(1.0, startAt);
+  src.buffer = cachedMasterBuffer;
+  src.connect(gain).connect(unityGain);
+  src.start(startAt, off);
+  activeSource = src;
+  activeSourceGain = gain;
+
+  updateTransportUI(off);
+  progTimer = setInterval(() => {
+    if (transportState !== "playing") return;
+    const elap = Math.max(0, audioCtx.currentTime - anchorCtxTime);
+    pausedAtSec = elap;
+    updateTransportUI(elap);
+    if (elap >= totalDurSec - 0.02) stopPlay();
+  }, 50);
+
+  const loop = () => {
+    if (transportState !== "playing") return;
+    drawVisualizer(clamp((audioCtx.currentTime - anchorCtxTime) / Math.max(1, totalDurSec), 0, 1));
+    animId = requestAnimationFrame(loop);
+  };
+  animId = requestAnimationFrame(loop);
+}
+
+/**
+ * Remix current stems through mixAndMasterStems() and crossfade seamlessly if playing.
+ * Ensures normal listening and master WAV export use identical mix settings and DSP.
+ */
+function applyCommittedMixChange() {
+  if (!state.stemBundle) return;
+  state.mixedMaster = mixAndMasterStems(state.stemBundle, {
+    masterVolume: state.masterVolume,
+    stereoWidth: state.stereoWidth,
+    normalizeLufs: state.normalizeLufs,
+    instruments: state.instruments
+  });
+  cachedMasterBuffer = audioCtx ? buildMasterAudioBuffer() : null;
+
+  const m = state.mixedMaster.metrics;
+  if(state.song)studioDisplay(state.song,state.stemBundle.recording);
+  setText("lufsBadge", `${m.lufs} LUFS (${m.peakDbfs} dBFS)`);
+  setText("masterTelemetryLbl", `Measured: ${m.lufs} LUFS · Peak: ${m.peakDbfs} dBFS · DC: ${m.dcOffset} · Render: ${state.stemBundle.renderTimeMs}ms`);
+
+  if (transportState === "playing" && audioCtx && cachedMasterBuffer) {
+    const now = audioCtx.currentTime;
+    const curOff = clamp(now - anchorCtxTime, 0, Math.max(0.05, totalDurSec - 0.05));
+    const fadeSec = 0.02;
+
+    const oldSrc = activeSource;
+    const oldGain = activeSourceGain;
+
+    const nextSrc = audioCtx.createBufferSource();
+    const nextGain = audioCtx.createGain();
+    nextGain.gain.setValueAtTime(0.0001, now);
+    nextGain.gain.linearRampToValueAtTime(1.0, now + fadeSec);
+    nextSrc.buffer = cachedMasterBuffer;
+    nextSrc.connect(nextGain).connect(unityGain);
+    nextSrc.start(now, curOff);
+
+    if (oldGain) {
+      oldGain.gain.cancelScheduledValues(now);
+      oldGain.gain.setValueAtTime(oldGain.gain.value, now);
+      oldGain.gain.linearRampToValueAtTime(0.0001, now + fadeSec);
+    }
+    if (oldSrc) {
+      try { oldSrc.stop(now + fadeSec + 0.01); } catch (_) {}
+      setTimeout(() => {
+        try { oldSrc.disconnect(); } catch (_) {}
+        try { if (oldGain) oldGain.disconnect(); } catch (_) {}
+      }, 60);
+    }
+
+    activeSource = nextSrc;
+    activeSourceGain = nextGain;
+    anchorCtxTime = now - curOff;
+  }
+}
+
+function scheduleMixChange() {
+  if (mixerDebounceTimer) clearTimeout(mixerDebounceTimer);
+  mixerDebounceTimer = setTimeout(() => {
+    mixerDebounceTimer = null;
+    applyCommittedMixChange();
+  }, 45);
+}
+
+function pausePlay() {
+  if (transportState !== "playing") return;
+  pausedAtSec = Math.max(0, audioCtx.currentTime - anchorCtxTime);
+  stopSources();
+  transportState = "paused";
+  updateTransportUI(pausedAtSec);
+  drawVisualizer(pausedAtSec / Math.max(1, totalDurSec));
+}
+
+function stopPlay() {
+  stopSources();
+  transportState = "stopped";
+  pausedAtSec = 0;
+  updateTransportUI(0);
+  drawVisualizer(0);
+}
+
+// ==========================================================================
+// 4. ASYNC RENDER WORKFLOWS & LOW-MEMORY 4-CANDIDATE RERANKER
+// ==========================================================================
+function buildCurrentSpec() {
+  return {
+    schema: "RockNRolla.MusicSpec.v1",
+    ...(cabinetImpulse ? {cabinetImpulse} : {}),
+    ...(genreMode ? {genreDNA: true,genreId:canonicalId} : {}),
+    instrumental: true,
+    prompt: $("promptInput") ? $("promptInput").value.trim() : "",
+    primaryStyleId: state.subgenre,
+    blendStyleId: state.blendSubgenre,
+    blendRole: state.blendRole,
+    year: state.year,
+    bpm: state.bpm,
+    key: state.key,
+    mode: state.mode,
+    meter: state.meter,
+    energyCurve: state.energyCurve,
+    garageCircuit:state.garageCircuit,garagePart:state.garagePart,garageDepth:state.garageDepth,session18:state.session18,technique:state.technique,arrangementFlavor:state.arrangementFlavor,library17:state.library17,mode17:state.mode17,wear17:state.wear17,level17:state.level17,rate17:state.rate17,
+    eraMode:state.mode17!=='legacy',surface:state.wear17==='on',matchLevel:state.level17==='match',
+    leadGear:state.leadGear,rhythmGear:state.rhythmGear,amp:state.amp,cab:state.cab,fingering:state.fingering,interplay:state.interplay,recording:state.recording,bandId:state.bandId||null,take:state.take,takeSeed:state.takeSeed,performance:state.performanceSkill,
+    cards:state.inspire?[state.inspire]:[],songwriting:state.songwriting,complexity:state.complexity,
+    structure: state.structure, melodyVariation:state.melodyVariation, grooveVariation:state.grooveVariation,harmonyVariation:state.harmonyVariation,
+    stereoWidth: state.stereoWidth,
+    targetLufs: state.mode17==='legacy'?-14:eraTarget(state.recording==='auto'?medium(state.year):state.recording)
+  };
+}
+
+function generateAutoTitle(style, seed) {
+  const a = ["Neon", "Velvet", "Midnight", "Golden", "Pacific", "Crimson", "Cedar", "Electric", "Harlem", "Bakersfield"];
+  const b = ["Summer", "Groove", "Reverb", "Nocturne", "Breakdown", "Highway", "Revival", "Mirage", "Pocket", "Waltz"];
+  const h = hashStr(`${style.id}::${seed}`);
+  return `${a[h % a.length]} ${b[(h >>> 5) % b.length]}`;
+}
+
+async function renderCurrentSongAudio(opts = {}) {
+  if (!state.song) return false;
+  const seq = ++renderSeq;
+  $('jump17').disabled=true;
+
+  // Clear stale audio buffers before starting a new render
+  stopPlay();
+  state.stemBundle = null;
+  state.mixedMaster = null;
+  cachedMasterBuffer = null;
+  syncActionAvailability();
+  updateTransportUI(0);
+
+  try {
+    await engine.initBank();
+    if (seq !== renderSeq) return false;
+
+    const perf = engine.buildPerformance(state.song);
+    state.performance = perf;
+
+    const bundle = await renderWithLead(perf, { sampleRate: +state.rate17, releaseSec: 3.2 },seq);
+    if (seq !== renderSeq) return false;
+
+    const mixed = mixAndMasterStems(bundle, {
+      masterVolume: state.masterVolume,
+      stereoWidth: state.stereoWidth,
+      normalizeLufs: state.normalizeLufs,
+      instruments: state.instruments
+    });
+
+    state.stemBundle = bundle;
+    state.mixedMaster = mixed;
+    cachedMasterBuffer = null;
+    totalDurSec = bundle.durationSec;
+    state.critics = evaluateCandidateCritics(state.song, state.mixedMaster, state.title);
+    if (!opts.skipArchiveIndex) {
+      indexSongInArchive(state.song, state.title, state.critics.originality.trigrams);
+    }
+    syncActionAvailability();
+    refreshAllViews();
+    return true;
+  } catch (err) {
+    if (err && err.code === "RENDER_CANCELED") {
+      return false;
+    }
+    if (seq !== renderSeq) return false;
+    state.stemBundle = null;
+    state.mixedMaster = null;
+    cachedMasterBuffer = null;
+    syncActionAvailability();
+    refreshAllViews();
+    showToast(`SpessaSynth render failed: ${err && err.message ? err.message : err}`, "error");
+    return false;
+  }
+}
+
+async function generateAndRender(autoPlayAfter,sectionSeeds=null) {
+  clearPendingSlider();
+  const wasPlaying = transportState === "playing";
+  if (autoPlayAfter || wasPlaying) unlockAudioCtxSync();
+  stopPlay();
+
+  const spec = buildCurrentSpec();
+  if(sectionSeeds)spec.sectionSeeds=sectionSeeds;
+  const st = getStyleById(spec.primaryStyleId);
+  if (!state.titleEdited) {
+    state.title = (spec.primaryStyleId === "surf_rock" && state.seed === 12345) ? "Neon Summer" : generateAutoTitle(st, state.seed);
+    if ($("songTitleInput")) $("songTitleInput").value = state.title;
+  }
+  state.song = composeScore(spec, state.seed);
+  state.performance = buildPerformance(state.song, { availablePresets: engine.getAvailablePresets() });
+  refreshAllViews();
+
+  const ok = await renderCurrentSongAudio();
+  if (ok && (autoPlayAfter || wasPlaying)) {
+    await startPlay(0);
+  }
+}
+
+async function runFourCandidateRerank() {
+  clearPendingSlider();
+  const seq = ++renderSeq;
+  stopPlay();
+  const spec = buildCurrentSpec();
+  const st = getStyleById(spec.primaryStyleId);
+  const cands = [];
+
+  try {
+    await engine.initBank();
+    for (let i = 0; i < 4; i++) {
+      if (seq !== renderSeq) return;
+      const cSeed = (state.seed + i * 7919) >>> 0;
+      const cTitle = generateAutoTitle(st, cSeed);
+      const song = composeScore(spec, cSeed);
+      const perf = engine.buildPerformance(song);
+      let bundle = await renderWithLead(perf, { sampleRate: +state.rate17, releaseSec: 3.2 },seq);
+      if (seq !== renderSeq) return;
+      let mixed = mixAndMasterStems(bundle, {
+        masterVolume: state.masterVolume,
+        stereoWidth: state.stereoWidth,
+        normalizeLufs: state.normalizeLufs,
+        instruments: state.instruments
+      });
+      // Do NOT mutate sessionFingerprintArchive during candidate comparison
+      const critics = evaluateCandidateCritics(song, mixed, cTitle);
+      const metrics = { ...mixed.metrics };
+      const diagnostics = perf.diagnostics.slice();
+      // Discard PCM immediately before starting the next candidate
+      bundle = null;
+      mixed = null;
+      cands.push({ seed: cSeed, title: cTitle, song, diagnostics, metrics, critics });
+    }
+
+    if (seq !== renderSeq) return;
+    cands.sort((a, b) => b.critics.total - a.critics.total);
+    state.candidates = cands;
+
+    if (!await selectCandidate(0, false)) return;
+    renderCandidateDrawer();
+    showToast(`Reranked 4 candidates! Winner: "${cands[0].title}" (${cands[0].critics.total}/100)`, "success");
+  } catch (err) {
+    if (err && err.code === "RENDER_CANCELED") return;
+    showToast(`4-Candidate rerank failed: ${err && err.message ? err.message : err}`, "error");
+  }
+}
+
+async function selectCandidate(idx, autoPlay = false) {
+  const c = state.candidates[idx];
+  if (!c) return false;
+  clearPendingSlider();
+  if (autoPlay) unlockAudioCtxSync();
+  stopPlay();
+  state.seed = c.seed;
+  state.title = c.title;
+  state.song = c.song;
+  const spec=c.song.spec; genreMode=!!spec.genreDNA; canonicalId=spec.genreId??null; loadBand(spec);
+  Object.assign(state,{subgenre:spec.primaryStyleId,genre:getStyleById(spec.primaryStyleId).major, blendSubgenre:spec.blendStyleId||""});
+  for(const field of ["melodyVariation","harmonyVariation","grooveVariation","structure","meter","key","mode","bpm","year","energyCurve","blendRole"])state[field]=spec[field];
+  syncControlsFromState();
+  if ($("seedInput")) $("seedInput").value = String(c.seed);
+  if ($("songTitleInput")) $("songTitleInput").value = c.title;
+  renderCandidateDrawer();
+
+  // Re-render chosen stored score; renderCurrentSongAudio indexes the selected song once
+  const ok = await renderCurrentSongAudio();
+  if (!ok || state.song !== c.song) return false;
+  renderCandidateDrawer();
+  if (autoPlay) await startPlay(0);
+  return true;
+}
+
+function renderCandidateDrawer() {
+  const drawer = $("candidateDrawer");
+  const grid = $("candidateGrid");
+  if (!drawer || !grid) return;
+  if (!state.candidates.length) { drawer.classList.add("hidden"); return; }
+  drawer.classList.remove("hidden");
+  grid.innerHTML = "";
+  state.candidates.forEach((c, idx) => {
+    const isSelected = c.seed === state.seed;
+    const card = document.createElement("div");
+    card.className = `p-3 rounded-lg border cursor-pointer transition ${isSelected ? "bg-purple-500/20 border-purple-400" : "bg-studio-input border-studio-border hover:border-slate-500"}`;
+    card.innerHTML = `
+      <div class="flex justify-between items-center mb-1">
+        <span class="font-mono text-[11px] font-bold ${idx === 0 ? "text-emerald-300" : "text-slate-400"}">${idx === 0 ? "🏆 #1 Winner" : `Candidate #${idx + 1}`}</span>
+        <span class="font-mono text-xs font-extrabold text-white">${c.critics.total} / 100</span>
+      </div>
+      <div class="text-xs font-bold text-white truncate">${c.title}</div>
+      <div class="font-mono text-[10px] text-slate-400 mt-1">Seed #${c.seed} · Novelty ${c.critics.originality.noveltyPct}% · ${c.metrics.lufs} LUFS</div>
+    `;
+    card.addEventListener("click", () => { selectCandidate(idx, true); });
+    grid.appendChild(card);
+  });
+}
+
+// ==========================================================================
+// 5. VIEWS, MIXER STRIPS, VISUALIZER & RECIPES
+// ==========================================================================
+function refreshAllViews() {
+  if(state.song) {displayCatalog(state.song); refreshEditor();}
+  setText("genreProfileStatus",genreMode ? "Playing blueprint · "+canonicalId : "");
+  const song = state.song;
+  if (!song) return;
+  const dna = song.effDNA;
+  const scaleObj = SCALES[dna.scaleId] || SCALES.mixolydian;
+  const m = state.mixedMaster ? state.mixedMaster.metrics : null;
+  const blendLabel = dna.blendStyle ? ` + ${dna.blendStyle.name} (${dna.blendRole})` : "";
+
+  setText("eraBadge", `${Math.floor(state.year / 10) * 10}s (${state.year})`);
+  setText("waveBadge", dna.primaryStyle.wave);
+  setText("activeRigPill", `${(specialName()||state.performance?.resolvedPrograms?.lead?.presetName||dna.lead).replace(/_/g, " ").toUpperCase()} · ${song.meter}`);
+  setText("songSubtitle", `${state.year} ${dna.primaryStyle.name}${blendLabel} · Key of ${PC_NAMES[song.tonic]} ${scaleObj.name} · ${song.bpm} BPM · ${song.meter}`);
+  setText("formSummaryPill", `${song.sections.length} Sections · ${song.totalBars} Bars (${fmtTime(song.durationSec)})`);
+
+  if (m && state.stemBundle) {
+    setText("lufsBadge", `${m.lufs} LUFS (${m.peakDbfs} dBFS)`);
+    setText("masterTelemetryLbl", `Measured: ${m.lufs} LUFS · Peak: ${m.peakDbfs} dBFS · DC: ${m.dcOffset} · Render: ${state.stemBundle.renderTimeMs}ms`);
+  } else {
+    setText("lufsBadge", state.engineStatus === "failed" ? "Audio Failed" : "Rendering...");
+    setText("masterTelemetryLbl", state.engineStatus === "failed" ? `Error: ${state.engineError}` : "Awaiting SpessaSynth offline render...");
+  }
+
+  if (state.critics) {
+    setText("qualityBadge", `★ Critic: ${state.critics.total} / 100`);
+    setText("originalityBadge", `🛡️ Novelty: ${state.critics.originality.noveltyPct}%`);
+  }
+
+  // 1. Section Planner Cards
+  const pGrid = $("sectionPlannerGrid");
+  if (pGrid) {
+    pGrid.innerHTML = "";
+    song.sections.forEach((sec, idx) => {
+      const chordStr = sec.chordNames.join(" · ");
+      const card = document.createElement("div");
+      card.className = "p-2.5 rounded-lg bg-studio-input border border-studio-border flex flex-col justify-between gap-1.5";
+      card.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-white">${idx + 1}. ${sec.name}</span>
+          <button data-regen-sec="${idx}" title="Regenerate only this section" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-sky-600 text-[10px] font-bold text-slate-200 transition">🔄</button>
+        </div>
+        <div class="font-mono text-[10px] text-sky-300">${chordStr}</div><div class="text-xs text-slate-400">${sec.bars} bars · ${sec.texture}${sec.spotlight?' · '+sec.spotlight.role+' break':''}</div>
+        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-sky-400 to-rose-400" style="width:${Math.round(sec.energy * 100)}%"></div>
+        </div>
+      `;
+      pGrid.appendChild(card);
+    });
+    pGrid.querySelectorAll("button[data-regen-sec]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const idx = parseInt(btn.getAttribute("data-regen-sec"), 10);
+        const wasPlaying = transportState === "playing";
+        if (wasPlaying) unlockAudioCtxSync();
+        stopPlay();
+        const seeds=state.song.sections.map(s=>s.seed);
+        seeds[idx]=(seeds[idx]+0x9E3779B9)>>>0;
+        if (state.song.spec.genreDNA) state.song=composeScore({...state.song.spec,sectionSeeds:seeds},state.song.seed);
+        else {state.song=structuredClone(state.song); regenerateSingleSection(state.song, idx);}
+        const ok = await renderCurrentSongAudio();
+        if (ok) {
+          showToast(`Regenerated Section ${idx + 1} (${state.song.sections[idx].name})!`, "success");
+          if (wasPlaying) await startPlay(0);
+        }
+      });
+    });
+  }
+
+  // 2. Mixer Strips
+  renderMixerStrips();
+
+  // 3. DNA & SpessaSynth Inspector
+  const resolved = state.performance ? state.performance.resolvedPrograms : null;
+  setText("dnaInspectorBox", JSON.stringify({
+    rendererVersion: RENDERER_VERSION,
+    mappingVersion: MAPPING_VERSION,
+    bank: state.bankInfo ? { id: state.bankInfo.id, name: state.bankInfo.name, sha256: state.bankInfo.sha256 } : null,
+    musicSpec: song.spec,
+    resolvedPrograms: resolved ? {
+      lead:   { id: resolved.lead.instrumentId,   program: resolved.lead.program,   preset: resolved.lead.presetName },
+      chords: { id: resolved.chords.instrumentId, program: resolved.chords.program, preset: resolved.chords.presetName },
+      bass:   { id: resolved.bass.instrumentId,   program: resolved.bass.program,   preset: resolved.bass.presetName },
+      drums:  { id: resolved.drums.instrumentId,  program: resolved.drums.program,  preset: resolved.drums.presetName, silent: resolved.drums.silent }
+    } : null,
+    masteringMetrics: m
+  }, null, 2));
+
+  // 4. Critics & Originality Tab
+  const cBox = $("criticBarsContainer");
+  if (cBox && state.critics) {
+    cBox.innerHTML = "";
+    Object.values(state.critics.breakdown).forEach(item => {
+      const pct = clamp((item.score / item.max) * 100, 0, 100);
+      const row = document.createElement("div");
+      row.innerHTML = `
+        <div class="flex justify-between text-xs mb-1">
+          <span class="text-slate-300 font-medium">${item.label}</span>
+          <span class="font-mono font-bold text-sky-300">${item.score} / ${item.max}</span>
+        </div>
+        <div class="w-full h-2 bg-studio-input rounded-full overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-sky-400 to-emerald-400" style="width:${pct.toFixed(1)}%"></div>
+        </div>
+      `;
+      cBox.appendChild(row);
+    });
+
+    const orig = state.critics.originality;
+    setText("sessionArchiveCount", `${sessionFingerprintArchive.length} Tracks Indexed`);
+    setText("originalityLogBox", [
+      `Current Track : "${state.title}" (Seed #${song.seed})`,
+      `Trigrams      : ${orig.trigramCount} unique melodic interval 3-grams`,
+      `Novelty Score : ${orig.noveltyPct}% (Max Similarity: ${orig.maxSimilarityPct}%)`,
+      `Closest Match : ${orig.closestMatch}`,
+      `Firewall Gate : ${orig.passed ? "PASS (< 88% similarity threshold)" : "FLAGGED FOR REVIEW"}`
+    ].join("\n"));
+  }
+
+  updateTransportUI(pausedAtSec);
+  drawVisualizer(pausedAtSec / Math.max(1, totalDurSec));
+}
+
+function renderMixerStrips() {
+  const grid = $("mixerStripsGrid");
+  if (!grid) return;
+  const resolved = state.performance ? state.performance.resolvedPrograms : null;
+  const dna = state.song ? state.song.effDNA : null;
+  const labels = {
+    lead:   resolved?.lead?.presetName   || (dna ? dna.lead : "lead"),
+    chords: resolved?.chords?.presetName || (dna ? dna.comp : "comp"),
+    bass:   resolved?.bass?.presetName   || (dna ? dna.bass : "bass"),
+    drums:  resolved?.drums?.presetName  || (dna ? dna.drums : "drums")
+  };
+
+  grid.innerHTML = "";
+  ["lead", "chords", "bass", "drums"].forEach(k => {
+    const tr = state.instruments[k];
+    const pk = state.stemBundle ? Math.min(100, Math.round(state.stemBundle.stems[k].peak * 130)) : 0;
+    const strip = document.createElement("div");
+    strip.className = `p-3.5 rounded-xl bg-studio-alt border ${tr.solo ? "border-amber-400" : (tr.muted ? "border-rose-500/70 opacity-60" : "border-studio-borderHi")} space-y-3`;
+    strip.innerHTML = `
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-bold text-xs text-white">${tr.name}</span>
+        <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 truncate max-w-[125px]" title="${labels[k]}">${labels[k]}</span>
+      </div>
+      <div class="w-full h-1.5 bg-studio-input rounded-full overflow-hidden">
+        <div class="h-full bg-gradient-to-r from-emerald-400 via-sky-400 to-rose-400" style="width:${tr.muted ? 0 : pk}%"></div>
+      </div>
+      <div>
+        <div class="flex justify-between text-[11px] text-slate-300 mb-1">
+          <span>Fader</span><span class="font-mono text-sky-300">${Math.round(tr.vol * 100)}%</span>
+        </div>
+        <input type="range" min="0" max="150" value="${Math.round(tr.vol * 100)}" data-stem-vol="${k}" class="w-full" />
+      </div>
+      <div class="flex gap-1.5">
+        <button data-stem-mute="${k}" class="flex-1 py-1.5 rounded-lg text-xs font-bold border ${tr.muted ? "bg-rose-600 border-rose-400 text-white" : "bg-slate-800 border-slate-600 text-slate-200"}">${tr.muted ? "Muted" : "Mute"}</button>
+        <button data-stem-solo="${k}" class="flex-1 py-1.5 rounded-lg text-xs font-bold border ${tr.solo ? "bg-amber-600 border-amber-400 text-white" : "bg-slate-800 border-slate-600 text-slate-200"}">${tr.solo ? "Soloed" : "Solo"}</button>
+      </div>
+      <button data-dl-stem="${k}" class="w-full py-1.5 rounded-lg bg-slate-800 hover:bg-emerald-700 border border-slate-600 text-[11px] font-bold text-slate-200 transition">⬇ Export ${k.toUpperCase()} WAV</button>
+    `;
+    grid.appendChild(strip);
+  });
+
+  grid.querySelectorAll("input[data-stem-vol]").forEach(inp => {
+    inp.addEventListener("input", e => {
+      const k = e.target.getAttribute("data-stem-vol");
+      state.instruments[k].vol = (+e.target.value) / 100;
+      e.target.previousElementSibling.lastElementChild.textContent = `${e.target.value}%`;
+      scheduleMixChange();
+    });
+    inp.addEventListener("change", () => applyCommittedMixChange());
+  });
+  grid.querySelectorAll("button[data-stem-mute]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const k = btn.getAttribute("data-stem-mute");
+      state.instruments[k].muted = !state.instruments[k].muted;
+      applyCommittedMixChange();
+      renderMixerStrips();
+    });
+  });
+  grid.querySelectorAll("button[data-stem-solo]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const k = btn.getAttribute("data-stem-solo");
+      const was = state.instruments[k].solo;
+      Object.keys(state.instruments).forEach(n => state.instruments[n].solo = false);
+      state.instruments[k].solo = !was;
+      applyCommittedMixChange();
+      renderMixerStrips();
+    });
+  });
+  grid.querySelectorAll("button[data-dl-stem]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const k = btn.getAttribute("data-dl-stem");
+      if (!state.stemBundle) return;
+      const st = state.stemBundle.stems[k];
+      const wav = encodeStereoWAV(st.left, st.right, state.stemBundle.sampleRate);
+      downloadBytes(wav, "audio/wav", `${safeSlug(state.title)}_stem_${k}_seed${state.seed}.wav`);
+      showToast(`Exported isolated ${k.toUpperCase()} stem WAV!`, "success");
+    });
+  });
+  syncActionAvailability();
+}
+
+function drawVisualizer(playheadRatio) {
+  const canvas = $("vizCanvas");
+  if (!canvas || !canvas.parentElement) return;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  if (canvas.width !== Math.floor(rect.width) || canvas.height !== Math.floor(rect.height)) {
+    canvas.width = Math.max(300, Math.floor(rect.width));
+    canvas.height = Math.max(120, Math.floor(rect.height));
+  }
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  ctx.fillStyle = "#060911";
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.strokeStyle = "rgba(51, 65, 85, 0.28)";
+  ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+
+  const song = state.song;
+  if (!song) return;
+  const total8 = Math.max(1, song.totalEighths);
+  const pxPer8 = W / total8;
+
+  if (vizMode === "both" || vizMode === "roll") {
+    let cur8 = 0;
+    song.sections.forEach(sec => {
+      const sx = cur8 * pxPer8;
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+      ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, H); ctx.stroke();
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "bold 10px ui-monospace, monospace";
+      ctx.fillText(sec.name.toUpperCase(), sx + 4, 13);
+
+      sec.drumEvents.forEach(d => {
+        const x = (cur8 + d.step8) * pxPer8;
+        ctx.fillStyle = d.type === "kick" ? "#f59e0b" : (d.type === "snare" ? "#fde047" : "rgba(148,163,184,0.35)");
+        ctx.fillRect(x, d.type === "kick" ? H - 12 : (d.type === "snare" ? H - 22 : H - 28), Math.max(2, pxPer8 * 0.45), 6);
+      });
+      sec.bassEvents.forEach(b => {
+        const x = (cur8 + b.step8) * pxPer8;
+        const y = H - 36 - clamp((b.midi - 32) / 24, 0, 1) * 30;
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillRect(x, y, Math.max(3, b.duration8 * pxPer8 * 0.85), 5);
+      });
+      sec.leadEvents.forEach(l => {
+        const x = (cur8 + l.step8) * pxPer8;
+        const y = H - 72 - clamp((l.midi - 52) / 28, 0, 1) * (H - 92);
+        ctx.fillStyle = l.sustained ? "#fb7185" : "#f43f5e";
+        ctx.fillRect(x, y, Math.max(3, l.duration8 * pxPer8 * 0.88), 6);
+      });
+      cur8 += sec.gridEighths;
+    });
+  }
+
+  if (transportState === "playing" && analyser && (vizMode === "both" || vizMode === "scope")) {
+    const td = new Uint8Array(analyser.frequencyBinCount);
+    analyser.getByteTimeDomainData(td);
+    ctx.strokeStyle = "#34d399";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    const sw = W / td.length;
+    for (let i = 0; i < td.length; i++) {
+      const y = (td[i] / 128) * (H / 2);
+      if (i === 0) ctx.moveTo(0, y); else ctx.lineTo(i * sw, y);
+    }
+    ctx.stroke();
+  }
+
+  if (playheadRatio > 0) {
+    const px = playheadRatio * W;
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, H); ctx.stroke();
+  }
+}
+
+function safeSlug(s) {
+  return String(s || "song").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+}
+
+function downloadBytes(bytes, mime, filename) {
+  const blob = new Blob([bytes], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2500);
+}
+
+// ==========================================================================
+// 6. CURATED STARTER RECIPES
+// ==========================================================================
+const STARTER_RECIPES = [
+  { title: "Neon Summer", style: "surf_rock", blend: "", meter: "4/4", bpm: 152, year: 1963, seed: 12345, desc: "1963 Surf Rock · Double-Pick Clean Guitar · Spring Tank" },
+  { title: "52nd Street Flight", style: "bebop", blend: "", meter: "4/4", bpm: 158, year: 1947, seed: 47158, desc: "Bebop Tenor Sax Lead · Walking Acoustic Bass · Brush Kit" },
+  { title: "Sunday Sanctuary Swell", style: "sanctified_gospel", blend: "", meter: "6/8", bpm: 112, year: 1968, seed: 68112, desc: "6/8 Tonewheel Organ + Strings Pad · Standard Kit" },
+  { title: "Hitsville Motor Groove", style: "motown_sound", blend: "p_funk", blendRole: "rhythm", meter: "4/4", bpm: 122, year: 1965, seed: 65122, desc: "Hybrid · Motown Horn & Rhodes + P-Funk Slap Bass" },
+  { title: "Mothership Clavinet", style: "p_funk", blend: "", meter: "4/4", bpm: 108, year: 1974, seed: 74108, desc: "Clavinet Comp & Lead · Slap Bass · Funk Pocket" },
+  { title: "Maple Leaf Parlor", style: "ragtime", blend: "", meter: "4/4", bpm: 108, year: 1912, seed: 19120, desc: "Solo Honky-Tonk Piano · Zero-Kit Solo · Parlor Horn DSP" },
+  { title: "Blue Ridge Breakdown", style: "bluegrass", blend: "", meter: "4/4", bpm: 154, year: 1954, seed: 54154, desc: "GM Banjo Scruggs Roll + G4 Drone · Acoustic Bass" },
+  { title: "Bakersfield Waltz", style: "honky_tonk", blend: "", meter: "3/4", bpm: 116, year: 1955, seed: 55116, desc: "3/4 Waltz · Pitch-Bend Pedal Steel Glide · Acoustic Bass" },
+  { title: "Queensbridge SP-1200", style: "boom_bap", blend: "cool_jazz", blendRole: "harmony", meter: "4/4", bpm: 92, year: 1988, seed: 88092, desc: "Hybrid · 808/909 Kit + 12-Bit Vinyl DSP + Cool Jazz Dorian" }
+];
+
+function renderRecipes() {
+  const sGrid = $("starterRecipesGrid");
+  if (sGrid) {
+    sGrid.innerHTML = "";
+    STARTER_RECIPES.forEach((r, idx) => {
+      const st = getStyleById(r.style);
+      const card = document.createElement("div");
+      card.className = "p-3.5 rounded-xl bg-studio-alt border border-studio-borderHi flex flex-col justify-between gap-2.5";
+      card.innerHTML = `
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-slate-800 text-sky-300">${r.year} · ${st.major} · ${r.meter}</span>
+            <span class="font-mono text-[11px] text-slate-400">${r.bpm} BPM</span>
+          </div>
+          <h4 class="font-bold text-sm text-white"></h4>
+          <p class="text-xs text-slate-400 mt-0.5">${r.desc}</p>
+        </div>
+        <button data-load-starter="${idx}" class="w-full py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition">▶ Load &amp; Play</button>
+      `;
+      card.querySelector('h4').textContent=r.title;
+      sGrid.appendChild(card);
+    });
+    sGrid.querySelectorAll("button[data-load-starter]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        unlockAudioCtxSync();
+        loadRecipe(STARTER_RECIPES[parseInt(btn.getAttribute("data-load-starter"), 10)], true);
+      });
+    });
+  }
+
+  const uGrid = $("savedRecipesGrid");
+  setText("savedCountBadge", `${state.savedRecipes.length} Saved`);
+  if (uGrid) {
+    if (!state.savedRecipes.length) {
+      uGrid.innerHTML = `<div class="text-xs text-slate-500 col-span-full">No saved songs yet. Click "⭐ Bookmark Current Song" to save your current MusicSpec &amp; seed.</div>`;
+      return;
+    }
+    uGrid.innerHTML = "";
+    state.savedRecipes.forEach((r, idx) => {
+      const card = document.createElement("div");
+      card.className = "p-3.5 rounded-xl bg-studio-alt border border-studio-borderHi flex flex-col justify-between gap-2";
+      card.innerHTML = `
+        <div>
+          <div class="font-mono text-[10px] text-purple-300">${r.year} · ${r.meter} · ${r.bpm} BPM · Seed #${r.seed}</div>
+          <h4 class="font-bold text-sm text-white"></h4>
+        </div>
+        <button data-load-saved="${idx}" class="w-full py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold">▶ Load &amp; Play</button>
+      `;
+      card.querySelector('h4').textContent=r.title;
+      uGrid.appendChild(card);
+    });
+    uGrid.querySelectorAll("button[data-load-saved]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        unlockAudioCtxSync();
+        loadRecipe(state.savedRecipes[parseInt(btn.getAttribute("data-load-saved"), 10)], true);
+      });
+    });
+  }
+}
+
+async function loadRecipe(r, autoPlay) {
+  cabinetImportRevision++; cabinetImpulse=r.cabinetImpulse??null;
+  $('cabinetFile').value=''; setText('cabinetName',cabinetImpulse?.name??'Built-in cabinet');
+  genreMode = !!r.genreDNA; canonicalId=r.genreId??null;
+  const st = getStyleById(r.style);
+  state.genre = st.major;
+  state.subgenre = st.id;
+  state.blendSubgenre = r.blend || "";
+  state.blendRole = r.blendRole || "rhythm";
+  state.year = r.year;
+  state.bpm = r.bpm;
+  state.meter = r.meter || "4/4";
+  state.seed = r.seed; loadBand(r);
+  Object.assign(state,{structure:r.structure||"auto",mode:r.mode||"auto",key:r.key||"auto",energyCurve:r.energyCurve||"arc"});
+  for(const k of ["melodyVariation","harmonyVariation","grooveVariation"])state[k]=r[k]||0;
+  state.title = r.title;
+  state.titleEdited = true;
+  syncControlsFromState();
+  const studioTab = document.querySelector('.tab-btn[data-tab="tab-studio"]');
+  if (studioTab) studioTab.click();
+  await generateAndRender(autoPlay,r.sectionSeeds);
+  state.titleEdited = false;
+}
+
+// ==========================================================================
+// 7. UI WIRING & INITIALIZATION
+// ==========================================================================
+function populateDropdowns() {
+  const gSel = $("genreSelect");
+  if (gSel) {
+    gSel.innerHTML = "";
+    MAJOR_GENRES.forEach(g => {
+      const o = document.createElement("option");
+      o.value = g; o.textContent = g;
+      gSel.appendChild(o);
+    });
+  }
+  const bSel = $("blendSubgenreSelect");
+  if (bSel) {
+    bSel.innerHTML = '<option value="">None (Pure Primary Style)</option>';
+    STYLE_CATALOG.forEach(s => {
+      const o = document.createElement("option");
+      o.value = s.id; o.textContent = `[${s.major}] ${s.name}`;
+      bSel.appendChild(o);
+    });
+  }
+  refreshSubgenreDropdown("surf_rock");
+}
+
+function refreshSubgenreDropdown(preserveId) {
+  const sel = $("subgenreSelect");
+  if (!sel) return;
+  const matching = STYLE_CATALOG.filter(s => s.major === state.genre);
+  const pool = matching.length ? matching : STYLE_CATALOG;
+  sel.innerHTML = "";
+  pool.forEach(s => {
+    const o = document.createElement("option");
+    o.value = s.id; o.textContent = s.name;
+    sel.appendChild(o);
+  });
+  if (preserveId && pool.some(s => s.id === preserveId)) {
+    sel.value = preserveId; state.subgenre = preserveId;
+  } else {
+    state.subgenre = pool[0].id; sel.value = state.subgenre;
+  }
+}
+
+function syncControlsFromState() {
+  const limits=genreMode?getGenreProfile(canonicalId).groove.bpm:{min:60,max:210};
+  $('tempoRange').min=limits.min;
+  $('tempoRange').max=limits.max;
+  for(const k of Object.keys(playerDefaults)){
+    const input=$(k==="performanceSkill"?"performance":k);
+    if(input)input.value=String(state[k]);
+  }
+  if ($("genreSelect")) $("genreSelect").value = state.genre;
+  refreshSubgenreDropdown(state.subgenre);
+  if ($("blendSubgenreSelect")) $("blendSubgenreSelect").value = state.blendSubgenre;
+  if ($("blendRoleSelect")) $("blendRoleSelect").value = state.blendRole;
+  if ($("yearRange")) $("yearRange").value = String(state.year);
+  setText("yearVal", String(state.year));
+  if ($("tempoRange")) $("tempoRange").value = String(state.bpm);
+  setText("tempoVal", String(state.bpm));
+  if ($("keySelect")) $("keySelect").value = state.key;
+  if ($("modeSelect")) $("modeSelect").value = state.mode;
+  if ($("meterSelect")) $("meterSelect").value = state.meter;
+  if ($("energyCurveSelect")) $("energyCurveSelect").value = state.energyCurve;
+  if ($("structureSelect")) $("structureSelect").value = state.structure;
+  if ($("seedInput")) $("seedInput").value = String(state.seed);
+  if ($("songTitleInput")) $("songTitleInput").value = state.title;
+}
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      b.className = "tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all border border-studio-border bg-slate-800/60 text-slate-400 hover:text-white";
+    });
+    document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+    btn.className = "tab-btn active px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all border border-sky-400/70 bg-gradient-to-r from-rose-500/20 to-sky-500/20 text-white";
+    const pane = $(btn.getAttribute("data-tab"));
+    if (pane) pane.classList.add("active");
+    if (btn.getAttribute("data-tab") === "tab-studio") drawVisualizer(pausedAtSec / Math.max(1, totalDurSec));
+  });
+});
+
+$("retryEngineBtn")?.addEventListener("click", async () => {
+  try {
+    const seq = ++renderSeq;
+    await engine.initBank({ forceReload: true });
+    if (seq !== renderSeq || pendingSliderRender !== null) return;
+    if (state.song && !await renderCurrentSongAudio()) return;
+    showToast("SpessaSynth / GeneralUser GS reloaded successfully!", "success");
+  } catch (err) {
+    showToast(`Retry failed: ${err && err.message ? err.message : err}`, "error");
+  }
+});
+
+$("parsePromptBtn")?.addEventListener("click", () => {
+  const txt = $("promptInput").value.trim();
+  if (!txt) { showToast("Enter a prompt first (or click one of the example chips).", "info"); return; }
+  genreMode = false;
+  const spec = parsePromptToMusicSpec(txt, state);
+  const st = getStyleById(spec.primaryStyleId);
+  state.genre = st.major;
+  state.subgenre = st.id;
+  state.blendSubgenre = spec.blendStyleId;
+  state.blendRole = spec.blendRole;
+  state.year = spec.year;
+  state.bpm = spec.bpm;
+  state.key = spec.key;
+  state.mode = spec.mode;
+  state.meter = spec.meter;
+  state.energyCurve = spec.energyCurve;
+  state.titleEdited = false;
+  syncControlsFromState();
+  generateAndRender(false);
+  showToast(`Parsed MusicSpec: ${st.name}${spec.blendStyleId ? " + " + getStyleById(spec.blendStyleId).name : ""} · ${spec.meter} @ ${spec.bpm} BPM`, "success");
+});
+
+document.querySelectorAll(".prompt-chip").forEach(ch => {
+  ch.addEventListener("click", () => {
+    $("promptInput").value = ch.getAttribute("data-prompt");
+    $("parsePromptBtn").click();
+  });
+});
+
+$("genreSelect")?.addEventListener("change", e => {
+  genreMode = false;
+  state.genre = e.target.value;
+  state.titleEdited = false;
+  refreshSubgenreDropdown();
+  const st = getStyleById(state.subgenre);
+  state.session18="auto";state.year = st.year; state.bpm = st.bpm;
+  syncControlsFromState();
+  generateAndRender(false);
+});
+
+$("subgenreSelect")?.addEventListener("change", e => {
+  genreMode = false;
+  state.subgenre = e.target.value;
+  state.titleEdited = false;
+  const st = getStyleById(state.subgenre);
+  state.session18="auto";state.year = st.year; state.bpm = st.bpm;
+  syncControlsFromState();
+  generateAndRender(false);
+});
+
+$("blendSubgenreSelect")?.addEventListener("change", e => { state.blendSubgenre = e.target.value; generateAndRender(false); });
+$("blendRoleSelect")?.addEventListener("change", e => { state.blendRole = e.target.value; generateAndRender(false); });
+bindScoreSlider("yearRange", "year", "yearVal");
+bindScoreSlider("tempoRange", "bpm", "tempoVal");
+$("keySelect")?.addEventListener("change", e => { state.key = e.target.value; generateAndRender(false); });
+$("modeSelect")?.addEventListener("change", e => { state.mode = e.target.value; generateAndRender(false); });
+$("meterSelect")?.addEventListener("change", e => { state.meter = e.target.value; generateAndRender(false); });
+$("energyCurveSelect")?.addEventListener("change", e => { state.energyCurve = e.target.value; generateAndRender(false); });
+function catalogKey(song){return 'rnr16/catalog/'+(song.spec.bandId||'House band').trim().toLowerCase();}
+const fallback=new Map();
+function readCatalog(song){
+ const key=catalogKey(song);
+ if(fallback.has(key))return fallback.get(key);
+ try{const data=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(data)?data.filter(x=>x?.fp&&['melody','rhythm','harmony','form'].every(k=>Array.isArray(x.fp[k]))):[];}catch{return [];}
+}
+function displayCatalog(song){
+ const studyName={brisk:'Bright cakewalk',concert:'Concert rag',wistful:'Minor-key rag',harp:'Echoed harmonica',sax:'Rough tenor',organ:'Combo organ',fuzz:'Fuzz lead'};
+ const focus=['ragtime','garage_punk_60s'].includes(song.spec.primaryStyleId);
+ $('variant18').hidden=!focus;
+ $('pedal181').hidden=song.spec.primaryStyleId!=='garage_punk_60s';
+ for(const opt of Array.from($('session18').options||[]))opt.hidden=!!opt.dataset.style&&opt.dataset.style!==song.spec.primaryStyleId;
+ setText('now18',song.study&&/^cuts[0-9]$/.test(song.spec.session18)?sides19[+song.spec.session18.slice(-1)][4]+' · '+song.totalBars+' bars · '+song.sections.map(s=>s.tempo19).join(' → ')+' BPM':song.study?({trash:'Three-chord sneer',bounce:'Three-chord bounce',minorDrop:'Minor descent',twoChord:'Two-chord vamp',stomp:'Stop-time stomp',sneer:'Organ shout',haze:'Feedback break',keysFirst:'Organ hook + fuzz',trade:'Trading bars',axeFirst:'Fuzz riff + organ'}[song.spec.session18]||studyName[song.study])+' · '+song.totalBars+' bars':focus?'General arrangement. Choose Auto form, 4/4, Auto mode and no blend for the dedicated arrangements.':song.lockedPocket?'Shared rhythm pattern · '+song.sections[0].figure:'');
+ const entries=readCatalog(song),m=nearest(song,entries),p=state.performance;
+ const rec=song.spec.recording==='auto'?medium(song.spec.year,!!song.spec.eraMode):song.spec.recording||'digital';
+ studioDisplay(song,rec);
+ const patches=p?.resolvedPrograms;
+ setText('signal16',[specialName()||patches?.lead.presetName,patches?.chords.presetName,media[rec]?.[0]].filter(Boolean).join('  /  '));
+ setText('titles16',entries.map(e=>e.title+' (#'+e.seed+')').join(' · ')||'No saved songs yet.');
+ setText('memory16',(song.spec.bandId||'House band')+' · '+entries.length+' saved'+(fallback.has(catalogKey(song))?' (session only — storage unavailable)':'')+
+ (m?' · Closest to “'+m.title+'” at '+m.score+'%'+(m.score>=88?' · Strong resemblance':'')+' — '+Object.entries(m.breakdown).map(([k,v])=>k+' '+v+'%').join(', '):''));
+}
+$('save16').onclick=()=>{
+ const s=state.song;if(!s)return;
+ const key=catalogKey(s),entries=readCatalog(s),fp=fingerprint(s);
+ if(entries.some(e=>JSON.stringify(e.fp)===JSON.stringify(fp)))return showToast('Already in this band’s catalog.','info');
+ entries.push({title:state.title,seed:s.seed,fp});
+ try{localStorage.setItem(key,JSON.stringify(entries));fallback.delete(key);}catch{fallback.set(key,entries);}
+ state.candidates=[];$('candidateDrawer').classList.add('hidden');
+ displayCatalog(s);
+};
+$('find16').onclick=()=>{
+ const spec=buildCurrentSpec(),list=readCatalog(state.song).concat({fp:fingerprint(state.song),title:state.title});
+ let best=101,seed=state.seed;
+ for(let i=1;i<=24;i++){
+   const n=(state.seed+7919*i)>>>0,dist=nearest(composeFullSong(spec,n),list).score;
+   if(dist<best){best=dist;seed=n;}
+ }
+ state.titleEdited=false;state.seed=seed;$('seedInput').value=seed;
+ state.candidates=[];$('candidateDrawer').classList.add('hidden');
+ generateAndRender(false);
+};
+let special=null,specialUrl=null,presets16=[],bankEpoch=0;
+function selected16(){return $('patch16').value?presets16[Number($('patch16').value)]:null;}
+function specialName(){return specialistBanks[state.library17]?.[3]||selected16()?.name;}
+$('sf16').onchange=async()=>{
+ const file=$('sf16').files[0];if(!file)return;
+ const epoch=++bankEpoch,url=URL.createObjectURL(file);
+ const next=createSpessaAudioEngine({bankUrl:url});
+ setText('sfStatus','Reading SoundFont…');
+ try{
+   const {presets}=await next.initBank();
+   if(epoch!==bankEpoch){next.dispose();return;}
+   const choices=presets.filter(p=>!p.isGMGSDrum);
+   if(!choices.length)throw Error('No melodic presets.');
+   special?.cancelActiveRender();special?.dispose();special=next; if(specialUrl)URL.revokeObjectURL(specialUrl);specialUrl=url;state.library17=$('library17').value='base';presets16=choices;
+   $('patch16').replaceChildren(new Option('Bundled sounds',''));
+   choices.forEach((p,i)=>$('patch16').add(new Option(p.name+' · '+p.bankMSB+'/'+p.bankLSB+'/'+p.program,String(i))));
+   setText('sfStatus',file.name+' · '+choices.length+' presets');changeTake();
+ }catch(e){next.dispose();if(epoch===bankEpoch)setText('sfStatus','Could not load bank. '+e.message);}
+ finally{if(url!==specialUrl)URL.revokeObjectURL(url);}
+};
+$('patch16').onchange=()=>{state.library17=$('library17').value='base';changeTake();};
+const roomNotes={
+ basement:'Basement tape • mono, short room spill and overloaded tape.',
+ horn:'Acoustic horn • narrow mono, a resonant midrange and a short, boxy room.',
+ disc:'Early tube • warm mono, low-mid bloom and a gentle compression knee.',
+ mono:'Tube hi-fi • rounded bass, tape saturation and a dark chamber.',
+ early:'Early stereo • instruments split left and right with opposite room returns.',
+ tape:'Classic analog • centered rhythm, tape drive and a close drum room.',
+ glass:'Glassy stereo • bright chorus, a long hall and gated drums.',
+ war:'Loudness war • scooped mids, bus pumping and a target of −8.2 LUFS.',
+ modern:'Hyper-compressed • mono sub, multiband compression, ducked space and a target of −6.55 LUFS.',
+ digital:'Digital reference • original stem balance without an era chain.'
+};
+let previousRoom='auto',addon=null,addonPath='',addonTask=null;
+function releaseAddon(){
+ if(addon){addon.cancelActiveRender();addon.dispose();}
+ addon=null;addonPath='';addonTask=null;
+}
+async function loadAddon(id){
+ const path=bankPath(id);
+ if(path!==addonPath){
+   releaseAddon();
+   addonPath=path;
+   addon=createSpessaAudioEngine({bankUrl:path});
+   addonTask=addon.initBank();
+ }
+ const instance=addon;
+ let data;
+ try{data=await addonTask;}catch(err){if(instance===addon)releaseAddon();throw err;}
+ if(instance!==addon)throw Object.assign(Error('Changed bank'),{code:'RENDER_CANCELED'});
+ const choice=data.presets.find(p=>!p.isGMGSDrum&&p.program===specialistBanks[id][1]);
+ if(!choice)throw Error('Missing specialist preset');
+ return [instance,choice];
+}
+function studioDisplay(song,rec){
+ const idx=song.sections.findIndex(s=>s.spotlight);
+ const info=song.sections[idx]?.spotlight;
+ const when=info?(song.sections.slice(0,idx).reduce((n,s)=>n+s.gridEighths,0)+info.start8)*30/song.bpm:0;
+ const figure=song.sections.find(s=>s.figure)?.figure;
+ $('jump17').hidden=!info;
+ $('jump17').disabled=!state.stemBundle;
+ $('jump17').onclick=()=>{if(state.stemBundle){unlockAudioCtxSync();startPlay(Math.max(0,when-1.5));}};
+ setText('player17',[figure,info?info.role+' break at '+fmtTime(when):'',state.performance?.guitar?.technique].filter(Boolean).join(' · '));
+ setText('room17',(song.spec.eraMode?roomNotes[rec]:'Original recording effects')+(state.mixedMaster?'  •  '+state.mixedMaster.metrics.lufs+' LUFS':''));
+ setText('swap17',rec==='digital'?'Return to '+(previousRoom==='auto'?'year':media[previousRoom]?.[0]):'Compare with digital');
+}
+function setRoom(){
+ if(!state.stemBundle||!state.song||state.engineStatus!=='ready')return changeTake();
+ const s=state.song.spec;
+ for(const key of ['wear17','level17','recording','mode17'])s[key]=state[key];
+ const recording=s.recording==='auto'?medium(s.year,s.mode17!=='legacy'):s.recording;
+ const settings={surface:s.wear17==='on',matchLevel:s.level17==='match',eraMode:s.mode17!=='legacy'};
+ Object.assign(s,settings,{targetLufs:settings.eraMode?eraTarget(recording):-14});
+ Object.assign(state.stemBundle,settings,{recording});
+ Object.assign(state.performance.studio,settings,{recording});
+ state.candidates=[];$('candidateDrawer').classList.add('hidden');
+ applyCommittedMixChange();
+ state.critics=evaluateCandidateCritics(state.song,state.mixedMaster,state.title);
+ refreshAllViews();
+}
+$('swap17').onclick=()=>{
+ if(state.recording==='digital')state.recording=previousRoom;
+ else {previousRoom=state.recording;state.recording='digital';}
+ $('recording').value=state.recording;setRoom();
+};
+$('surf17').onclick=()=>{
+ $('patch16').value='';
+ state.candidates=[];$('candidateDrawer').classList.add('hidden');
+ loadRecipe({...starter17(),arrangementFlavor:'break',technique:'surf',rhythmGear:'clean_twang_guitar',level17:state.level17,rate17:state.rate17,bandId:state.bandId},false);
+};
+function starter17(){return {style:'surf_rock',seed:12345,year:1963,bpm:152,title:'Neon Summer • Drum break',meter:'4/4'};}
+
+async function renderWithLead(perf,opts,seq){
+ const ir=cabinetImpulse;
+ const bundle=await renderWithBank(perf,opts,seq);
+ if (ir && seq===renderSeq) bundle.stems.lead=await applyCabinet(bundle.stems.lead,bundle.sampleRate,ir);
+ return bundle;
+}
+async function renderWithBank(perf,opts,seq){
+ const id=state.library17;
+ let choice=selected16(),worker=special;
+ if(specialistBanks[id]){
+   setText('signal16','Loading '+specialistBanks[id][3]+'…');
+   [worker,choice]=await loadAddon(id);
+   if(seq!==renderSeq)throw Object.assign(Error('Superseded'),{code:'RENDER_CANCELED'});
+ }else releaseAddon();
+ if(!choice||!worker||!perf.tracks.lead.noteCount)return engine.renderPerformance(perf,opts);
+ const {tracks}=specialistPerformance(perf,choice,id);
+ const [base,extra]=await Promise.all([engine.renderPerformance(perf,opts),worker.renderPerformance({...perf,tracks},opts)]);
+ if(!extra.stems.lead.peak)throw Error('Specialist lead is silent. Choose another preset.');
+ base.stems.lead=extra.stems.lead;base.actualPresets.lead=extra.actualPresets.lead;
+ return base;
+}
+
+for(const [id,row] of sides19.entries()){
+ $('song18').add(new Option((id+20)+' · '+row[0],String(id+19)));
+ const choice=new Option(row[4],'cuts'+id);choice.dataset.style='garage_punk_60s';$('session18').add(choice);
+}
+for (const session of STUDIO_SESSIONS) $('song18').add(new Option(session.number+' · '+session.title,String(session.number-1)));
+$('wrong183').onclick=()=>{
+ $('patch16').value='';state.candidates=[];$('candidateDrawer').classList.add('hidden');
+ loadRecipe({...sessionRecipe(4,getStyleById('garage_punk_60s')),title:'Wrong Number',bpm:139,seed:669835,session18:'keysFirst',garageCircuit:'starve',garageDepth:100,garagePart:'low',rate17:state.rate17},true);
+};
+$('kick182').onclick=()=>{
+ const r=sessionRecipe(6,getStyleById('garage_punk_60s'));
+ $('patch16').value='';state.candidates=[];$('candidateDrawer').classList.add('hidden');
+ loadRecipe({...r,title:'Kick the Door',bpm:162,seed:671940,garageDepth:84,garageCircuit:'reverse',garagePart:'low',rate17:state.rate17},true);
+};
+$('cue18').onclick=()=>{
+ const i=Number($('song18').value)||0;
+ const r=i>=29?studioSessionSpec(i+1):i>=19?sideRecipe(i-19):i>=15?rawRecipe(i-15):i>=12?singleRecipe(i-12):sessionRecipe(i,getStyleById(set18[i][1]));
+ $('patch16').value='';state.candidates=[];$('candidateDrawer').classList.add('hidden');
+ loadRecipe({...r,rate17:state.rate17},true);
+};
+function changeTake(){
+  state.candidates=[];
+  $("candidateDrawer").classList.add("hidden");
+  generateAndRender(false,state.song?.spec.sectionSeeds);
+}
+for(const k of Object.keys(playerDefaults)){
+ const input=$(k==="performanceSkill"?"performance":k);
+ if(k==="takeSeed"||!input)continue;
+ input.addEventListener("change",()=>{
+   state[k]=typeof playerDefaults[k]==="number"?Number(input.value):input.value.trim();
+   if(['wear17','recording','level17','mode17'].includes(k))return setRoom();
+   if(k==='session18'&&state.session18!=='classic'){
+     if(['trash','bounce','minorDrop','twoChord','stomp','sneer','haze','keysFirst','trade','axeFirst'].includes(state.session18))Object.assign(state,{garageCircuit:'starve',garageDepth:100,garagePart:'low'});
+     state.library17='base';state.leadGear='';state.rhythmGear='';state.amp='auto';
+     state.blendSubgenre='';state.mode='auto';state.structure='auto';state.meter='4/4';
+     $('patch16').value='';
+     if(['trash','bounce','minorDrop','twoChord'].includes(state.session18))state.recording='basement';
+     const tempo={trash:158,bounce:148,minorDrop:131,twoChord:171,stomp:164,sneer:141,haze:126,keysFirst:139,trade:124,axeFirst:157,concert:106,brisk:137,wistful:89,harp:142,organ:132,sax:158,fuzz:147};
+     if(/^cuts[0-9]$/.test(state.session18)){
+       const {bpm,amp,garageCircuit,garagePart,garageDepth,recording,cab}=sideRecipe(+state.session18.slice(-1));
+       Object.assign(state,{bpm,amp,garageCircuit,garagePart,garageDepth,recording,cab});
+     }
+     if(tempo[state.session18])state.bpm=tempo[state.session18];
+     syncControlsFromState();return generateAndRender(false);
+   }
+   if(k==='library17'){
+     $('patch16').value='';
+     const info=specialistBanks[state.library17];
+     if(info){
+       state.leadGear=$('leadGear').value=info[2];
+       if(['jazz','clean'].includes(state.library17))state.amp=$('amp').value='direct';
+     }
+   }
+   if(k==='technique'&&state.technique==='travis'){
+     const g=state.rhythmGear||state.song?.effDNA.comp||'';
+     if(!/banjo|guitar|jaguar|acoustic_plucked|muted|nylon|steel|slide|metal/.test(g))state.rhythmGear=$('rhythmGear').value='acoustic_plucked_string';
+   }
+   if(k==='leadGear')state.library17=$('library17').value='base';
+   changeTake();
+ });
+}
+$("retake").addEventListener("click",()=>{state.takeSeed++;changeTake();});
+document.querySelectorAll("[data-vary]").forEach(button=>button.onclick=()=>{
+  const k=button.dataset.vary;
+  state[k]=(state[k]||0)+1;
+  state.candidates=[];
+  $("candidateDrawer").classList.add("hidden");
+  generateAndRender(false,state.song?.spec.sectionSeeds);
+});
+$("structureSelect")?.addEventListener("change", e => { state.structure = e.target.value; generateAndRender(false); });
+$("seedInput")?.addEventListener("input", e => { state.seed = (+e.target.value) || 1; generateAndRender(false); });
+$("nextSeedBtn")?.addEventListener("click", () => {
+  state.seed = Math.floor(Math.random() * 899999 + 100000);
+  state.titleEdited = false;
+  $("seedInput").value = String(state.seed);
+  generateAndRender(false);
+});
+
+$("songTitleInput")?.addEventListener("input", e => { state.title = e.target.value || "Untitled"; state.titleEdited = true; });
+$("rollTitleBtn")?.addEventListener("click", () => {
+  state.title = generateAutoTitle(getStyleById(state.subgenre), Date.now());
+  $("songTitleInput").value = state.title;
+  state.titleEdited = true;
+});
+
+$("genBtn")?.addEventListener("click", () => {
+  state.seed = (state.seed + 1013904223) % 999999;
+  state.titleEdited = false;
+  $("seedInput").value = String(state.seed);
+  generateAndRender(false);
+});
+$("rerankBtn")?.addEventListener("click", () => { runFourCandidateRerank(); });
+$("closeCandidateDrawerBtn")?.addEventListener("click", () => $("candidateDrawer").classList.add("hidden"));
+
+const togglePlay = () => {
+  unlockAudioCtxSync();
+  if (transportState === "playing") pausePlay();
+  else startPlay(pausedAtSec);
+};
+$("playBtn")?.addEventListener("click", togglePlay);
+$("mixerPlayBtn")?.addEventListener("click", togglePlay);
+$("stopBtn")?.addEventListener("click", stopPlay);
+
+$("scrubberTrack")?.addEventListener("click", e => {
+  if (!state.stemBundle) return;
+  const r = $("scrubberTrack").getBoundingClientRect();
+  const t = clamp((e.clientX - r.left) / Math.max(1, r.width), 0, 1) * totalDurSec;
+  pausedAtSec = t;
+  if (transportState === "playing") {
+    unlockAudioCtxSync();
+    startPlay(t);
+  } else {
+    transportState = "paused";
+    updateTransportUI(t);
+    drawVisualizer(t / Math.max(1, totalDurSec));
+  }
+});
+
+$("vizModeBtn")?.addEventListener("click", () => {
+  vizMode = vizMode === "both" ? "roll" : (vizMode === "roll" ? "scope" : "both");
+  setText("vizModeBtn", `View: ${vizMode === "both" ? "Roll + Scope" : (vizMode === "roll" ? "Roll Only" : "Scope Only")}`);
+  drawVisualizer(pausedAtSec / Math.max(1, totalDurSec));
+});
+
+const genrePicker=$('canonicalGenre');
+const renderGenres=()=>{
+ const query=$('findGenre').value.trim().toLowerCase();
+ const rows=GENRE_CATALOG.filter(row=>(row.name+' '+row.id).toLowerCase().includes(query));
+ genrePicker.replaceChildren(...rows.map(row=>new Option(row.name+' · '+row.id,row.id)));
+ if(rows.some(r=>r.id===canonicalId))genrePicker.value=canonicalId;
+ $('genreProfileBtn').disabled=!rows.length;
+ setText('genreCount',rows.length+' of '+GENRE_CATALOG.length);
+};
+$('findGenre').oninput=renderGenres;
+renderGenres();
+$('genreProfileBtn').onclick = () => {
+ const spec=createGenreSpec(genrePicker.value);
+ const label=genrePicker.selectedOptions[0].text.split(' · ')[0];
+ return loadRecipe({...spec,genreDNA:true,style:spec.primaryStyleId,title:label,seed:state.seed,rate17:state.rate17,
+   level17:'match',mode17:'era',wear17:spec.surface?'on':'off'},false);
+};
+const refreshEditor=bindScoreEditor({
+ getSong:()=>state.song,getTitle:()=>state.title,compose:composeScore,genres:STYLE_CATALOG.map(style=>style.id),
+ notify:message=>showToast(message,'error'),
+ save:project=>{
+   if(selected16())throw Error('Select a bundled SoundFont before saving a portable project.');
+   downloadBytes(JSON.stringify(project),'application/json',safeSlug(state.title)+'.rnrproj');
+ },
+ restore:async(song,title)=>{
+   clearPendingSlider();
+   if(title!==undefined) {
+     const spec=song.spec;
+     if (spec.rate17!=null && !['22050','44100'].includes(String(spec.rate17))) throw Error('Unsupported project sample rate.');
+     if(spec.library17 && spec.library17!=='base' && !Object.hasOwn(specialistBanks,spec.library17)) throw Error('Unknown project SoundFont.');
+     if (spec.cabinetImpulse) validateImpulse(spec.cabinetImpulse);
+     cabinetImportRevision++; cabinetImpulse=spec.cabinetImpulse??null;setText('cabinetName',cabinetImpulse?.name??'Built-in cabinet');
+     loadBand(spec);
+     genreMode=!!spec.genreDNA; canonicalId=spec.genreId??null;
+     Object.assign(state,{subgenre:spec.primaryStyleId,genre:getStyleById(spec.primaryStyleId).major,seed:song.seed,title,titleEdited:true,
+       bpm:song.bpm,year:spec.year??getStyleById(spec.primaryStyleId).year,meter:song.meter,key:spec.key??'auto',mode:spec.mode??'auto',
+       structure:spec.structure,energyCurve:spec.energyCurve??'arc',blendSubgenre:spec.blendStyleId??'',blendRole:spec.blendRole??'rhythm'});
+     for (const k of ['melodyVariation','grooveVariation','harmonyVariation']) state[k]=spec[k]??0;
+     $('promptInput').value=spec.prompt??'';
+     $('patch16').value='';
+     state.candidates=[]; renderCandidateDrawer(); syncControlsFromState();
+   }
+   state.song=song;
+   state.performance=buildPerformance(song,{availablePresets:engine.getAvailablePresets()});
+   refreshAllViews(); await renderCurrentSongAudio();
+ }
+});
+
+// Exports (do NOT recompose on export; use current stems & performance)
+$("exportWavBtn")?.addEventListener("click", () => {
+  if (!state.stemBundle) return;
+  const mixed = mixAndMasterStems(state.stemBundle, {
+    masterVolume: state.masterVolume, stereoWidth: state.stereoWidth, normalizeLufs: state.normalizeLufs, instruments: state.instruments
+  });
+  const wav = encodeStereoWAV(mixed.left, mixed.right, mixed.sampleRate);
+  downloadBytes(wav, "audio/wav", `${safeSlug(state.title)}_${state.subgenre}_seed${state.seed}.wav`);
+  showToast(`Exported ${mixed.metrics.lufs} LUFS Master WAV (${Math.round(wav.byteLength / 1024)} KB)`, "success");
+});
+
+$('cabinetFile').onchange=async event=>{
+ const file=event.target.files[0]; event.target.value=''; if(!file)return;
+ const revision=++cabinetImportRevision;
+ try {
+  const ir=await readCabinetImpulse(file,+state.rate17); if(revision!==cabinetImportRevision)return;
+  cabinetImpulse=ir; setText('cabinetName',ir.name); state.song={...state.song,spec:{...state.song.spec,cabinetImpulse:ir}};
+  await renderCurrentSongAudio();
+ }catch(e){showToast(e.message,'error');}
+};
+$('cabinetBypass').onclick=async()=>{
+ ++cabinetImportRevision; cabinetImpulse=null; const spec={...state.song.spec}; delete spec.cabinetImpulse;
+ state.song={...state.song,spec}; setText('cabinetName','Built-in cabinet'); await renderCurrentSongAudio();
+};
+bindOfflineInstall();
+$("exportDawBtn").onclick=()=>{
+ if (!state.stemBundle||!state.performance) return;
+ const zip=exportDawProject(state.song,state.performance,state.stemBundle,state.title);
+ downloadBytes(zip,'application/zip',safeSlug(state.title)+'.dawproject');
+};
+$("exportMidiBtn")?.addEventListener("click", () => {
+  if (!state.song) return;
+  const perf = state.performance || buildPerformance(state.song, { availablePresets: engine.getAvailablePresets() });
+  const midi = encodeSongToMIDI(perf);
+  downloadBytes(midi, "audio/midi", `${safeSlug(state.title)}_${state.subgenre}_seed${state.seed}.mid`);
+  showToast(`Exported 4-Track Standard MIDI (${midi.byteLength} bytes)`, "success");
+});
+
+$("exportJsonBtn")?.addEventListener("click", () => {
+  if (!state.song) return;
+  const perf = state.performance || buildPerformance(state.song, { availablePresets: engine.getAvailablePresets() });
+  const rp = perf.resolvedPrograms;
+  const payload = {
+    specialistLead: specialistBanks[state.library17]||selected16()||null,
+    version: PMG.VERSION,
+    rendererVersion: RENDERER_VERSION,
+    mappingVersion: MAPPING_VERSION,
+    sampleRate: state.stemBundle ? state.stemBundle.sampleRate : 22050,
+    bank: state.bankInfo ? {
+      id: state.bankInfo.id,
+      name: state.bankInfo.name,
+      version: state.bankInfo.version || "2.0.3",
+      sha256: state.bankInfo.sha256
+    } : null,
+    resolvedPrograms: {
+      lead:   { instrumentId: rp.lead.instrumentId,   bankMSB: rp.lead.bankMSB,   bankLSB: rp.lead.bankLSB,   program: rp.lead.program,   presetName: rp.lead.presetName },
+      chords: { instrumentId: rp.chords.instrumentId, bankMSB: rp.chords.bankMSB, bankLSB: rp.chords.bankLSB, program: rp.chords.program, presetName: rp.chords.presetName },
+      bass:   { instrumentId: rp.bass.instrumentId,   bankMSB: rp.bass.bankMSB,   bankLSB: rp.bass.bankLSB,   program: rp.bass.program,   presetName: rp.bass.presetName },
+      drums:  { instrumentId: rp.drums.instrumentId,  bankMSB: rp.drums.bankMSB,  bankLSB: rp.drums.bankLSB,  program: rp.drums.program,  presetName: rp.drums.presetName, silent: rp.drums.silent }
+    },
+    title: state.title,
+    seed: state.seed,
+    musicSpec: state.song.spec,
+    effDNA: state.song.effDNA,
+    players:state.song.players, sections: state.song.sections
+  };
+  downloadBytes(JSON.stringify(payload, null, 2), "application/json", `${safeSlug(state.title)}_MusicSpec_v015.json`);
+  showToast("Exported MusicSpec & Symbolic Score JSON (v0.15)", "success");
+});
+
+// Mixer Master Bus (remix & crossfade seamlessly; never recompose)
+$("masterVolRange")?.addEventListener("input", e => {
+  state.masterVolume = (+e.target.value) / 100;
+  setText("masterVolVal", `${e.target.value}%`);
+  scheduleMixChange();
+});
+$("masterVolRange")?.addEventListener("change", () => applyCommittedMixChange());
+
+$("stereoWidthRange")?.addEventListener("input", e => {
+  state.stereoWidth = (+e.target.value) / 100;
+  setText("stereoWidthVal", `${e.target.value}%`);
+  scheduleMixChange();
+});
+$("stereoWidthRange")?.addEventListener("change", () => applyCommittedMixChange());
+
+$("lufsNormCheck")?.addEventListener("change", e => {
+  state.normalizeLufs = e.target.checked;
+  applyCommittedMixChange();
+});
+
+$("resetMixerBtn")?.addEventListener("click", () => {
+  Object.keys(state.instruments).forEach(k => { state.instruments[k].vol = 1; state.instruments[k].muted = false; state.instruments[k].solo = false; });
+  state.masterVolume = 0.88; state.stereoWidth = 1.0;
+  if ($("masterVolRange")) $("masterVolRange").value = "88";
+  setText("masterVolVal", "88%");
+  if ($("stereoWidthRange")) $("stereoWidthRange").value = "100";
+  setText("stereoWidthVal", "100%");
+  applyCommittedMixChange();
+  renderMixerStrips();
+});
+
+$("saveRecipeBtn")?.addEventListener("click", () => {
+  state.savedRecipes.unshift({
+    title: state.title, style: state.subgenre, blend: state.blendSubgenre, blendRole: state.blendRole,
+    ...buildCurrentSpec(),seed:state.seed,sectionSeeds:state.song?.spec.sectionSeeds
+  });
+  renderRecipes();
+  showToast(`Bookmarked "${state.title}" to Saved Recipes!`, "success");
+});
+
+// ==========================================================================
+// 8. TRUSTWORTHY QA RUNNERS (LIVE EXECUTION ONLY — SPESSASYNTH ONLY)
+// ==========================================================================
+function setQaBadge(id, text, passed) {
+  const el = $(id);
+  if (!el) return;
+  el.textContent = text;
+  el.className = passed
+    ? "font-mono text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
+    : "font-mono text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40";
+}
+
+$("runFftAuditBtn")?.addEventListener("click", () => {
+  if (!state.mixedMaster || !state.stemBundle) {
+    showToast("Wait for SpessaSynth render to complete before running FFT audit.", "info");
+    return;
+  }
+  const m = state.mixedMaster.metrics;
+  const fft = computeFFTSpectralCentroid(state.mixedMaster.left, state.mixedMaster.right, state.mixedMaster.sampleRate);
+  const ok = m.passed && fft.status === "MEASURED";
+  setQaBadge("qaPillar1Badge", ok ? "CURRENT_RUN · PASS" : "CURRENT_RUN · FAIL", ok);
+  $("qaPillar1Stats").innerHTML = `
+    <div>FFT Centroid: ${fft.centroidHz ? fft.centroidHz + " Hz" : fft.status}</div>
+    <div>LUFS / Peak : ${m.lufs} / ${m.peakDbfs} dBFS</div>
+    <div>Dur (Mus/Rnd): ${state.stemBundle.musicalDurationSec.toFixed(1)}s / ${state.stemBundle.durationSec.toFixed(1)}s</div>
+  `;
+  setText("qaMasterBadge", ok ? "CURRENT_RUN · FFT VERIFIED" : "CHECK DSP");
+  setText("qaConsoleBox", `[CURRENT_RUN · PILLAR 1 FFT & MASTERING AUDIT (SpessaSynth)]\n• Track: "${state.title}" (${state.subgenre}, ${state.meter}, ${state.bpm} BPM)\n• Musical Duration: ${state.stemBundle.musicalDurationSec.toFixed(2)}s | Rendered Duration (+${state.stemBundle.releaseSec}s tail): ${state.stemBundle.durationSec.toFixed(2)}s\n• 2048-pt Hann Radix-2 FFT Centroid: ${fft.centroidHz} Hz (${fft.activeFrames} active frames)\n• Loudness: ${m.lufs} LUFS | Sample peak: ${m.peakDbfs} dBFS | DC Offset: ${m.dcOffset} | NaNs: ${m.nanCount}`);
+});
+
+$("runDistinctivenessBtn")?.addEventListener("click", async () => {
+  if (pilotEngine) return;
+  // No Studio status callback, job counter, preset cache or PCM references.
+  // Release this temporary worker and bank as soon as the six pilots finish.
+  const qa = pilotEngine = createSpessaAudioEngine();
+  const button = $("runDistinctivenessBtn");
+  button.disabled = true;
+  state.lastQaReport = null;
+  setQaBadge("qaPillar2Badge", "RUNNING", true);
+  const pilotIds = ["ragtime", "bluegrass", "surf_rock", "garage_punk_60s", "sanctified_gospel", "ny_drill"];
+  setText("qaConsoleBox", "[RUNNING · RENDERING 6 PILOT STYLES SEQUENTIALLY VIA SPESSASYNTH...]");
+  try {
+    await qa.initBank();
+    const fps = [];
+    for (const id of pilotIds) {
+      const st = getStyleById(id);
+      const spec = { schema: "RockNRolla.MusicSpec.v1", instrumental: true, primaryStyleId: id, blendStyleId: "", blendRole: "rhythm", year: st.year, bpm: st.bpm, key: "auto", mode: "auto", meter: "4/4", energyCurve: "arc", structure: "simple", stereoWidth: 1, targetLufs: -14 };
+      const s = composeFullSong(spec, 12345);
+      const p = qa.buildPerformance(s);
+      const b = await qa.renderPerformance(p, { sampleRate: 22050, releaseSec: 2.0 });
+      const mx = mixAndMasterStems(b, { normalizeLufs: true });
+      const fft = computeFFTSpectralCentroid(mx.left, mx.right, mx.sampleRate);
+      fps.push({ name: st.name, centroidHz: fft.centroidHz || 0, drumPeak: b.stems.drums.peak, bpm: st.bpm });
+    }
+
+    let distSum = 0, pairs = 0;
+    const lines = ["[CURRENT_RUN · FFT, DRUM PEAK AND TEMPO DISTINCTIVENESS (SPESSASYNTH / GENERALUSER GS)]"];
+    fps.forEach(f => lines.push(`• ${f.name.padEnd(32)} | FFT=${String(f.centroidHz).padStart(6)} Hz | DrumPk=${f.drumPeak.toFixed(2)} | ${f.bpm} BPM`));
+    for (let i = 0; i < fps.length; i++) {
+      for (let j = i + 1; j < fps.length; j++) {
+        const dC = Math.min(1, Math.abs(fps[i].centroidHz - fps[j].centroidHz) / 1400);
+        const dD = Math.min(1, Math.abs(fps[i].drumPeak - fps[j].drumPeak) / 0.8);
+        const dB = Math.min(1, Math.abs(fps[i].bpm - fps[j].bpm) / 60);
+        distSum += ((dC * 0.45 + dD * 0.35 + dB * 0.20) * 100);
+        pairs++;
+      }
+    }
+    const avgDist = Number((distSum / Math.max(1, pairs)).toFixed(1));
+    setQaBadge("qaPillar2Badge", avgDist >= 30 ? "CURRENT_RUN · PASS" : "CURRENT_RUN · FAIL", avgDist >= 30);
+    $("qaPillar2Stats").innerHTML = `
+      <div>Pilot Styles: ${pilotIds.length} Rendered</div>
+      <div>Avg Distance: ${avgDist}% (FFT, drums, BPM)</div>
+      <div>Engine: SpessaSynth</div>
+    `;
+    lines.push(`\nMeasured Mean Pairwise Distance across ${pairs} pairs: ${avgDist}%`);
+    setText("qaConsoleBox", lines.join("\n"));
+    state.lastQaReport = { version: PMG.VERSION, rendererVersion: RENDERER_VERSION, executionStatus: "CURRENT_RUN", pilotFingerprints: fps, avgDistancePct: avgDist };
+  } catch (err) {
+    setQaBadge("qaPillar2Badge", "FAIL", false);
+    setText("qaConsoleBox", `[FAILED] Distinctiveness pilot failed: ${err && err.message ? err.message : err}`);
+  } finally {
+    qa.dispose();
+    pilotEngine = null;
+    button.disabled = false;
+  }
+});
+
+$("runFaultBtn")?.addEventListener("click", () => {
+  if (!state.song || !state.mixedMaster) return;
+  const res = runFaultInjectionSuite(state.song, state.mixedMaster);
+  setQaBadge("qaPillar3Badge", res.passed ? "CURRENT_RUN · 3/3" : "FAIL", res.passed);
+  $("qaPillar3Stats").innerHTML = res.tests.map(t => `<div>${t.id.slice(0, 15).padEnd(15)}: ${t.caught ? "CAUGHT" : "MISSED"}</div>`).join("");
+  setText("qaConsoleBox", `[CURRENT_RUN · 3-TEST FAULT-INJECTION VERIFICATION]\n` +
+    res.tests.map(t => `• [${t.caught ? "PASS" : "FAIL"}] ${t.id} -> validator returned ${t.status} (${t.errors.join(", ")})`).join("\n"));
+});
+
+$("runExportQaBtn")?.addEventListener("click", () => {
+  if (!state.song || !state.mixedMaster) return;
+  const wav = encodeStereoWAV(state.mixedMaster.left, state.mixedMaster.right, state.mixedMaster.sampleRate);
+  const perf = state.performance || buildPerformance(state.song, { availablePresets: engine.getAvailablePresets() });
+  const midi = encodeSongToMIDI(perf);
+  const wavOk = String.fromCharCode(wav[0], wav[1], wav[2], wav[3]) === "RIFF" && String.fromCharCode(wav[8], wav[9], wav[10], wav[11]) === "WAVE";
+  const midiOk = String.fromCharCode(midi[0], midi[1], midi[2], midi[3]) === "MThd" && midi.byteLength > 32;
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  setQaBadge("qaPillar4Badge", wavOk && midiOk ? "CURRENT_RUN · PASS" : "FAIL", wavOk && midiOk);
+  $("qaPillar4Stats").innerHTML = `
+    <div>WAV RIFF/WAVE: ${wavOk ? "VALID" : "FAIL"}</div>
+    <div>MIDI MThd    : ${midiOk ? "VALID" : "FAIL"}</div>
+    <div>Physical iOS : ${isIOS ? "CURRENT_RUN" : "NOT_RUN"}</div>
+  `;
+  setText("qaConsoleBox", `[CURRENT_RUN · EXPORT & DEVICE EVIDENCE]\n• WAV Header : ${wavOk ? "RIFF/WAVE Valid" : "Invalid"} (${Math.round(wav.byteLength / 1024)} KB)\n• MIDI Header: ${midiOk ? "MThd Format-1 Valid" : "Invalid"} (${midi.byteLength} bytes)\n• Physical iOS Device: ${isIOS ? "CURRENT_RUN (iOS detected)" : "NOT_RUN (Desktop browser session)"}`);
+});
+
+$("exportQaReportBtn")?.addEventListener("click", () => {
+  const rep = state.lastQaReport || { version: PMG.VERSION, rendererVersion: RENDERER_VERSION, executionStatus: "NOT_RUN", note: "Run a QA pillar first to capture live measurements." };
+  downloadBytes(JSON.stringify(rep, null, 2), "application/json", `rock_n_rolla_v015_qa_report.json`);
+});
+
+window.addEventListener("resize", () => drawVisualizer(pausedAtSec / Math.max(1, totalDurSec)));
+window.addEventListener("beforeunload", () => { clearPendingSlider(); releaseAddon();special?.dispose();pilotEngine?.dispose(); stopPlay(); engine.dispose(); });
+
+// Expose clean runtime API for game integration & automated acceptance testing
+window.RockNRollaEngine = {
+  fingerprint,nearest,medium,
+  version: PMG.VERSION,
+  rendererVersion: RENDERER_VERSION,
+  mappingVersion: MAPPING_VERSION,
+  createSpessaAudioEngine,
+  composeFullSong,
+  regenerateSingleSection,
+  buildPerformance,
+  encodeSongToMIDI,
+  mixAndMasterStems,
+  encodeStereoWAV
+};
+window.RNR_WORKSHOP = {
+  state,
+  engine,
+  getTransportState: () => ({ transportState, pausedAtSec, totalDurSec }),
+  generateAndRender,
+  renderCurrentSongAudio,
+  runFourCandidateRerank,
+  selectCandidate,
+  startPlay,
+  pausePlay,
+  stopPlay,
+  applyCommittedMixChange
+};
+
+// Boot App
+populateDropdowns();
+renderRecipes();
+syncControlsFromState();
+setText("qaConsoleBox", "[ROCK N ROLLA v0.19.0 · SPESSASYNTH / GENERALUSER GS · TRUSTWORTHY QA ENGINE READY]\nAll verification pillars start as NOT_RUN. Click any button above to run live FFT, distinctiveness, fault-injection, or export checks.");
+generateAndRender(false);

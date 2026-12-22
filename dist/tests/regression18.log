@@ -1,0 +1,30 @@
+28 styles passed • saved section replay, live take notes, different performance, persistent player identity.
+420 score and section replay checks, 1400 instrument breaks
+surf_rock {"tremolo":2043,"staccato":340,"pick":121}
+garage_punk_60s {"staccato":1075,"pick":494,"feedback":20,"bend":13,"pull":14,"hammer":13}
+classic_arena_rock {"pick":881,"pull":47,"bend":125,"hammer":65,"feedback":93}
+rockabilly {"pick":1612,"bend":30}
+appalachian_folk {"finger":1165,"pull":52,"hammer":32}
+honky_tonk {"pick":971,"slide":137,"bend":70}
+bakersfield_country {"pick":1604,"bend":41}
+delta_blues {"pick":846,"slide":228,"bend":101}
+thrash_metal {"staccato":1753,"pick":228,"bend":13,"tremolo":298,"feedback":8}
+punk_77 {"staccato":932,"pick":483,"bend":18,"pull":10,"feedback":18,"hammer":11}
+surf_rock {
+  dry: 45.68087563673088,
+  diff: 23.789769000203968,
+  wet: 67.07998686505579,
+  peak: 0.17483076453208923
+}
+classic_arena_rock {
+  dry: 135.2629314505267,
+  diff: 0.2437266605702641,
+  wet: 135.61918043156146,
+  peak: 0.19065259397029877
+}
+delta_blues {
+  dry: 36.83180122734521,
+  diff: 0.00006209115167341787,
+  wet: 36.83461433576575,
+  peak: 0.082748182117939
+}

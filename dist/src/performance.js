@@ -1,0 +1,382 @@
+import {accordion} from "./pocket.js";
+import {guitarPlan} from "./guitar.js";
+import {performWinds} from "./winds.js";
+import {fretboard,medium} from "./studio.js";
+import {resolveMelodicInstrument} from "./instrument_map.js";
+// Rock N Rolla Song Workshop v0.12.0 — Shared Performance Timeline
+// Produces one canonical absolute-tick performance used identically by
+// SpessaSynth stem rendering, live listening, stem WAV, master WAV, and MIDI export.
+
+import { clamp } from "./composer.js";
+import { DRUM_HIT_MAP, resolveSongInstruments } from "./instrument_map.js";
+
+export const PERFORMANCE_PPQ = 960;
+export const TICKS_PER_EIGHTH = PERFORMANCE_PPQ / 2; // 480
+export const PITCH_BEND_CENTER = 8192;
+export const PITCH_BEND_RANGE_SEMITONES = 2;
+
+function parseMeter(meterStr) {
+  const parts = String(meterStr || "4/4").split("/");
+  const num = clamp(parseInt(parts[0], 10) || 4, 1, 32);
+  const den = parseInt(parts[1], 10) || 4;
+  const denPow = Math.max(0, Math.round(Math.log2(den)));
+  return { num, den: Math.pow(2, denPow), denPow };
+}
+
+function semitonesToPitchBend(semitones, rangeSemitones = PITCH_BEND_RANGE_SEMITONES) {
+  const norm = clamp(semitones / Math.max(0.5, rangeSemitones), -1, 1);
+  return clamp(Math.round(PITCH_BEND_CENTER + norm * 8191), 0, 16383);
+}
+
+function buildTrackInitEvents(channel, patch, isMonophonic, pan = 64) {
+  const events = [];
+  // Bank Select MSB (CC 0), Bank Select LSB (CC 32), Program Change
+  events.push({ tick: 0, order: 2, type: "cc", channel, controller: 0, value: patch.bankMSB & 0x7f });
+  events.push({ tick: 0, order: 3, type: "cc", channel, controller: 32, value: patch.bankLSB & 0x7f });
+  events.push({ tick: 0, order: 4, type: "program", channel, program: patch.program & 0x7f });
+  // Volume compensation (CC 7), Expression (CC 11), Pan (CC 10), Reset Reverb/Chorus sends to 0 (no duplicated effects)
+  events.push({ tick: 0, order: 5, type: "cc", channel, controller: 7, value: clamp(patch.cc7, 0, 127) });
+  events.push({ tick: 0, order: 6, type: "cc", channel, controller: 11, value: 127 });
+  events.push({ tick: 0, order: 7, type: "cc", channel, controller: 10, value: clamp(pan, 0, 127) });
+  events.push({ tick: 0, order: 8, type: "cc", channel, controller: 91, value: 0 }); // Reverb send 0
+  events.push({ tick: 0, order: 9, type: "cc", channel, controller: 93, value: 0 }); // Chorus send 0
+
+  if (isMonophonic) {
+    // Initialize RPN 0,0 Pitch Bend Sensitivity to +/- 2 semitones, then null RPN (127, 127)
+    events.push({ tick: 0, order: 10, type: "cc", channel, controller: 101, value: 0 });
+    events.push({ tick: 0, order: 11, type: "cc", channel, controller: 100, value: 0 });
+    events.push({ tick: 0, order: 12, type: "cc", channel, controller: 6, value: PITCH_BEND_RANGE_SEMITONES });
+    events.push({ tick: 0, order: 13, type: "cc", channel, controller: 38, value: 0 });
+    events.push({ tick: 0, order: 14, type: "cc", channel, controller: 101, value: 127 });
+    events.push({ tick: 0, order: 15, type: "cc", channel, controller: 100, value: 127 });
+    events.push({ tick: 0, order: 16, type: "pitchBend", channel, value: PITCH_BEND_CENTER });
+  }
+  return events;
+}
+
+/**
+ * Normalize note-ons and note-offs on a channel:
+ * - Clamp pitches 0..127 and velocities 1..127
+ * - End any overlapping repeated pitch before retriggering
+ * - Guarantee every note-on has a matching note-off
+ */
+function finalizeNotesToEvents(rawNotes, channel, extraControlEvents, endTick) {
+  const sorted = rawNotes
+    .map((n, idx) => ({
+      startTick: Math.max(0, Math.round(n.startTick)),
+      endTick: Math.max(Math.round(n.startTick) + 1, Math.round(n.endTick)),
+      pitch: clamp(Math.round(n.pitch), 0, 127),
+      velocity: clamp(Math.round(n.velocity), 1, 127),
+      idx
+    }))
+    .sort((a, b) => a.startTick - b.startTick || a.pitch - b.pitch || a.idx - b.idx);
+
+  // Resolve overlapping repeated pitches on the same channel
+  const activeByPitch = new Map();
+  const cleanNotes = [];
+  for (const n of sorted) {
+    const prev = activeByPitch.get(n.pitch);
+    if (prev && prev.endTick > n.startTick) {
+      prev.endTick = Math.max(prev.startTick + 1, n.startTick - 1);
+      if (n.startTick <= prev.startTick) {
+        n.startTick = prev.endTick;
+        if (n.endTick <= n.startTick) n.endTick = n.startTick + 1;
+      }
+    }
+    cleanNotes.push(n);
+    activeByPitch.set(n.pitch, n);
+  }
+
+  const events = [...extraControlEvents];
+  for (const n of cleanNotes) {
+    events.push({ tick: n.startTick, order: 30, type: "noteOn", channel, pitch: n.pitch, velocity: n.velocity });
+    events.push({ tick: n.endTick, order: 20, type: "noteOff", channel, pitch: n.pitch, velocity: 0 });
+  }
+
+  // Sort deterministically: noteOff (order 20) before noteOn (order 30) at same tick
+  events.sort((a, b) => a.tick - b.tick || a.order - b.order);
+
+  const lastEventTick = events.length ? events[events.length - 1].tick : 0;
+  const trackEndTick = Math.max(endTick, lastEventTick);
+
+  return { events, noteCount: cleanNotes.length, trackEndTick };
+}
+
+/**
+ * Build canonical shared performance timeline from a composed song.
+ * @param {object} song Output of composeFullSong()
+ * @param {object} [profile] Optional { availablePresets } for SF2 preset validation
+ */
+export function buildPerformance(song, profile = {}) {
+  const bpm = clamp(Number(song.bpm) || 120, 40, 260);
+  const meterStr = song.meter || "4/4";
+  const meter = parseMeter(meterStr);
+  const gear=song.spec||{};
+  const effDNA={...song.effDNA};
+  const studio={style:gear.primaryStyleId,session18:song.study,legacyDrive:gear.session18==="classic",eraMode:!!gear.eraMode,matchLevel:!!gear.matchLevel,surface:!!gear.surface,amp:gear.amp||'direct',cab:gear.cab||'auto',recording:gear.recording==='auto'?medium(gear.year||effDNA.primaryStyle?.year,!!gear.eraMode):gear.recording||'digital'};
+  if(gear.recording&&effDNA.room==='parlor_1910_horn')effDNA.room='none';
+  if(gear.leadGear){effDNA.lead=gear.leadGear;if(!/guitar|fender/.test(effDNA.lead))effDNA.gesture='plain';}
+  if(gear.rhythmGear)effDNA.comp=gear.rhythmGear;
+  let hand=4;
+  const swing = Number(effDNA.swing) || 0;
+  // Continuous swing warp: microtiming across a beat cannot toggle a whole swing delay.
+  function swingDelay(step8) {
+    const phase = ((step8 % 2) + 2) % 2;
+    return Math.round((1 - Math.abs(phase - 1)) * swing * TICKS_PER_EIGHTH * 0.5);
+  }
+  const ticksPerSec = (bpm / 60) * PERFORMANCE_PPQ;
+  const eighthSec = 30 / bpm;
+  // Signed microtiming is applied after the meter-aware swing warp.
+  let speed19=1;
+  function eventTick(ev, swung=true) {
+    const offset = Number.isFinite(ev.offsetMs) ? Math.round(ev.offsetMs * ticksPerSec / 1000) : 0;
+    const nominal = Math.round((cursorEighths + ev.step8*speed19) * TICKS_PER_EIGHTH);
+    return Math.max(0, nominal + (swung ? Math.round(speed19*swingDelay(ev.step8)) : 0) + offset);
+  }
+
+  if(studio.style==='garage_punk_60s'){
+    studio.amp=gear.amp||'auto';
+    if(song.study==='fuzz')studio.duo=gear.session18;
+    studio.garageCircuit=gear.garageCircuit||'reverse';
+    studio.garageDepth=(gear.garageDepth??84)/100;
+    studio.splitFuzz=['auto','fuzz'].includes(studio.amp);
+  }
+  const resolved = resolveSongInstruments(effDNA, profile.availablePresets || null);
+  for(const [role,id] of [['lead',studio.splitFuzz&&(gear.leadGear||effDNA.lead)==='germanium_fuzz_guitar'?'clean_twang_guitar':gear.leadGear],['chords',gear.rhythmGear]])if(id){
+    resolved[role]=resolveMelodicInstrument(id,role,profile.availablePresets,null);
+    resolved.diagnostics=resolved.diagnostics.filter(d=>d.role!==role).concat(resolved[role].diagnostics);
+  }
+  resolved.allResolved=['lead','chords','bass','drums'].every(k=>resolved[k].resolved);
+  const guitar=resolved.chords.program>=24&&resolved.chords.program<=31;
+  const diagnostics = [...resolved.diagnostics];
+
+  const sectionTimeline = [];
+  let cursorEighths = 0;
+
+  const guitarRows=[];
+  const expressive=gear.technique&&gear.technique!=='classic'&&resolved.lead.program>=24&&resolved.lead.program<=31;
+  const leadNotes = [];
+  const leadCtrl = [];
+  const chordsNotes = [];
+  const chordsCtrl = [];
+  const bassNotes = [];
+  const bassCtrl = [];
+  const drumNotes = [];
+  const drumCtrl = [];
+
+  const isLeadSlideInst = effDNA.lead === "pedal_steel_crying" || effDNA.lead === "resonator_biscuit_slide";
+  const isBassSlideInst = effDNA.bass === "drill_sliding_808";
+  const glideTicks = Math.max(12, Math.round(0.085 * ticksPerSec));
+
+  function addMonophonicPitchGlide(ctrlList, channel, startTick, durTicks, fromSemitones) {
+    const clampedFrom = clamp(fromSemitones, -PITCH_BEND_RANGE_SEMITONES, PITCH_BEND_RANGE_SEMITONES);
+    if (Math.abs(clampedFrom) < 0.05) {
+      ctrlList.push({ tick: startTick, order: 25, type: "pitchBend", channel, value: PITCH_BEND_CENTER });
+      return;
+    }
+    const rampDur = Math.min(glideTicks, Math.max(12, Math.floor(durTicks * 0.45)));
+    const steps = 6;
+    for (let s = 0; s <= steps; s++) {
+      const u = s / steps;
+      const tick = startTick + Math.round(rampDur * u);
+      const semi = clampedFrom * (1 - u);
+      ctrlList.push({
+        tick,
+        order: s === 0 ? 25 : 26,
+        type: "pitchBend",
+        channel,
+        value: s === steps ? PITCH_BEND_CENTER : semitonesToPitchBend(semi)
+      });
+    }
+  }
+
+  song.sections.forEach((sec, secIdx) => {
+    speed19=sec.tempo19?bpm/sec.tempo19:1;
+    const secStartTick = Math.round(cursorEighths * TICKS_PER_EIGHTH);
+    const secDurTicks = Math.round(sec.gridEighths * speed19 * TICKS_PER_EIGHTH);
+    const secStartSec = cursorEighths * eighthSec;
+    const secDurSec = sec.gridEighths * speed19 * eighthSec;
+
+    sectionTimeline.push({
+      ...(sec.tempo19?{bpm:sec.tempo19}:{}),index: secIdx,
+      name: sec.name,
+      key: sec.key,
+      startTick: secStartTick,
+      endTick: secStartTick + secDurTicks,
+      startSec: secStartSec,
+      endSec: secStartSec + secDurSec
+    });
+
+    // 1. LEAD (channel 0, monophonic with gestures & bounded pitch-bend glides)
+    if (resolved.lead.resolved) {
+      sec.leadEvents.forEach(ev => {
+        const startTick = eventTick(ev);
+        const durTicks = Math.max(24, Math.round(ev.duration8 * speed19 * TICKS_PER_EIGHTH));
+        const vel = clamp(Math.round((ev.velocity || 0.25) * 340), 1, 127);
+
+        if(expressive){
+          guitarRows.push({chord:sec.chords[Math.floor(ev.step8/sec.eighthsPerBar)],ev,start:startTick,duration:durTicks,velocity:vel,section:sec.key,end:secStartTick+secDurTicks});
+        } else if (effDNA.gesture === "bluegrass_scruggs_roll" && ev.pick !== false && ev.duration8 >= 0.98) {
+          const sub = Math.round(TICKS_PER_EIGHTH * 0.5);
+          const gate = Math.max(16, Math.round(sub * 0.92));
+          leadCtrl.push({ tick: startTick, order: 25, type: "pitchBend", channel: 0, value: PITCH_BEND_CENTER });
+          leadNotes.push({ startTick, endTick: startTick + gate, pitch: ev.midi, velocity: vel });
+          leadNotes.push({ startTick: startTick + sub, endTick: startTick + sub + gate, pitch: 65 + ((song.tonic + (Math.floor(ev.step8)%3===0?7:0) - 5 + 12)%12), velocity: clamp(Math.round(vel * 0.85), 1, 127) });
+        } else if (effDNA.gesture === "surf_double_pick" && !ev.sustained && ev.pick !== false && ev.duration8 >= 0.98) {
+          const half = Math.max(16, Math.round(durTicks * 0.5));
+          const gate = Math.max(14, Math.round(half * 0.88));
+          leadCtrl.push({ tick: startTick, order: 25, type: "pitchBend", channel: 0, value: PITCH_BEND_CENTER });
+          leadNotes.push({ startTick, endTick: startTick + gate, pitch: ev.midi, velocity: vel });
+          leadNotes.push({ startTick: startTick + half, endTick: startTick + half + gate, pitch: ev.midi, velocity: clamp(Math.round(vel * 0.86), 1, 127) });
+        } else {
+          const gate = Math.max(20, Math.round(durTicks * 0.88 * (ev.gateFactor ?? 1)));
+          const hasLegatoSlide = Boolean((!gear.leadGear||resolved.lead.program>=24&&resolved.lead.program<=31)&&ev.legato && Number.isFinite(ev.prevMidi) && ev.prevMidi !== ev.midi);
+          if (isLeadSlideInst && ev.slide !== false) {
+            addMonophonicPitchGlide(leadCtrl, 0, startTick, gate, -2);
+          } else if (hasLegatoSlide && ev.slide !== false) {
+            addMonophonicPitchGlide(leadCtrl, 0, startTick, gate, ev.prevMidi - ev.midi);
+          } else {
+            leadCtrl.push({ tick: startTick, order: 25, type: "pitchBend", channel: 0, value: PITCH_BEND_CENTER });
+          }
+          leadNotes.push({ startTick, endTick: startTick + gate, pitch: ev.midi, velocity: vel });
+          leadCtrl.push({ tick: startTick + gate, order: 21, type: "pitchBend", channel: 0, value: PITCH_BEND_CENTER });
+        }
+      });
+    }
+
+    // 2. CHORDS / COMPING (channel 1, alternating strum direction + strumMs spacing)
+    if (resolved.chords.resolved) {
+      sec.compEvents.forEach(ev => {
+        const startTick = eventTick(ev);
+        const durTicks = Math.max(24, Math.round(ev.duration8 * speed19 * TICKS_PER_EIGHTH));
+        const gate = Math.max(20, Math.round(durTicks * (guitar&&ev.muted?.56:.88)));
+        let pitches=ev.chordMidis;
+        if(guitar&&gear.fingering==='fretted'&&pitches.length>1){
+          const shape=fretboard(pitches,hand);hand=shape.hand;pitches=shape.pitches;
+        }
+        if(pitches.length===1&&((studio.duo==='cuts5'&&resolved.chords.program===22)||(studio.duo==='cuts4'&&resolved.chords.program===66))){
+          const scoop=(ev.step8%8===0||ev.step8%8===4)&&ev.duration8>=.69;
+          addMonophonicPitchGlide(chordsCtrl,1,startTick,gate,scoop?(studio.duo==='cuts5'?-1.17:-.64):0);
+        }
+        const ordered = ev.upstroke ? pitches.slice().reverse() : pitches.slice();
+        const strumTicks = Math.max(1, Math.round(((gear.rhythmGear?(guitar?Math.max(9,ev.strumMs||12):1):ev.strumMs||16) / 1000) * ticksPerSec));
+        // SF2 velocity response is nonlinear. Full square-root compensation on
+        // velocity over-attenuates triads and sevenths. Keep single notes intact.
+        const density = Math.pow(Math.max(1, ordered.length), 0.30);
+        const perVel = clamp(Math.round((ev.velocity || 0.16) * 460 / density), 1, 127);
+
+        ordered.forEach((m, idx) => {
+          const brush=guitar?(.79+.08*((Math.round(ev.step8*2)+secIdx)%5)):1;
+          const nStart = startTick + Math.round(idx * strumTicks*brush*(ev.muted?.7:1));
+          chordsNotes.push({ startTick: nStart, endTick: nStart + gate, pitch: m, velocity: guitar?clamp(Math.round(perVel*(1-.065*idx)*(ev.muted?.89:1)),1,127):perVel });
+        });
+      });
+    }
+
+    // 3. BASS (channel 2, shared swing warp, bounded slides on legato/808)
+    if (resolved.bass.resolved) {
+      sec.bassEvents.forEach(ev => {
+        const startTick = eventTick(ev);
+        const durTicks = Math.max(24, Math.round(ev.duration8 * speed19 * TICKS_PER_EIGHTH));
+        const gate = Math.max(20, Math.round(durTicks * 0.88));
+        const vel = clamp(Math.round((ev.velocity || 0.32) * 290), 1, 127);
+        const hasLegatoSlide = Boolean(ev.legato && Number.isFinite(ev.prevMidi) && ev.prevMidi !== ev.midi);
+
+        if (hasLegatoSlide || (isBassSlideInst && Number.isFinite(ev.prevMidi) && ev.prevMidi !== ev.midi)) {
+          addMonophonicPitchGlide(bassCtrl, 2, startTick, gate, ev.prevMidi - ev.midi);
+        } else {
+          bassCtrl.push({ tick: startTick, order: 25, type: "pitchBend", channel: 2, value: PITCH_BEND_CENTER });
+        }
+        bassNotes.push({ startTick, endTick: startTick + gate, pitch: ev.midi, velocity: vel });
+        bassCtrl.push({ tick: startTick + gate, order: 21, type: "pitchBend", channel: 2, value: PITCH_BEND_CENTER });
+      });
+    }
+
+    // 4. DRUMS (channel 9 / GM channel 10; silent for zero_kit_solo; no unknown->kick fallback)
+    if (resolved.drums.resolved && !resolved.drums.silent) {
+      sec.drumEvents.forEach(ev => {
+        const gmNote = DRUM_HIT_MAP[ev.type];
+        if (typeof gmNote !== "number") {
+          diagnostics.push({
+            severity: "warning",
+            code: "UNRECOGNIZED_DRUM_HIT",
+            role: "drums",
+            hitType: ev.type,
+            message: `Unrecognized drum hit type "${ev.type}" skipped (never substituted with kick).`
+          });
+          return;
+        }
+        const startTick = eventTick(ev);
+        const vel = clamp(Math.round((ev.velocity || 0.28) * 240), 1, 127);
+        const hitLen = ev.type==="guiro_long"?390:ev.type === "crash" || ev.type === "ride" ? 240 : 120;
+        drumNotes.push({ startTick, endTick: startTick + hitLen, pitch: gmNote, velocity: vel });
+      });
+    }
+
+    cursorEighths += sec.gridEighths*speed19;
+  });
+
+  const guitarInfo=expressive?guitarPlan(song,resolved,guitarRows,leadNotes,leadCtrl,ticksPerSec):null;
+  if(resolved.lead.program===21&&gear.primaryStyleId==="zydeco")accordion(leadNotes,leadCtrl,ticksPerSec);
+  performWinds(song,resolved,leadNotes,leadCtrl,ticksPerSec);
+  const endTick = Math.round(cursorEighths * TICKS_PER_EIGHTH);
+  const musicalDurationSec = cursorEighths * eighthSec;
+
+  const leadInit = resolved.lead.resolved ? buildTrackInitEvents(0, resolved.lead, true, 68) : [];
+  const chordsInit = resolved.chords.resolved ? buildTrackInitEvents(1, resolved.chords, [22,66].includes(resolved.chords.program)&&["cuts4","cuts5"].includes(studio.duo), 56) : [];
+  const bassInit = resolved.bass.resolved ? buildTrackInitEvents(2, resolved.bass, true, 64) : [];
+  const drumsInit = (resolved.drums.resolved && !resolved.drums.silent) ? buildTrackInitEvents(9, resolved.drums, false, 64) : [];
+
+  const leadTrack = finalizeNotesToEvents(leadNotes, 0, [...leadInit, ...leadCtrl], endTick);
+  if(guitarInfo?.partners.length){
+    const other=finalizeNotesToEvents(guitarInfo.partners,4,buildTrackInitEvents(4,resolved.lead,false,68),endTick);
+    leadTrack.events.push(...other.events);
+    leadTrack.events.sort((a,b)=>a.tick-b.tick||a.order-b.order);
+    leadTrack.noteCount+=other.noteCount;
+    leadTrack.trackEndTick=Math.max(leadTrack.trackEndTick,other.trackEndTick);
+  }
+  const chordsTrack = finalizeNotesToEvents(chordsNotes, 1, [...chordsInit, ...chordsCtrl], endTick);
+  const bassTrack = finalizeNotesToEvents(bassNotes, 2, [...bassInit, ...bassCtrl], endTick);
+  const drumsTrack = finalizeNotesToEvents(drumNotes, 9, [...drumsInit, ...drumCtrl], endTick);
+
+  const finalEndTick = Math.max(endTick, leadTrack.trackEndTick, chordsTrack.trackEndTick, bassTrack.trackEndTick, drumsTrack.trackEndTick);
+
+  const performance = {
+    guitar:guitarInfo, studio, ppq: PERFORMANCE_PPQ,
+    tempo: bpm,
+    meter: meterStr,
+    meterNum: meter.num,
+    meterDen: meter.den,
+    meterDenPow: meter.denPow,
+    room: effDNA.room || "none",
+    sectionTimeline,
+    endTick: finalEndTick,
+    writtenEndTick: endTick,
+    musicalDurationSec,
+    resolvedPrograms: resolved,
+    diagnostics,
+    tracks: {
+      lead:   { name: "Lead",   channel: 0, silent: !resolved.lead.resolved || leadTrack.noteCount === 0,     patch: resolved.lead,   events: leadTrack.events,   noteCount: leadTrack.noteCount },
+      chords: { name: "Chords", channel: 1, silent: !resolved.chords.resolved || chordsTrack.noteCount === 0, patch: resolved.chords, events: chordsTrack.events, noteCount: chordsTrack.noteCount },
+      bass:   { name: "Bass",   channel: 2, silent: !resolved.bass.resolved || bassTrack.noteCount === 0,     patch: resolved.bass,   events: bassTrack.events,   noteCount: bassTrack.noteCount },
+      drums:  { name: "Drums",  channel: 9, silent: resolved.drums.silent || !resolved.drums.resolved || drumNotes.length === 0, patch: resolved.drums, events: drumsTrack.events, noteCount: drumsTrack.noteCount }
+    }
+  };
+  // A schema-driven score carries the mix snapshot used to compose it. Apply
+  // the same mix to audition, isolated stem rendering and Standard MIDI export.
+  if (song.spec?.genreDNA && song.genreMix) {
+    for (const [role, track] of Object.entries(performance.tracks)) {
+      const mix = song.genreMix[role];
+      if (!mix || track.silent) continue;
+      const volume = clamp(Math.round(127 * 10 ** (mix.gainDb / 20)), 0, 127);
+      const pan = clamp(Math.round(63.5 + mix.pan * 0.635), 0, 127);
+      for (const event of track.events) {
+        if (event.type === 'noteOn') event.velocity = clamp(event.velocity, ...mix.velocity);
+        if (event.type === 'cc' && event.controller === 7) event.value = volume;
+        if (event.type === 'cc' && event.controller === 10) event.value = pan;
+      }
+      track.patch.cc7 = volume;
+    }
+  }
+  return performance;
+}

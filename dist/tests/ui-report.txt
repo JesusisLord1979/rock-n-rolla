@@ -1,0 +1,9 @@
+PASS [
+  [ 'init', 'render', 'render', 'render', 'cancel', 'render' ],
+  [
+    'init',   'render',
+    'render', 'render',
+    'render', 'render',
+    'render', 'dispose'
+  ]
+] CURRENT_RUN · PASS ready -14

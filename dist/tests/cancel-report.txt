@@ -1,0 +1,8 @@
+{
+  channel: 0,
+  filled: 4096,
+  totalSamples: 4929024,
+  cancelAckMs: 88,
+  subsequentRender: 'render_ok'
+}
+Cold startup replaced prior request and settled both promises.

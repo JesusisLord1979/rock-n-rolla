@@ -1,0 +1,35 @@
+{
+  "name": "rock-n-rolla-song-workshop",
+  "version": "0.20.0-preview.1",
+  "description": "Rock N Rolla Song Workshop — 361-genre architecture preview",
+  "main": "dist/rnr_engine.esm.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "build:css": "tailwindcss -i src/styles.css -o dist/styles.css --minify",
+    "build:worker": "esbuild src/spessa_worker.js --bundle --format=iife --outfile=dist/spessa_worker.bundle.js",
+    "build:app": "esbuild src/app.js --bundle --format=iife --outfile=dist/app.bundle.js",
+    "build:engine": "esbuild src/engine.js --bundle --format=esm --outfile=dist/rnr_engine.esm.js",
+    "prebuild": "tsc --noEmit && node src/genres/audit_banks.mjs",
+    "build": "npm run build:css && npm run build:worker && npm run build:app && npm run build:engine && node scripts/build_offline.mjs",
+    "build:pages": "npm run build && node scripts/build_pages.mjs",
+    "test:catalog": "node --test tests/unit/genre_resolver.test.js tests/unit/song_project.test.mjs tests/acoustics/features.test.mjs",
+    "test:pages": "node tests/workshop20_browser.mjs ../docs && node tests/offline_install.mjs ../docs",
+    "test:unit": "node tests/run_acceptance_node.mjs",
+    "test:browser": "node tests/run_acceptance_browser.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "spessasynth_core": "4.4.16"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.48.2",
+    "tailwindcss": "3.4.17",
+    "typescript": "5.9.3"
+  },
+  "type": "module"
+}

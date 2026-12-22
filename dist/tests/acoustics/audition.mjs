@@ -1,0 +1,108 @@
+// node tests/acoustics/audition.mjs prepare REPORT CLIP_DIR NEW_PANEL_DIR [PAIRS_JSON]
+// node tests/acoustics/audition.mjs score KEY RESULT_1 ... RESULT_5
+import fs from 'node:fs';
+import path from 'node:path';
+import { createHash, randomInt, randomUUID } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+
+function shuffle(items) {
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = randomInt(i + 1);
+    [items[i], items[j]] = [items[j], items[i]];
+  }
+  return items;
+}
+
+export function scorePanel(key, submissions) {
+  const sessions = new Map(key.sessions.map(s => [s.id, s]));
+  const seen = new Set();
+  let total = 0, correct = 0;
+  const scores = [];
+  for (const response of submissions) {
+    const session = sessions.get(response.session);
+    if (!session || seen.has(session.id) || response.panel !== key.id) {
+      throw Error('Unrecognized panel, session, or duplicate response');
+    }
+    seen.add(session.id);
+    const answers = response.answers;
+    if (!answers || Object.keys(answers).length !== session.trials.length) throw Error('Incomplete response');
+    let matches = 0;
+    for (const trial of session.trials) {
+      const answer = answers[trial.id];
+      if (!trial.options.includes(answer)) throw Error('Missing or invalid trial answer');
+      if (answer === trial.answer) matches++;
+    }
+    correct += matches;
+    total += session.trials.length;
+    scores.push({ session: session.id, correct: matches, total: session.trials.length });
+  }
+  const accuracy = total ? correct / total : 0;
+  return { scores, correct, total, accuracy, passed: seen.size === key.sessions.length && seen.size >= 5 && accuracy >= 0.85 };
+}
+
+function prepare(reportPath, clipDir, dest, pairsPath) {
+  const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
+  if (!report.matrix || report.errors.length) throw Error('A complete acoustic matrix is required');
+  const rowById = new Map(report.rows.map(r => [r.id, r]));
+  const knownSiblings = [
+    ['delta_blues', 'chicago_blues'], ['garage_punk_60s', 'punk_77'], ['bebop', 'cool_jazz'],
+    ['appalachian_folk', 'bluegrass'], ['honky_tonk', 'bakersfield_country'], ['boom_bap', 'g_funk'],
+    ['motown_sound', 'neo_soul'], ['sanctified_gospel', 'urban_gospel']
+  ].filter(pair => pair.every(id => rowById.has(id)));
+  // Include a near neighbor from every release wave represented in the report.
+  for (const wave of new Set(report.rows.filter(r => r.parent).map(r => r.wave))) {
+    const pair = report.matrix.pairs.find(({ a, b }) => {
+      const x = rowById.get(a), y = rowById.get(b);
+      return x.wave === wave && y.wave === wave && x.parent === y.parent && x.name !== y.name;
+    });
+    if (pair && !knownSiblings.some(p => p.includes(pair.a) && p.includes(pair.b))) knownSiblings.push([pair.a, pair.b]);
+  }
+  const pairs = pairsPath ? JSON.parse(fs.readFileSync(pairsPath, 'utf8')) : knownSiblings;
+  if (!Array.isArray(pairs) || pairs.length < 1 || pairs.some(p => !Array.isArray(p) || p.length !== 2 ||
+    p[0] === p[1] || p.some(id => !rowById.has(id)))) throw Error('Supply sibling pairs as arrays of two distinct, implemented IDs');
+  const ids = [...new Set(pairs.flat())], clips = new Map();
+  for (const id of ids) {
+    const buffer = fs.readFileSync(path.join(clipDir, id + '.wav'));
+    if (buffer.toString('ascii', 0, 4) !== 'RIFF' || buffer.toString('ascii', 8, 12) !== 'WAVE' ||
+        buffer.toString('ascii', 36, 40) !== 'data' || buffer.readUInt16LE(20) !== 1 || buffer.readUInt16LE(22) !== 2 ||
+        buffer.readUInt16LE(34) !== 16 || buffer.length !== 44 + 30 * buffer.readUInt32LE(24) * 4) {
+      throw Error('Expected plain 30-second stereo PCM WAV: ' + id);
+    }
+    const expected = rowById.get(id).clipSha256;
+    if (expected && createHash('sha256').update(buffer).digest('hex') !== expected) throw Error('Clip does not match the matrix render for ' + id);
+    clips.set(id, { name: randomUUID() + '.wav', buffer });
+  }
+  fs.mkdirSync(dest); // Refuse to overwrite an existing answer key or listener package.
+  const pub = path.join(dest, 'listeners'), sounds = path.join(pub, 'audio');
+  fs.mkdirSync(sounds, { recursive: true });
+  for (const clip of clips.values()) fs.writeFileSync(path.join(sounds, clip.name), clip.buffer);
+  const key = { id: randomUUID(), matrixSha256: createHash('sha256').update(fs.readFileSync(reportPath)).digest('hex'), sessions: [] };
+  const html = fs.readFileSync(new URL('./listener.html', import.meta.url), 'utf8');
+  for (let n = 1; n <= 5; n++) {
+    const session = { id: randomUUID(), trials: [] };
+    const trials = [];
+    for (const pair of shuffle([...pairs])) {
+      const [a, b] = shuffle([...pair]), options = shuffle([...pair]).map(id => rowById.get(id).name);
+      if (new Set(options).size !== 2) throw Error('Ambiguous genre labels');
+      const trial = { id: randomUUID(), files: [clips.get(a).name, clips.get(b).name], options };
+      trials.push(trial);
+      session.trials.push({ id: trial.id, options, answer: rowById.get(a).name });
+    }
+    const data = { panel: key.id, session: session.id, trials };
+    fs.writeFileSync(path.join(pub, 'session-' + n + '.html'), html.replace('/*PANEL_DATA*/null', () => JSON.stringify(data).replaceAll('<', '\\u003c')));
+    key.sessions.push(session);
+  }
+  fs.writeFileSync(path.join(dest, 'evaluator-key.json'), JSON.stringify(key, null, 2));
+  console.log('Five listener sessions prepared. Distribute the listeners folder only. Keep evaluator-key.json with the panel facilitator.');
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  const [command, ...args] = process.argv.slice(2);
+  if (command === 'prepare' && (args.length === 3 || args.length === 4)) prepare(...args);
+  else if (command === 'score' && args.length >= 2) {
+    const [key, ...submissions] = args.map(p => JSON.parse(fs.readFileSync(p, 'utf8')));
+    const result = scorePanel(key, submissions);
+    console.log(JSON.stringify(result, null, 2));
+    process.exitCode = result.passed ? 0 : 1;
+  } else throw Error('Use prepare REPORT CLIP_DIR NEW_PANEL_DIR [PAIRS_JSON] or score KEY RESULT...');
+}
