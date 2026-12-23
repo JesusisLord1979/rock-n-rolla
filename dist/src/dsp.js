@@ -110,7 +110,10 @@ function masterGain(left, right, sr, gain, peak, ceiling, fast=false) {
     for (let i=0; i<left.length; i++) { left[i]*=gain; right[i]*=gain; }
     return;
   }
-  const env = new Float32Array(left.length);
+  // Store only pages that require attenuation. Below the ceiling, neither
+  // an attack sample nor its monotonically decaying release can change gain.
+  // Compare after Float32 rounding to preserve the original limiter exactly.
+  const env = new Array(Math.ceil(left.length / 1024));
   const attack = Math.exp(-1/(sr*(fast?.00065:.004))), release = Math.exp(-1/(sr*(fast?.008:.065)));
   let p = 0;
   for (let i=left.length-1; i>=0; i--) {
@@ -118,11 +121,15 @@ function masterGain(left, right, sr, gain, peak, ceiling, fast=false) {
     if(i>=11 && i+12<left.length && Math.max(pk,Math.abs(left[i+1]),Math.abs(right[i+1]))*gain>ceiling*.56)
       pk=reconstructedPeak(left,right,i,pk);
     p = Math.max(p*attack,pk);
-    env[i]=p;
+    const value = Math.fround(p);
+    if (value*gain>ceiling) {
+      const page = env[i>>>10] ??= new Float32Array(1024);
+      page[i&1023] = value;
+    }
   }
   p=0;
   for (let i=0; i<left.length; i++) {
-    p = Math.max(env[i], p*release);
+    p = Math.max(env[i>>>10]?.[i&1023] ?? 0, p*release);
     const g = p*gain>ceiling ? ceiling/p : gain;
     left[i]*=g;
     right[i]*=g;

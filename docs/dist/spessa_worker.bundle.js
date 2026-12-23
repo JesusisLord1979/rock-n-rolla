@@ -54983,7 +54983,7 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     const isCanceled = typeof options.isCanceled === "function" ? options.isCanceled : null;
     const musicalDurationSec = performance.endTick / performance.ppq * (60 / performance.tempo);
     const totalSamples = Math.max(2048, Math.ceil((musicalDurationSec + releaseSec) * sr));
-    const trackKeys = ["lead", "chords", "bass", "drums"];
+    const trackKeys = options.roles ?? ["lead", "chords", "bass", "drums"];
     const stems = {};
     const actualPresets = {};
     for (const key of trackKeys) {
@@ -55010,9 +55010,9 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     }
     if (isCanceled && isCanceled()) return null;
     if (performance.room && performance.room !== "none") {
-      applyRoomDSP(stems.lead.left, stems.lead.right, sr, performance.room);
-      applyRoomDSP(stems.chords.left, stems.chords.right, sr, performance.room);
       for (const key of ["lead", "chords"]) {
+        if (!stems[key]) continue;
+        applyRoomDSP(stems[key].left, stems[key].right, sr, performance.room);
         let pk = 0;
         const L2 = stems[key].left, R = stems[key].right;
         for (let i2 = 0; i2 < totalSamples; i2++) {
@@ -55024,7 +55024,7 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
       }
     }
     const hasAnyNotes = trackKeys.some((k2) => !performance.tracks[k2].silent && performance.tracks[k2].noteCount > 0);
-    const maxPeak = Math.max(stems.lead.peak, stems.chords.peak, stems.bass.peak, stems.drums.peak);
+    const maxPeak = Math.max(...trackKeys.map((key) => stems[key].peak));
     if (hasAnyNotes && maxPeak <= 1e-5) {
       throw new Error("SpessaSynth render produced unexpected silence on an active song.");
     }
@@ -55056,7 +55056,7 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
       if (type === "init") {
         const bankUrl = msg.bankUrl;
         if (!bankUrl) throw new Error("Missing bankUrl in worker init.");
-        const resp = await fetch(bankUrl);
+        const resp = msg.bankBytes ? new Response(msg.bankBytes) : await fetch(bankUrl);
         if (!resp.ok) {
           throw new Error(`Failed to fetch SoundFont (${resp.status} ${resp.statusText}) from ${bankUrl}`);
         }
@@ -55098,6 +55098,7 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
         const progress = {};
         const bundle = await renderPerformanceCore(cachedBank, msg.performance, {
           progress,
+          roles: msg.options?.roles,
           sampleRate: msg.options?.sampleRate,
           releaseSec: msg.options?.releaseSec,
           isCanceled: msg.options?.terminateOnCancel ? null : () => activeJobId !== jobId
@@ -55106,16 +55107,7 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
           self.postMessage({ type: "render_canceled", jobId, progress });
           return;
         }
-        const transfer = [
-          bundle.stems.lead.left.buffer,
-          bundle.stems.lead.right.buffer,
-          bundle.stems.chords.left.buffer,
-          bundle.stems.chords.right.buffer,
-          bundle.stems.bass.left.buffer,
-          bundle.stems.bass.right.buffer,
-          bundle.stems.drums.left.buffer,
-          bundle.stems.drums.right.buffer
-        ];
+        const transfer = Object.values(bundle.stems).flatMap((s) => [s.left.buffer, s.right.buffer]);
         activeJobId = null;
         self.postMessage({ type: "render_ok", jobId, bundle }, transfer);
         return;

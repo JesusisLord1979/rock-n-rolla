@@ -1,0 +1,21 @@
+{
+  "composedSeconds": 180,
+  "bars": 46,
+  "sampleRate": 22050,
+  "compositionMs": 24.899999999906868,
+  "workerRenderMs": 2000.6,
+  "totalMs": 3521.100000000093,
+  "masterLufs": -14,
+  "masterPassed": true,
+  "simultaneousPlayingStems": 4,
+  "playingSeconds": 4.898095238095238,
+  "peakMainContextJSHeapBytes": 165214180,
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "logicalCPUsAvailable": 2,
+  "chromium": "156.0.8078.79",
+  "timeLimitMs": 1500,
+  "heapLimitBytes": 180000000,
+  "renderWithinBudget": false,
+  "sampledMainHeapWithinBudget": true,
+  "passed": false
+}

@@ -1,4 +1,4 @@
-# Rock N Rolla — Song Workshop v0.20 Architecture Preview
+# Rock N Rolla — Song Workshop v0.21 Studio Takes RC1
 
 For GitHub Pages, run `npm run build:pages` and publish the repository's `docs/` directory from `main`. Run `npm run test:pages` to check the resulting project URL and offline installation.
 See RELEASE_NOTES.md for the new controls, test results and game integration notes.

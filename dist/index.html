@@ -3,160 +3,136 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rock N Rolla — Song Workshop v0.20 Architecture Preview</title>
+  <title>Rock N Rolla — Song Workshop v0.21 Studio Takes</title>
   <link rel="stylesheet" href="dist/styles.css" />
-<style>#playersPanel input,#playersPanel select{display:block;width:100%;border:1px solid #36485c;border-radius:7px;padding:7px;background:#101927;color:#f3f7ff;font-size:16px;margin-top:4px}#playersPanel button{align-self:end;min-height:39px}</style><style>.score-editor{background:#101b2b;border:1px solid #374962;border-radius:12px;padding:1rem;margin:1rem 0}.score-editor h3{font-weight:700}.score-controls{display:flex;align-items:end;gap:.65rem;flex-wrap:wrap;margin:.7rem 0}.score-controls label{display:grid;gap:.2rem;font-size:.875rem;color:#ced8e7}.score-controls select,.score-controls input,.score-controls button{font-size:.9rem;background:#152436;border:1px solid #52627a;color:white;padding:.4rem;border-radius:5px;max-width:100%}.score-controls button:disabled{opacity:.45}.score-controls input[type=number]{width:6.5rem}#editRoll{display:block;width:100%;height:10rem;cursor:crosshair}</style></head>
+</head>
 <body class="font-sans text-sm antialiased selection:bg-sky-500/30 selection:text-white">
 
   <!-- Toast Notification Container (Replaces alert/confirm) -->
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
-
-  <!-- Sticky Studio Header -->
-  <header class="sticky top-0 z-40 bg-studio-card/90 backdrop-blur-md border-b border-studio-border px-4 sm:px-6 py-3">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-purple-600 flex items-center justify-center text-lg shadow-lg shadow-rose-500/25 shrink-0">
-          🎸
-        </div>
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">Rock N Rolla · Song Workshop</h1>
-            <span class="font-mono text-xs px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30 font-bold">v0.20 preview</span>
-            <span id="transportStatusPill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">● Ready</span>
-          </div>
-          <p class="text-xs text-slate-400 hidden sm:block">SpessaSynth / GeneralUser GS Offline Engine · MusicSpec Planner · 4-Candidate Critics · Era mastering · MIDI &amp; 4-Stem WAV</p>
-        </div>
-      </div>
-
-      <!-- Main Navigation Tabs -->
-      <nav class="flex flex-wrap gap-1.5" aria-label="Main Studio Navigation">
-        <button class="tab-btn active px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all border border-sky-400/70 bg-gradient-to-r from-rose-500/20 to-sky-500/20 text-white" data-tab="tab-studio">
-          🎵 Studio
-        </button>
-        <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all border border-studio-border bg-slate-800/60 text-slate-400 hover:text-white" data-tab="tab-mixer">
-          🎚️ Mixer &amp; Stems
-        </button>
-        <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all border border-studio-border bg-slate-800/60 text-slate-400 hover:text-white" data-tab="tab-recipes">
-          📋 Recipes
-        </button>
-        <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all border border-studio-border bg-slate-800/60 text-slate-400 hover:text-white" data-tab="tab-qa">
-          🧪 Critics &amp; QA
-        </button>
-      </nav>
+<header class="mast">
+  <div class="wrap brand-row">
+    <div class="brand"><span class="mark"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-8v6"/></svg></span>
+      <div><div class="eyebrow">Rock N Rolla</div><h1>Song Workshop</h1></div>
+      <span class="version">v0.21 RC1</span>
     </div>
-  </header>
-
-  <main class="max-w-7xl mx-auto p-4 sm:p-6 space-y-5">
-
-    <!-- ===================================================================== -->
-    <!-- TAB 1: STUDIO (PROMPT PARSER, MUSICSPEC, PLANNER, PLAYBACK, RERANKER) -->
-    <!-- ===================================================================== -->
-    <section id="tab-studio" class="tab-pane active space-y-5">
-
-      <!-- Stage 1: Natural-Language Prompt to Structured MusicSpec -->
-      <div class="bg-studio-card border border-studio-border rounded-xl p-4 sm:p-5 shadow-xl">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div class="flex items-center gap-2">
-            <span class="w-6 h-6 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-300 text-xs font-extrabold inline-flex items-center justify-center">1</span>
-            <h2 class="text-sm sm:text-base font-bold text-white">Prompt Parser → Structured MusicSpec</h2>
-          </div>
-          <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">instrumental=true · hard-enforced</span>
-        </div>
-
-        <div class="flex flex-col sm:flex-row gap-2.5">
-          <input id="promptInput" type="text"
-            placeholder="Describe your instrumental (e.g., '1963 Surf Rock + Jazz harmony, 152 BPM, D minor, 4/4, upbeat arc')..."
-            class="flex-1 bg-studio-input border border-studio-borderHi rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
-          <button id="parsePromptBtn" class="px-4 py-2.5 rounded-lg font-bold text-xs sm:text-sm bg-sky-600 hover:bg-sky-500 text-white transition-all shadow-md shadow-sky-600/25 whitespace-nowrap">
-            🧠 Parse → MusicSpec
+    <div class="system"><span id="engineStatusPill">Loading</span><span id="engineStatusText">SpessaSynth</span>
+      <button id="retryEngineBtn" class="hidden">Retry</button><div id="offlineTools"></div>
+    </div>
+  </div>
+  <div id="engineErrorMsg" class="hidden wrap" role="alert"></div>
+  <nav class="wrap" aria-label="Workshop"><button class="tab-btn active" aria-pressed="true" data-tab="tab-studio" aria-controls="tab-studio"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/></svg>Studio</button>
+<button class="tab-btn" aria-pressed="false" data-tab="tab-recording" aria-controls="tab-recording"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6a4 4 0 0 1 8 0v5a4 4 0 0 1-8 0ZM5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg>Recording</button>
+<button id="jumpEditor" class="tab-btn" aria-pressed="false" data-tab="tab-editor" aria-controls="tab-editor"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3zM3 10h18M3 15h18M8 4v16M12 7h5M10 13h4M15 18h4"/></svg>Editor</button>
+<button class="tab-btn" aria-pressed="false" data-tab="tab-mixer" aria-controls="tab-mixer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v9m0 4v3m7-16v3m0 4v9m7-16v10m0 4v2M3 13h4v4H3zM10 7h4v4h-4zM17 14h4v4h-4z"/></svg>Mixer</button>
+<button class="tab-btn" aria-pressed="false" data-tab="tab-recipes" aria-controls="tab-recipes"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h5v16H4zm5 0h5v16H9zm6 1 4-1 3 15-4 1z"/></svg>Presets</button>
+<button class="tab-btn" aria-pressed="false" data-tab="tab-qa" aria-controls="tab-qa" title="Listening notes and QA"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>Feedback</button>
+</nav>
+</header>
+<main class="wrap">
+<section id="tab-studio" class="tab-pane active">
+  <div class="studio-grid">
+    <section class="panel player">
+      <div class="row"><h2 class="eyebrow">Now in studio</h2><span id="transportStatusPill">Loading</span></div>
+      <div class="title-row"><input id="songTitleInput" aria-label="Song title" value="Neon Summer">
+        <button id="rollTitleBtn" title="Suggest a title" aria-label="Suggest a title"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM7 10h.2M12 13h.2M17 16h.2"/></svg></button>
+      </div>
+      <div id="songSubtitle">Preparing instruments…</div>
+      <div class="actions">
+        <button id="genBtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.7 7.3L22 12l-7.3 2.7L12 22l-2.7-7.3L2 12l7.3-2.7z"/></svg>Generate</button>
+        <button id="playBtn">▶ Play</button>
+        <button id="stopBtn" disabled>■ Stop</button>
+        <button id="rerankBtn" title="Generate four songs, score them and audition the results">Rank 4 songs</button>
+      </div>
+              <div class="relative w-full h-44 rounded-xl border border-studio-borderHi bg-[#060911] overflow-hidden">
+          <canvas id="vizCanvas" class="w-full h-full block"></canvas>
+          <button id="vizModeBtn" class="absolute top-2 right-2 px-2.5 py-1 rounded-md bg-slate-900/85 hover:bg-slate-800 border border-slate-700 text-[11px] font-mono text-slate-300">
+            View: Roll + Scope
           </button>
         </div>
-
-        <div class="flex flex-wrap items-center gap-1.5 mt-2.5">
-          <span class="text-[11px] text-slate-400 mr-1">Try:</span>
-          <button class="prompt-chip text-[11px] px-2.5 py-1 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700 transition" data-prompt="1963 Surf Rock + Jazz harmony, 150 BPM, E minor, 4/4, anthem arc">Surf + Jazz Hybrid</button>
+              <div>
+          <div class="flex justify-between text-xs font-mono text-slate-400 mb-1.5">
+            <span id="nowPlayingLbl">Ready · Click Play to listen</span>
+            <span><span id="timeElapsedLbl">0:00</span> / <span id="timeTotalLbl">0:00</span></span>
+          </div>
+          <div id="scrubberTrack" class="w-full h-3 bg-studio-input border border-studio-borderHi rounded-full overflow-hidden cursor-pointer">
+            <div id="progBar" class="h-full w-0 bg-gradient-to-r from-rose-500 to-sky-400 rounded-full transition-all duration-75"></div>
+          </div>
+        </div>
+      <div class="stats"><span id="lufsBadge"></span><span id="qualityBadge"></span><span id="originalityBadge"></span></div>
+      <div class="exports" aria-label="Export song">
+        <span class="eyebrow">Export</span>
+        <button id="exportWavBtn">Master WAV</button><button id="exportMidiBtn">MIDI</button>
+        <button id="exportDawBtn" title="Four aligned stems before mastering">DAWproject stems</button>
+        <button id="exportJsonBtn">MusicSpec JSON</button>
+      </div>
+    </section>
+    <section class="panel source">
+      <div class="row"><h2>Song style</h2><span id="waveBadge"></span></div>
+      <div class="filters">
+        <label>Genre<select id="genreSelect"></select></label>
+        <label>Find a style<input id="findGenre" type="search" placeholder="Name or game ID"></label>
+      </div>
+      <label>Style <output id="genreCount"></output><select id="subgenreSelect"></select></label>
+      <output id="genreProfileStatus" aria-live="polite"></output>
+      <div hidden><select id="canonicalGenre" aria-label="Game ID"></select><button id="genreProfileBtn">Apply game ID</button></div>
+      <div class="filters">
+                    <div>
+              <label for="tempoRange" class="flex justify-between text-xs font-semibold text-slate-300 mb-1">
+                Tempo <span class="font-mono text-sky-400"><span id="tempoVal">148</span> BPM</span>
+              </label>
+              <input id="tempoRange" type="range" min="60" max="210" value="148" class="w-full" />
+            </div>
+        <div><label for="yearRange">Year <span id="yearVal">1963</span></label>              <input id="yearRange" type="range" min="1877" max="2035" value="1963" class="w-full" /></div>
+      </div>
+      <div class="prompt">
+        <label for="promptInput">Set style from a prompt</label>
+        <div class="row"><input id="promptInput" placeholder="Surf rock, 152 BPM, E minor"><button id="parsePromptBtn">Apply</button></div>
+        <div class="chips">          <button class="prompt-chip text-[11px] px-2.5 py-1 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700 transition" data-prompt="1963 Surf Rock + Jazz harmony, 150 BPM, E minor, 4/4, anthem arc">Surf + Jazz Hybrid</button>
           <button class="prompt-chip text-[11px] px-2.5 py-1 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700 transition" data-prompt="1950s Bluegrass, 156 BPM, G major, 4/4, steady bright banjo">1950s Bluegrass</button>
           <button class="prompt-chip text-[11px] px-2.5 py-1 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700 transition" data-prompt="1968 Soul Gospel + Funk groove, 112 BPM, F major, 6/8, build-up">6/8 Soul Gospel + Funk</button>
           <button class="prompt-chip text-[11px] px-2.5 py-1 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700 transition" data-prompt="1988 Boom-Bap + Bebop Jazz, 92 BPM, C minor, 4/4, laid-back">Boom-Bap + Jazz</button>
           <button class="prompt-chip text-[11px] px-2.5 py-1 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700 transition" data-prompt="1912 Ragtime parlor piano, 108 BPM, C major, 4/4, steady">1912 Solo Ragtime</button>
-          <button class="prompt-chip text-[11px] px-2.5 py-1 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700 transition" data-prompt="1955 Country Waltz, 118 BPM, A major, 3/4, nostalgic">3/4 Country Waltz</button>
-        </div>
+          <button class="prompt-chip text-[11px] px-2.5 py-1 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700 transition" data-prompt="1955 Country Waltz, 118 BPM, A major, 3/4, nostalgic">3/4 Country Waltz</button></div>
       </div>
-
-      <!-- Stage 2: Genre DNA, Hybrid Blend & Musical Controls -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <!-- Left Card: Era, Genre, Style & Hybrid Blend -->
-        <div class="bg-studio-card border border-studio-border rounded-xl p-4 sm:p-5 shadow-xl space-y-3.5">
-          <div class="flex items-center justify-between border-b border-white/5 pb-2.5">
-            <div class="flex items-center gap-2">
-              <span class="w-6 h-6 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-300 text-xs font-extrabold inline-flex items-center justify-center">2</span>
-              <h2 class="text-sm sm:text-base font-bold text-white">Genre DNA &amp; Hybrid Blend</h2>
-            </div>
-            <span id="eraBadge" class="font-mono text-xs px-2 py-0.5 rounded bg-slate-800 text-sky-300 border border-slate-700">1960s (1963)</span>
+    </section>
+  </div>
+          <div id="candidateDrawer" class="hidden pt-3 border-t border-white/10">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-purple-300">Ranked songs · Select one to listen</span>
+            <button id="closeCandidateDrawerBtn" class="text-xs text-slate-400 hover:text-white">Hide</button>
           </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label for="genreSelect" class="flex justify-between text-xs font-semibold text-slate-300 mb-1.5">Primary Genre</label>
-              <select id="genreSelect" class="w-full bg-studio-input border border-studio-borderHi rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400"></select>
-            </div>
-            <div>
-              <label for="subgenreSelect" class="flex justify-between text-xs font-semibold text-slate-300 mb-1.5">
-                Primary Style <span id="waveBadge" class="font-mono text-[10px] text-emerald-300">v0.15 DNA</span>
-              </label>
-              <select id="subgenreSelect" class="w-full bg-studio-input border border-studio-borderHi rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400"></select>
-            </div>
-          </div>
-
-          <!-- Hybrid Genre Blend Row -->
-          <div class="p-3 rounded-lg bg-studio-input border border-studio-border space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-purple-300">🧬 Hybrid Genre Blend (Optional)</span>
-              <span class="text-[11px] text-slate-400">Decomposes Harmony / Rhythm</span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <select id="blendSubgenreSelect" class="w-full bg-studio-card border border-studio-borderHi rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-purple-400"></select>
-              <select id="blendRoleSelect" class="w-full bg-studio-card border border-studio-borderHi rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-purple-400">
-                <option value="rhythm">Blend supplies Drums &amp; Groove</option>
-                <option value="harmony">Blend supplies Harmony &amp; Scale</option>
-                <option value="timbre">Blend supplies Lead Timbre &amp; Room</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label for="yearRange" class="flex justify-between text-xs font-semibold text-slate-300 mb-1">
-                Historical Era Year <span id="yearVal" class="font-mono text-sky-400">1963</span>
-              </label>
-              <input id="yearRange" type="range" min="1877" max="2035" value="1963" class="w-full" />
-            </div>
-            <div>
-              <div class="flex justify-between items-center text-xs font-semibold text-slate-300 mb-1">
-                <span>Audio Engine</span>
-                <span id="engineStatusPill" class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">loading</span>
-              </div>
-              <div class="w-full bg-studio-input border border-studio-borderHi rounded-lg px-2.5 py-1.5 text-xs text-slate-200 flex items-center justify-between gap-2">
-                <span id="engineStatusText" class="truncate font-mono text-[11px] text-slate-200">SpessaSynth / GeneralUser GS</span>
-                <button id="retryEngineBtn" type="button" class="px-2 py-0.5 rounded bg-sky-600 hover:bg-sky-500 text-white text-[10px] font-bold transition hidden">Retry</button>
-              </div>
-              <div id="engineErrorMsg" class="text-[10px] text-rose-300 font-mono mt-1 hidden"></div>
-            </div>
-          </div>
+          <div id="candidateGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
         </div>
-
-        <!-- Right Card: Explicit Musical Controls (BPM, Key, Mode, Meter, Energy Curve, Form) -->
-        <div class="bg-studio-card border border-studio-border rounded-xl p-4 sm:p-5 shadow-xl space-y-3.5">
-          <div class="flex items-center justify-between border-b border-white/5 pb-2.5">
-            <div class="flex items-center gap-2">
-              <span class="w-6 h-6 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-300 text-xs font-extrabold inline-flex items-center justify-center">3</span>
-              <h2 class="text-sm sm:text-base font-bold text-white">Explicit MusicSpec Controls</h2>
-            </div>
-            <span id="activeRigPill" class="font-mono text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 truncate max-w-[200px]">JAGUAR SPRING · 4/4</span>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2.5">
+  <details class="panel drawer">
+    <summary>Band &amp; performance</summary>
+    <div id="playersPanel" class="rack">          <label>Band identity<input id="bandId" maxlength="40" placeholder="House band"></label>
+          <label>Take<select id="take"><option value="studio">Studio</option><option value="live">Live</option><option value="rehearsal">Rehearsal</option></select></label>
+          <label>Musicians<select id="performance"><option value="42">Rookies</option><option selected value="78">Seasoned</option><option value="96">Virtuosos</option></select></label>
+          <label>Inspiration<select id="inspire"><option value="">Natural</option><option value="riff">Signature riff</option><option value="hook">Recurring hook</option><option value="solo">Solo flourishes</option></select></label>
+          <label>Songwriting<select id="songwriting"><option value="32">Unpolished</option><option selected value="70">Experienced</option><option value="96">Expert</option></select></label>
+          <label>Complexity<select id="complexity"><option value="15">Sparse</option><option selected value="50">Balanced</option><option value="90">Intricate</option></select></label>
+          <fieldset id="bandDynamics" hidden>
+            <legend class="font-bold text-sky-300">Blueprint performance · 0–100</legend>
             <div>
+              <label>Chemistry<input type="number" id="bandChemistry" min="0" max="100" value="75"></label>
+              <label>Stage energy<input type="number" id="stageEnergy" min="0" max="100" value="50"></label>
+              <label>Creative flair<input type="number" id="creativeFlair" min="0" max="100" value="50"></label>
+              <label>Stability<input type="number" id="chemicalStability" min="0" max="100" value="75"></label>
+              <label>Fatigue<input type="number" id="fatigue" min="0" max="100" value="0"></label>
+              <label>Morale<input type="number" id="morale" min="0" max="100" value="100"></label>
+            </div>
+            <p class="mt-2">Higher chemistry brings the bass closer to the kick and leaves more room for the lead. Fatigue builds over the take.</p>
+          </fieldset>
+          <button id="retake" class="rounded-lg bg-slate-800 hover:bg-sky-600 font-bold text-white">New take</button>
+        </div>
+        <p>Keep the same band name across songs for a consistent playing style. New take varies timing and dynamics while keeping the notes.</p>
+      </details>
+  <details class="panel drawer">
+    <summary>Composition &amp; blend</summary>
+    <div class="row"><span id="eraBadge"></span><span id="activeRigPill"></span></div>
+    <div class="rack">
+                  <div>
               <label for="keySelect" class="block text-xs font-semibold text-slate-300 mb-1">Key</label>
               <select id="keySelect" class="w-full bg-studio-input border border-studio-borderHi rounded-lg px-2.5 py-1.5 text-xs text-white">
                 <option value="auto" selected>Auto (Genre)</option>
@@ -185,19 +161,10 @@
               <select id="meterSelect" class="w-full bg-studio-input border border-studio-borderHi rounded-lg px-2.5 py-1.5 text-xs text-white">
                 <option value="4/4" selected>4/4 (Common)</option>
                 <option value="3/4">3/4 (Waltz)</option>
-                <option value="6/8">6/8 (Compound)</option>
+                <option value="6/8">6/8 (Compound)</option><option value="5/4">5/4</option><option value="7/8">7/8</option><option value="12/8">12/8</option>
               </select>
             </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label for="tempoRange" class="flex justify-between text-xs font-semibold text-slate-300 mb-1">
-                Tempo <span class="font-mono text-sky-400"><span id="tempoVal">148</span> BPM</span>
-              </label>
-              <input id="tempoRange" type="range" min="60" max="210" value="148" class="w-full" />
-            </div>
-            <div>
+                  <div>
               <label for="energyCurveSelect" class="block text-xs font-semibold text-slate-300 mb-1">Energy Curve</label>
               <select id="energyCurveSelect" class="w-full bg-studio-input border border-studio-borderHi rounded-lg px-2.5 py-1.5 text-xs text-white">
                 <option value="arc" selected>Dynamic Arc (Intro → Peak → Resolve)</option>
@@ -207,10 +174,7 @@
                 <option value="laidback">Laid-Back Intimate</option>
               </select>
             </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
+                  <div>
               <label for="structureSelect" class="block text-xs font-semibold text-slate-300 mb-1">Song Form</label>
               <select id="structureSelect" class="w-full bg-studio-input border border-studio-borderHi rounded-lg px-2.5 py-1.5 text-xs text-white">
                 <option value="auto" selected>Auto · Genre arrangement</option><option value="full">Intro → Verse → Chorus → Verse → Chorus → Bridge → Chorus</option>
@@ -222,195 +186,122 @@
             </div>
             <div>
               <label for="seedInput" class="flex justify-between text-xs font-semibold text-slate-300 mb-1">
-                Deterministic Seed <button id="nextSeedBtn" class="text-sky-400 hover:underline font-mono">🎲 Roll</button>
+                Seed <button id="nextSeedBtn" class="text-sky-400 hover:underline font-mono">Roll</button>
               </label>
               <input id="seedInput" type="number" value="12345" class="w-full bg-studio-input border border-studio-borderHi rounded-lg px-2.5 py-1.5 text-xs font-mono text-white" />
             </div>
-          </div>
-        </div>
-      </div>
-
-      <details open class="bg-studio-card border border-studio-border rounded-xl p-4">
-        <summary class="font-bold text-sm" style="cursor:pointer">Band &amp; performance</summary>
-        <div id="playersPanel" style="margin-top:12px;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));font-size:12px;color:#b4c9dd">
-          <label>Band identity<input id="bandId" maxlength="40" placeholder="House band"></label>
-          <label>Take<select id="take"><option value="studio">Studio</option><option value="live">Live</option><option value="rehearsal">Rehearsal</option></select></label>
-          <label>Musicians<select id="performance"><option value="42">Rookies</option><option selected value="78">Seasoned</option><option value="96">Virtuosos</option></select></label>
-          <label>Inspiration<select id="inspire"><option value="">Natural</option><option value="riff">Signature riff</option><option value="hook">Recurring hook</option><option value="solo">Solo flourishes</option></select></label>
-          <label>Songwriting<select id="songwriting"><option value="32">Unpolished</option><option selected value="70">Experienced</option><option value="96">Expert</option></select></label>
-          <label>Complexity<select id="complexity"><option value="15">Sparse</option><option selected value="50">Balanced</option><option value="90">Intricate</option></select></label>
-          <button id="retake" class="rounded-lg bg-slate-800 hover:bg-sky-600 font-bold text-white">New take</button>
-        </div>
-        <p style="margin:10px 0 0;color:#99b1c9;font-size:12px">Keep the same band name across songs for a consistent playing style. New take varies timing and dynamics while keeping the notes.</p>
-      </details>
-      <style>
-#studio16{background:linear-gradient(135deg,#152636,#101823);border:1px solid #30475b;border-radius:14px;padding:16px;color:#b8c9dc;font-size:13px}
-#studio16 h2{font-size:16px;font-weight:700;color:white}
-#studio16 p{margin:8px 0;line-height:1.6}
-#studio16 select,#studio16 button{display:block;background:#0c1523;color:white;border:1px solid #38536a;padding:8px;border-radius:8px;width:100%;font-size:15px;min-height:40px;margin-top:5px}
-#studio16 button{background:#23516a;font-weight:600}
-#studio16 button[hidden]{display:none}
-#studio16 button:hover{background:#306b85}
-#studio16 .rack{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,168px),1fr));gap:10px;align-items:end}
-#studio16 output{color:#80e6c3;display:block;margin:10px 0;overflow-wrap:anywhere}
-</style>
-<section id="sessions18" style="padding:16px;border:1px solid #416071;background:#102332;border-radius:13px;margin-bottom:12px;color:#c6d9e8;font-size:13px">
-<h2 style="font-size:17px;color:#fff;font-weight:700">Studio sessions · 0.19</h2>
-<p style="margin:6px 0 10px">01–03 Ragtime · 04–07 Garage · 08–12 Roots and rhythm · 13–15 Garage singles · 16–19 Raw garage · 20–29 Ten bands</p>
-<style>#sessions18 select,#sessions18 button{color:white;background:#0c1523;border:1px solid #426076;border-radius:7px;padding:9px;font-size:15px;margin:6px 0;width:100%}#sessions18 button{background:#176658;font-weight:bold}#sessions18 output{color:#8fe0c4}#sessions18 [hidden]{display:none}</style>
-<select id="song18" aria-label="Session"><option value="0">01 · Tin Roof Cakewalk</option><option value="1">02 · A Letter from Sedalia</option><option value="2">03 · The Empty Ballroom</option><option value="3">04 · Get Your Coat</option><option value="4">05 · Busy Signal</option><option value="5">06 · No Good After Midnight</option><option value="6">07 · Cheap Red Plastic</option><option value="7">08 · Loose Change in the Dash</option><option value="8">09 · Second Shift in Kern County</option><option value="9">10 · Last Booth by the Bandstand</option><option value="10">11 · West Side Slow Burn</option><option value="11">12 · Saturday on the Bayou</option><option value="12">13 · Take Your Quarter Back</option><option value="13">14 · Who Let You In</option><option value="14">15 · Wallpaper Eyes</option><option value="15">16 · Get Off My Step</option><option value="16">17 · You Can Walk</option><option value="17">18 · Keep Your Lies</option><option value="18">19 · Shut That Door</option></select>
-<button id="cue18">Load and play session</button><button id="wrong183">Play Wrong Number · Organ + starved fuzz</button><button id="kick182">Play Kick the Door · 1966 fuzz</button>
-<div id="variant18" hidden><label>Arrangement character<select id="session18">
+    </div>
+    <div class="rack"><label>Blend with               <select id="blendSubgenreSelect" class="w-full bg-studio-card border border-studio-borderHi rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-purple-400"></select></label><label>Use for               <select id="blendRoleSelect" class="w-full bg-studio-card border border-studio-borderHi rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-purple-400">
+                <option value="rhythm">Blend supplies Drums &amp; Groove</option>
+                <option value="harmony">Blend supplies Harmony &amp; Scale</option>
+                <option value="timbre">Blend supplies Lead Timbre &amp; Room</option>
+              </select></label></div>
+    <div id="variant18" hidden><label>Arrangement character<select id="session18">
 <option value="auto">Choose by seed</option>
 <option data-style="ragtime" value="brisk">Bright cakewalk</option><option data-style="ragtime" value="concert">Concert rag</option><option data-style="ragtime" value="wistful">Minor-key rag</option>
 <option data-style="garage_punk_60s" value="harp">Echoed harmonica</option><option data-style="garage_punk_60s" value="organ">Combo organ</option><option data-style="garage_punk_60s" value="sax">Rough tenor</option><option data-style="garage_punk_60s" value="fuzz">Fuzz lead</option>
 <option data-style="garage_punk_60s" value="keysFirst">Organ hook + fuzz</option><option data-style="garage_punk_60s" value="trade">Trading bars</option><option data-style="garage_punk_60s" value="axeFirst">Fuzz riff + organ</option>
 <option data-style="garage_punk_60s" value="stomp">Stop-time stomp</option><option data-style="garage_punk_60s" value="sneer">Organ shout</option><option data-style="garage_punk_60s" value="haze">Feedback break</option><option data-style="garage_punk_60s" value="trash">Three-chord sneer</option><option data-style="garage_punk_60s" value="bounce">Three-chord bounce</option><option data-style="garage_punk_60s" value="minorDrop">Minor descent</option><option data-style="garage_punk_60s" value="twoChord">Two-chord vamp</option><option value="classic">General arranger</option></select></label><p>Choosing a character resets the instrument overrides, form and meter to fit the arrangement.</p></div>
-<div id="pedal181" hidden><label>Garage pedal<select id="garageCircuit"><option value="reverse">1966 · Opposite polarity</option><option value="starve">Starved · Gated buzz</option><option value="original">Original · 0.18.1</option></select></label>
-<label>Fuzz lead phrasing<select id="garagePart"><option value="low">Low riff · Let notes ring</option><option value="original">Original · High and clipped</option></select></label>
-<label>Garage fuzz depth<select id="garageDepth"><option value="0">First stage only</option><option value="45">45% · Bite</option><option value="84">84% · Torn speaker</option><option value="100">100% · Full splatter</option></select></label><p>Choose Fuzz lead and Match guitar or Fuzz. Bypass skips the pedal and keeps the room.</p></div>
-<details class="score-editor"><summary>Genre blueprints · 361 styles</summary><div class="score-controls"><label>Find a genre<input id="findGenre" type="search" placeholder="Name or game ID"></label><label>Genre<select id="canonicalGenre"></select></label></div><output id="genreCount"></output><button id="genreProfileBtn" type="button">Generate from blueprint</button></details><output id="genreProfileStatus" aria-live="polite"></output><output id="now18"></output></section>
-<section id="studio16">
-<h2>Instruments &amp; recording</h2>
-<p>The Lead SoundFont selector loads one specialist bank at a time. Use Bypass for pre-amped guitar samples. Both guitars share the amp. Acoustic guitars bypass it in automatic mode.</p>
+    <output id="now18"></output>
+  </details>
+</section>
+<section id="tab-recording" class="tab-pane">
+  <section id="studio16" class="panel">
+    <h2>Instruments &amp; recording</h2>
+<p>The Specialist SoundFont selector loads one specialist bank at a time. Use Bypass for pre-amped guitar samples. Both guitars share the amp. Acoustic guitars bypass it in automatic mode.</p>
 <div class="rack"><label>Lead instrument<select id="leadGear"><option value="">Style default</option><option value="nylon">Nylon acoustic</option><option value="acoustic_plucked_string">Steel acoustic</option><option value="clean_twang_guitar">Single-coil clean</option><option value="hollow_guitar">Jazz hollow body</option><option value="muted">Palm-muted electric</option><option value="electric_guitar_lead">Overdriven electric</option><option value="germanium_fuzz_guitar">Distorted electric</option><option value="grand">Grand piano</option><option value="rhodes_electric_piano">Tine electric piano</option><option value="fm">FM electric piano</option><option value="vox_combo_organ">Combo organ</option><option value="hammond_b3_organ">Tonewheel organ</option><option value="warm_analog_lead">Saw synth</option><option value="pad">Synth pad</option><option value="brass_sax_lead">Tenor sax</option><option value="banjo_5string_mylar">Five-string banjo</option><option value="twelve_guitar">12-string acoustic</option><option value="clean2_guitar">Clean guitar II</option><option value="chorus_guitar">Chorused electric</option><option value="funk_guitar">Funk guitar</option><option value="trumpet">Trumpet</option><option value="trumpet2">Trumpet II</option><option value="muted_trumpet_cool">Muted trumpet</option><option value="trombone">Trombone</option><option value="solo_horn">Solo French horn</option><option value="brass_section">Brass section</option><option value="soprano_sax">Soprano sax</option><option value="alto_sax">Alto sax</option><option value="bari_sax">Baritone sax</option><option value="clarinet">Clarinet</option><option value="flute">Flute</option><option value="oboe">Oboe</option><option value="harmonica_chicago_amp">Harmonica</option></select></label><label>Rhythm instrument<select id="rhythmGear"><option value="">Style default</option><option value="nylon">Nylon acoustic</option><option value="acoustic_plucked_string">Steel acoustic</option><option value="clean_twang_guitar">Single-coil clean</option><option value="hollow_guitar">Jazz hollow body</option><option value="muted">Palm-muted electric</option><option value="electric_guitar_lead">Overdriven electric</option><option value="germanium_fuzz_guitar">Distorted electric</option><option value="grand">Grand piano</option><option value="rhodes_electric_piano">Tine electric piano</option><option value="fm">FM electric piano</option><option value="vox_combo_organ">Combo organ</option><option value="hammond_b3_organ">Tonewheel organ</option><option value="warm_analog_lead">Saw synth</option><option value="pad">Synth pad</option><option value="brass_sax_lead">Tenor sax</option><option value="banjo_5string_mylar">Five-string banjo</option><option value="twelve_guitar">12-string acoustic</option><option value="clean2_guitar">Clean guitar II</option><option value="chorus_guitar">Chorused electric</option><option value="funk_guitar">Funk guitar</option><option value="trumpet">Trumpet</option><option value="trumpet2">Trumpet II</option><option value="muted_trumpet_cool">Muted trumpet</option><option value="trombone">Trombone</option><option value="solo_horn">Solo French horn</option><option value="brass_section">Brass section</option><option value="soprano_sax">Soprano sax</option><option value="alto_sax">Alto sax</option><option value="bari_sax">Baritone sax</option><option value="clarinet">Clarinet</option><option value="flute">Flute</option><option value="oboe">Oboe</option><option value="harmonica_chicago_amp">Harmonica</option></select></label><label>Guitar amp<select id="amp"><option value="auto">Match guitar</option><option value="direct">Bypass</option><option value="clean">Bright clean</option><option value="combo">Tube breakup</option><option value="stack">High gain</option><option value="fuzz">Fuzz</option></select></label><label>Speaker cabinet<select id="cab"><option value="auto">Match amp</option><option value="small">1 × 8 combo</option><option value="open">2 × 12 open</option><option value="closed">4 × 12 closed</option></select></label><label>Rhythm guitar<select id="fingering"><option value="fretted">Fretboard</option><option value="classic">Original voicings</option></select></label><label>Band interaction<select id="interplay"><option value="auto">Vary by section</option><option value="reply">Answer the lead</option><option value="lock">Follow the kick</option><option value="space">Leave space</option><option value="classic">Original take</option></select></label><label>Playing technique<select id="technique"><option value="auto">Follow genre</option><option value="surf">Surf picking</option><option value="travis">Travis rhythm</option><option value="legato">Legato</option><option value="staccato">Staccato</option><option value="tremolo">Tremolo picking</option><option value="blues">Blues bends</option><option value="classic">Original phrasing</option></select></label>
 <label>Arrangement<select id="arrangementFlavor"><option value="auto">Follow genre</option><option value="drive">Driving</option><option value="sparse">Sparse</option><option value="break">Instrument break</option><option value="classic">Original arrangement</option></select></label>
 </div>
-<div class="rack" style="margin-top:12px"><label>Lead SoundFont<select id="library17"><option value="base">GeneralUser GS</option><option value="direct">FreePats · Direct guitar (13 MB)</option><option value="clean">FreePats · Clean guitar</option><option value="jazz">FreePats · Jazz guitar</option><option value="tenor">FreePats · Tenor sax</option><option value="clarinet">FreePats · Clarinet</option><option value="steel">Workshop · Steel acoustic</option><option value="coil">Workshop · Single coil</option><option value="reed">Workshop · Tenor sax</option><option value="air">Workshop · Flute</option></select></label>
+<div class="rack"><label>Specialist SoundFont<select id="library17"><option value="base">GeneralUser GS</option><option value="direct">FreePats · Direct guitar (13 MB)</option><option value="clean">FreePats · Clean guitar</option><option value="jazz">FreePats · Jazz guitar</option><option value="tenor">FreePats · Tenor sax</option><option value="clarinet">FreePats · Clarinet</option><option value="steel">Workshop · Steel acoustic</option><option value="coil">Workshop · Single coil</option><option value="reed">Workshop · Tenor sax</option><option value="air">Workshop · Flute</option></select></label>
 <button id="surf17">Try a surf drum break</button></div>
 <p id="player17"></p><button id="jump17" hidden>Play from just before the break</button>
-<h2 style="margin-top:14px;border-top:1px solid #30475b;padding-top:14px">Recording room</h2>
+    <div id="pedal181" hidden><label>Garage pedal<select id="garageCircuit"><option value="reverse">1966 · Opposite polarity</option><option value="starve">Starved · Gated buzz</option><option value="original">Original polarity</option></select></label>
+<label>Fuzz lead phrasing<select id="garagePart"><option value="low">Low riff · Let notes ring</option><option value="original">Original · High and clipped</option></select></label>
+<label>Garage fuzz depth<select id="garageDepth"><option value="0">First stage only</option><option value="45">45% · Bite</option><option value="84">84% · Torn speaker</option><option value="100">100% · Full splatter</option></select></label><p>Choose Fuzz lead and Match guitar or Fuzz. Bypass skips the pedal and keeps the room.</p></div>
+    <h2>Recording room</h2>
 <p>Keep the performance fixed and switch the recording chain. Surface wear is optional. Era loudness can make modern masters much louder.</p>
 <div class="rack"><label>Recording chain<select id="recording"><option value="basement">Basement tape · mono</option><option value="auto">Follow year</option><option value="horn">Acoustic horn · 1877–1924</option><option value="disc">Early tube · 1925–48</option><option value="mono">Tube hi-fi · 1949–58</option><option value="early">Early stereo · 1959–66</option><option value="tape">Classic analog · 1967–79</option><option value="glass">Glassy stereo · 1980–94</option><option value="war">Loudness war · 1995–2009</option><option value="modern">Hyper-compressed · 2010+</option><option value="digital">Digital reference</option></select></label>
 <label>Surface wear<select id="wear17"><option value="off">Off · recording only</option><option value="on">Include media noise</option></select></label>
 <label>Master level<select id="level17"><option value="era">Era loudness</option><option value="match">Compare at −14 LUFS</option></select></label>
 <label>Render quality<select id="rate17"><option value="44100">44.1 kHz · full range</option><option value="22050">22.05 kHz · lighter</option></select></label>
-<label>Processing<select id="mode17"><option value="era">Era processing</option><option value="legacy">Original v0.16</option></select></label>
+<label>Processing<select id="mode17"><option value="era">Era processing</option><option value="legacy">Original processing</option></select></label>
 <button id="swap17">Compare with digital</button></div>
-<p id="room17" style="color:#f7cf93"></p>
+<p id="room17"></p>
 <div></div>
+<div id="neuralRack"></div>
 <details class="score-editor"><summary>Lead cabinet impulse</summary><div class="score-controls"><label>Import short impulse WAV<input id="cabinetFile" type="file" accept=".wav,audio/wav"></label><button id="cabinetBypass" type="button">Use built-in cabinet</button></div><output id="cabinetName">Built-in cabinet</output></details><output id="signal16"></output>
-<details><summary style="cursor:pointer">Import a local lead SoundFont</summary>
-<p>Load a local SF2 file, then choose its preset. The rest of the band keeps the bundled sounds. Select the matching lead instrument above for guitar processing. Reloading clears the file.</p>
-<input type="file" id="sf16" accept=".sf2,.sf3" style="max-width:100%"><select id="patch16" aria-label="Specialist preset"><option value="">Bundled sounds</option></select><output id="sfStatus"></output></details>
-<div style="margin:14px 0;border-top:1px solid #30475b"></div>
-<h2>Band catalog</h2>
-<p>Save songs you want this band to remember on this browser. Four-candidate ranking favors new material. Search 24 seeds to hear the most distinct option.</p>
-<output id="memory16" aria-live="polite"></output>
-<div class="rack"><button id="save16">Remember song</button><button id="find16">Find a fresh song</button></div>
-<details style="margin-top:10px"><summary style="cursor:pointer">Saved titles</summary><p id="titles16"></p></details>
+<details><summary>Import a local lead SoundFont</summary>
+<p>Load a local SF2 or SF3 file, then choose its preset. The rest of the band keeps the bundled sounds. Select the matching lead instrument above for guitar processing. Reloading clears the file.</p>
+<input type="file" id="sf16" accept=".sf2,.sf3"><select id="patch16" aria-label="Specialist preset"><option value="">Bundled sounds</option></select><output id="sfStatus"></output></details>
+  </section>
 </section>
-      <section class="score-editor" aria-labelledby="score-editor-title">
-<h3 id="score-editor-title">Score editor</h3>
-<div class="score-controls"><label>Section<select id="scoreSection"></select></label><label>Part<select id="scoreVoice"><option value="leadEvents">Lead</option><option value="bassEvents">Bass</option></select></label><label>Note<select id="scoreNote"></select></label></div>
-<canvas id="editRoll" width="960" height="160" aria-label="Section piano roll"></canvas>
-<div class="score-controls"><label>MIDI pitch<input id="scorePitch" type="number" min="0" max="127" step="1"></label><label>Velocity (%)<input id="scoreVelocity" type="number" min="1" max="100" step="1"></label><button id="applyNote">Apply note edit</button><button id="undoNote">Undo note edit</button><button id="redoNote">Redo note edit</button></div>
-<div class="score-controls"><button id="saveProject">Save .rnrproj</button><label>Open project or MusicSpec<input id="openProject" type="file" accept=".rnrproj,.json,application/json"></label></div>
+<section id="tab-editor" class="tab-pane">
+        <section class="score-editor" id="scoreDesk" aria-labelledby="score-editor-title">
+        <div class="desk-bar">
+          <div><h2 id="score-editor-title" tabindex="-1">Arrangement &amp; takes</h2>
+          <p id="deskInfo"></p></div>
+          <div class="desk-tools">
+            <button id="undoNote" title="Undo (Ctrl or Cmd + Z)">↶ Undo</button>
+            <button id="redoNote" title="Redo (Ctrl or Cmd + Shift + Z)">↷ Redo</button>
+            <label class="desk-open">Open project<input id="openProject" type="file" accept=".rnrproj,.json,application/json" aria-label="Open project or MusicSpec"></label>
+            <button id="saveProject" class="desk-primary">Save .rnrproj</button>
+          </div>
+        </div>
+        <div class="desk-scroll custom-scroll" id="arrangementViewport" tabindex="0" aria-label="Arrangement and take selection">
+          <div id="takeBoard"></div>
+        </div>
+        <p class="desk-help">Select a section above to edit. Click a take or drag along a row to combine performances. A is the original take. B–D vary the playing.</p>
+        <div class="desk-bar desk-divider">
+          <div class="score-controls">
+            <label>Section<select id="scoreSection"></select></label>
+            <label>Part<select id="scoreVoice"><option value="leadEvents">Lead</option><option value="bassEvents">Bass</option></select></label>
+            <button id="cueSection" title="Listen to the selected section">▶︎ Play section</button>
+          </div>
+          <div class="desk-tools">
+            <div class="desk-mode" role="group" aria-label="Note display">
+              <button id="viewRoll" aria-pressed="true">Piano roll</button>
+              <button id="viewTab" aria-pressed="false">Tab</button>
+            </div>
+            <label><input type="checkbox" id="scaleLock"> Scale lock</label>
+            <label>Grid <select id="snapGrid"><option value="1">1/8</option><option value="0.5" selected>1/16</option><option value="0.3333333333333333">Triplet</option><option value="0.25">1/32</option></select></label>
+          </div>
+        </div>
+        <div id="rollViewport" class="desk-scroll custom-scroll">
+          <div id="rollStage">
+            <canvas id="editRoll" width="960" height="240" aria-label="Section piano roll"></canvas>
+            <div id="rollHead" hidden></div>
+          </div>
+        </div>
+        <div class="desk-nav">
+          <output id="positionReadout"></output>
+          <div class="desk-tools">
+            <button id="panLeft" aria-label="Pan one bar earlier">‹</button>
+            <label>Zoom <select id="rollZoom"><option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option></select></label>
+            <button id="panRight" aria-label="Pan one bar later">›</button>
+          </div>
+        </div>
+        <p class="desk-help" id="rollHint"></p>
+        <div class="score-controls" id="noteParameters">
+          <label>Note<select id="scoreNote"></select></label>
+          <label>MIDI pitch<input id="scorePitch" type="number" min="0" max="127" step="1"></label>
+          <label>Velocity (%)<input id="scoreVelocity" type="number" min="1" max="100" step="1"></label>
+          <label>Start (eighths)<input id="scoreStep" type="number" min="0" step="any"></label>
+          <label>Length (eighths)<input id="scoreDuration" type="number" min="0.001" step="any"></label>
+          <button id="applyNote" class="desk-primary">Apply edit</button>
+        </div>
+        <output id="editStatus" aria-live="polite"></output>
+      </section>
+  <section class="panel">
+    <div class="row"><h2>Rework sections</h2>          <span id="formSummaryPill" class="font-mono text-xs text-slate-400">7 Sections · 28 Bars</span></div>
+            <div class="flex flex-wrap gap-2 mb-3 items-center"><span class="text-xs text-slate-400">Rework this song</span><button data-vary="melodyVariation" class="rounded-lg bg-slate-800 hover:bg-sky-600 px-3 py-2 text-xs font-bold">New melody</button><button data-vary="harmonyVariation" class="rounded-lg bg-slate-800 hover:bg-sky-600 px-3 py-2 text-xs font-bold">Reharmonize</button><button data-vary="grooveVariation" class="rounded-lg bg-slate-800 hover:bg-sky-600 px-3 py-2 text-xs font-bold">Change groove</button></div><div id="sectionPlannerGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2"></div>
+  </section>
 </section>
-
-      <!-- Stage 3: Editable Arrangement Timeline (Per-Section Regeneration!) -->
-      <div class="bg-studio-card border border-studio-border rounded-xl p-4 sm:p-5 shadow-xl">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div class="flex items-center gap-2">
-            <span class="w-6 h-6 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-300 text-xs font-extrabold inline-flex items-center justify-center">4</span>
-            <h2 class="text-sm sm:text-base font-bold text-white">Arrangement &amp; Symbolic Planner</h2>
-            <span class="text-xs text-slate-400 hidden sm:inline">Click 🔄 on any section to regenerate only that section</span>
-          </div>
-          <span id="formSummaryPill" class="font-mono text-xs text-slate-400">7 Sections · 28 Bars</span>
-        </div>
-        <div class="flex flex-wrap gap-2 mb-3 items-center"><span class="text-xs text-slate-400">Rework this song</span><button data-vary="melodyVariation" class="rounded-lg bg-slate-800 hover:bg-sky-600 px-3 py-2 text-xs font-bold">New melody</button><button data-vary="harmonyVariation" class="rounded-lg bg-slate-800 hover:bg-sky-600 px-3 py-2 text-xs font-bold">Reharmonize</button><button data-vary="grooveVariation" class="rounded-lg bg-slate-800 hover:bg-sky-600 px-3 py-2 text-xs font-bold">Change groove</button></div><div id="sectionPlannerGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2"></div>
-      </div>
-
-      <!-- Stage 4: Playback Deck, Visualizer, Candidate Reranker & Exports -->
-      <div class="bg-gradient-to-b from-studio-alt to-studio-card border border-studio-borderHi rounded-xl p-4 sm:p-5 shadow-2xl space-y-4">
-        <div class="flex flex-wrap items-start justify-between gap-3">
-          <div class="space-y-1">
-            <div class="flex items-center gap-2 flex-wrap">
-              <input id="songTitleInput" type="text" value="Neon Summer"
-                class="bg-studio-input/80 border border-slate-600/60 text-white text-lg sm:text-xl font-extrabold px-3 py-1 rounded-lg w-60 sm:w-72 focus:outline-none focus:border-sky-400" />
-              <button id="rollTitleBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200">🎲 Title</button>
-            </div>
-            <div id="songSubtitle" class="text-xs text-slate-400">Loading...</div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <div id="lufsBadge" class="px-3 py-1.5 rounded-lg bg-sky-500/15 border border-sky-400/35 text-sky-300 font-mono text-xs font-bold">
-              -14.0 LUFS
-            </div>
-            <div id="qualityBadge" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 font-mono text-xs font-extrabold">
-              ★ Critic: 96 / 100
-            </div>
-            <div id="originalityBadge" class="px-3 py-1.5 rounded-lg bg-purple-500/15 border border-purple-400/40 text-purple-300 font-mono text-xs font-bold">
-              🛡️ Novelty: 100%
-            </div>
-          </div>
-        </div>
-
-        <!-- Responsive Piano Roll + Oscilloscope Canvas -->
-        <div class="relative w-full h-44 rounded-xl border border-studio-borderHi bg-[#060911] overflow-hidden">
-          <canvas id="vizCanvas" class="w-full h-full block"></canvas>
-          <button id="vizModeBtn" class="absolute top-2 right-2 px-2.5 py-1 rounded-md bg-slate-900/85 hover:bg-slate-800 border border-slate-700 text-[11px] font-mono text-slate-300">
-            View: Roll + Scope
-          </button>
-        </div>
-
-        <!-- Scrubber Timeline -->
-        <div>
-          <div class="flex justify-between text-xs font-mono text-slate-400 mb-1.5">
-            <span id="nowPlayingLbl">Ready · Click Play to listen</span>
-            <span><span id="timeElapsedLbl">0:00</span> / <span id="timeTotalLbl">0:00</span></span>
-          </div>
-          <div id="scrubberTrack" class="w-full h-3 bg-studio-input border border-studio-borderHi rounded-full overflow-hidden cursor-pointer">
-            <div id="progBar" class="h-full w-0 bg-gradient-to-r from-rose-500 to-sky-400 rounded-full transition-all duration-75"></div>
-          </div>
-        </div>
-
-        <!-- Transport & Generation Controls -->
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="genBtn" class="px-4 py-2.5 rounded-lg font-bold text-xs sm:text-sm bg-gradient-to-r from-rose-600 to-pink-600 hover:brightness-110 text-white shadow-lg shadow-rose-600/25 transition">
-              ✨ Generate
-            </button>
-            <button id="rerankBtn" class="px-4 py-2.5 rounded-lg font-bold text-xs sm:text-sm bg-gradient-to-r from-purple-600 to-indigo-600 hover:brightness-110 text-white shadow-lg shadow-purple-600/25 transition" title="Generates 4 candidates, scores each with automated critics & originality firewall, and selects the best">
-              🏆 Generate 4 &amp; Rerank
-            </button>
-            <button id="playBtn" class="px-5 py-2.5 rounded-lg font-bold text-xs sm:text-sm bg-gradient-to-r from-sky-500 to-blue-600 hover:brightness-110 text-white shadow-lg shadow-sky-500/25 min-w-[125px] transition">
-              ▶ Play
-            </button>
-            <button id="stopBtn" disabled class="px-3.5 py-2.5 rounded-lg font-bold text-xs sm:text-sm bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 disabled:opacity-40 transition">
-              ⏹ Stop
-            </button>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="exportWavBtn" class="px-3 py-2 rounded-lg font-bold text-xs bg-emerald-600 hover:bg-emerald-500 text-white transition">⬇ Master WAV</button>
-            <button id="exportDawBtn" class="px-3 py-2 rounded-lg bg-slate-800 text-white" title="Export four aligned stems before master processing">DAWproject stems</button>
-            <button id="exportMidiBtn" class="px-3 py-2 rounded-lg font-bold text-xs bg-amber-600 hover:bg-amber-500 text-white transition">🎹 Export MIDI</button>
-            <button id="exportJsonBtn" class="px-3 py-2 rounded-lg font-bold text-xs bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 transition">📄 MusicSpec JSON</button>
-          </div>
-        </div>
-
-        <!-- Candidate Comparison Drawer (Appears after Generate 4 & Rerank) -->
-        <div id="candidateDrawer" class="hidden pt-3 border-t border-white/10">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold text-purple-300">🏆 4-Candidate Automated Critic Reranking Results (Click any candidate to audition)</span>
-            <button id="closeCandidateDrawerBtn" class="text-xs text-slate-400 hover:text-white">Hide</button>
-          </div>
-          <div id="candidateGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
-        </div>
-      </div>
-
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- TAB 2: MIXER & STEMS (4-TRACK CONSOLE, MASTERING DSP, STEM DOWNLOADS) -->
-    <!-- ===================================================================== -->
     <section id="tab-mixer" class="tab-pane space-y-5">
       <div class="bg-studio-card border border-studio-border rounded-xl p-4 sm:p-5 shadow-xl space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/5 pb-3">
           <div>
-            <h2 class="text-base font-bold text-white">🎚️ 4-Track Native Stem Console &amp; Mastering Bus</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Real-time WebAudio stem faders, Stereo Width, era loudness targets, and individual stem WAV export.</p>
+            <h2 class="text-base font-bold text-white">Mixer &amp; mastering</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Balance the four stems, adjust stereo width and export individual WAV files.</p>
           </div>
           <div class="flex gap-2">
             <button id="mixerPlayBtn" class="px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">▶ Play / Pause</button>
@@ -451,19 +342,25 @@
 
       <!-- Active 4-Axis Genre DNA Inspector -->
       <div class="bg-studio-card border border-studio-border rounded-xl p-4 sm:p-5 shadow-xl">
-        <h3 class="text-sm font-bold text-white mb-3">🧬 Active 4-Axis Genre DNA &amp; Signal Chain</h3>
+        <h3 class="text-sm font-bold text-white mb-3">Style &amp; signal chain</h3>
         <pre id="dnaInspectorBox" class="bg-[#060911] border border-studio-borderHi rounded-lg p-3.5 font-mono text-xs text-slate-300 overflow-x-auto whitespace-pre-wrap"></pre>
       </div>
     </section>
-
-    <!-- ===================================================================== -->
-    <!-- TAB 3: RECIPES (WAVE 1 + WAVE 2 STARTER PRESETS & SAVED USER RECIPES) -->
-    <!-- ===================================================================== -->
     <section id="tab-recipes" class="tab-pane space-y-5">
-      <div class="bg-studio-card border border-studio-border rounded-xl p-4 sm:p-5 shadow-xl">
+  <section id="sessions18" class="panel">
+    <div class="row"><h2>Studio sessions</h2><span>89 presets</span></div>
+    <div class="row"><select id="song18" aria-label="Session"><option value="0">01 · Tin Roof Cakewalk</option><option value="1">02 · A Letter from Sedalia</option><option value="2">03 · The Empty Ballroom</option><option value="3">04 · Get Your Coat</option><option value="4">05 · Busy Signal</option><option value="5">06 · No Good After Midnight</option><option value="6">07 · Cheap Red Plastic</option><option value="7">08 · Loose Change in the Dash</option><option value="8">09 · Second Shift in Kern County</option><option value="9">10 · Last Booth by the Bandstand</option><option value="10">11 · West Side Slow Burn</option><option value="11">12 · Saturday on the Bayou</option><option value="12">13 · Take Your Quarter Back</option><option value="13">14 · Who Let You In</option><option value="14">15 · Wallpaper Eyes</option><option value="15">16 · Get Off My Step</option><option value="16">17 · You Can Walk</option><option value="17">18 · Keep Your Lies</option><option value="18">19 · Shut That Door</option></select><button id="cue18">Load &amp; play</button></div>
+    <div class="chips"><button id="wrong183">Play Wrong Number · Organ + fuzz</button><button id="kick182">Play Kick the Door · 1966 fuzz</button></div>
+  </section>
+  <section id="catalog" class="panel"><h2>Band catalog</h2>
+<p>Save songs you want this band to remember on this browser. Four-candidate ranking favors new material. Search 24 seeds to hear the most distinct option.</p>
+<output id="memory16" aria-live="polite"></output>
+<div class="rack"><button id="save16">Remember song</button><button id="find16">Find a fresh song</button></div>
+<details><summary>Saved titles</summary><p id="titles16"></p></details></section>
+        <div class="bg-studio-card border border-studio-border rounded-xl p-4 sm:p-5 shadow-xl">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
-            <h2 class="text-base font-bold text-white">🌟 Curated v0.10 + v0.11 + v0.15 Genre DNA &amp; Hybrid Starter Recipes</h2>
+            <h2 class="text-base font-bold text-white">Starter recipes</h2>
             <p class="text-xs text-slate-400">One-click authentic presets across Wave 1 (Ragtime, Bluegrass, Country, Surf, Garage, Hip Hop) and Wave 2 (Jazz, Gospel, Soul/Motown, Funk).</p>
           </div>
           <button id="saveRecipeBtn" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">⭐ Bookmark Current Song</button>
@@ -484,6 +381,25 @@
     <!-- TAB 4: CRITICS & TRUSTWORTHY QA (ZERO HARDCODED PASSES, REAL FFT)     -->
     <!-- ===================================================================== -->
     <section id="tab-qa" class="tab-pane space-y-5">
+  <form class="panel" id="listenerNotes">
+    <div class="row"><h2>Listening notes</h2><button type="button" id="feedbackPlay">Play / pause</button></div>
+    <p id="feedbackSong"></p>
+    <div class="rack">
+      <label>Focus<select name="part"><option>Full song</option><option>Style</option><option>Lead</option><option>Chords</option><option>Bass</option><option>Drums</option><option>Mix</option><option>Arrangement</option></select></label>
+      <label>How convincing is it?<select name="rating"><option value="">Unrated</option><option>1 · Unconvincing</option><option>2 · Needs work</option><option>3 · Mixed</option><option>4 · Believable</option><option>5 · Very convincing</option></select></label>
+      <label>Moment in seconds<input name="seconds" type="number" step="0.1" min="0" placeholder="Optional"></label>
+      <button id="markMoment" type="button">Mark current time</button>
+    </div>
+    <div class="rack">
+      <label>What worked?<textarea rows="3" maxlength="2000" name="works" placeholder="Which sound or phrase felt right?"></textarea></label>
+      <label>What sounded off?<textarea rows="3" maxlength="2000" name="issue" placeholder="Where did it feel repetitive or unnatural?"></textarea></label>
+      <label>What would you change?<textarea rows="3" maxlength="2000" name="change" placeholder="Try a softer snare in the verse…"></textarea></label>
+    </div>
+    <p>Drafts stay on this device. Share your notes, song title, seed and musical settings with the organizer by copying or downloading them.</p>
+    <button type="submit">Download notes</button> <button type="submit" id="copyNotes">Copy notes</button>
+    <output id="noteStatus" aria-live="polite"></output>
+  </form>
+
       <!-- Current Song Automated Critics Breakdown -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div class="bg-studio-card border border-studio-border rounded-xl p-4 sm:p-5 shadow-xl space-y-3">
@@ -504,7 +420,7 @@
         </div>
       </div>
 
-      <!-- Trustworthy 4-Pillar QA Dashboard (v0.10.2 Honest Verification Standard) -->
+      <!-- Live verification -->
       <div class="bg-studio-card border border-studio-border rounded-xl p-4 sm:p-5 shadow-xl space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>

@@ -31,3 +31,18 @@ Give each of five listeners a different session HTML file and the accompanying a
 ## Render budget
 
 The Chromium benchmark times composition through final mastering for a 180-second piece after local bank initialization. It starts four synchronized audio buffers and samples main-context JS heap usage during playback. Limits are 1,500 ms and 180,000,000 bytes. The report includes the actual render time, playback duration, heap sample, browser version and CPU. Separate profiling is required for worker heaps, native audio allocations, sustained playback and physical iOS Safari.
+
+## Studio Takes incremental checks
+
+The two v021 matrix reports in tests/reports are incremental. They use the neutral catalog defaults without player, amp or specialist overrides. Of 361 rows, 283 come from the preview matrix and 78 from subsequent render runs. Each row's sourceIndex points to the input report, engine and renderer hashes in sources. Report hashes refer to decompressed JSON bytes. The verified object identifies the build used to regenerate all 1,011 performances. The check verifies the SHA-256 of each performance and every 30-second clip, plus the bank hashes. An independent render of eleven styles spanning all six waves matched the saved clip hashes, full acoustic features, preset names and take metrics exactly. Elapsed times are excluded from the comparison. The compressed parity report is stored alongside the matrices.
+
+The all-style check found zero distances under 0.28 among 64,980 pairs. Its nearest pair measured 0.296315. Wave 1 had 6,786 pairs among 117 styles and a minimum distance of 0.326189 after separate normalization. These results cover 44,550 performed bars of measured evidence. They carry a certified flag of false. A fresh full-build render, a successful human panel and the separate browser and performance gates are required for release sign-off.
+
+To check an incremental change during development, keep the original WAV directory and the new renders. Pass source reports in chronological order. The last input for each style replaces earlier measurements. The check fails on stale performance hashes, missing audio, mismatched parity or a distance below 0.28. Use the full-catalog command above to reproduce results from a clean checkout without earlier WAVs.
+
+```sh
+node tests/run_distinctiveness_matrix.mjs --styles bebop,country_blues,hard_bop,appalachian_folk,acid_rock,thrash_metal,neo_soul,brooklyn_drill_ny_drill,juke_chicago,future_house_u_s_acts,pop --clips ../parity-clips --output ../parity.json
+node tests/acoustics/recheck.mjs --clips ../previous-clips --clips ../revised-clips --parity ../parity.json --output ../check ../previous.json ../revised.json
+```
+
+For the Studio Takes panel, use tests/acoustics/v021-pairs.json as the final argument to the prepare command. This covers six curated comparisons plus the closest same-parent pair in each wave according to the full matrix. Each participant hears twelve pairs in randomized order. At least 51 correct responses across all five complete sessions are required. Keep the evaluator key separate and use it only with its matching packet. A new prepare run randomizes assignments and generates a different key.

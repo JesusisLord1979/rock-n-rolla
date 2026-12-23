@@ -60,6 +60,7 @@ try {
   await page.reload();
   await page.waitForFunction(() => window.RNR_WORKSHOP?.state.mixedMaster?.metrics?.passed);
   // Cue the session using the optional direct lead SoundFont to exercise cold add-on loading offline.
+  await page.click('[data-tab="tab-recipes"]');
   await page.selectOption('#song18','7');
   await page.locator('#cue18').evaluate(button => button.click());
   await page.waitForFunction(() => RNR_WORKSHOP.state.seed === 183313 && RNR_WORKSHOP.getTransportState().transportState === 'playing');

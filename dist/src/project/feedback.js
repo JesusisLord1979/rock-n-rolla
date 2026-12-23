@@ -1,0 +1,55 @@
+// Store only listener-entered notes and enough musical context to identify a take.
+export function bindFeedback({getSong,getTitle,getTime}) {
+  const form=document.getElementById('listenerNotes'), status=document.getElementById('noteStatus');
+  const memory=new Map();
+  let key;
+  const fields=['seconds','rating','part','works','issue','change'];
+  const read=()=>Object.fromEntries(fields.map(k=>[k,form.elements.namedItem(k).value]));
+  function save(){
+    if(!key)return;
+    memory.set(key,read());
+    try{localStorage.setItem(key,JSON.stringify(read()));status.textContent='Draft saved on this device.';}
+    catch{status.textContent='Saved for this tab only. Download notes before leaving.';}
+  }
+  function refresh(){
+    const song=getSong();
+    if(!song)return;
+    const spec=song.spec;
+    const next='rnr/notes/21/'+JSON.stringify([spec.genreId||spec.primaryStyleId,String(song.seed),spec.takeSeed,spec.recording,spec.bpm,spec.library17,spec.neuralAmp?.preset]);
+    document.getElementById('feedbackSong').textContent=getTitle()+' · '+(spec.genreId||spec.primaryStyleId).replaceAll('_',' ')+' · Seed '+song.seed;
+    if(next===key)return;
+    key=next;
+    let data=memory.get(key);
+    try{data??=JSON.parse(localStorage.getItem(key));}catch{}
+    form.reset();
+    for(const k of fields)if(typeof data?.[k]==='string')form.elements.namedItem(k).value=data[k];
+    status.textContent=data?'Draft restored.':'';
+  }
+  form.oninput=save;
+  document.getElementById('markMoment').onclick=()=>{
+    form.elements.namedItem('seconds').value=Math.max(0,getTime()).toFixed(1);save();
+  };
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    const song=getSong();
+    if(!song)return;
+    const {genreId,primaryStyleId,recording,takeSeed,bpm,library17}=song.spec;
+    const notes=read();
+    if(![notes.works,notes.issue,notes.change].some(x=>x.trim())){
+      status.textContent='Add at least one observation before sharing.';return;
+    }
+    const text=JSON.stringify({version:'0.21.0-rc.1',title:getTitle(),seed:String(song.seed),
+      genreId,primaryStyleId,recording,takeSeed,bpm,library17,notes},null,2);
+    if(event.submitter?.id==='copyNotes'){
+      try{await navigator.clipboard.writeText(text);status.textContent='Copied. Paste into a message to the organizer.';}
+      catch{status.textContent='Clipboard unavailable. Use Download notes instead.';}
+      return;
+    }
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));
+    link.download='workshop-feedback-'+song.seed+'.json';link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+    status.textContent='Send the downloaded file to the organizer.';
+  };
+  return refresh;
+}

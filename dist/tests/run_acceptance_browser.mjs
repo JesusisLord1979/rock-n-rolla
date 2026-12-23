@@ -115,6 +115,7 @@ try {
   const stoppedState = await page.evaluate(() => window.RNR_WORKSHOP.getTransportState());
   if (stoppedState.transportState !== "stopped" || stoppedState.pausedAtSec !== 0) throw new Error("Stop failed");
 
+  await page.click('#jumpEditor');
   // Section Regeneration
   const beforeSecSeed = await page.evaluate(() => window.RNR_WORKSHOP.state.song.sections[0].seed);
   await page.click('button[data-regen-sec="0"]');
@@ -126,6 +127,7 @@ try {
   report.checks.transportMixerRegen = { passed: true, seekedSec: Number(seekedState.pausedAtSec.toFixed(2)) };
   console.log("PASS: Play, Pause, Seek, Resume, Mute/Solo/Reset, Stop, Section Regen");
 
+  await page.click('[data-tab="tab-studio"]');
   // 3. Rapid Clicks & Cancellation
   console.log("=== 3. Rapid Clicks & Cancellation ===");
   for (let i = 0; i < 5; i++) {

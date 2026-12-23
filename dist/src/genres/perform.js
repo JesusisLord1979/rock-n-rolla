@@ -1,3 +1,5 @@
+import {playPocket,listenToBand} from './grooves.js';
+import pockets from './archetypes/pockets.json' with {type:'json'};
 // The six-axis catalog calls the original Basement Circuit writers and player
 // engine. It returns the same score that MIDI, WAV and section editing consume.
 import {composeSymbolicSection, resolveEffectiveDNA, SCALES, hashStr, mulberry32} from '../composer.js';
@@ -133,14 +135,24 @@ function shapePlaying(sec,profile,spec,tonic,progress) {
     const jitter=clamp(15-(ability-35)*13/60,1,24)*(1+fatigue*progress)*(1+(1-stability)*.12);
     const flair=musicianScore(spec,role,'creativeFlair',50);
     const shared=role==='drums'||role==='bass'?chemistry*.7:chemistry*.2;
-    const random=mulberry32(hashStr(sec.seed+'/pocket/'+role+'/'+(spec.take??0)));
+    const pocketSeed=sec.seed+'/pocket/'+role+'/'+(spec.take??0);
+    const random=mulberry32(hashStr(pocketSeed));
+    // Newly written parts replace some of the first-pass player's events.
+    // Re-perform those parts too, without moving ghost-note or pitch decisions
+    // in the chart's random sequence. Keep the original take and v0.20 intact.
+    const alternate=spec.takeSeed && spec.blueprintVersion!==20
+      ? mulberry32(hashStr(pocketSeed+'/retake/'+spec.takeSeed)) : null;
+    function touch() {
+      const first=random();
+      return alternate ? alternate() : first;
+    }
     let previous=null;
     const velocityScale={lead:340,comp:460,bass:290,drums:240}[role];
     sec[field]=sec[field].filter(event=>{
       if (role==='drums' && event.ghost && random()>(ability+50)/140)return false;
-      const error=((random()*2-1)*(1-shared)+phase*shared)*jitter;
+      const error=((touch()*2-1)*(1-shared)+phase*shared)*jitter;
       event.offsetMs=+(profile.groove.timingMs[role]+error-4*(energy-.5)*2).toFixed(2);
-      const velocity=event.velocity*velocityScale+(energy-.5)*24+(random()*2-1)*profile.groove.velocityJitter-fatigue*progress*10-(1-morale)*4;
+      const velocity=event.velocity*velocityScale+(energy-.5)*24+(touch()*2-1)*profile.groove.velocityJitter-fatigue*progress*10-(1-morale)*4;
       event.velocity=clamp(velocity,...target.velocity)/velocityScale;
       if(event.duration8)event.duration8=clamp(event.duration8*(1-.14*(energy-.5)),.04,sec.gridEighths-event.step8);
       if(role==='lead' && Number.isFinite(event.midi)){
@@ -195,7 +207,7 @@ export function performGenre(spec, masterSeed, profile, family) {
   const plans=sourcePlans(baseSpec,dna,profile,seed);
   const sections=plans.map((p,i)=>composeSymbolicSection(p.key,i,plans.length,baseSpec,dna,tonic,
     spec.sectionSeeds?.[i]??hashStr(seed+'::sec::'+i+'::'+p.key),seed,plans));
-  const song=performBand({version:'0.20.0',seed,sourceSeed:seedText,spec:structuredClone(spec),effDNA:dna,tonic,bpm:spec.bpm,meter:sourceMeter,
+  const song=performBand({version:'0.21.0',seed,sourceSeed:seedText,spec:structuredClone(spec),effDNA:dna,tonic,bpm:spec.bpm,meter:sourceMeter,
     sections,totalBars:sections.reduce((s,x)=>s+x.bars,0)});
   song.genreMix=Object.fromEntries(Object.entries(profile.instrumentation).filter(([,v])=>!v.silent).map(([role,v])=>
     [role==='comp'?'chords':role,{gainDb:v.gainDb,pan:v.pan,velocity:[...v.velocity]}]));
@@ -210,12 +222,16 @@ export function performGenre(spec, masterSeed, profile, family) {
     resizeMeter(sec,num*8/den);
     const energy=spec.structure==='auto'?profile.arrangement.energy[i]:sec.energy;
     playComp(sec,profile,energy);
-    applyRootsPlaying(sec,family,profile,tonic,mulberry32(hashStr(sec.seed+'/roots')),spec.genreId);
+    const classic=spec.blueprintVersion===20;
+    const originalId = classic && ['hard_bop','americana_folk','country_blues','hawaiian_slack_key_u_s_revival','avant_garde_jazz_2'].includes(spec.genreId);
+    applyRootsPlaying(sec,family,profile,tonic,mulberry32(hashStr(sec.seed+'/roots')),originalId?'v20':spec.genreId,classic);
+    if(!classic && pockets[spec.genreId]?.[0])playPocket(sec,profile.gestures.drums,energy);
     if(i===selected && !(occurrence.type==='drum_pickup'&&profile.instrumentation.drums.silent)){
       realizeRare(sec,occurrence.type,tonic);
       sec.rareOccurrence=occurrence.type;
     }
     shapePlaying(sec,profile,spec,tonic,i/Math.max(1,sections.length-1));
+    if(!classic)listenToBand(sec,profile,spec.bandChemistry);
   }
   return song;
 }

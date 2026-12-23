@@ -126,7 +126,7 @@ export async function renderPerformanceCore(bank, performance, options = {}) {
   const musicalDurationSec = (performance.endTick / performance.ppq) * (60 / performance.tempo);
   const totalSamples = Math.max(2048, Math.ceil((musicalDurationSec + releaseSec) * sr));
 
-  const trackKeys = ["lead", "chords", "bass", "drums"];
+  const trackKeys = options.roles ?? ["lead", "chords", "bass", "drums"];
   const stems = {};
   const actualPresets = {};
 
@@ -159,11 +159,9 @@ export async function renderPerformanceCore(bank, performance, options = {}) {
 
   // Retain applyRoomDSP once on lead and chords where appropriate
   if (performance.room && performance.room !== "none") {
-    applyRoomDSP(stems.lead.left, stems.lead.right, sr, performance.room);
-    applyRoomDSP(stems.chords.left, stems.chords.right, sr, performance.room);
-
-    // Re-measure lead and chords peaks after room DSP
     for (const key of ["lead", "chords"]) {
+      if (!stems[key]) continue;
+      applyRoomDSP(stems[key].left, stems[key].right, sr, performance.room);
       let pk = 0;
       const L = stems[key].left, R = stems[key].right;
       for (let i = 0; i < totalSamples; i++) {
@@ -177,7 +175,7 @@ export async function renderPerformanceCore(bank, performance, options = {}) {
 
   // Never report a successful render for silence on an active song
   const hasAnyNotes = trackKeys.some(k => !performance.tracks[k].silent && performance.tracks[k].noteCount > 0);
-  const maxPeak = Math.max(stems.lead.peak, stems.chords.peak, stems.bass.peak, stems.drums.peak);
+  const maxPeak = Math.max(...trackKeys.map(key => stems[key].peak));
   if (hasAnyNotes && maxPeak <= 1e-5) {
     throw new Error("SpessaSynth render produced unexpected silence on an active song.");
   }

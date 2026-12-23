@@ -15,7 +15,7 @@ self.onmessage = async (event) => {
     if (type === "init") {
       const bankUrl = msg.bankUrl;
       if (!bankUrl) throw new Error("Missing bankUrl in worker init.");
-      const resp = await fetch(bankUrl);
+      const resp = msg.bankBytes ? new Response(msg.bankBytes) : await fetch(bankUrl);
       if (!resp.ok) {
         throw new Error(`Failed to fetch SoundFont (${resp.status} ${resp.statusText}) from ${bankUrl}`);
       }
@@ -59,6 +59,7 @@ self.onmessage = async (event) => {
       const progress = {};
       const bundle = await renderPerformanceCore(cachedBank, msg.performance, {
         progress,
+        roles: msg.options?.roles,
         sampleRate: msg.options?.sampleRate,
         releaseSec: msg.options?.releaseSec,
         isCanceled: msg.options?.terminateOnCancel ? null : () => activeJobId !== jobId
@@ -70,16 +71,7 @@ self.onmessage = async (event) => {
       }
 
       // Transfer fresh Float32Array buffers to main thread (none are retained in worker)
-      const transfer = [
-        bundle.stems.lead.left.buffer,
-        bundle.stems.lead.right.buffer,
-        bundle.stems.chords.left.buffer,
-        bundle.stems.chords.right.buffer,
-        bundle.stems.bass.left.buffer,
-        bundle.stems.bass.right.buffer,
-        bundle.stems.drums.left.buffer,
-        bundle.stems.drums.right.buffer
-      ];
+      const transfer = Object.values(bundle.stems).flatMap(s=>[s.left.buffer,s.right.buffer]);
 
       activeJobId = null;
       self.postMessage({ type: "render_ok", jobId, bundle }, transfer);

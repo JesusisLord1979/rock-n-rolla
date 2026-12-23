@@ -67,7 +67,7 @@ test('compiled catalog matches all user-supplied CSV records in order',()=>{
   assert.throws(()=>createGenreSpec('bebop',{bpm:500}),/tempo range/);
 });
 test('verify SF3 byte sizes, SHA-256, provenance documents and extracted presets',async()=>{
-  assert.deepEqual(await auditBanks(),{banks:7,presets:296,genres:361});
+  assert.deepEqual(await auditBanks(),{banks:12,presets:316,genres:361});
   const file=readFileSync(new URL('../../assets/soundfonts/Workshop.sf3',import.meta.url));
   assert.deepEqual(inspectPresets(file).map(p=>p.patch),[25,27,66,73]);
   assert.throws(()=>inspectPresets(file.subarray(7)),/RIFF header/);

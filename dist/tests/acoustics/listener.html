@@ -5,6 +5,9 @@
 body{max-width:42rem;margin:3rem auto;padding:0 1.2rem;font:1.1rem/1.5 system-ui,sans-serif;color:#201d1b;background:#fbfaf7}
 h1{font-size:1.85rem}audio{width:100%;margin:.4rem 0 1.2rem}button{font:inherit;padding:.5rem .85rem;cursor:pointer}
 fieldset{margin:1rem 0}label{display:block;padding:.55rem 0}#counter{color:#57534e}
+textarea,select,input[type=number]{font:inherit;max-width:100%;box-sizing:border-box}
+textarea{display:block;width:100%;padding:.4rem}fieldset{border:1px solid #c4cbd3;border-radius:8px}
+legend{font-weight:bold}#draft{font-size:.86rem}
 </style>
 <main>
 <h1>Workshop listening panel</h1>
@@ -14,24 +17,48 @@ fieldset{margin:1rem 0}label{display:block;padding:.55rem 0}#counter{color:#5753
 <label>Clip A <audio id="clipA" controls></audio></label>
 <label>Clip B <audio id="clipB" controls></audio></label>
 <fieldset id="options"><legend>Which genre is clip A?</legend></fieldset>
-<button id="next">Next pair</button>
+<fieldset>
+<legend>Listening notes · optional</legend>
+<label>About <select name="clip"><option>Both</option><option>A</option><option>B</option></select></label>
+<label>Moment in seconds <input name="moment" type="number" min="0" max="30" step="0.1"></label>
+<label>How sure are you? <select name="confidence"><option value="">Skip</option><option>Guess</option><option>Somewhat sure</option><option>Very sure</option></select></label>
+<label>What helped you tell them apart?<textarea name="works" rows="2" maxlength="1500" placeholder="A rhythm, instrument or phrase…"></textarea></label>
+<label>What felt off or too similar?<textarea name="issue" rows="2" maxlength="1500" placeholder="Which part confused you?"></textarea></label>
+<label>What would you change?<textarea name="change" rows="2" maxlength="1500" placeholder="Suggest one specific improvement."></textarea></label>
+</fieldset>
+<p id="draft" role="status"></p>
+<button type="button" id="back">Back</button> <button id="next">Next pair</button>
 </form>
 <a id="save" hidden download="listening-response.json">Download responses</a>
 </main>
 <script>
 const data = /*PANEL_DATA*/null;
-const answers = {};
+const answers = {}, feedback = {};
+const key = 'rnr/listening/' + data?.session;
+const fields = ['clip','moment','confidence','works','issue','change'];
+function storeNotes(){
+  const id=data.trials[index].id, form=new FormData(get('test'));
+  answers[id]=form.get('genre');
+  feedback[id]=Object.fromEntries(fields.map(k=>[k,form.get(k)]));
+  try{
+    localStorage.setItem(key,JSON.stringify({answers,feedback,index}));
+    get('draft').textContent='Saved on this device. Only the downloaded file contains your responses for sharing.';
+  }catch{get('draft').textContent='Storage unavailable. Finish and download before closing this tab.';}
+}
 let index = 0;
 const get = id => document.getElementById(id);
 function show() {
   const pair = data.trials[index];
+  get('test').reset();
+  get('back').disabled=index===0;
+  for(const k of fields)if(feedback[pair.id])get('test').elements.namedItem(k).value=feedback[pair.id][k];
   get('counter').textContent = 'Pair ' + (index + 1) + ' of ' + data.trials.length;
   get('clipA').src = 'audio/' + pair.files[0];
   get('clipB').src = 'audio/' + pair.files[1];
   get('options').querySelectorAll('label').forEach(label => label.remove());
   pair.options.forEach(name => {
     const label = document.createElement('label'), radio = document.createElement('input');
-    radio.type = 'radio'; radio.name = 'genre'; radio.required = true; radio.value = name;
+    radio.type = 'radio'; radio.name = 'genre'; radio.required = true; radio.value = name; radio.checked=answers[pair.id]===name;
     label.append(radio, document.createTextNode(' ' + name)); get('options').append(label);
   });
   get('next').textContent = index + 1 === data.trials.length ? 'Finish session' : 'Next pair';
@@ -40,15 +67,23 @@ get('clipA').onplay = () => get('clipB').pause();
 get('clipB').onplay = () => get('clipA').pause();
 get('test').onsubmit = event => {
   event.preventDefault();
-  answers[data.trials[index].id] = new FormData(get('test')).get('genre');
+  storeNotes();
   get('clipA').pause(); get('clipB').pause();
-  if (++index < data.trials.length) { show(); return; }
+  if (++index < data.trials.length) { show(); window.scrollTo(0,0); return; }
   get('test').hidden = true; get('counter').textContent = 'Session complete';
   get('instructions').textContent = 'Download your response file and return it to the panel facilitator.';
   const link = get('save');
   link.download = 'listening-response-' + data.session + '.json';
-  link.href = URL.createObjectURL(new Blob([JSON.stringify({panel:data.panel,session:data.session,answers})], {type:'application/json'}));
+  link.href = URL.createObjectURL(new Blob([JSON.stringify({panel:data.panel,session:data.session,answers,feedback})], {type:'application/json'}));
   link.hidden = false;
 };
-if (data) show();
+get('test').oninput=storeNotes;
+get('back').onclick=()=>{if(index>0){storeNotes(); index--; show();window.scrollTo(0,0);}};
+if(data){
+  try{
+    const old=JSON.parse(localStorage.getItem(key));
+    if(old && data.trials[old.index]){Object.assign(answers,old.answers);Object.assign(feedback,old.feedback);index=old.index;}
+  }catch{}
+  show();
+}
 </script></html>

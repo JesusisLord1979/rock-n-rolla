@@ -1,0 +1,88 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {chromium} from 'playwright-core';
+const root=process.argv[2] ? path.resolve(process.argv[2]) : fileURLToPath(new URL('../',import.meta.url));
+const base = new URL('https://workshop.test/rock-n-rolla/');
+const browser=await chromium.launch({executablePath:process.env.CHROME17||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
+try {
+ const page=await browser.newPage({viewport:{width:1300,height:1350}});
+ const errors=[],external=[];
+ page.setDefaultTimeout(120000);
+ page.on('pageerror',e=>{console.error(e.message);errors.push(e.message);});
+ await page.route('**/*',async route=>{
+   const u=new URL(route.request().url());
+   if(!u.href.startsWith(base.href)){external.push(u.href);return route.abort();}
+   const name=u.pathname.slice(base.pathname.length)||'index.html';
+   const contentType=({js:'text/javascript',css:'text/css',html:'text/html',json:'application/json'})[name.split('.').at(-1)]??'application/octet-stream';
+   try {await route.fulfill({contentType,body:await fs.readFile(path.join(root,name))});}
+   catch {await route.fulfill({status:404,body:''});}
+ });
+ await page.goto(base.href);
+ const ready=()=>page.waitForFunction(()=>window.RNR_WORKSHOP?.state.mixedMaster && RNR_WORKSHOP.state.engineStatus==='ready');
+ await ready();
+ await page.click('#jumpEditor');
+ const desk = page.locator('#scoreDesk');
+ if(process.env.EDITOR_CAPTURE)await desk.screenshot({path:process.env.EDITOR_CAPTURE});
+ const sections = await page.locator('[data-part]').count();
+ assert.ok(sections>1);
+ assert.equal(await page.locator('[data-lane]').count(),4*sections);
+ const state=()=>page.evaluate(()=>{
+   const song=RNR_WORKSHOP.state.song;
+   return {velocity:song.sections[0].leadEvents[0].velocity,lanes:song.sectionTakes??[]};
+ });
+ const original=await state();
+ const a=await page.locator('[data-lane="1"][data-slot="0"]').boundingBox();
+ const b=await page.locator('[data-lane="1"][data-slot="1"]').boundingBox();
+ await page.mouse.move(a.x+5,a.y+8);
+ await page.mouse.down();
+ await page.mouse.move(b.x+8,b.y+8,{steps:4});
+ await page.mouse.up();
+ await ready();
+ assert.deepEqual((await state()).lanes.slice(0,2),[1,1]);
+ console.log('PASS take swipe');
+ await page.click('#viewTab');
+ assert.match(await page.getAttribute('#editRoll','aria-label'),/Tablature/);
+ assert.match(await page.textContent('#positionReadout'),/String/);
+ await page.selectOption('#rollZoom','2');
+ await page.click('#panRight');
+ assert.ok(await page.locator('#rollViewport').evaluate(el=>el.scrollLeft>0));
+ await page.selectOption('#rollZoom','1');
+ await page.click('#viewRoll');
+ const roll=page.locator('#editRoll');
+ await roll.scrollIntoViewIfNeeded();
+ const chart=await roll.boundingBox();
+ const attack=await page.evaluate(()=>RNR_WORKSHOP.state.song.sections[0].leadEvents[0].step8);
+ const x=chart.x+44+attack*21;
+ await page.mouse.move(x,chart.y+chart.height-10);
+ await page.mouse.down();
+ await page.mouse.move(x,chart.y+chart.height-27);
+ await page.mouse.up();
+ await ready();
+ assert.equal((await state()).velocity,.5);
+ console.log('PASS velocity drag');
+ await page.click('#undoNote');await ready();
+ const downloading=page.waitForEvent('download');
+ await page.click('#saveProject');
+ const file=await downloading;
+ const buffer=await fs.readFile(await file.path());
+ const json=JSON.parse(buffer);
+ assert.equal(json.history.cursor,1);
+ assert.equal(json.history.commands.length,2);
+ await page.click('#undoNote');await ready();
+ assert.deepEqual(await state(),original);
+ await page.locator('#openProject').setInputFiles({name:'test.rnrproj',mimeType:'application/json',buffer});
+ await page.waitForFunction(()=>document.querySelector('#editStatus').textContent==='Project loaded.');
+ assert.deepEqual((await state()).lanes.slice(0,2),[1,1]);
+ await page.click('#redoNote');await ready();
+ assert.equal((await state()).velocity,.5);
+ await page.click('#cueSection');
+ await page.waitForFunction(()=>RNR_WORKSHOP.getTransportState().transportState==='playing');
+ await page.click('#cueSection');
+ await page.waitForFunction(()=>RNR_WORKSHOP.getTransportState().transportState==='stopped');
+ await page.setViewportSize({width:390,height:840});
+ assert.ok(await desk.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+ assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+ console.log('PASS v2 undo and redo after re-opening a project, section audition and mobile width');
+} finally {await browser.close();}

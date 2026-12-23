@@ -121,7 +121,7 @@ for (const id of selected) {
       }
     }
     for (const { takeSeed, perf, bars, performanceSha256 } of takes) {
-      const raw = (await request('render', { performance: perf, options: { sampleRate: sr, releaseSec: 2 } })).bundle;
+      const raw = (await request('render', { performance: perf, options: { sampleRate: sr, releaseSec: 2, terminateOnCancel: true } })).bundle;
       const bundle = processRig(raw, perf);
       const master = mixAndMasterStems(bundle, { matchLevel: true, targetLufs: -14, normalizeLufs: true });
       const health = pcmHealth(master);

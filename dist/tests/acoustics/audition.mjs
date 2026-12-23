@@ -17,7 +17,7 @@ export function scorePanel(key, submissions) {
   const sessions = new Map(key.sessions.map(s => [s.id, s]));
   const seen = new Set();
   let total = 0, correct = 0;
-  const scores = [];
+  const scores = [], feedback = [];
   for (const response of submissions) {
     const session = sessions.get(response.session);
     if (!session || seen.has(session.id) || response.panel !== key.id) {
@@ -31,13 +31,20 @@ export function scorePanel(key, submissions) {
       const answer = answers[trial.id];
       if (!trial.options.includes(answer)) throw Error('Missing or invalid trial answer');
       if (answer === trial.answer) matches++;
+      const notes=response.feedback?.[trial.id];
+      if(notes && typeof notes==='object'){
+        const clipB=trial.options.find(name=>name!==trial.answer);
+        const fields=['clip','moment','confidence','works','issue','change'];
+        feedback.push({session:session.id,clipA:trial.answer,clipB,answer,
+          ...Object.fromEntries(fields.map(k=>[k,typeof notes[k]==='string'?notes[k].slice(0,1500):'']))});
+      }
     }
     correct += matches;
     total += session.trials.length;
     scores.push({ session: session.id, correct: matches, total: session.trials.length });
   }
   const accuracy = total ? correct / total : 0;
-  return { scores, correct, total, accuracy, passed: seen.size === key.sessions.length && seen.size >= 5 && accuracy >= 0.85 };
+  return { scores, ...(feedback.length?{feedback}:{}), correct, total, accuracy, passed: seen.size === key.sessions.length && seen.size >= 5 && accuracy >= 0.85 };
 }
 
 function prepare(reportPath, clipDir, dest, pairsPath) {

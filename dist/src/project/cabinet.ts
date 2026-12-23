@@ -20,7 +20,7 @@ export async function readCabinetImpulse(file: File, sampleRate: number): Promis
   validateImpulse(ir)
   return ir
 }
-interface StereoStem {left:Float32Array<ArrayBuffer>; right:Float32Array<ArrayBuffer>; peak:number}
+export interface StereoStem {left:Float32Array<ArrayBuffer>; right:Float32Array<ArrayBuffer>; peak:number}
 export async function applyCabinet(stem:StereoStem, sampleRate:number, ir:CabinetImpulse): Promise<StereoStem> {
   validateImpulse(ir)
   const render=new OfflineAudioContext(2,stem.left.length,sampleRate)

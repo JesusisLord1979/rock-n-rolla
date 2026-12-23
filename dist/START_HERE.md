@@ -1,3 +1,7 @@
+# Song Workshop 0.21.0 RC1 · Studio Takes
+
+Open Studio to generate and play. Find all 89 sessions in Presets. Use Feedback for listening notes. See RELEASE_NOTES.md for the listening panel and current limitations.
+
 # Song Workshop 0.19.0 • Basement Circuit
 
 Choose sessions 20–29 under Studio sessions and press Load and play session. The ten arrangements also appear under Arrangement character in 1960s garage. Keep form and mode on Auto, meter at 4/4 and blend empty. The earlier sessions remain available.

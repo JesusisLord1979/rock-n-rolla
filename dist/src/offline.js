@@ -9,7 +9,7 @@ export function bindOfflineInstall() {
   const status = document.createElement('span');
   status.setAttribute('role', 'status');
   status.id = 'offlineStatus';
-  save.after(button, status);
+  document.getElementById('offlineTools').append(button,status);
 
   let workers;
   try { workers = navigator.serviceWorker; } catch { /* Some embedded browsers deny access. */ }

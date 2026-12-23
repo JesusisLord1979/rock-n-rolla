@@ -1,6 +1,8 @@
 # Rock N Rolla Song Workshop
 
-The v0.20 architecture preview builds on v0.19.0 Basement Circuit. Open **Genre blueprints** under **Studio sessions** to search the 361 game genres by name or ID. Studio Sessions 01–89 are available from the session menu.
+**v0.21.0 RC1 · Studio Takes** builds on v0.19.0 Basement Circuit. Start with Generate and Play in Studio. Search 361 game styles, load sessions 01–89 in Presets, shape the sound in Recording and combine takes in Editor. Feedback saves listening notes locally for sharing.
+
+The listening panel and render-speed target are open. Final layout and feedback browser checks were deferred for this push.
 
 ## GitHub Pages
 
@@ -20,4 +22,4 @@ npm run test:pages
 
 To check the deployed files locally, run `sha256sum -c CHECKSUMS.sha256` from the repository's `docs` folder. Serve that folder over HTTP or HTTPS for playback.
 
-See [the Workshop release notes](dist/RELEASE_NOTES.md) for the preview's test coverage and remaining release gates.
+See [the Workshop release notes](dist/RELEASE_NOTES.md) for the release candidate's test coverage and remaining release gates.

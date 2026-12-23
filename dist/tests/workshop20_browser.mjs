@@ -24,14 +24,25 @@ try {
  await ready();
  assert.equal(await page.locator('#song18 option').count(),89);
  assert.equal(await page.locator('#canonicalGenre option').count(),361);
- await page.locator('#findGenre').evaluate(el=>el.closest('details').open=true);
+ for(const width of [1366,390,320,400]){
+   await page.setViewportSize({width,height:720});
+   for(const id of ['genBtn','playBtn','exportDawBtn']){
+     const box=await page.locator('#'+id).boundingBox();
+     assert(box && box.y+box.height<=720 && box.x>=0 && box.x+box.width<=width,JSON.stringify({width,id,box}));
+   }
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'overflow '+width);
+   if(process.env.STUDIO_CAPTURE)await page.screenshot({path:process.env.STUDIO_CAPTURE+width+'.png',fullPage:true});
+ }
+ assert.equal(await page.locator('#tab-studio details[open]').count(),0);
+ assert.equal(await page.locator('#tab-studio #editRoll').count(),0);
  await page.fill('#findGenre','doom metal');
- await page.selectOption('#canonicalGenre','doom_metal_u_s_scene');
- await page.click('#genreProfileBtn');
+ await page.selectOption('#subgenreSelect','game:doom_metal_u_s_scene');
  await ready();
  const data=()=>page.evaluate(()=>{const s=RNR_WORKSHOP.state;return {id:s.song.spec.genreId,midi:s.song.sections[0].leadEvents[0].midi,ok:s.mixedMaster.metrics.passed};});
  const first=await data();
  assert.equal(first.id,'doom_metal_u_s_scene'); assert(first.ok);
+ assert.equal(await page.inputValue('#canonicalGenre'),first.id);
+ await page.click('#jumpEditor');
  const pitch=first.midi+1;
  await page.fill('#scorePitch',String(pitch));
  await page.click('#applyNote'); await ready();
@@ -45,7 +56,10 @@ try {
  await page.click('#undoNote');await ready();assert.equal((await data()).midi,first.midi);
  await page.click('#redoNote');await ready();assert.equal((await data()).midi,pitch);
  await page.locator('#openProject').setInputFiles({name:'take.rnrproj',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(doc))});
- await page.waitForFunction(()=>document.querySelector('#undoNote').disabled); await ready();
+ await page.waitForFunction(()=>document.querySelector('#editStatus').textContent==='Project loaded.'); await ready();
+ assert.equal(doc.version,2);
+ assert.equal(await page.isEnabled('#undoNote'),true);
+ assert.equal(await page.isEnabled('#redoNote'),false);
  assert.deepEqual(await data(),{...first,midi:pitch});
  const ir=await page.evaluate(async()=>{
    const {applyCabinet}=await import('./dist/rnr_engine.esm.js');

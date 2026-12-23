@@ -1,3 +1,26 @@
+# Song Workshop 0.21.0 RC1 · Studio Takes
+
+Studio opens on the player, exports and a single style picker. Filter by genre, search all 361 game styles by name or ID, or select an original Workshop arrangement. Selecting a style or applying a prompt changes the song. Band and composition controls open on demand. Find the 89 sessions, demo songs and band catalog in Presets. Recording holds the instruments, era settings and amp. Editor offers four take lanes, section playback, note edits, roll and tab views, and version 2 projects with history.
+
+## Listening feedback
+
+Use Feedback to mark a moment during playback, rate the take and describe what worked, what sounded off and what to change. Drafts stay in browser storage where available. Copy the notes or download JSON and send it to the organizer. The Workshop does not transmit submissions.
+
+For a blind panel, distribute only the unzipped listeners folder, retaining its audio directory. Assign one different session HTML file to each of five listeners. Each listener identifies clip A and can add clip-specific comments, timestamps and confidence. Collect their five downloaded responses. From the source directory, run the following with the private key supplied separately.
+
+```sh
+node tests/acoustics/audition.mjs score Studio_Takes_Evaluator_Key.json listening-response-*.json > panel-results.json
+```
+
+The evaluator reports accuracy and notes with decoded clip labels. The target is 85% pooled accuracy across five complete sessions. See tests/acoustics/README.md to generate another randomized panel.
+
+## Audio and release status
+
+- Five additional specialist SF3 banks supply 20 modeled sounds. Three original WASM amp models and two modeled cabinets are included. These are designed sounds, without third-party hardware captures. See licenses/nam and licenses/soundfonts for sources and optional runtime requirements.
+- New groove patterns and band chemistry shape timing, dynamics and retakes. Desktop rendering can distribute stems across two workers. The standalone engine is bundled separately for game hosts. Both bundles include catalog data. The Studio page loads only app.bundle.js directly. Offline installation caches both.
+- Sessions 01–29 matched the v0.19 reference in score, presets, PCM and WAV checks. The incremental neutral matrix checked 1,011 performance hashes across 44,550 bars. It retained 283 prior rows and replaced 78. Eleven fresh parity renders matched. All 64,980 pairs cleared 0.28, with a minimum of 0.2963. The 117 Wave 1 styles cleared their separate comparison.
+- Human review remains open. The 180-second Chromium benchmark at 22.05 kHz measured −14 LUFS, 165.2 MB sampled main-context JS heap and 3.52 seconds total render time. The 1.5-second goal remains unmet. Browser acceptance was deferred for the final layout and feedback changes. This is a release candidate.
+
 # Song Workshop 0.20.0 Preview 1
 
 This working preview adds 35 parent profiles, all 361 canonical game IDs, 60 session recipes, a section note editor with undo and redo, project save and load, DAWproject export, local cabinet impulse loading and opt-in offline installation. The game export exposes `GENRE_CATALOG`, `createGenreSpec` and `composeGenreSong` alongside the original engine.

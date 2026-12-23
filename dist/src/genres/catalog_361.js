@@ -7,6 +7,7 @@ import {compileRegistry, freezeDeep} from './resolver.js';
 import {traditions} from './archetypes/traditions.js';
 import variants from './archetypes/variants.json' with {type:'json'};
 import canonical from './canonical.json' with {type:'json'};
+import pockets from './archetypes/pockets.json' with {type:'json'};
 import heavy from './archetypes/heavy.json' with {type:'json'};
 import {families, colors} from './archetypes/families.js';
 import {performGenre} from './perform.js';
@@ -93,6 +94,7 @@ const keyData = {
   house:'dorian',techno:'aeolian',breaks:'aeolian',electro:'dorian',disco:'mixolydian'
 };
 const details = new Map();
+const archivedMix = new Map();
 const canonicalRecords = canonical.map(([id,name,familyId,tempo,color,riff,era]) => {
   const [source,,wave,group] = families[familyId];
   const parent = 'family_'+familyId, p = byFamily.get(parent);
@@ -116,9 +118,18 @@ const canonicalRecords = canonical.map(([id,name,familyId,tempo,color,riff,era])
     gestures:{accentPattern:overrides.riff??riff,gate:overrides.gate??p.gestures.gate},
     dsp:{era:recording,highPassHz:low,lowPassHz:high,bus:['horn','disc','mono','basement'].includes(recording)?'mono':'stereo',surface:['horn','disc'].includes(recording)}
   };
+  const pocket=pockets[id];
+  if(pocket){
+    archivedMix.set(id,structuredClone(delta.instrumentation));
+    const [pattern,part,drumDb]=pocket;
+    if (pattern) delta.gestures.drums=pattern;
+    if (part) delta.instrumentation.comp=instrumentation({...style,dna:{...patchDNA,comp:colors[part]}}).comp;
+    if (drumDb!=null) delta.instrumentation.drums.gainDb=drumDb;
+  }
   details.set(id,{id,name,wave,parent,group,family:familyId,source,year:{horn:1918,disc:1940,mono:1955,basement:1966,early:1965,tape:1975,glass:1986,war:1998,modern:2016}[recording]});
   return {id,parent,delta};
 });
+for(const id of Object.keys(pockets))if(!details.has(id))throw Error("Unknown rhythm profile "+id);
 if (new Set(details.keys()).size!==CATALOG_TARGET_COUNT) throw new Error('Canonical catalog must contain exactly 361 unique IDs');
 const registry = compileRegistry([...familyRecords,...canonicalRecords]);
 export const ARCHETYPE_PROFILES = freezeDeep(Object.fromEntries(familyRecords.map(r=>[r.id,registry[r.id]])));
@@ -153,5 +164,8 @@ export function createGenreSpec(id, overrides = {}) {
 }
 
 export function composeGenreSong(id, seed, options = {}) {
-  return performGenre(createGenreSpec(id,options),seed,getGenreProfile(id),genreInfo(id).family);
+  const spec=createGenreSpec(id,options);
+  const profile=getGenreProfile(id);
+  const archived=spec.blueprintVersion===20 && archivedMix.get(spec.genreId);
+  return performGenre(spec,seed,archived?{...profile,instrumentation:archived}:profile,genreInfo(id).family);
 }

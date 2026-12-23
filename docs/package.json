@@ -1,7 +1,7 @@
 {
   "name": "rock-n-rolla-song-workshop",
-  "version": "0.20.0-preview.1",
-  "description": "Rock N Rolla Song Workshop — 361-genre architecture preview",
+  "version": "0.21.0-rc.1",
+  "description": "Rock N Rolla Song Workshop — Studio Takes",
   "main": "dist/rnr_engine.esm.js",
   "directories": {
     "test": "tests"
@@ -14,8 +14,10 @@
     "prebuild": "tsc --noEmit && node src/genres/audit_banks.mjs",
     "build": "npm run build:css && npm run build:worker && npm run build:app && npm run build:engine && node scripts/build_offline.mjs",
     "build:pages": "npm run build && node scripts/build_pages.mjs",
-    "test:catalog": "node --test tests/unit/genre_resolver.test.js tests/unit/song_project.test.mjs tests/acoustics/features.test.mjs",
+    "test:catalog": "node --test tests/unit/*.test.js tests/unit/*.test.mjs tests/acoustics/features.test.mjs",
     "test:pages": "node tests/workshop20_browser.mjs ../docs && node tests/offline_install.mjs ../docs",
+    "test:studio": "node tests/editor21_browser.mjs ../docs && node tests/specialists_browser.mjs ../docs && node tests/amp_browser.mjs ../docs",
+    "test:worker": "node tests/worker_cancel.mjs",
     "test:unit": "node tests/run_acceptance_node.mjs",
     "test:browser": "node tests/run_acceptance_browser.mjs"
   },

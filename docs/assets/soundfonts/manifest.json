@@ -1900,6 +1900,225 @@
           "patch": 0
         }
       ]
+    },
+    {
+      "bank_id": "roots_acoustic",
+      "filename": "roots_acoustic.sf3",
+      "size_compressed_bytes": 815460,
+      "sha256": "6c132a2d6ff4aa6930b7e757183b623f53f7776211117a262ead0fd046cde644",
+      "instruments": [
+        {
+          "name": "Membrane Banjo",
+          "msb": 64,
+          "lsb": 0,
+          "patch": 105
+        },
+        {
+          "name": "Paired Mandolin",
+          "msb": 64,
+          "lsb": 0,
+          "patch": 25
+        },
+        {
+          "name": "Cone Resonator",
+          "msb": 64,
+          "lsb": 0,
+          "patch": 26
+        },
+        {
+          "name": "Slap Upright",
+          "msb": 64,
+          "lsb": 0,
+          "patch": 32
+        }
+      ],
+      "id": "roots_acoustic",
+      "name": "Roots Acoustic",
+      "version": "0.21.0",
+      "author": "Rock N Rolla Workshop",
+      "path": "assets/soundfonts/specialist/roots_acoustic.sf3",
+      "sizeBytes": 815460,
+      "commit_or_version": "0.21.0",
+      "source_upstream": "scripts/build_specialists.py",
+      "license": "MIT AND CC0-1.0",
+      "licenseFile": "licenses/soundfonts/MODELED-MIT.txt",
+      "provenanceFile": "licenses/soundfonts/SPECIALISTS.md",
+      "sourceBank": "direct",
+      "sourceLicenseFile": "assets/soundfonts/free/direct-LICENSE.txt"
+    },
+    {
+      "bank_id": "heavy_vintage_guitars",
+      "filename": "heavy_vintage_guitars.sf3",
+      "size_compressed_bytes": 535786,
+      "sha256": "a2306b26ceea3527685fff6a535b757309e6617b2f270421180fba20b2cefcfb",
+      "instruments": [
+        {
+          "name": "Damped High Gain",
+          "msb": 64,
+          "lsb": 0,
+          "patch": 30
+        },
+        {
+          "name": "Twelve String",
+          "msb": 64,
+          "lsb": 0,
+          "patch": 27
+        },
+        {
+          "name": "Divider Combo",
+          "msb": 64,
+          "lsb": 0,
+          "patch": 18
+        }
+      ],
+      "id": "heavy_vintage_guitars",
+      "name": "Heavy Vintage Guitars",
+      "version": "0.21.0",
+      "author": "Rock N Rolla Workshop",
+      "path": "assets/soundfonts/specialist/heavy_vintage_guitars.sf3",
+      "sizeBytes": 535786,
+      "commit_or_version": "0.21.0",
+      "source_upstream": "scripts/build_specialists.py",
+      "license": "MIT AND CC0-1.0",
+      "licenseFile": "licenses/soundfonts/MODELED-MIT.txt",
+      "provenanceFile": "licenses/soundfonts/SPECIALISTS.md",
+      "sourceBank": "direct",
+      "sourceLicenseFile": "assets/soundfonts/free/direct-LICENSE.txt"
+    },
+    {
+      "bank_id": "world_brass_keys",
+      "filename": "world_brass_keys.sf3",
+      "size_compressed_bytes": 1005620,
+      "sha256": "8952ccfae84b8ee5a143c5320ed90ae99b8bc400c0a91add04357cb54f776351",
+      "instruments": [
+        {
+          "name": "Double Reed Box",
+          "msb": 64,
+          "lsb": 0,
+          "patch": 21
+        },
+        {
+          "name": "Brass Stab",
+          "msb": 64,
+          "lsb": 0,
+          "patch": 61
+        },
+        {
+          "name": "Brass Swell",
+          "msb": 64,
+          "lsb": 0,
+          "patch": 62
+        },
+        {
+          "name": "Latin Hand Kit",
+          "msb": 128,
+          "lsb": 0,
+          "patch": 29
+        }
+      ],
+      "id": "world_brass_keys",
+      "name": "World Brass Keys",
+      "version": "0.21.0",
+      "author": "Rock N Rolla Workshop",
+      "path": "assets/soundfonts/specialist/world_brass_keys.sf3",
+      "sizeBytes": 1005620,
+      "commit_or_version": "0.21.0",
+      "source_upstream": "scripts/build_specialists.py",
+      "license": "MIT",
+      "licenseFile": "licenses/soundfonts/MODELED-MIT.txt",
+      "provenanceFile": "licenses/soundfonts/SPECIALISTS.md"
+    },
+    {
+      "bank_id": "electronic_bass_synths",
+      "filename": "electronic_bass_synths.sf3",
+      "size_compressed_bytes": 363672,
+      "sha256": "cc49ddcd115bfde27953ab9003a4509268c212a595404fa91b1c5e0e5c4a666f",
+      "instruments": [
+        {
+          "name": "Ladder Saw",
+          "msb": 64,
+          "lsb": 0,
+          "patch": 38
+        },
+        {
+          "name": "Ladder Pulse",
+          "msb": 64,
+          "lsb": 0,
+          "patch": 39
+        },
+        {
+          "name": "Acid Saw",
+          "msb": 64,
+          "lsb": 0,
+          "patch": 40
+        },
+        {
+          "name": "Acid Pulse",
+          "msb": 64,
+          "lsb": 0,
+          "patch": 41
+        },
+        {
+          "name": "Sine Sub",
+          "msb": 64,
+          "lsb": 0,
+          "patch": 42
+        }
+      ],
+      "id": "electronic_bass_synths",
+      "name": "Electronic Bass Synths",
+      "version": "0.21.0",
+      "author": "Rock N Rolla Workshop",
+      "path": "assets/soundfonts/specialist/electronic_bass_synths.sf3",
+      "sizeBytes": 363672,
+      "commit_or_version": "0.21.0",
+      "source_upstream": "scripts/build_specialists.py",
+      "license": "MIT",
+      "licenseFile": "licenses/soundfonts/MODELED-MIT.txt",
+      "provenanceFile": "licenses/soundfonts/SPECIALISTS.md"
+    },
+    {
+      "bank_id": "vintage_drum_machines",
+      "filename": "vintage_drum_machines.sf3",
+      "size_compressed_bytes": 758280,
+      "sha256": "ad4416ca3b5ab45b2c108c8485e9bfe15193962d2bd5e8f7dc3d2f53377b43b2",
+      "instruments": [
+        {
+          "name": "Resonant Analog",
+          "msb": 128,
+          "lsb": 0,
+          "patch": 25
+        },
+        {
+          "name": "Punch Analog",
+          "msb": 128,
+          "lsb": 0,
+          "patch": 26
+        },
+        {
+          "name": "Dry Digital",
+          "msb": 128,
+          "lsb": 0,
+          "patch": 27
+        },
+        {
+          "name": "12-bit Chopped",
+          "msb": 128,
+          "lsb": 0,
+          "patch": 28
+        }
+      ],
+      "id": "vintage_drum_machines",
+      "name": "Vintage Drum Machines",
+      "version": "0.21.0",
+      "author": "Rock N Rolla Workshop",
+      "path": "assets/soundfonts/specialist/vintage_drum_machines.sf3",
+      "sizeBytes": 758280,
+      "commit_or_version": "0.21.0",
+      "source_upstream": "scripts/build_specialists.py",
+      "license": "MIT",
+      "licenseFile": "licenses/soundfonts/MODELED-MIT.txt",
+      "provenanceFile": "licenses/soundfonts/SPECIALISTS.md"
     }
   ]
 }

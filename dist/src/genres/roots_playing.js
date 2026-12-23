@@ -8,7 +8,7 @@ function pluck(part, at, length, midi, velocity, extra) {
   part.push({ step8: at, duration8: length, midi, velocity, ...extra });
 }
 
-function playStride(s, bars, id) {
+function playStride(s, bars, id, classic) {
   s.bassEvents = [];
   s.compEvents = [];
   for (const bar of bars) {
@@ -16,7 +16,13 @@ function playStride(s, bars, id) {
     const isStride = id === 'stride_piano';
     pluck(s.bassEvents, bar.start, .23 * bar.length, root, .32);
     pluck(s.bassEvents, beat(bar, .5), .19 * bar.length, fifth, .28);
-    for (const fraction of [.25, .75]) {
+    // A stride player walks into the next left-hand leap in the last beat.
+    if(!classic && isStride && bar.i%2){
+      const target=pitchAt(bar.next[0],32);
+      pluck(s.bassEvents,beat(bar,.75),.10*bar.length,target+2,.24);
+      pluck(s.bassEvents,beat(bar,.875),.09*bar.length,target+1,.22);
+    }
+    for (const fraction of !classic && isStride && bar.i%2 ? [.25,.625] : [.25,.75]) {
       const pitches = voiced(bar.chord, isStride ? 53 : 50);
       s.compEvents.push({ step8: beat(bar, fraction), duration8: bar.length * (isStride ? .12 : .09),
         chordMidis: pitches, velocity: fraction === .25 ? .21 : .18, strumMs: 1 });
@@ -27,7 +33,7 @@ function playStride(s, bars, id) {
 function playJazz(s, bars, id, random) {
   const traditional = /chicago_jazz|hot_jazz|dixieland/.test(id);
   const electric = /jazz_funk|acid_jazz|smooth_jazz|jazztronica|nu_jazz|m_base|fusion/.test(id);
-  const suspended = /modal_jazz|spiritual_jazz|free_jazz|free_improvisation|loft_jazz/.test(id);
+  const suspended = /avant_garde_jazz_2|modal_jazz|spiritual_jazz|free_jazz|free_improvisation|loft_jazz/.test(id);
   const brushes = /west_coast|cool_jazz|lounge|third_stream/.test(id);
   s.bassEvents = [];
   const drums = [];
@@ -42,6 +48,20 @@ function playJazz(s, bars, id, random) {
       pluck(s.bassEvents, beat(bar, pos), bar.length * ((positions[i + 1] ?? 1) - pos) * (electric ? .72 : .93),
         steps[i], i === 0 ? .32 : .26 + random() * .035);
     });
+    if(id==='avant_garde_jazz_2'){
+      // In free sections the ride answers the bass in uneven groups of 3+3+2.
+      for(const pos of (bar.i%2?[.125,.5,.875]:[0,.375,.75]))
+        drums.push({step8:beat(bar,pos),type:bar.i%2?'ride_bell':'ride',velocity:.29});
+      if(random()<.6)drums.push({step8:beat(bar,.8125),type:'midtom',velocity:.26});
+      continue;
+    }
+    if (id==='hard_bop' && bar.i%2) {
+      // A quick chromatic enclosure before returning to the next downbeat.
+      const last = s.bassEvents.at(-1);
+      last.duration8=.11*bar.length;
+      pluck(s.bassEvents,beat(bar,.875),.11*bar.length,next-(last.midi-next),.23);
+      drums.push({step8:beat(bar,.875),type:'kick',velocity:.34});
+    }
     if (electric) continue; // The electric fusion kit keeps its existing backbeat.
     const skip = traditional ? [0, .25, .5, .75] : [0, .25, .405, .5, .75, .905];
     for (const pos of skip) {
@@ -74,6 +94,16 @@ const rolls = {
 function playStringBand(s, bars, id, tonic) {
   const grassy = /bluegrass|jamgrass|new_acoustic_newgrass/.test(id);
   const oldTime = /appalachian|old_time/.test(id);
+  if (id==='hawaiian_slack_key_u_s_revival' || id==='americana_folk'){
+    const slack=id==='hawaiian_slack_key_u_s_revival';
+    s.compEvents=[];
+    for(const bar of bars){
+      const root=pitchAt(bar.chord[0],40);
+      const order=slack?[0,12,7,16,0,19,7,16]:[0,7,12,19,7,12,19,7];
+      order.forEach((n,i)=>s.compEvents.push({step8:beat(bar,i/8),duration8:bar.length*(slack?.21:.095),
+        chordMidis:[n===16?pitchAt(bar.chord[1]??root+4,root+12):root+n],velocity:i%2?.16:.21,strumMs:1}));
+    }
+  }
   if (!grassy && !oldTime) return;
   const lead = [];
   for (const bar of bars) {
@@ -103,12 +133,19 @@ function playBlues(s, bars, id) {
   s.bassEvents = [];
   for (const bar of bars) {
     const root = pitchAt(bar.chord[0], 32);
-    const offsets = pedal ? [0, 0, 0, 0] : boogie ? [0, 4, 7, 9, 10, 9, 7, 4] :
+    const offsets = id==='country_blues' ? [0,7] : pedal ? [0, 0, 0, 0] : boogie ? [0, 4, 7, 9, 10, 9, 7, 4] :
       piedmont ? [0, 7, 12, 7] : [0, 7, 0, 7];
     offsets.forEach((interval, i) => {
       pluck(s.bassEvents, beat(bar, i / offsets.length), .85 * bar.length / offsets.length,
         root + interval, i % 2 ? .23 : .31);
     });
+    if(id==='country_blues' && bar.i%4===3){
+      // Descending treble against the thumb at the end of a four-bar phrase.
+      const start=beat(bar,.5), end=bar.start+bar.length;
+      s.compEvents=s.compEvents.filter(e=>e.step8<start||e.step8>=end);
+      for(let i=0;i<4;i++)s.compEvents.push({step8:beat(bar,.5+i/8),duration8:bar.length*.1,
+        chordMidis:[root+19-i,root+24],velocity:.18,strumMs:8});
+    }
     if (pedal) continue;
     if (piedmont) {
       // Treble fingers answer between steady alternating thumb strokes.
@@ -166,13 +203,13 @@ function gospelResponses(s, bars, id, random) {
   if (quartet) s.drumEvents = s.drumEvents.filter(e => e.type === 'rim' || e.type === 'pedal_hat' || e.type === 'kick');
 }
 
-export function applyRootsPlaying(section, family, profile, tonic, random, id = '') {
+export function applyRootsPlaying(section, family, profile, tonic, random, id = '', classic=false) {
   const length = section.eighthsPerBar;
   const bars = section.chords.slice(0, section.bars).map((chord, i, all) => ({
     i, chord, next: all[(i + 1) % all.length], length, start: i * length
   }));
   if (!bars.length) return;
-  if (family === 'piano_rag') playStride(section, bars, id);
+  if (family === 'piano_rag') playStride(section, bars, id, classic);
   else if (family === 'jazz_combo' || family === 'jazz_modal') playJazz(section, bars, id, random);
   else if (family === 'blues_acoustic' || family === 'blues_electric') playBlues(section, bars, id);
   else if (family === 'bluegrass' || family === 'folk') playStringBand(section, bars, id, tonic);

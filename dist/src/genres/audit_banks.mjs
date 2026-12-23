@@ -2,6 +2,7 @@ import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
+import {specialistBanks,bankPath} from '../banks.js';
 import {validateGenre, patchKey} from './schema.js';
 import {GENRE_CATALOG, ARCHETYPE_PROFILES} from './catalog_361.js';
 
@@ -47,6 +48,13 @@ export async function auditBanks(root = new URL('../../', import.meta.url)) {
     if (![bank.source_upstream,bank.commit_or_version,bank.license,bank.licenseFile].every(Boolean)) throw new Error('Missing provenance for ' + bank.id);
     await readFile(new URL(bank.licenseFile,root));
     if (bank.provenanceFile) await readFile(new URL(bank.provenanceFile,root));
+    if (bank.sourceBank) {
+      const source=manifest.banks.find(b=>b.id===bank.sourceBank);
+      if (!source || !bank.sourceLicenseFile || source.licenseFile!==bank.sourceLicenseFile) {
+        throw new Error('Unverified specialist source: ' + bank.id);
+      }
+      await readFile(new URL(bank.sourceLicenseFile,root));
+    }
     const data = await readFile(new URL(bank.path,root));
     if (data.length !== bank.size_compressed_bytes || data.length !== bank.sizeBytes ||
         createHash('sha256').update(data).digest('hex') !== bank.sha256) throw new Error('Bank checksum/size mismatch: ' + bank.id);
@@ -58,6 +66,12 @@ export async function auditBanks(root = new URL('../../', import.meta.url)) {
       if (presets.has(key)) throw new Error('Duplicate exact preset: ' + key);
       presets.add(key);
     });
+  }
+  for(const [id,[name,program,,label,,,,msb=0]] of Object.entries(specialistBanks)) {
+    const entry=manifest.banks.find(b=>b.id===name.toLowerCase() && b.path===bankPath(id));
+    if(!entry?.instruments.some(i=>i.msb===msb && i.lsb===0 && i.patch===program && (!msb||i.name===label))) {
+      throw new Error('Missing specialist binding: '+id);
+    }
   }
   for (const [id,profile] of Object.entries(ARCHETYPE_PROFILES)) validateGenre(profile,presets,id);
   for (const entry of GENRE_CATALOG) validateGenre(entry.profile,presets,entry.id);

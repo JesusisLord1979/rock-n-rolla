@@ -1,5 +1,5 @@
-import {specialistBanks,bankPath,specialistPerformance} from "./banks.js";
-export {specialistBanks,bankPath,specialistPerformance};
+import {specialistBanks,bankPath,specialistPerformance,selectSpecialist} from "./banks.js";
+export {specialistBanks,bankPath,specialistPerformance,selectSpecialist};
 // Rock N Rolla Song Workshop v0.12.0 — Standalone Game-Callable Audio Engine Module
 // Can be called directly by Rock N Rolla game code without mounting Workshop DOM controls.
 // Enforces one active render job, clean cancellation, SoundFont manifest loading, and retry.
@@ -60,6 +60,13 @@ export function createSpessaAudioEngine(config = {}) {
   let overrideBankUrl = config.bankUrl || null;
   const onStatusChange = typeof config.onStatusChange === "function" ? config.onStatusChange : () => {};
 
+  // Each processor still receives one isolated MIDI file per stem. On capable
+  // desktops split the four jobs over two workers. Do not duplicate a second
+  // specialist bank, or pay for two decoded banks on mobile.
+  const parallel = config.parallel ?? (typeof navigator !== "undefined" &&
+    navigator.hardwareConcurrency >= 2 && navigator.deviceMemory >= 4 &&
+    !/Android|iPad|iPhone/i.test(navigator.userAgent));
+  const workers = [];
   let worker = null;
   let status = "idle"; // idle | loading | rendering | ready | failed
   let lastError = null;
@@ -80,7 +87,7 @@ export function createSpessaAudioEngine(config = {}) {
 
   function closeWorker(reason) {
     ++bankEpoch;
-    worker?.terminate();
+    for(const w of workers.splice(0)) w.terminate();
     worker = null;
     bankInfo = null;
     availablePresets = null;
@@ -91,9 +98,9 @@ export function createSpessaAudioEngine(config = {}) {
 
   function spawnWorker() {
     const next = new Worker(workerUrl);
-    worker = next;
+    workers.push(next);
     next.onerror = event => {
-      if (next !== worker) return;
+      if (!workers.includes(next)) return;
       const error = new Error(event.message || "SpessaSynth worker crashed.");
       activeRender?.reject(error);
       activeRender = null;
@@ -122,33 +129,43 @@ export function createSpessaAudioEngine(config = {}) {
           const mResp = await fetch(manifestUrl);
           if (!mResp.ok) throw new Error(`Failed to load SoundFont manifest (${mResp.status}) from ${manifestUrl}`);
           const manifest = await mResp.json();
-          const active = (manifest.banks || []).find(b => b.id === manifest.activeBankId);
+          const bankId = config.bankId ?? manifest.activeBankId;
+          const active = (manifest.banks || []).find(b => b.id === bankId);
+          if (config.bankId && !active?.sha256) throw new Error("Missing registered SoundFont or checksum for " + bankId);
           if (!active || !active.path) throw new Error("SoundFont manifest does not define an active bank path.");
           bankMeta = active;
         }
         const rawBankUrl = overrideBankUrl || bankMeta.path;
         const resolvedBankUrl = (typeof location !== "undefined" && location.href) ? new URL(rawBankUrl, location.href).href : rawBankUrl;
         if (epoch !== bankEpoch) throw Object.assign(new Error("Obsolete SoundFont load"), {code:"RENDER_CANCELED"});
-        const w = spawnWorker();
+        const split = parallel && !config.bankId && !overrideBankUrl;
+        // Fetch once. Both workers independently verify the manifest digest
+        // before decoding their private copy of the compressed bank.
+        let bankBytes;
+        if (split) {
+          const response = await fetch(resolvedBankUrl);
+          if(!response.ok) throw Error("Failed to load SoundFont (" + response.status + ")");
+          bankBytes = await response.arrayBuffer();
+          if(epoch !== bankEpoch) throw Object.assign(new Error("Obsolete SoundFont load"), {code:"RENDER_CANCELED"});
+        }
+        worker = spawnWorker();
+        if (split) spawnWorker();
         const jobId = ++jobCounter;
-
-        const result = await new Promise((resolve, reject) => {
+        const [result] = await new Promise((resolve, reject) => {
           rejectBankInit = reject;
-          const onMsg = (ev) => {
-            const d = ev.data || {};
-            if (d.jobId !== jobId) return;
-            w.removeEventListener("message", onMsg);
-            if (d.type === "init_ok") resolve(d);
-            else reject(new Error(d.error || "Worker init failed."));
-          };
-          w.addEventListener("message", onMsg);
-          w.postMessage({
-            type: "init",
-            jobId,
-            bankUrl: resolvedBankUrl,
-            bankId: bankMeta.id,
-            bankSha256: bankMeta.sha256
-          });
+          const results = [];
+          for (const w of workers) {
+            const onMsg = ({data}) => {
+              if (data?.jobId !== jobId) return;
+              w.removeEventListener("message", onMsg);
+              if (data.type !== "init_ok") return reject(new Error(data.error || "Worker init failed."));
+              results.push(data);
+              if (results.length === workers.length) resolve(results);
+            };
+            w.addEventListener("message",onMsg);
+            w.postMessage({type:"init", jobId, bankBytes, bankUrl:resolvedBankUrl,
+              bankId:bankMeta.id, bankSha256:bankMeta.sha256});
+          }
         });
 
         if (epoch !== bankEpoch) throw Object.assign(new Error("Obsolete SoundFont load"), {code:"RENDER_CANCELED"});
@@ -212,46 +229,51 @@ export function createSpessaAudioEngine(config = {}) {
 
     return new Promise((resolve, reject) => {
       activeRender = { jobId, resolve, reject };
-      const w = worker;
-
-      const onMsg = (ev) => {
-        const d = ev.data || {};
-        if (d.jobId !== jobId) return;
-        w.removeEventListener("message", onMsg);
-        if (!activeRender || activeRender.jobId !== jobId) {
-          // Stale completion ignored
-          return;
-        }
+      const started = performance.now();
+      const parts = [];
+      const fail = err => {
+        if (activeRender?.jobId !== jobId) return;
         activeRender = null;
-        if (d.type === "render_ok") {
-          setStatus("ready", null);
-          resolve({
-            ...processRig(d.bundle,perf),
-            performance: perf,
-            bankInfo
-          });
-        } else if (d.type === "render_canceled") {
-          const err = new Error("Render canceled");
-          err.code = "RENDER_CANCELED";
-          reject(err);
-        } else {
-          const msg = d.error || "SpessaSynth render failed.";
-          setStatus("failed", msg);
-          reject(new Error(msg));
-        }
+        closeWorker(err);
+        setStatus("failed",err.message);
+        reject(err);
       };
-
-      w.addEventListener("message", onMsg);
-      w.postMessage({
-        type: "render",
-        jobId,
-        performance: perf,
-        options: {
-          terminateOnCancel: true,
-          sampleRate: options.sampleRate || DEFAULT_SAMPLE_RATE,
-          releaseSec: typeof options.releaseSec === "number" ? options.releaseSec : DEFAULT_RELEASE_SEC
-        }
-      });
+      // The chord part is typically polyphonic. Pair it with the monophonic
+      // bass and let the other synth alternate lead lines and percussion.
+      const groups = workers.length===2 ? [["lead","drums"],["chords","bass"]] : [undefined];
+      for (const [i,w] of workers.entries()) {
+        const onMsg = ({data:d}) => {
+          if (d?.jobId !== jobId) return;
+          w.removeEventListener("message",onMsg);
+          if (activeRender?.jobId !== jobId) return;
+          if (d.type !== "render_ok") return fail(new Error(d.error || "SpessaSynth render failed."));
+          parts[i] = d.bundle;
+          if (parts.filter(Boolean).length !== groups.length) return;
+          const bundle = parts[0];
+          try {
+            if (parts.length===2) {
+              const second = parts[1];
+              if(second.length!==bundle.length) throw Error("Unaligned performance stems");
+              Object.assign(bundle.stems, second.stems);
+              Object.assign(bundle.actualPresets, second.actualPresets);
+              bundle.renderTimeMs = +(performance.now()-started).toFixed(1);
+            }
+            if(Object.values(perf.tracks).some(t=>!t.silent && t.noteCount>0) &&
+               !Object.values(bundle.stems).some(s=>s.peak>1e-5)) throw Error("Silent render");
+            processRig(bundle,perf);
+          } catch (error) { fail(error); return; }
+          activeRender = null;
+          setStatus("ready");
+          resolve({...bundle, performance:perf, bankInfo});
+        };
+        w.addEventListener("message",onMsg);
+        try {
+          w.postMessage({type:"render", jobId, performance:perf, options:{
+            roles:groups[i], terminateOnCancel:true, sampleRate:options.sampleRate || DEFAULT_SAMPLE_RATE,
+            releaseSec:typeof options.releaseSec==="number"?options.releaseSec:DEFAULT_RELEASE_SEC
+          }});
+        } catch(error) { fail(error); return; }
+      }
     });
   }
 
@@ -291,3 +313,5 @@ export { editNote, NoteHistory, openProject, saveProject } from './project/song.
 export { STUDIO_SESSIONS, studioSessionSpec } from './genres/sessions.js';
 export { exportDawProject } from './project/dawproject.js';
 export { applyCabinet, validateImpulse } from './project/cabinet.ts';
+
+export { applyNeuralAmp, attachLiveAmp, setNAMRuntime, validateAmp, ampPresets, cabinetPresets } from './project/amp.ts';

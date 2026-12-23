@@ -1,0 +1,14 @@
+[
+  ["delta_blues", "chicago_blues"],
+  ["appalachian_folk", "bluegrass"],
+  ["ragtime", "honky_tonk"],
+  ["bebop", "hard_bop"],
+  ["garage_punk_60s", "punk_rock_u_s_original"],
+  ["future_house_u_s_acts", "progressive_house_u_s"],
+  ["soul_gospel", "southern_gospel"],
+  ["post_hardcore", "street_punk_u_s_scene"],
+  ["death_metal_revival_u_s", "metalcore"],
+  ["deep_soul", "doo_wop"],
+  ["gangsta_rap", "southern_hip_hop_early_form"],
+  ["psychedelic_pop_u_s", "sunshine_pop"]
+]
