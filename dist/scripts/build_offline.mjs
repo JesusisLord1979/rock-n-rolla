@@ -16,7 +16,7 @@ async function filesBelow(root, directory) {
 
 export async function buildOffline(root) {
   // Include shipped runtime assets only. Full-length regression masters live in tests/.
-  const files = ['index.html', ...await filesBelow(root, 'dist'), ...await filesBelow(root, 'assets')].sort();
+  const files = ['index.html', ...await filesBelow(root, 'dist'), ...await filesBelow(root, 'assets'), ...await filesBelow(root, 'licenses')].sort();
   const assets = [];
   for (const path of files) {
     const data = await readFile(join(root, path));

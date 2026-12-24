@@ -6,6 +6,21 @@ let cachedBank = null;
 let cachedPresets = null;
 let cachedBankMeta = null;
 let activeJobId = null;
+// Each worker keeps only the banks assigned to its current set of stems.
+const activeBanks=new Map();
+async function specialist(route){
+  const key=route.sha256;
+  if(activeBanks.has(key))return activeBanks.get(key);
+  const resp=await fetch(route.url);
+  if(!resp.ok)throw Error('Cannot load '+route.bankId+' ('+resp.status+')');
+  const bytes=await resp.arrayBuffer();
+  const hash=await crypto.subtle.digest('SHA-256',bytes);
+  const hex=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
+  if(hex!==key)throw Error('SoundFont checksum mismatch: '+route.bankId);
+  const parsed=parseSoundBankFromBuffer(bytes);
+  activeBanks.set(key,parsed);
+  return parsed;
+}
 
 self.onmessage = async (event) => {
   const msg = event.data || {};
@@ -13,6 +28,7 @@ self.onmessage = async (event) => {
 
   try {
     if (type === "init") {
+      activeBanks.clear();
       const bankUrl = msg.bankUrl;
       if (!bankUrl) throw new Error("Missing bankUrl in worker init.");
       const resp = msg.bankBytes ? new Response(msg.bankBytes) : await fetch(bankUrl);
@@ -57,9 +73,12 @@ self.onmessage = async (event) => {
       }
       activeJobId = jobId;
       const progress = {};
+      const routes=msg.options?.routes||{};
+      const used=new Set((msg.options?.roles||Object.keys(routes)).map(k=>routes[k]?.sha256));
+      for(const key of activeBanks.keys())if(!used.has(key))activeBanks.delete(key);
       const bundle = await renderPerformanceCore(cachedBank, msg.performance, {
         progress,
-        roles: msg.options?.roles,
+        roles: msg.options?.roles, routes, loadSpecialist:specialist,
         sampleRate: msg.options?.sampleRate,
         releaseSec: msg.options?.releaseSec,
         isCanceled: msg.options?.terminateOnCancel ? null : () => activeJobId !== jobId

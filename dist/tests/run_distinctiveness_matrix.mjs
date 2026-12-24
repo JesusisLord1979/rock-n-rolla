@@ -51,8 +51,9 @@ for (const entry of manifest.banks) {
 const bytes = fs.readFileSync(path.join(root, active.path));
 globalThis.self = globalThis;
 globalThis.fetch = async url => {
-  if (url !== active.path) throw Error('Unexpected SoundFont fetch ' + url);
-  return new Response(bytes);
+  const bank=manifest.banks.find(b=>b.path===url);
+  if (!bank) throw Error('Unexpected SoundFont fetch ' + url);
+  return new Response(url===active.path?bytes:fs.readFileSync(path.join(root,bank.path)));
 };
 let reply, jobId = 0;
 self.postMessage = data => { reply = data; };
@@ -71,6 +72,8 @@ const engineCode = fs.readFileSync(path.join(root, 'dist/rnr_engine.esm.js'), 'u
 const sharedCode = engineCode.split(/(?=^\/\/ src\/)/m).filter(section =>
   !/^\/\/ src\/genres\/(?:canonical|archetypes\/[\w-]+)\.json\r?\n/.test(section)).join('');
 const report = {
+  processing:'Specialist stems and console, before browser convolution and optional neural amp',
+  releaseCertified:false,
   seed, registry: canonical ? 'genre-dna' : 'v019-styles', rendererSha256: sha(fs.readFileSync(path.join(root, 'dist/spessa_worker.bundle.js'))),
   engineSha256: sha(fs.readFileSync(path.join(root, 'dist/rnr_engine.esm.js'))),
   bank: { id: active.id, sha256: active.sha256 }, sampleRate: sr, targetBars,
@@ -121,19 +124,20 @@ for (const id of selected) {
       }
     }
     for (const { takeSeed, perf, bars, performanceSha256 } of takes) {
-      const raw = (await request('render', { performance: perf, options: { sampleRate: sr, releaseSec: 2, terminateOnCancel: true } })).bundle;
+      const routes=engine.bindRoutes(perf.routes,manifest);
+      const raw = (await request('render', { performance: perf, options: { routes, sampleRate: sr, releaseSec: 2, terminateOnCancel: true } })).bundle;
       const bundle = processRig(raw, perf);
       const master = mixAndMasterStems(bundle, { matchLevel: true, targetLufs: -14, normalizeLufs: true });
       const health = pcmHealth(master);
       const take = { seed: takeSeed, bars, performanceSha256, seconds: perf.musicalDurationSec, lufs: master.metrics.lufs,
-        peak: health.peak, clips: health.clips, actualPresets: raw.actualPresets, rendererMs: raw.renderTimeMs };
+        peak: health.peak, clips: health.clips, routes:perf.routes, actualPresets: raw.actualPresets, rendererMs: raw.renderTimeMs };
       for (const [role, track] of Object.entries(perf.tracks)) {
         const h = pcmHealth(bundle.stems[role]);
         if (h.clips) row.failures.push(role + ' contains clipped PCM');
         if (canonical) {
           const lane = style.profile.instrumentation[role === 'chords' ? 'comp' : role];
           if (!lane || (lane.silent && !track.silent)) throw Error('Invalid ' + role + ' allocation');
-          if (!lane.silent) {
+          if (!lane.silent && !perf.studio?.ensemble && !routes[role]) {
             const address = lane.patch;
             const msb = role === 'drums' ? 128 : track.patch.bankMSB;
             if (address.bank !== active.id || address.msb !== msb || address.lsb !== track.patch.bankLSB ||
@@ -142,6 +146,12 @@ for (const id of selected) {
         }
         if (track.silent) continue;
         if (!(h.peak > 1e-7)) throw Error('Silent active ' + role);
+        // The worker validates the exact preset and peak against the
+        // assigned bank. The GM address refers to the portable MIDI export.
+        if(routes[role]){
+          if(!raw.actualPresets[role])throw Error('Unresolved specialist '+role);
+          continue;
+        }
         const patch = track.patch;
         if (!presets.some(p => p.bankMSB === patch.bankMSB && p.bankLSB === patch.bankLSB &&
           p.program === patch.program && p.isGMGSDrum === (role === 'drums') && p.name === patch.presetName)) {
@@ -181,7 +191,7 @@ for (const id of selected) {
 if (!report.errors.length) report.matrix = distanceMatrix(report.rows);
 report.passed = Boolean(report.matrix) && report.rows.every(r => !r.failures.length && r.bars >= targetBars) &&
   report.matrix.pairs.every(p => p.pass);
-report.scope = report.allPlayable && targetBars >= 100 ? 'playable-catalog' : 'diagnostic-subset';
+report.scope = report.allPlayable && targetBars >= 100 ? 'pre-capture-catalog' : 'diagnostic-subset';
 fs.mkdirSync(path.dirname(values.output), { recursive: true });
 fs.writeFileSync(values.output, JSON.stringify(report, null, 2) + '\n');
 console.log(report.passed ? 'PASS' : 'FAIL', report.scope, report.matrix?.pairs.length || 0, 'pairs', values.output);

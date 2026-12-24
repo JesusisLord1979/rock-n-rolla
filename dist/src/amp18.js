@@ -1,6 +1,6 @@
 // 2x drive. Interpolate before the nonlinear stages and low-pass at 2x
 // with a nine-tap half-band FIR before returning to the session rate.
-export function driveCab(data,sr,model,gain,hp,cut,body,depth,bite,garage){
+export function driveCab(data,sr,model,gain,hp,cut,body,depth,bite,garage,externalCab=false){
  const pole=f=>1-Math.exp(-Math.PI*f/sr);
  const a=pole(garage?78:hp),b=pole(cut),c=pole(body),d=pole(1550);
  let bass=0,box=0,mid=0,y=0,z=0,prev=0,sag=0,peak=0;
@@ -17,7 +17,7 @@ export function driveCab(data,sr,model,gain,hp,cut,body,depth,bite,garage){
      v=2.9*skew/Math.sqrt(1+8.41*skew*skew);
    }
    y+=b*(v-y);z+=b*(y-z);box+=c*(z-box);
-   delay[head]=(z+depth*box)*(1/gain+.045);
+   delay[head]=(externalCab?v:z+depth*box)*(1/gain+.045);
    head=(head+1)&15;
  }
  for(let i=0;i<data.length;i++){

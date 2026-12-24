@@ -1,6 +1,7 @@
 // canonical.json follows the exact order, IDs and display names in the supplied
 // data/Rock_N_Rolla_361_Canonical_Genres.csv. Each row adds an authored family,
 // representative tempo, lead timbre, sixteenth-note accent pattern and era.
+import {surfSettings} from '../modal.js';
 import {STYLE_CATALOG, SCALES} from '../composer.js';
 import {MELODIC_INSTRUMENT_MAP, DRUM_KIT_MAP} from '../instrument_map.js';
 import {compileRegistry, freezeDeep} from './resolver.js';
@@ -152,13 +153,21 @@ export function getGenreProfile(id) {
   const info=genreInfo(id);
   return registry[info.id]??legacy['legacy_'+info.source];
 }
+export function genreTempo(id,options={}){
+  const range=getGenreProfile(id).groove.bpm;
+  const settings=surfSettings({...options,genreId:id,soundMode:options.soundMode??(options.blueprintVersion===20?'base':'auto')});
+  return settings?{...range,min:72,default:settings.tempo}:range;
+}
 export function createGenreSpec(id, overrides = {}) {
   const info=genreInfo(id), p=getGenreProfile(id);
-  const bpm=overrides.bpm??p.groove.bpm.default;
-  if (!Number.isFinite(bpm) || bpm < p.groove.bpm.min || bpm > p.groove.bpm.max) throw new RangeError(info.name+' tempo range is '+p.groove.bpm.min+'–'+p.groove.bpm.max+' BPM');
+  const range=genreTempo(id,overrides);
+  const bpm=overrides.bpm??range.default;
+  if (!Number.isFinite(bpm) || bpm < range.min || bpm > range.max) throw new RangeError(info.name+' tempo range is '+range.min+'–'+range.max+' BPM');
   const meter=overrides.meter??p.groove.meter;
   if (!['4/4','3/4','6/8','5/4','7/8','12/8'].includes(meter)) throw new RangeError('Unsupported meter '+meter);
-  return {year:info.year,key:'auto',mode:p.harmony.scale,meter,structure:'auto',
+  const soundMode=overrides.soundMode??(overrides.blueprintVersion===20?'base':'auto');
+  const mode=soundMode==='auto' && info.id==='surf_rock'?'auto':p.harmony.scale;
+  return {year:info.year,key:'auto',mode,meter,structure:'auto',soundMode,
     recording:p.dsp.era,amp:p.dsp.amp,eraMode:true,matchLevel:true,surface:p.dsp.surface,targetLufs:p.dsp.targetLufs,
     ...overrides,primaryStyleId:info.source,genreId:info.id,genreDNA:true,bpm};
 }

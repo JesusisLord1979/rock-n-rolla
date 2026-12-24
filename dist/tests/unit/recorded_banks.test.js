@@ -1,0 +1,54 @@
+// Inspect the published SF3 zone tables and compressed samples. No audio context or rendering.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {bankPath, selectSpecialist, specialistBanks} from '../../src/banks.js';
+import {parseSoundBankFromBuffer} from '../../src/spessa_core_renderer.js';
+import {DRUM_HIT_MAP} from '../../src/instrument_map.js';
+
+const expected = [
+  ['archtop',     65,25,37,84, 68,[32,64,96,127]],
+  ['livingPiano', 65, 0,21,108,66,[80,127]],
+  ['spanish',     65,24,40,84, 39,[127]],
+  ['fingerYR',    65,33,28,60, 12,[127]],
+  ['pickYR',      65,34,28,60, 13,[127]],
+  ['acousticKit',128, 0,35,59,125,[32,55,79,104,127]]
+];
+
+for(const [id,msb,program,lo,hi,count,velocityLimits] of expected){
+  test(id+' instrument has complete, non-overlapping recorded layers',async ()=>{
+    const file=await readFile(new URL('../../'+bankPath(id),import.meta.url));
+    const {bank,presets}=parseSoundBankFromBuffer(file.buffer.slice(file.byteOffset,file.byteOffset+file.length));
+    const [,patch,,label,min,max,,bankNumber]=specialistBanks[id];
+    assert.deepEqual([bankNumber,patch,min,max],[msb,program,lo,hi]);
+    const preset=selectSpecialist(presets,id);
+    assert.equal(preset.name,label);
+    const zones=bank.presets[presets.indexOf(preset)].zones[0].child.zones;
+    assert.equal(zones.length,count);
+    const hashes=new Map();
+    for(const z of zones){
+      assert.equal(z.sample.sampleRate,24000);
+      const raw=z.sample.rawData;
+      assert.equal(Buffer.from(raw.subarray(0,4)).toString('ascii'),'OggS');
+      hashes.set(z,createHash('sha256').update(raw).digest('hex'));
+    }
+    for(let key=lo;key<=hi;key++){
+      const layers=zones.filter(z=>z.keyRange.min<=key && z.keyRange.max>=key)
+        .sort((a,b)=>a.velRange.min-b.velRange.min);
+      assert.deepEqual(layers.map(z=>[z.velRange.min,z.velRange.max]),
+        velocityLimits.map((max,i)=>[i?velocityLimits[i-1]+1:1,max]),'velocity gaps or overlaps at key '+key);
+      assert.equal(new Set(layers.map(z=>hashes.get(z))).size,layers.length,'duplicate layers at key '+key);
+    }
+    if(id==='acousticKit'){
+      // The source has no tambourine. Its documented alias is the open hat at key 46.
+      const hits=key=>zones.filter(z=>z.keyRange.min===key).map(z=>hashes.get(z));
+      assert.equal(DRUM_HIT_MAP.tambourine,54);
+      assert.deepEqual(hits(54),hits(46));
+      for(const name of ['kick','snare','hihat_closed','ride','crash','rim','clap','lowtom',
+                          'midtom','hightom','tambourine','ride_bell','pedal_hat']){
+        assert.equal(hits(DRUM_HIT_MAP[name]).length,5,name+' must have five layers');
+      }
+    }
+  });
+}

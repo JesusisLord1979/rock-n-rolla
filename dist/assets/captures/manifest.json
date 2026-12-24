@@ -1,0 +1,41 @@
+{
+  "vintage-us.wav": {
+    "name": "Vintage US",
+    "gainDb": 0,
+    "sha256": "a221a0a8e4ab6a8fb50ebaf4544f58064f8293d2e4ed19cef0510f8cf174258f",
+    "sampleRate": 44100,
+    "channels": 1,
+    "frames": 2048,
+    "author": "Kristoffer Ekstrand (Adventure Kid)",
+    "source": "https://www.adventurekid.se/wp-content/uploads/AK-SPKRS.zip#VintageUs/AK-SPKRS_VinUs_002.wav",
+    "inputSha256": "99b598497ac733ef73f75f1fb15a70d0c6acf0a7b420332224b06ebdb477f88f",
+    "license": "CC-BY-4.0",
+    "notice": "licenses/captures/README.md"
+  },
+  "vintage-uk.wav": {
+    "name": "Vintage UK",
+    "gainDb": 0,
+    "sha256": "68861566b2bcb22488698d209559fab197a5ac6dd7c0f21fbd8fb9266fb9448f",
+    "sampleRate": 44100,
+    "channels": 1,
+    "frames": 2048,
+    "author": "Kristoffer Ekstrand (Adventure Kid)",
+    "source": "https://www.adventurekid.se/wp-content/uploads/AK-SPKRS.zip#VintageUk/AK-SPKRS_VinUk_002.wav",
+    "inputSha256": "c7b01b202e01a3f23fb46b6ded10563a590331d6f26d36ac77efeae55578d642",
+    "license": "CC-BY-4.0",
+    "notice": "licenses/captures/README.md"
+  },
+  "spring-akg.wav": {
+    "name": "AKG R 20E spring",
+    "gainDb": 0,
+    "sha256": "984b4bd2e0090c1a5a6f91d52a732ea4458eb738271827ef1303b3959e07c226",
+    "sampleRate": 44100,
+    "channels": 2,
+    "frames": 110250,
+    "author": "yks",
+    "source": "https://freesound.org/people/yks/sounds/786481/",
+    "inputSha256": "c95728e3401f336d4c31bbab89b17b52fc74489ea3b1ba520b564aec4a2d25ef",
+    "license": "CC-BY-4.0",
+    "notice": "licenses/captures/README.md"
+  }
+}

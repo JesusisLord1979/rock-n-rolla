@@ -8,6 +8,7 @@ import {
   SpessaSynthSequencer,
   BasicMIDI
 } from "spessasynth_core";
+import {patchTrack,selectSpecialist} from './banks.js';
 import { encodeSingleTrackMIDI } from "./midi.js";
 import { applyRoomDSP } from "./dsp.js";
 import { MAPPING_VERSION } from "./instrument_map.js";
@@ -143,9 +144,23 @@ export async function renderPerformanceCore(bank, performance, options = {}) {
       continue;
     }
 
-    const singleMidi = encodeSingleTrackMIDI(performance, key);
-    const rendered = await renderSingleTrack(bank, singleMidi, tr.channel, totalSamples, sr, isCanceled, options.progress);
-    if (!rendered) return null; // canceled
+    const route=options.routes?.[key];
+    let current=bank, source=performance, expected;
+    if(route){
+      const loaded=await options.loadSpecialist(route);
+      if(isCanceled && isCanceled())return null;
+      const choice=selectSpecialist(loaded.presets,route.id);
+      expected=choice.name;
+      current=loaded.bank;
+      const updated=patchTrack(tr,choice,route.id,key);
+      source={...performance,tracks:{...performance.tracks,[key]:updated}};
+    }
+    const singleMidi = encodeSingleTrackMIDI(source, key);
+    const rendered = await renderSingleTrack(current, singleMidi, tr.channel, totalSamples, sr, isCanceled, options.progress);
+    if(!rendered)return null;
+    if(route && (rendered.actualPresetName!==expected || !rendered.peak))
+      throw Error('Invalid or silent '+key+' preset in '+route.bankId+': expected '+expected+', received '+rendered.actualPresetName);
+
 
     stems[key] = {
       left: rendered.left,

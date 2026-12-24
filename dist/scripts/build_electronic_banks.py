@@ -28,6 +28,7 @@ class Zone:
     wave: np.ndarray
     loop: tuple = (0, 0)
     choke: int = 0
+    release_tc: int | None = None
 
 
 def bass(kind, root, hard):
@@ -149,7 +150,7 @@ def build(name,presets,dest, comment='Original procedural Workshop instruments. 
                 pd['shdr']+=pack('<20sIIIIIBbHH',z.name.encode(),start,len(payload),*z.loop,RATE,z.root,0,0,17)
                 pd['ibag']+=pack('<HH',len(pd['igen'])//4,0)
                 pd['igen']+=pack('<HBBHBB',43,*z.keys,44,*z.velocities)
-                pd['igen']+=pack('<Hh',38,-3000 if z.loop[1] else -1500)
+                pd['igen']+=pack('<Hh',38,z.release_tc if z.release_tc is not None else (-3000 if z.loop[1] else -1500))
                 if z.choke:
                     pd['igen']+=pack('<HH',57,z.choke)
                 pd['igen']+=pack('<HHHH',54,int(bool(z.loop[1])),53,idx)

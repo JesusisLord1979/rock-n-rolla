@@ -28,7 +28,7 @@ const server = createServer(async (request, response) => {
 });
 let browser;
 try {
-  for (const name of ['dist', 'assets', 'index.html']) await cp(join(root, name), join(temp, name), {recursive:true});
+  for (const name of ['dist', 'assets', 'licenses', 'index.html']) await cp(join(root, name), join(temp, name), {recursive:true});
   const initial = await buildOffline(temp);
   assert.deepEqual(await readFile(join(temp, 'sw.js')), await readFile(join(root, 'sw.js')),
     'Shipped worker is stale. Rebuild after changing runtime assets.');

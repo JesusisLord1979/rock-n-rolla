@@ -1,0 +1,94 @@
+import {specialistBanks} from './banks.js';
+
+export const roles=['lead','chords','bass','drums'];
+const controls={lead:'library17',chords:'routeChords',bass:'routeBass',drums:'routeDrums'};
+export function compatibleVoice(id,role){
+  if(!Object.hasOwn(specialistBanks,id))return false;
+  const target=specialistBanks[id][6]||'lead';
+  return target===role || (role==='bass'&&id==='livingPiano') || (role==='chords'&&target==='lead');
+}
+
+// Choose by the instrument that actually survived genre inheritance and
+// player overrides. Style exceptions below distinguish shared GM programs.
+const voices={
+ rhodes_electric_piano:'wurlitzer',grand:'livingPiano', nylon:'spanish', acoustic_plucked_string:'archtop',
+ banjo_5string_mylar:'membraneBanjo', resonator_biscuit_slide:'coneSlide',
+ twelve_guitar:'twelveString', vox_combo_organ:'dividerCombo',
+ hollow_guitar:'jazz', clean_twang_guitar:'clean',fender_jaguar_spring:'direct',
+ accordion_reed_zydeco:'reedBox', brass_sax_lead:'tenor',clarinet:'clarinet',
+ finger_electric_bass:'fingerYR',pick_rock_bass:'pickYR',upright_slap_bass:'slapUpright',
+ sub_808_booming:'sineSub',drill_sliding_808:'sineSub',synth_arp_bass:'ladderSaw',
+ funk_pocket_kit:'acousticKit',surf_tom_ride:'acousticKit',studio_rock_kit:'acousticKit',double_kick_kit:'acousticKit',
+ hiphop_sp1200_kit:'choppedKit',trap_drill_ratchet_kit:'resonantKit',four_on_floor_kit:'punchKit'
+};
+// Retain the existing brush and gospel kits where those articulations
+// matter. These exceptions select recorded sticks or a period keyboard.
+const defaults={
+ ragtime:{lead:'livingPiano',chords:'livingPiano',bass:'livingPiano'},
+ avant_garde_jazz_2:{drums:'acousticKit'},soul_jazz:{drums:'acousticKit'},
+ electric_blues:{drums:'acousticKit'},chicago_blues:{drums:'acousticKit'},
+ louisiana_swamp_blues:{drums:'acousticKit'},modern_electric_blues_revival:{drums:'acousticKit'},
+ soul_blues:{drums:'acousticKit'},st_louis_blues:{lead:'livingPiano'},
+ electro_folk_u_s_acts:{chords:'archtop'},boogie_funk:{drums:'dryKit'},
+ urban_gospel_modern:{lead:'cp80'},contemporary_worship_pop:{chords:'livingPiano'},
+ go_go:{drums:'latinKit'},
+ surf_rock:{lead:'direct',chords:'base',bass:'pickYR',drums:'acousticKit'},
+ singer_songwriter_folk:{lead:'archtop',chords:'archtop'},
+ singer_songwriter_rock:{lead:'livingPiano',chords:'livingPiano',bass:'fingerYR',drums:'acousticKit'},
+ bluegrass:{lead:'membraneBanjo',chords:'mandolin'},
+ rockabilly:{bass:'slapUpright'},acid_house:{bass:'acidSaw',drums:'punchKit'},
+ synthpop:{bass:'ladderPulse',drums:'dryKit'},g_funk:{bass:'ladderSaw',drums:'resonantKit'}
+};
+export function planBanks(spec,tracks){
+ const id=spec.genreId||spec.primaryStyleId;
+ const auto=spec.soundMode==='auto';
+ const preferred=id==='surf_rock' && ['keys','acoustic'].includes(spec.surfVoice)
+    ? {...defaults.surf_rock,lead:spec.surfVoice==='acoustic'?'archtop':'direct',chords:'wurlitzer'}
+    :defaults[id];
+ const routes={};
+ // Imported v0.21 projects can keep a bass or drum override in library17.
+ const legacyRole=specialistBanks[spec.library17]?.[6]||'lead';
+ for(const role of roles){
+   const track=tracks[role], inst=track.patch.instrumentId;
+   let selection=spec[controls[role]]||'auto';
+   if(legacyRole!=='lead' && role==='lead')selection='auto';
+   if(legacyRole!=='lead' && role===legacyRole)selection=spec.library17;
+   if(selection==='auto'){
+     const custom=role==='lead'&&spec.leadGear || role==='chords'&&spec.rhythmGear;
+     selection=auto && ((!custom && preferred?.[role]) || (compatibleVoice(voices[inst],role) && voices[inst])) || 'base';
+     if(role==='drums'&&selection==='acousticKit' && track.events.some(e=>e.pitch>59||e.pitch<35)){
+       // Mixed hand percussion requires a kit that covers every key.
+       selection='base';
+     }
+   }
+   if(selection==='base')continue;
+   if(!compatibleVoice(selection,role))throw Error('Invalid '+role+' SoundFont: '+selection);
+   if(!track.silent && track.noteCount)routes[role]=selection;
+ }
+ return routes;
+}
+
+// Bank identity and relative location come only from the audited manifest.
+// Imported projects can select IDs but cannot supply a download URL.
+export function bindRoutes(routes,manifest,base){
+ const entries={};
+ for(const [role,id] of Object.entries(routes||{})){
+   if(!roles.includes(role)||!compatibleVoice(id,role))throw Error('Invalid specialist '+role+': '+id);
+   const bankId=specialistBanks[id][0].toLowerCase();
+   const row=manifest?.banks.find(b=>b.id===bankId);
+   if(!row?.path || !/^[a-f0-9]{64}$/i.test(row.sha256))throw Error('Missing registered SoundFont or checksum for '+bankId);
+   entries[role]={id,bankId,sha256:row.sha256,url:base?new URL(row.path,base).href:row.path};
+ }
+ return entries;
+}
+
+// Keep each specialist on one worker, including shared lead/chord banks.
+export function partitionRoutes(entries){
+ const groups=[['lead','drums'],['chords','bass']];
+ for(const [first,second] of [['lead','chords'],['drums','bass']]){
+   if(entries[first] && entries[first].bankId===entries[second]?.bankId){
+     groups[0].push(second);groups[1].splice(groups[1].indexOf(second),1);
+   }
+ }
+ return groups;
+}

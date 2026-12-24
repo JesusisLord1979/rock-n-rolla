@@ -6,10 +6,12 @@ self.onmessage = async ({data:{samples,rate,model,drive,runtime}}) => {
   let dsp, id;
   try {
     if (!runtime) {
-      const response=await fetch(new URL('./lead-lstm.wasm',import.meta.url));
+      const parsed=JSON.parse(model);
+      const file=parsed.config.num_layers===3?'./deluxe-lstm.wasm':'./lead-lstm.wasm';
+      const response=await fetch(new URL(file,import.meta.url));
       if (!response.ok) throw Error('Lead amp unavailable ('+response.status+').');
       const module=await WebAssembly.compile(await response.arrayBuffer());
-      const render=createLeadAmp(module,JSON.parse(model),drive);
+      const render=createLeadAmp(module,parsed,drive);
       for(let i=0;i<samples.length;i+=128)render(samples,samples,i,Math.min(128,samples.length-i));
       self.postMessage({samples},[samples.buffer]);
       return;

@@ -1,8 +1,8 @@
 # Rock N Rolla Song Workshop
 
-**v0.21.0 RC1 · Studio Takes** builds on v0.19.0 Basement Circuit. Start with Generate and Play in Studio. Search 361 game styles, load sessions 01–89 in Presets, shape the sound in Recording and combine takes in Editor. Feedback saves listening notes locally for sharing.
+**v0.22.0 RC1 · Spring Coast** continues the v0.19 Basement Circuit and v0.21 Studio Takes releases. Open Studio, find Surf Rock and try the electric, Wurlitzer and acoustic settings. Surf harmony offers a driving major pedal with a borrowed bridge and a slower Mixolydian return. The controls transpose with the selected key.
 
-The listening panel and render-speed target are open. Final layout and feedback browser checks were deferred for this push.
+Recording adds independent instrument banks, a recorded spring and cabinets, and an optional Deluxe Reverb capture. Use Feedback to save time-stamped listening notes locally or export them as JSON. The focused checks passed. Full-song certification and panel listening are pending.
 
 ## GitHub Pages
 
@@ -16,8 +16,7 @@ Use Node.js 24 and Chromium. Set `CHROME17` to the Chromium executable if it is 
 cd dist
 npm ci
 npm run build:pages
-npm run test:catalog
-npm run test:pages
+npm run test:22
 ```
 
 To check the deployed files locally, run `sha256sum -c CHECKSUMS.sha256` from the repository's `docs` folder. Serve that folder over HTTP or HTTPS for playback.

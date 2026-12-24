@@ -20,8 +20,8 @@ export function bindScoreEditor({getSong, getTitle, compose, genres, restore, sa
   const current=()=>getSong()?.sections[+section.value];
   const notes=()=>current()?.[voice.value]||[];
   const selected=()=>notes()[note.selectedIndex];
-  const inScale=midi=>degrees().includes((midi-getSong().tonic+120)%12);
-  const lock=midi=>$('scaleLock').checked?snapPitch(midi,getSong().tonic,degrees()):midi;
+  const inScale=midi=>degrees(current()?.key).includes((midi-getSong().tonic+120)%12);
+  const lock=midi=>$('scaleLock').checked?snapPitch(midi,getSong().tonic,degrees(current()?.key)):midi;
   const pane=$('rollViewport');
   function controls(){
     $('applyNote').disabled=!selected();
@@ -125,6 +125,10 @@ export function bindScoreEditor({getSong, getTitle, compose, genres, restore, sa
     if(changed){pane.scrollLeft=0;status('');}
     drawBoard(song);fillNotes(!changed);
   }
+  refresh.updateSound=spec=>{
+    const currentSong=getSong();
+    return currentSong===history?.song?history.replaceSound(spec):{...currentSong,spec};
+  };
   refresh.tick=(time,playing)=>{
     const tracks=timeline();
     if(!tracks||!layout)return;

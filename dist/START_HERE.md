@@ -1,3 +1,11 @@
+# Song Workshop 0.22.0 RC1 · Spring Coast
+
+Serve this directory over HTTP on localhost or HTTPS. The built application includes its own assets. For local use, run `python3 -m http.server 8080 --bind 127.0.0.1` here and open http://127.0.0.1:8080/. To keep a copy in this browser, click Save offline.
+
+Choose Surf Rock in Studio. Try Electric Surf, Surf keys or Acoustic Surf. Set the harmony, choose the key and adjust the tempo. Find Deep Drip under Recording. Mark moments in Feedback and download your notes. See [release notes](RELEASE_NOTES.md) for details.
+
+## Historical setup notes
+
 # Song Workshop 0.21.0 RC1 · Studio Takes
 
 Open Studio to generate and play. Find all 89 sessions in Presets. Use Feedback for listening notes. See RELEASE_NOTES.md for the listening panel and current limitations.

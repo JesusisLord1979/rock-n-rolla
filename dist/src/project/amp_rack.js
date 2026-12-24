@@ -11,9 +11,9 @@ export function bindNeuralRack(host, commit) {
       <button id="namOff" type="button">Bypass</button>
     </div>
     <div class="score-controls"><label>Local NAM model<input id="namFile" type="file" accept=".nam" style="width:100%;max-width:17rem"></label></div>
-    <p class="text-xs text-slate-400">Original modeled circuits or your own mono NAM file (≤1 MiB). Imported weights are included in saved projects.</p>
+    <p class="text-xs text-slate-400">Deluxe Reverb uses Steven Atkinson’s captured vibrato channel. It takes longer to render and requires WebAssembly SIMD. The other three presets are modeled circuits. Imported mono NAM files (≤1 MiB) are saved in the project.</p>
     <details><summary>Enable A2, WaveNet and multilayer models</summary>
-      <p class="text-xs text-slate-400">For this session, select dist/nam-engine.wasm from neural-amp-modeler-wasm 4.1.0. The file is checked locally. The built-in amps and single-layer LSTMs work without it.</p>
+      <p class="text-xs text-slate-400">For this session, select dist/nam-engine.wasm from neural-amp-modeler-wasm 4.1.0. The file is checked locally. Built-in presets, single-layer LSTMs and 3 × 24 LSTMs work without it.</p>
       <label>Optional engine <input id="namRuntime" type="file" accept=".wasm" style="width:100%;max-width:17rem"></label>
     </details>
     <output id="namStatus"  role="status" class="text-sm text-sky-300"></output>

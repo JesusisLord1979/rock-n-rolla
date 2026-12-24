@@ -1,3 +1,4 @@
+import {surfScale,fitSection,surfSettings,sectionMode} from './modal.js';
 import {study} from "./studies.js";
 import {leadDesign,performBand} from "./players.js";
 import {architecture,chartFor,arrange} from "./arrangement.js";
@@ -21,6 +22,8 @@ import {architecture,chartFor,arrange} from "./arrangement.js";
     aeolian:        { name: "Natural Minor",      degrees: [0, 2, 3, 5, 7, 8, 10] },
     mixolydian:     { name: "Mixolydian",         degrees: [0, 2, 4, 5, 7, 9, 10] },
     dorian:         { name: "Dorian",             degrees: [0, 2, 3, 5, 7, 9, 10] },
+    double_harmonic_major: { name: "Double harmonic major", degrees: [0,1,4,5,7,8,11] },
+    phrygian_dominant: { name: "Phrygian dominant", degrees: [0,1,4,5,7,8,10] },
     phrygian:       { name: "Phrygian",           degrees: [0, 1, 3, 5, 7, 8, 10] },
     blues_hex:      { name: "Blues Hexatonic",    degrees: [0, 3, 5, 6, 7, 10] },
     bebop_dom:      { name: "Bebop Dominant",     degrees: [0, 2, 4, 5, 7, 9, 10, 11] },
@@ -309,6 +312,7 @@ import {architecture,chartFor,arrange} from "./arrangement.js";
       drums: primary.dna.drums,
       room: primary.dna.room,
       scaleId: spec.mode && spec.mode !== "auto" ? spec.mode : primary.scale,
+      ...surfSettings(spec),
       chords: primary.chords.map(c => c.slice()),
       swing: primary.swing
     };
@@ -356,7 +360,7 @@ import {architecture,chartFor,arrange} from "./arrangement.js";
     const sparse = /folk|delta|cool_jazz|drill|honky/.test(style);
     const density = design.density + (shape()-.5)*.36
       + (key==="solo" ? .15 : key==="verse" ? -.08 : 0);
-    const range = dna.lead==="gfunk_whistle_sine" ? [72,85] : high ? [58,78] : [53,73];
+    const range = dna.lowStrings && !high ? [40,60] : dna.lead==="gfunk_whistle_sine" ? [72,85] : high ? [58,78] : [53,73];
     const center = design.shift + Math.round((range[0]+range[1])/2)+pick(shape,[-3,-1,0,2,3]);
     const scale = (SCALES[dna.scaleId] || SCALES.mixolydian).degrees;
     const tones = [];
@@ -443,17 +447,18 @@ import {architecture,chartFor,arrange} from "./arrangement.js";
 
   function composeSymbolicSection(key,index,count,spec,dna,tonic,seed,master=seed,plans=planFor(spec,dna,master)){
     const plan=plans[index], width=getEighthsPerBar(spec.meter);
-    const {chords,chordNames}=chartFor(plan,tonic);
+    const chartScale=surfScale(dna,SCALES,key);
+    const {chords,chordNames}=chartFor(plan,tonic,chartScale);
     const next=plans[index+1];
     const energy=computeSectionEnergy(key,index,count,spec.energyCurve);
-    const backing=arrange(plan,chords,energy,dna,spec.meter,mulberry32(hashStr(seed+'/kit/'+plan.groove)),next?chartFor(next,tonic).chords[0][0]:null);
+    const backing=arrange(plan,chords,energy,dna,spec.meter,mulberry32(hashStr(seed+'/kit/'+plan.groove)),next?chartFor(next,tonic,surfScale(dna,SCALES,next.key)).chords[0][0]:null);
     const leadEvents=[];
     const identity=master+'/'+(spec.melodyVariation||0);
     const design=leadDesign(spec,dna.primaryStyle.id,master);
     const ability=clamp((spec.performance??75)/100,0,1);
     for(let start=0;start<plan.bars;start+=4){
       const slice=chords.slice(start,start+4);
-      const phrase=writeLead(key,dna,spec.meter,tonic,slice,energy,
+      const phrase=writeLead(key,dna.surfChart?{...dna,scaleId:sectionMode(dna,key)}:dna,spec.meter,tonic,slice,energy,
         key==='solo'?identity+'/'+start:identity,hashStr(seed+'/'+start),design);
       const accent=mulberry32(hashStr(seed+'/touch/'+start));
       for(const event of phrase){
@@ -467,24 +472,30 @@ import {architecture,chartFor,arrange} from "./arrangement.js";
     }
     if(plan.final){
       const prev=leadEvents.at(-1)?.midi??64;
-      const midi=nearestMidiWithPc(prev,tonic,dna.lead==='gfunk_whistle_sine'?72:54,dna.lead==='gfunk_whistle_sine'?85:78);
+      const midi=nearestMidiWithPc(prev,tonic,dna.lowStrings?40:dna.lead==='gfunk_whistle_sine'?72:54,dna.lowStrings?60:dna.lead==='gfunk_whistle_sine'?85:78);
       leadEvents.push({step8:(plan.bars-1)*width,duration8:width-.5,midi,prevMidi:prev,legato:false,sustained:true,velocity:.32});
     }
     return {key,index,seed,name:key[0].toUpperCase()+key.slice(1),bars:plan.bars,eighthsPerBar:width,gridEighths:plan.bars*width,
       energy:+energy.toFixed(2),chords,chordNames,texture:plan.texture,groove:plan.groove,feel:plan.feel,leadEvents,...backing};
   }
 
+  function finalizeBand(song) {
+    const result=performBand(song);
+    if(result.effDNA.surfHarmony)for(const sec of result.sections)fitSection(sec,result.effDNA,result.tonic,SCALES);
+    return result;
+  }
+
   function composeFullSong(spec, masterSeed) {
-    spec={...spec,structure:spec.structure||'auto',meter:spec.meter||'4/4',bpm:clamp(Number(spec.bpm)||getStyleById(spec.primaryStyleId).bpm,60,210)};
+    spec={...spec,structure:spec.structure||'auto',meter:spec.meter||'4/4',bpm:clamp(Number(spec.bpm)||surfSettings(spec)?.tempo||getStyleById(spec.primaryStyleId).bpm,60,210)};
     for(const field of ['harmonyVariation','grooveVariation','melodyVariation'])spec[field]=Number(spec[field])>>>0;
     masterSeed=masterSeed>>>0;
     const effDNA = resolveEffectiveDNA(spec);
-    const tonic = (spec.key != null && spec.key !== "auto") ? pc(parseInt(spec.key, 10)) : effDNA.primaryStyle.tonic;
+    const tonic = (spec.key != null && spec.key !== "auto") ? pc(parseInt(spec.key, 10)) : (effDNA.defaultKey??effDNA.primaryStyle.tonic);
     const special=study(spec,masterSeed,effDNA,tonic,hashStr,mulberry32);
     if(special){
       const {sections,key,kind}=special;
       const totalBars=sections.reduce((n,s)=>n+s.bars,0);
-      return performBand({version:PMG.VERSION,seed:masterSeed,spec:JSON.parse(JSON.stringify(spec)),effDNA,tonic:key,bpm:spec.bpm,meter:spec.meter,study:kind,totalBars,totalEighths:totalBars*8,durationSec:sections[0].tempo19?sections.reduce((sum,s)=>sum+s.bars*240/s.tempo19,0):totalBars*240/spec.bpm,sections});
+      return finalizeBand({version:PMG.VERSION,seed:masterSeed,spec:JSON.parse(JSON.stringify(spec)),effDNA,tonic:key,bpm:spec.bpm,meter:spec.meter,study:kind,totalBars,totalEighths:totalBars*8,durationSec:sections[0].tempo19?sections.reduce((sum,s)=>sum+s.bars*240/s.tempo19,0):totalBars*240/spec.bpm,sections});
     }
     const plans=planFor(spec,effDNA,masterSeed);
     const formKeys=plans.map(p=>p.key);
@@ -498,7 +509,7 @@ import {architecture,chartFor,arrange} from "./arrangement.js";
     let totalEighths = 0;
     sections.forEach(s => { totalEighths += s.gridEighths; });
 
-    return performBand({
+    return finalizeBand({
       version: PMG.VERSION,
       seed: masterSeed >>> 0,
       spec: JSON.parse(JSON.stringify(spec)),
@@ -527,7 +538,7 @@ import {architecture,chartFor,arrange} from "./arrangement.js";
     );
     // Other sections are already performed. Recreate only the edited take in context.
     const scratch={...song,sections:sections.map((s,i)=>i===secIndex?s:{...s,leadEvents:[],compEvents:[],bassEvents:[],drumEvents:[]})};
-    song.sections[secIndex]=performBand(scratch).sections[secIndex];
+    song.sections[secIndex]=finalizeBand(scratch).sections[secIndex];
     song.spec.sectionSeeds=song.sections.map(s=>s.seed);
     return song;
   }

@@ -1,3 +1,6 @@
+import {specialistBanks} from './banks.js';
+import {planBanks} from './routing.js';
+import {setupParts,shapeParts,surfModes} from './ensemble.js';
 import {accordion} from "./pocket.js";
 import {guitarPlan} from "./guitar.js";
 import {performWinds} from "./winds.js";
@@ -111,9 +114,16 @@ export function buildPerformance(song, profile = {}) {
   const bpm = clamp(Number(song.bpm) || 120, 40, 260);
   const meterStr = song.meter || "4/4";
   const meter = parseMeter(meterStr);
-  const gear=song.spec||{};
+  const gear={...song.spec};
+  // Explicit patch changes must also switch articulation, so a keyboard
+  // selected on a guitar track never runs through guitar fingering or bends.
+  for(const [key,selection] of [['leadGear',gear.library17],['rhythmGear',gear.routeChords]]){
+    const voice=specialistBanks[selection];
+    if(gear.soundMode && voice?.[2])gear[key]=voice[2];
+  }
   const effDNA={...song.effDNA};
   const studio={style:gear.primaryStyleId,session18:song.study,legacyDrive:gear.session18==="classic",eraMode:!!gear.eraMode,matchLevel:!!gear.matchLevel,surface:!!gear.surface,amp:gear.amp||'direct',cab:gear.cab||'auto',recording:gear.recording==='auto'?medium(gear.year||effDNA.primaryStyle?.year,!!gear.eraMode):gear.recording||'digital'};
+  setupParts(gear,effDNA,studio);
   if(gear.recording&&effDNA.room==='parlor_1910_horn')effDNA.room='none';
   if(gear.leadGear){effDNA.lead=gear.leadGear;if(!/guitar|fender/.test(effDNA.lead))effDNA.gesture='plain';}
   if(gear.rhythmGear)effDNA.comp=gear.rhythmGear;
@@ -154,7 +164,7 @@ export function buildPerformance(song, profile = {}) {
   let cursorEighths = 0;
 
   const guitarRows=[];
-  const expressive=gear.technique&&gear.technique!=='classic'&&resolved.lead.program>=24&&resolved.lead.program<=31;
+  const expressive=(gear.technique||studio.ensemble)&&gear.technique!=='classic'&&resolved.lead.program>=24&&resolved.lead.program<=31;
   const leadNotes = [];
   const leadCtrl = [];
   const chordsNotes = [];
@@ -190,7 +200,8 @@ export function buildPerformance(song, profile = {}) {
     }
   }
 
-  song.sections.forEach((sec, secIdx) => {
+  song.sections.forEach((source, secIdx) => {
+    const sec=shapeParts(source,studio.ensemble);
     speed19=sec.tempo19?bpm/sec.tempo19:1;
     const secStartTick = Math.round(cursorEighths * TICKS_PER_EIGHTH);
     const secDurTicks = Math.round(sec.gridEighths * speed19 * TICKS_PER_EIGHTH);
@@ -377,6 +388,22 @@ export function buildPerformance(song, profile = {}) {
       }
       track.patch.cc7 = volume;
     }
+  }
+  if(gear.soundMode){
+    performance.routes=planBanks(gear,performance.tracks);
+    const surf=surfModes.has(studio.ensemble);
+    const electric=surf&&studio.ensemble!=='acoustic'&&resolved.lead.program>=26&&resolved.lead.program<=31;
+    const garage=(gear.genreId||gear.primaryStyleId)==='garage_punk_60s'&&resolved.lead.program>=26&&resolved.lead.program<=31;
+    const auto=gear.soundMode==='auto';
+    const blend=Number(gear.springMix);
+    studio.spring=gear.springSend==='off'?0:gear.springSend==='manual'&&Number.isFinite(blend)?clamp(blend,0,70)/100:
+      surf?(electric?.36:studio.ensemble==='acoustic'?.07:0):0;
+    studio.dwell=Number.isFinite(gear.dwell)?clamp(gear.dwell,0,100):65;
+    studio.tone=Number.isFinite(gear.tankTone)?clamp(gear.tankTone,0,100):70;
+    studio.capture=['us','uk','off'].includes(gear.cabCapture)?gear.cabCapture:
+      auto&&!gear.neuralAmp&&(studio.amp!=='direct')?(electric?'us':garage?'uk':'off'):'off';
+    if(gear.cabinetImpulse)studio.capture='off';
+    studio.bypassLeadAmp=!!gear.neuralAmp || performance.routes.lead==='dampedGain';
   }
   return performance;
 }

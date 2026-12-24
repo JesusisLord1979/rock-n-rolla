@@ -3,6 +3,15 @@
 const roots='roots_acoustic', guitar='heavy_vintage_guitars', world='world_brass_keys';
 const synth='electronic_bass_synths', machines='vintage_drum_machines';
 export const specialistBanks={
+ wurlitzer:['electric_pianos',4,'rhodes_electric_piano','Wurlitzer EP200',33,96,'lead',65],
+ pianet:['electric_pianos',5,'rhodes_electric_piano','Pianet T',29,88,'lead',65],
+ cp80:['electric_pianos',2,'grand','CP80 Grand',21,108,'lead',65],
+ archtop:['archtop_mic',25,'acoustic_plucked_string','Archtop Acoustic',37,84,'lead',65],
+ livingPiano:['upright_kw',0,'grand','Living Room Piano',21,108,'lead',65],
+ spanish:['classical_acoustic',24,'nylon','Spanish Acoustic',40,84,'lead',65],
+ fingerYR:['electric_yr',33,null,'Finger Electric',28,60,'bass',65],
+ pickYR:['electric_yr',34,null,'Pick Electric',28,60,'bass',65],
+ acousticKit:['muldjord_kit',0,null,'Muldjord Acoustic',35,59,'drums',128],
  direct:['direct',0,'clean_twang_guitar','Direct electric',35,86],
  clean:['clean',0,'clean_twang_guitar','Clean electric',35,86],
  jazz:['jazz',0,'hollow_guitar','Jazz electric',35,86],
@@ -45,13 +54,13 @@ export function selectSpecialist(presets,id){
  if(!choice)throw Error('Missing specialist preset '+name+' ('+msb+'/0/'+program+')');
  return choice;
 }
-export function specialistPerformance(perf,choice,id){
- const tracks=structuredClone(perf.tracks);
+// Prepare a private track for an isolated bank. Leave the score, GM MIDI
+// export and the other three tracks untouched.
+export function patchTrack(source,choice,id,stem){
+ const track=structuredClone(source);
  const limits=specialistBanks[id];
- const stem=limits?.[6]||'lead';
- for(const role of Object.keys(tracks))if(role!==stem)tracks[role].silent=true;
- Object.assign(tracks[stem].patch,choice,{presetName:choice.name});
- for(const e of tracks[stem].events){
+ Object.assign(track.patch,choice,{presetName:choice.name});
+ for(const e of track.events){
    if(e.type==='program')e.program=choice.program;
    if(e.type==='cc'&&e.controller===0)e.value=choice.bankMSB;
    if(e.type==='cc'&&e.controller===32)e.value=choice.bankLSB;
@@ -64,5 +73,13 @@ export function specialistPerformance(perf,choice,id){
      while(e.pitch>limits[5])e.pitch-=12;
    }
  }
+ return track;
+}
+// Compatibility for hosts using the v0.21 single-bank API.
+export function specialistPerformance(perf,choice,id){
+ const stem=specialistBanks[id]?.[6]||'lead';
+ const tracks=structuredClone(perf.tracks);
+ for(const role of Object.keys(tracks))if(role!==stem)tracks[role].silent=true;
+ tracks[stem]=patchTrack(perf.tracks[stem],choice,id,stem);
  return {...perf,tracks};
 }

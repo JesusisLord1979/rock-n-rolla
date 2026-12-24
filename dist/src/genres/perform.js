@@ -1,3 +1,4 @@
+import {fitSection,applyChart,sectionMode} from '../modal.js';
 import {playPocket,listenToBand} from './grooves.js';
 import pockets from './archetypes/pockets.json' with {type:'json'};
 // The six-axis catalog calls the original Basement Circuit writers and player
@@ -17,11 +18,12 @@ const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
 function sourcePlans(spec, dna, profile, seed) {
   const {form,bars} = profile.arrangement;
   const custom = spec.structure !== 'auto' && forms[spec.structure];
-  const keys = custom || form;
+  const keys = custom || (dna.surfChart==='interchange' && !form.includes('bridge')?form.map(k=>k==='solo'?'bridge':k):form);
   const random = label => mulberry32(hashStr(label))();
   const plans = architecture({...spec,structure:'genre'},dna,seed,random,keys);
   return plans.map((plan,i)=>{
     const count = custom ? plan.bars : bars[i];
+    if(dna.surfChart)return applyChart({...plan,bars:count,tokens:Array.from({length:count},(_,i)=>plan.tokens[i%plan.tokens.length])},dna);
     const head=plan.tokens;
     const rand=mulberry32(hashStr(seed+'/chart/'+i));
     let state=0;
@@ -196,10 +198,10 @@ export function performGenre(spec, masterSeed, profile, family) {
   const dna=resolveEffectiveDNA(spec);
   for(const role of Object.keys(fields))dna[role]=profile.instrumentation[role].instrument;
   dna.swing=(profile.groove.swing-.5)*4;
-  dna.scaleId=spec.mode&&spec.mode!=='auto'?spec.mode:profile.harmony.scale;
+  if(!dna.surfHarmony)dna.scaleId=spec.mode&&spec.mode!=='auto'?spec.mode:profile.harmony.scale;
   if(!Object.hasOwn(SCALES,dna.scaleId))throw new Error('Unsupported mode '+dna.scaleId);
   dna.room=profile.dsp.room; dna.gesture=profile.gestures.lead;
-  const tonic=spec.key!=null&&spec.key!=='auto'?((Number(spec.key)%12)+12)%12:dna.primaryStyle.tonic;
+  const tonic=spec.key!=null&&spec.key!=='auto'?((Number(spec.key)%12)+12)%12:(dna.defaultKey??dna.primaryStyle.tonic);
   if(!Number.isInteger(tonic))throw new RangeError('Invalid tonic');
   const [num,den]=spec.meter.split('/').map(Number);
   const sourceMeter=['4/4','3/4','6/8'].includes(spec.meter)?spec.meter:'4/4';
@@ -207,7 +209,7 @@ export function performGenre(spec, masterSeed, profile, family) {
   const plans=sourcePlans(baseSpec,dna,profile,seed);
   const sections=plans.map((p,i)=>composeSymbolicSection(p.key,i,plans.length,baseSpec,dna,tonic,
     spec.sectionSeeds?.[i]??hashStr(seed+'::sec::'+i+'::'+p.key),seed,plans));
-  const song=performBand({version:'0.21.0',seed,sourceSeed:seedText,spec:structuredClone(spec),effDNA:dna,tonic,bpm:spec.bpm,meter:sourceMeter,
+  const song=performBand({version:spec.soundMode==='auto'?'0.22.0':'0.21.0',seed,sourceSeed:seedText,spec:structuredClone(spec),effDNA:dna,tonic,bpm:spec.bpm,meter:sourceMeter,
     sections,totalBars:sections.reduce((s,x)=>s+x.bars,0)});
   song.genreMix=Object.fromEntries(Object.entries(profile.instrumentation).filter(([,v])=>!v.silent).map(([role,v])=>
     [role==='comp'?'chords':role,{gainDb:v.gainDb,pan:v.pan,velocity:[...v.velocity]}]));
@@ -221,7 +223,8 @@ export function performGenre(spec, masterSeed, profile, family) {
   for(const [i,sec] of sections.entries()){
     resizeMeter(sec,num*8/den);
     const energy=spec.structure==='auto'?profile.arrangement.energy[i]:sec.energy;
-    playComp(sec,profile,energy);
+    const surfKeys=spec.genreId==='surf_rock'&&spec.soundMode==='auto'&&['acoustic','keys'].includes(spec.surfVoice);
+    playComp(sec,surfKeys?{...profile,gestures:{...profile.gestures,comp:'shell'}}:profile,energy);
     const classic=spec.blueprintVersion===20;
     const originalId = classic && ['hard_bop','americana_folk','country_blues','hawaiian_slack_key_u_s_revival','avant_garde_jazz_2'].includes(spec.genreId);
     applyRootsPlaying(sec,family,profile,tonic,mulberry32(hashStr(sec.seed+'/roots')),originalId?'v20':spec.genreId,classic);
@@ -230,8 +233,9 @@ export function performGenre(spec, masterSeed, profile, family) {
       realizeRare(sec,occurrence.type,tonic);
       sec.rareOccurrence=occurrence.type;
     }
-    shapePlaying(sec,profile,spec,tonic,i/Math.max(1,sections.length-1));
+    shapePlaying(sec,profile,dna.surfHarmony?{...spec,mode:sectionMode(dna,sec.key)}:spec,tonic,i/Math.max(1,sections.length-1));
     if(!classic)listenToBand(sec,profile,spec.bandChemistry);
+    fitSection(sec,dna,tonic,SCALES);
   }
   return song;
 }

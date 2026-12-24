@@ -135,6 +135,14 @@ button:disabled{opacity:.48;cursor:default}
 #genBtn:enabled:hover,#playBtn:enabled:hover{filter:brightness(1.12)}
 #rerankBtn{margin-left:auto}
 .player>.relative{flex:1;min-height:165px}
+#surfDetail{display:block;color:var(--soft);font-size:12px;margin-top:4px}
+#surfPair:has(#surfChoice[hidden]){display:none}
+#surfPair:has(#surfHarmony[hidden]){grid-template-columns:1fr}
+@media(min-width:1001px){
+ .player{align-self:start}
+ .player>.relative{flex:none;height:clamp(165px,27vh,290px)}
+}
+@media(max-width:570px){#surfPair{grid-template-columns:1fr}}
 #vizCanvas{position:absolute;inset:0}
 #vizModeBtn{font:11px ui-monospace,monospace;padding:5px 8px;background:#132138dd}
 #progBar{background:var(--accent)}
@@ -194,3 +202,8 @@ summary::marker{color:var(--accent)}
  .mark{width:36px;height:36px}
  .stats #originalityBadge{display:none}
 }
+#signal16{font:12px/1.7 ui-monospace,monospace}
+#springKnobs input{display:block;width:100%}
+#studio16 #springKnobs output{display:inline;float:right;margin:0;font:12px ui-monospace,monospace}
+#studio16 .credits a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+#deepDrip{background:#184b4e;border-color:#2e776b}

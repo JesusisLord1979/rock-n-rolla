@@ -1,3 +1,38 @@
+# Song Workshop 0.22.0 RC1 · Spring Coast
+
+Spring Coast continues from Studio Takes, commit d4156e2. The Pages build and standalone module ship together. The release candidate is ready for listening feedback.
+
+## Surf Rock
+
+Choose **Studio → Surf Rock** and use **Surf sound** and **Surf harmony**. Choose the sound first. It loads the suggested harmony and tempo. Adjust the harmony, key and tempo afterward.
+
+| Sound | Default key and tempo | Harmony | Instrument roles |
+| --- | --- | --- | --- |
+| Electric Surf | E, 152 BPM | Major tonic pedal in the verse. The bridge borrows ♭III, ♭VII and ♭VI from parallel minor. | Spring lead, dry muted guitar |
+| Surf keys | E, 152 BPM | Same driving setting | Electric guitar and Wurlitzer EP200 |
+| Acoustic Surf | D, 92 BPM | Mixolydian I – ♭VII – IV – I with a plagal return | Microphone-recorded steel-string archtop, softer Wurlitzer, lighter kit |
+
+The defaults are Workshop choices for the supplied harmonic ideas. The settings contain no audio from the reference tracks. Both templates transpose. The automatic driving form uses a bridge. A manually selected form without one keeps that choice. In Editor, scale lock follows the section. Phrygian dominant, double harmonic major, Phrygian and natural minor are also available as independent modes. Minor permits weak-beat chromatic approaches. Applying a harmony blend gives the blended style precedence over the two templates.
+
+**Recording → Deep Drip** sets dwell to 82%, tone to 80% and spring mix to 48%. The lead runs through a dispersive return and a measured AKG R20E response before the amp. The US and UK cabinet responses come from Adventure Kid. The recording source does not identify exact speaker models. Select **Lead amp → Deluxe Reverb** and apply the model to use Steven Atkinson's captured vibrato channel. For a recorded cabinet with that amp, select **Vintage US** or **Vintage UK** explicitly. The model requires WebAssembly SIMD. Its source omits the sample rate, so playback assumes 48 kHz. The three earlier amp presets remain modeled circuits. See [amp provenance](licenses/nam/README.md) and [impulse credits](licenses/captures/README.md).
+
+## Instruments and routing
+
+Recording offers separate lead, rhythm, bass and drum selectors. Follow style assigns compatible specialist presets. Leave a lane on Follow palette to use that selection or override it individually. Silent lanes and percussion outside the recorded kit's range need no specialist bank. A local SF2 or SF3 lead can coexist with built-in rhythm, bass and drums. The WAV and DAWproject paths use rendered stems. Standard MIDI keeps its portable GM addresses.
+
+Six new SF3 files carry nine recorded presets. See [acoustic instruments and bass](licenses/soundfonts/recorded/RECORDED.md) and [electric pianos](licenses/soundfonts/recorded/ELECTRIC_PIANOS.md) for licenses, velocity ranges, reductions and rebuild instructions. The archtop, upright piano, drum kit and electric keys have multiple velocity layers. The Spanish guitar and each bass articulation have one layer. Singer-Songwriter Folk shares the archtop across both upper parts and removes bass and drums. Singer-Songwriter Rock puts both hands on the upright and saves rhythm backing for the larger sections.
+
+## Embedding and verification
+
+The standalone engine exports genreTempo, createGenreSpec, planBanks, bindRoutes and processRecordedRig. For Surf, use surfVoice values electric, keys or acoustic. With mode set to auto, surfChart can be auto, interchange or plagal. The default soundMode is auto. Use base for archived instrument selection. The normal browser renderer applies the spring and cabinet. Hosts enabling a neural insert must also call applyNeuralAmp, as the Workshop rack does.
+
+From the source directory, use Node 24 and Chromium. Run npm ci, npm run build:pages and npm run test:22. Set CHROME17 to a nonstandard Chromium executable if needed. Run NAM_MODULE_ONLY=1 node tests/amp_browser.mjs ../docs for the separate amp checks.
+
+The RC build audited 18 banks, 325 preset entries and 361 genre IDs. Static routing, transposition, isolated instrument checks, the silent browser interface, listener notes, amp processing and simultaneous specialist banks passed focused checks. The browser checks used one and two workers. The Node matrix covers the specialist routes before browser convolution and optional neural processing. The previous measured matrices belong to earlier versions. Full-song regression, a new acoustic matrix, performance budgets, iOS hardware testing and the five-session human listening panel are open for this candidate.
+
+## Earlier releases
+
+
 # Song Workshop 0.21.0 RC1 · Studio Takes
 
 Studio opens on the player, exports and a single style picker. Filter by genre, search all 361 game styles by name or ID, or select an original Workshop arrangement. Selecting a style or applying a prompt changes the song. Band and composition controls open on demand. Find the 89 sessions, demo songs and band catalog in Presets. Recording holds the instruments, era settings and amp. Editor offers four take lanes, section playback, note edits, roll and tab views, and version 2 projects with history.

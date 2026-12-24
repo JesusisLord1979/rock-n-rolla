@@ -1,3 +1,4 @@
+import {fitChord,applyChart} from './modal.js';
 // Compact chart notation. Each token lasts one measure. Roots are scale degrees
 // in the parallel major, with flats explicit. The bank plays the actual tones.
 const charts={
@@ -104,6 +105,11 @@ export function architecture(spec,dna,seed,rand,manual){
  const choose=(tag,n)=>Math.floor(rand(seed+'/'+id+'/'+tag)*n);
  const pick=(tag,n)=>(choose(color+'/'+tag,n)+(spec.harmonyVariation||0))%n;
  const keys=auto?[...forms[group][choose('form',forms[group].length)]].map(k=>labels[k]):manual;
+ if(auto && dna.surfChart==='interchange' && !keys.includes('bridge')){
+   const spotlight=keys.indexOf('solo');
+   if(spotlight>=0)keys[spotlight]='bridge';
+   else keys.splice(keys.length-1,0,'bridge');
+ }
  const pool=[...new Set((idioms[color]+'|'+charts[family]).split('|'))];
  const base=pick('verse',pool.length);
  const signature=spec.bandId==null?0:Math.floor(rand('band/'+spec.bandId+'/'+feel)*4);
@@ -175,7 +181,7 @@ export function architecture(spec,dna,seed,rand,manual){
    const texture=short?(key==='intro'?['pickup','build','full'][choose('entry',3)]:'release'):
     key==='bridge'?'breakdown':key==='solo'?'spotlight':key==='chorus'?'lift':
     keys.slice(0,i).includes('verse')?'answer':'pocket';
-   return {key,bars,final,tokens,feel,family,groove,texture};
+   return applyChart({key,bars,final,tokens,feel,family,groove,texture},dna);
  });
 }
 function voice(notes,prior){
@@ -191,8 +197,8 @@ function voice(notes,prior){
  }
  return best;
 }
-export function chartFor(plan,tonic){
- const data=plan.tokens.map(t=>chord(t,tonic));
+export function chartFor(plan,tonic,scale){
+ const data=plan.tokens.map(t=>scale?fitChord(t,tonic,scale,names):chord(t,tonic));
  return {chords:data.map(x=>x.notes),chordNames:data.map(x=>x.name)};
 }
 // Each string is a set of eighth-note positions. Comping, bass and kick

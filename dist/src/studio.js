@@ -62,6 +62,8 @@ export function processRig(bundle,perf){
  bundle.surface=!!perf.studio.surface;
  for(const role of ['lead','chords']){
    const p=perf.resolvedPrograms[role].program;
+   if(role==='lead' && perf.studio.bypassLeadAmp)continue;
+   if(role==='chords' && perf.studio.ensemble)continue;
    if(p<24||p>31||amp==='direct'||(amp==='auto'&&p<26))continue;
    if(perf.studio.splitFuzz&&role==='lead'&&p>=26){
      splitFuzz(bundle.stems.lead,bundle.sampleRate,perf.studio.garageDepth,cab,perf.studio.garageCircuit);
@@ -79,7 +81,7 @@ export function processRig(bundle,perf){
    for(const data of [stem.left,stem.right]){
      if(!perf.studio.legacyDrive){
        const garage=model==='fuzz'&&perf.studio.style==='garage_punk_60s';
-       peak=Math.max(peak,driveCab(data,sr,model,gain,hp,cut,body,depth,bite,garage));continue;
+       peak=Math.max(peak,driveCab(data,sr,model,gain,hp,cut,body,depth,bite,garage,role==='lead'&&perf.studio.capture && perf.studio.capture!=='off'));continue;
      }
      let bass=0,box=0,mid=0,y=0,z=0,prev=0;
      for(let i=0;i<data.length;i++){

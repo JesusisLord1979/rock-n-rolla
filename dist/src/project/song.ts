@@ -195,6 +195,14 @@ export class NoteHistory<T extends SongAST> {
     this.song = song
     if (compose) this.takes = new Takes(song, compose)
   }
+  // Rebase only recording options. Undoing note edits must keep the new rig.
+  replaceSound(spec:T['spec']) {
+    const update = (song:T):T => ({...song,spec})
+    const rebase = (e:Entry<T>):Entry<T> => ({...e,before:update(e.before),after:update(e.after)})
+    this.past=this.past.map(rebase)
+    this.future=this.future.map(rebase)
+    return this.song=update(this.song)
+  }
   get canUndo() { return this.past.length > 0 }
   get canRedo() { return this.future.length > 0 }
   apply(command: Command) {
@@ -247,6 +255,7 @@ export function openProject(text: string, compose: Composer, knownGenres: readon
   if (spec.meter !== undefined && !['4/4','2/4','3/4','5/4','6/8','7/8','12/8'].includes(String(spec.meter))) throw Error('Unsupported meter.')
   if (spec.rate17 !== undefined && !['22050','44100'].includes(String(spec.rate17))) throw Error('Unsupported sample rate.')
   if (native && doc.version === 1 && spec.genreDNA) spec.blueprintVersion = 20
+  if(spec.soundMode===undefined)spec.soundMode='base'
   const [minimum,maximum] = spec.genreDNA ? [40,260] : [60,210]
   if (spec.bpm !== undefined && (typeof spec.bpm !== 'number' || !(spec.bpm >= minimum && spec.bpm <= maximum))) throw Error('Tempo is outside the engine range.')
   if (spec.sectionSeeds !== undefined && (!Array.isArray(spec.sectionSeeds) || spec.sectionSeeds.length > 256 ||

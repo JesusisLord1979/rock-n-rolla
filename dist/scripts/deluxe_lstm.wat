@@ -1,0 +1,73 @@
+;; SPDX-License-Identifier: MIT
+;; Specialized mono 3x24 LSTM. All addresses in bytes. Layout:
+;; [0,512) quantum, 512 input, 516 states, 804 cells, 1104 scratch,
+;; 1280 layer 0, 11264 layer 1, 30080 layer 2, 48896 output head.
+(module
+  (memory (export "memory") 1)
+  (func $tanh (param $x v128) (result v128)
+    (local $v v128) (local $a v128) (local $b v128)
+    ;; Half-angle evaluation limits rational approximation error near saturation.
+    (local.set $x (f32x4.mul (local.get $x) (f32x4.splat (f32.const 0.5))))
+    (local.set $x (f32x4.pmax (local.get $x) (f32x4.splat (f32.const -5))))
+    (local.set $x (f32x4.pmin (local.get $x) (f32x4.splat (f32.const 5))))
+    (local.set $v (f32x4.mul (local.get $x) (local.get $x)))
+    (local.set $a (f32x4.add (f32x4.splat (f32.const 378)) (local.get $v)))
+    (local.set $a (f32x4.add (f32x4.splat (f32.const 17325)) (f32x4.mul (local.get $a) (local.get $v))))
+    (local.set $a (f32x4.add (f32x4.splat (f32.const 135135)) (f32x4.mul (local.get $a) (local.get $v))))
+    (local.set $b (f32x4.add (f32x4.splat (f32.const 3150)) (f32x4.mul (f32x4.splat (f32.const 28)) (local.get $v))))
+    (local.set $b (f32x4.add (f32x4.splat (f32.const 62370)) (f32x4.mul (local.get $b) (local.get $v))))
+    (local.set $b (f32x4.add (f32x4.splat (f32.const 135135)) (f32x4.mul (local.get $b) (local.get $v))))
+    (local.set $x (f32x4.div (f32x4.mul (local.get $a) (local.get $x)) (local.get $b)))
+    (f32x4.div (f32x4.add (local.get $x) (local.get $x))
+      (f32x4.add (f32x4.splat (f32.const 1)) (f32x4.mul (local.get $x) (local.get $x)))))
+  (func $sig (param $x v128) (result v128)
+    (f32x4.mul (f32x4.splat (f32.const 0.5))
+      (f32x4.add (f32x4.splat (f32.const 1))
+        (call $tanh (f32x4.mul (f32x4.splat (f32.const 0.5)) (local.get $x))))))
+  ;; Each tile computes IFGO for four neighboring cells.
+  (func $layer (param $w i32) (param $src i32) (param $dst i32)
+    (local $i v128) (local $f v128) (local $g v128) (local $o v128)
+    (local $x v128) (local $c v128) (local $j i32) (local $k i32)
+    (loop $tile
+      (local.set $i (v128.load (local.get $w)))
+      (local.set $f (v128.load offset=16 (local.get $w)))
+      (local.set $g (v128.load offset=32 (local.get $w)))
+      (local.set $o (v128.load offset=48 (local.get $w)))
+      (local.set $k (local.get $src))
+      (loop $input
+        (local.set $w (i32.add (local.get $w) (i32.const 64)))
+        (local.set $x (v128.load32_splat (local.get $k)))
+        (local.set $i (f32x4.add (local.get $i) (f32x4.mul (local.get $x) (v128.load (local.get $w)))))
+        (local.set $f (f32x4.add (local.get $f) (f32x4.mul (local.get $x) (v128.load offset=16 (local.get $w)))))
+        (local.set $g (f32x4.add (local.get $g) (f32x4.mul (local.get $x) (v128.load offset=32 (local.get $w)))))
+        (local.set $o (f32x4.add (local.get $o) (f32x4.mul (local.get $x) (v128.load offset=48 (local.get $w)))))
+        (br_if $input (i32.lt_u
+          (local.tee $k (i32.add (local.get $k) (i32.const 4)))
+          (i32.add (local.get $dst) (i32.const 96)))))
+      (local.set $w (i32.add (local.get $w) (i32.const 64)))
+      (local.set $c (f32x4.add
+        (f32x4.mul (call $sig (local.get $f))
+          (v128.load offset=288 (i32.add (local.get $dst) (local.get $j))))
+        (f32x4.mul (call $sig (local.get $i)) (call $tanh (local.get $g)))))
+      (v128.store offset=288 (i32.add (local.get $dst) (local.get $j)) (local.get $c))
+      (v128.store offset=1104 (local.get $j)
+        (f32x4.mul (call $sig (local.get $o)) (call $tanh (local.get $c))))
+      (br_if $tile (i32.lt_u (local.tee $j (i32.add (local.get $j) (i32.const 16))) (i32.const 96))))
+    (memory.copy (local.get $dst) (i32.const 1104) (i32.const 96)))
+  (func (export "run") (param $frames i32)
+    (local $frame i32) (local $j i32) (local $out f32)
+    (loop $sample
+      (f32.store (i32.const 512) (f32.load (local.get $frame)))
+      (call $layer (i32.const 1280) (i32.const 512) (i32.const 516))
+      (call $layer (i32.const 11264) (i32.const 516) (i32.const 612))
+      (call $layer (i32.const 30080) (i32.const 612) (i32.const 708))
+      (local.set $out (f32.load (i32.const 48992)))
+      (local.set $j (i32.const 0))
+      (loop $head
+        (local.set $out (f32.add (local.get $out)
+           (f32.mul (f32.load offset=708 (local.get $j)) (f32.load offset=48896 (local.get $j)))))
+        (br_if $head (i32.lt_u (local.tee $j (i32.add (local.get $j) (i32.const 4))) (i32.const 96))))
+      (f32.store (local.get $frame) (local.get $out))
+      (br_if $sample (i32.lt_u (local.tee $frame (i32.add (local.get $frame) (i32.const 4)))
+        (i32.shl (local.get $frames) (i32.const 2))))))
+)

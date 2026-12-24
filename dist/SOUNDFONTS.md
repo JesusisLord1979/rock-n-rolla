@@ -1,3 +1,7 @@
+# Spring Coast recorded instruments
+
+See [recorded instruments](licenses/soundfonts/recorded/RECORDED.md) and [electric pianos](licenses/soundfonts/recorded/ELECTRIC_PIANOS.md) for the six new SF3 banks. The [manifest](assets/soundfonts/manifest.json) is authoritative for all 18 banks.
+
 # Guitar and wind SoundFonts
 
 Use **Lead SoundFont** to change the samples for the lead player. The other three players keep their GeneralUser GS patches. For a fair comparison, hold the seed, take, instrument and recording chain fixed. Start with surface wear off, matching enabled at −14 LUFS and the lead soloed. Then bring the rest of the band back.

@@ -1,4 +1,6 @@
-# Rock N Rolla — Song Workshop v0.21 Studio Takes RC1
+# Rock N Rolla — Song Workshop v0.22 Spring Coast RC1
+
+Choose Surf Rock in Studio for the new sound and harmony settings. Recording holds the independent instrument selectors, Deep Drip and the optional captured amp. See [the release notes](RELEASE_NOTES.md) for routing, provenance, tests and open listening checks.
 
 For GitHub Pages, run `npm run build:pages` and publish the repository's `docs/` directory from `main`. Run `npm run test:pages` to check the resulting project URL and offline installation.
 See RELEASE_NOTES.md for the new controls, test results and game integration notes.

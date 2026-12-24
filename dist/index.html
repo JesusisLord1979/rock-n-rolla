@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rock N Rolla — Song Workshop v0.21 Studio Takes</title>
+  <title>Rock N Rolla — Song Workshop v0.22 Spring Coast</title>
   <link rel="stylesheet" href="dist/styles.css" />
 </head>
 <body class="font-sans text-sm antialiased selection:bg-sky-500/30 selection:text-white">
@@ -14,7 +14,7 @@
   <div class="wrap brand-row">
     <div class="brand"><span class="mark"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-8v6"/></svg></span>
       <div><div class="eyebrow">Rock N Rolla</div><h1>Song Workshop</h1></div>
-      <span class="version">v0.21 RC1</span>
+      <span class="version">v0.22 RC1</span>
     </div>
     <div class="system"><span id="engineStatusPill">Loading</span><span id="engineStatusText">SpessaSynth</span>
       <button id="retryEngineBtn" class="hidden">Retry</button><div id="offlineTools"></div>
@@ -75,6 +75,26 @@
       </div>
       <label>Style <output id="genreCount"></output><select id="subgenreSelect"></select></label>
       <output id="genreProfileStatus" aria-live="polite"></output>
+      <div class="filters" id="surfPair">
+      <label id="surfChoice" hidden>Surf sound
+        <select id="surfVoice">
+          <option value="electric">Electric Surf · muted rhythm</option>
+          <option value="keys">Surf keys · Wurlitzer rhythm</option>
+          <option value="acoustic">Acoustic Surf · steel-string lead</option>
+        </select>
+      </label>
+      <label hidden id="surfHarmony">Surf harmony
+        <select id="surfScale"><option value="auto">Follow sound</option>
+        <option value="interchange">Major pedal · borrowed bridge</option>
+        <option value="plagal">Mixolydian · plagal return</option>
+        <option value="phrygian_dominant">Phrygian dominant · flat 7</option>
+        <option value="double_harmonic_major">Double harmonic major · raised 7</option>
+        <option value="aeolian">Minor · chromatic approaches</option>
+        <option value="phrygian">Phrygian · minor 3rd</option>
+        <option value="mixolydian">Mixolydian · free chart</option></select>
+      </label>
+      </div>
+      <small id="surfDetail" hidden></small>
       <div hidden><select id="canonicalGenre" aria-label="Game ID"></select><button id="genreProfileBtn">Apply game ID</button></div>
       <div class="filters">
                     <div>
@@ -151,7 +171,8 @@
                 <option value="mixolydian">Mixolydian</option>
                 <option value="dorian">Dorian</option>
                 <option value="blues_hex">Blues Hexatonic</option>
-                <option value="phrygian">Phrygian</option>
+                <option value="double_harmonic_major">Double harmonic major</option>
+                <option value="phrygian_dominant">Phrygian dominant</option><option value="phrygian">Phrygian</option>
                 <option value="bebop_dom">Bebop Dominant</option>
                 <option value="gospel_oct">Gospel Octatonic</option>
               </select>
@@ -207,13 +228,35 @@
 </section>
 <section id="tab-recording" class="tab-pane">
   <section id="studio16" class="panel">
-    <h2>Instruments &amp; recording</h2>
-<p>The Specialist SoundFont selector loads one specialist bank at a time. Use Bypass for pre-amped guitar samples. Both guitars share the amp. Acoustic guitars bypass it in automatic mode.</p>
+    <h2>Instrument routing</h2>
+<p>Choose sounds by style or start from GeneralUser GS. Pin a recording to any part below. Silent parts stay silent.</p>
+<div class="rack">
+  <label>Starting palette<select id="soundMode"><option value="auto">Follow style</option><option value="base">Original instruments</option></select></label>
+  <label>Lead SoundFont<select id="library17"></select></label>
+  <label>Rhythm SoundFont<select id="routeChords"></select></label>
+  <label>Bass SoundFont<select id="routeBass"></select></label>
+  <label>Drum SoundFont<select id="routeDrums"></select></label>
+</div>
+<output id="signal16" aria-live="polite"></output>
+<h2>Spring &amp; speaker</h2>
+<p>Send the lead through a recorded AKG R 20E spring before the amp. The other parts stay dry. Dwell drives the tank, Tone shapes the return and Mix adds it to the dry pick.</p>
+<div class="rack">
+  <label>Spring send<select id="springSend"><option value="auto">Follow style</option><option value="manual">Manual</option><option value="off">Off</option></select></label>
+  <label>Lead cabinet<select id="cabCapture"><option value="auto">Follow style or amp</option><option value="us">Vintage US · recorded</option><option value="uk">Vintage UK · recorded</option><option value="off">Amp cabinet only</option></select></label>
+  <button id="deepDrip" type="button">Deep Drip</button>
+</div>
+<div class="rack" id="springKnobs">
+  <label>Dwell <output id="dwellValue"></output><input type="range" id="dwell" min="0" max="100"></label>
+  <label>Tone <output id="tankToneValue"></output><input type="range" id="tankTone" min="0" max="100"></label>
+  <label>Mix <output id="springMixValue"></output><input type="range" id="springMix" min="0" max="70"></label>
+</div>
+<p id="captureStatus"></p>
+<p class="credits"><a href="licenses/captures/README.md">Impulse credits</a> · <a href="licenses/soundfonts/recorded/RECORDED.md">Acoustic samples</a> · <a href="licenses/soundfonts/recorded/ELECTRIC_PIANOS.md">Electric pianos</a> · <a href="licenses/nam/README.md">Amp credits</a></p>
+<h2>Playing technique &amp; gear</h2>
 <div class="rack"><label>Lead instrument<select id="leadGear"><option value="">Style default</option><option value="nylon">Nylon acoustic</option><option value="acoustic_plucked_string">Steel acoustic</option><option value="clean_twang_guitar">Single-coil clean</option><option value="hollow_guitar">Jazz hollow body</option><option value="muted">Palm-muted electric</option><option value="electric_guitar_lead">Overdriven electric</option><option value="germanium_fuzz_guitar">Distorted electric</option><option value="grand">Grand piano</option><option value="rhodes_electric_piano">Tine electric piano</option><option value="fm">FM electric piano</option><option value="vox_combo_organ">Combo organ</option><option value="hammond_b3_organ">Tonewheel organ</option><option value="warm_analog_lead">Saw synth</option><option value="pad">Synth pad</option><option value="brass_sax_lead">Tenor sax</option><option value="banjo_5string_mylar">Five-string banjo</option><option value="twelve_guitar">12-string acoustic</option><option value="clean2_guitar">Clean guitar II</option><option value="chorus_guitar">Chorused electric</option><option value="funk_guitar">Funk guitar</option><option value="trumpet">Trumpet</option><option value="trumpet2">Trumpet II</option><option value="muted_trumpet_cool">Muted trumpet</option><option value="trombone">Trombone</option><option value="solo_horn">Solo French horn</option><option value="brass_section">Brass section</option><option value="soprano_sax">Soprano sax</option><option value="alto_sax">Alto sax</option><option value="bari_sax">Baritone sax</option><option value="clarinet">Clarinet</option><option value="flute">Flute</option><option value="oboe">Oboe</option><option value="harmonica_chicago_amp">Harmonica</option></select></label><label>Rhythm instrument<select id="rhythmGear"><option value="">Style default</option><option value="nylon">Nylon acoustic</option><option value="acoustic_plucked_string">Steel acoustic</option><option value="clean_twang_guitar">Single-coil clean</option><option value="hollow_guitar">Jazz hollow body</option><option value="muted">Palm-muted electric</option><option value="electric_guitar_lead">Overdriven electric</option><option value="germanium_fuzz_guitar">Distorted electric</option><option value="grand">Grand piano</option><option value="rhodes_electric_piano">Tine electric piano</option><option value="fm">FM electric piano</option><option value="vox_combo_organ">Combo organ</option><option value="hammond_b3_organ">Tonewheel organ</option><option value="warm_analog_lead">Saw synth</option><option value="pad">Synth pad</option><option value="brass_sax_lead">Tenor sax</option><option value="banjo_5string_mylar">Five-string banjo</option><option value="twelve_guitar">12-string acoustic</option><option value="clean2_guitar">Clean guitar II</option><option value="chorus_guitar">Chorused electric</option><option value="funk_guitar">Funk guitar</option><option value="trumpet">Trumpet</option><option value="trumpet2">Trumpet II</option><option value="muted_trumpet_cool">Muted trumpet</option><option value="trombone">Trombone</option><option value="solo_horn">Solo French horn</option><option value="brass_section">Brass section</option><option value="soprano_sax">Soprano sax</option><option value="alto_sax">Alto sax</option><option value="bari_sax">Baritone sax</option><option value="clarinet">Clarinet</option><option value="flute">Flute</option><option value="oboe">Oboe</option><option value="harmonica_chicago_amp">Harmonica</option></select></label><label>Guitar amp<select id="amp"><option value="auto">Match guitar</option><option value="direct">Bypass</option><option value="clean">Bright clean</option><option value="combo">Tube breakup</option><option value="stack">High gain</option><option value="fuzz">Fuzz</option></select></label><label>Speaker cabinet<select id="cab"><option value="auto">Match amp</option><option value="small">1 × 8 combo</option><option value="open">2 × 12 open</option><option value="closed">4 × 12 closed</option></select></label><label>Rhythm guitar<select id="fingering"><option value="fretted">Fretboard</option><option value="classic">Original voicings</option></select></label><label>Band interaction<select id="interplay"><option value="auto">Vary by section</option><option value="reply">Answer the lead</option><option value="lock">Follow the kick</option><option value="space">Leave space</option><option value="classic">Original take</option></select></label><label>Playing technique<select id="technique"><option value="auto">Follow genre</option><option value="surf">Surf picking</option><option value="travis">Travis rhythm</option><option value="legato">Legato</option><option value="staccato">Staccato</option><option value="tremolo">Tremolo picking</option><option value="blues">Blues bends</option><option value="classic">Original phrasing</option></select></label>
 <label>Arrangement<select id="arrangementFlavor"><option value="auto">Follow genre</option><option value="drive">Driving</option><option value="sparse">Sparse</option><option value="break">Instrument break</option><option value="classic">Original arrangement</option></select></label>
 </div>
-<div class="rack"><label>Specialist SoundFont<select id="library17"><option value="base">GeneralUser GS</option><option value="direct">FreePats · Direct guitar (13 MB)</option><option value="clean">FreePats · Clean guitar</option><option value="jazz">FreePats · Jazz guitar</option><option value="tenor">FreePats · Tenor sax</option><option value="clarinet">FreePats · Clarinet</option><option value="steel">Workshop · Steel acoustic</option><option value="coil">Workshop · Single coil</option><option value="reed">Workshop · Tenor sax</option><option value="air">Workshop · Flute</option></select></label>
-<button id="surf17">Try a surf drum break</button></div>
+<div class="chips"><button id="surf17">Try a surf drum break</button></div>
 <p id="player17"></p><button id="jump17" hidden>Play from just before the break</button>
     <div id="pedal181" hidden><label>Garage pedal<select id="garageCircuit"><option value="reverse">1966 · Opposite polarity</option><option value="starve">Starved · Gated buzz</option><option value="original">Original polarity</option></select></label>
 <label>Fuzz lead phrasing<select id="garagePart"><option value="low">Low riff · Let notes ring</option><option value="original">Original · High and clipped</option></select></label>
@@ -229,7 +272,7 @@
 <p id="room17"></p>
 <div></div>
 <div id="neuralRack"></div>
-<details class="score-editor"><summary>Lead cabinet impulse</summary><div class="score-controls"><label>Import short impulse WAV<input id="cabinetFile" type="file" accept=".wav,audio/wav"></label><button id="cabinetBypass" type="button">Use built-in cabinet</button></div><output id="cabinetName">Built-in cabinet</output></details><output id="signal16"></output>
+<details class="score-editor"><summary>Lead cabinet impulse</summary><div class="score-controls"><label>Import short impulse WAV<input id="cabinetFile" type="file" accept=".wav,audio/wav"></label><button id="cabinetBypass" type="button">Use built-in cabinet</button></div><output id="cabinetName">Built-in cabinet</output></details>
 <details><summary>Import a local lead SoundFont</summary>
 <p>Load a local SF2 or SF3 file, then choose its preset. The rest of the band keeps the bundled sounds. Select the matching lead instrument above for guitar processing. Reloading clears the file.</p>
 <input type="file" id="sf16" accept=".sf2,.sf3"><select id="patch16" aria-label="Specialist preset"><option value="">Bundled sounds</option></select><output id="sfStatus"></output></details>

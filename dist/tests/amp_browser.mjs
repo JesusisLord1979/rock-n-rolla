@@ -1,5 +1,5 @@
 // Chromium NAM check, run from the Workshop folder. Pass ../docs to test the Pages build.
-// NAM_TEST_FILE is for local compatibility checks only. No external captures are bundled.
+// NAM_TEST_FILE is for local compatibility checks only.
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
@@ -69,32 +69,44 @@ try{
         throw Error('Invalid signal from '+rig.preset);
       runs.push(await crypto.subtle.digest('SHA-256',out.left.buffer).then(b=>Array.from(new Uint8Array(b)).join('-')));
     }
-    const context=new AudioContext({sampleRate:44100});
-    await context.resume();
-    try{
-      const insert=await attachLiveAmp(context,rigs[0]);
-      const src=context.createBufferSource();
-      src.buffer=context.createBuffer(1,source.length,44100);
-      src.buffer.copyToChannel(source,0);
-      const meter=context.createAnalyser();
-      src.connect(insert.input);
-      insert.output.connect(meter).connect(context.destination);
-      src.start();
-      await new Promise(resolve=>setTimeout(resolve,140));
-      const measurements=new Float32Array(meter.fftSize);
-      meter.getFloatTimeDomainData(measurements);
-      if(!measurements.some(n=>Math.abs(n)>.001))throw Error('Silent NAM worklet');
-      src.stop();await insert.dispose();
-    } finally{await context.close();}
+    for(const [rig,sampleRate] of [[rigs[0],44100],[rigs.find(r=>r.preset==='deluxe'),48000]]){
+      const context=new AudioContext({sampleRate});
+      await context.resume();
+      try{
+        const insert=await attachLiveAmp(context,rig);
+        const src=context.createBufferSource();
+        src.buffer=context.createBuffer(1,source.length,sampleRate);
+        src.buffer.copyToChannel(source,0);
+        const meter=context.createAnalyser();
+        src.connect(insert.input);
+        insert.output.connect(meter).connect(context.destination);
+        src.start();
+        await new Promise(resolve=>setTimeout(resolve,140));
+        const measurements=new Float32Array(meter.fftSize);
+        meter.getFloatTimeDomainData(measurements);
+        if(!measurements.some(n=>Math.abs(n)>.001))throw Error('Silent NAM worklet');
+        src.stop();await insert.dispose();
+      } finally{await context.close();}
+    }
     const repeat=runs.pop();
     return {code,count:runs.length,distinct:new Set(runs).size,repeat:runs[0]===repeat};
   },{json:capture,wasm});
   assert.equal(result.code,'RENDER_CANCELED');
-  assert.equal(result.count,capture?6:5);
+  assert.equal(result.count,capture?7:6);
   assert.equal(result.distinct,result.count);
   assert(result.repeat);
   assert.deepEqual(external,[]);
   assert.deepEqual(errors,[]);
+  // Mount a deliberately corrupt response under an explicit host asset URL.
+  await page.route(origin+'broken/deluxe.nam',r=>r.fulfill({body:'{}'}));
+  const message=await page.evaluate(async()=>{
+    const {applyNeuralAmp}=await import('./dist/rnr_engine.esm.js');
+    const x=Float32Array.of(1,0,0,0);
+    return applyNeuralAmp({left:x,right:x,peak:1},48000,
+      {preset:'deluxe',driveDb:0,cabinet:'none'}, {assetBaseUrl:'broken/'})
+      .then(()=>null,e=>e.message);
+  });
+  assert.match(message,/integrity failure/);
   console.log('PASS NAM worklet and worker, model and IR differentiation, rate conversion, exact replay, invalid models and cancellation.');
   if (process.env.NAM_MODULE_ONLY!=='1'){
     page.setDefaultTimeout(120000);

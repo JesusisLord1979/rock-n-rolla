@@ -1,7 +1,7 @@
 // Optional insert after SpessaSynth. Only PCM enters the DSP branch.
 import { applyCabinet, type CabinetImpulse, type StereoStem } from './cabinet.ts'
 
-export const ampPresets = Object.freeze({glass:'Glass combo', copper:'Copper drive', iron:'Iron stack'})
+export const ampPresets = Object.freeze({glass:'Glass combo', copper:'Copper drive', iron:'Iron stack', deluxe:'Deluxe Reverb · captured'})
 export const cabinetPresets = Object.freeze({none:'Direct', open:'Open 1 × 12', closed:'Closed 4 × 12'})
 export interface NeuralAmp {
   preset: keyof typeof ampPresets | 'custom'
@@ -13,7 +13,7 @@ export interface NeuralAmp {
 // Compact original LSTMs with analytically designed gates. The first cell is
 // the asymmetrical clipping stage. The second stores a low-frequency contour.
 // NAM packs row-major IFGO matrices, biases, initial h/c, then a linear head.
-function circuit(preset: keyof typeof ampPresets) {
+function circuit(preset: Exclude<keyof typeof ampPresets,'deluxe'>) {
   const [gain, bias, feedback, bass, output] = {
     glass:  [1.9, .28, .12, .12, .57],
     copper: [5.4, 2.1, .26, .26, .33],
@@ -86,13 +86,25 @@ export async function setNAMRuntime(bytes:ArrayBuffer) {
     throw Error('Expected the unmodified nam-engine.wasm from neural-amp-modeler-wasm 4.1.0.')
   namRuntime=copy
 }
-function prepare(rig:NeuralAmp) {
+async function getDeluxe(base?:string,signal?:AbortSignal) {
+  const response=await fetch(new URL('deluxe.nam',assetRoot(base)),{signal})
+  if (!response.ok) throw Error('Deluxe model unavailable.')
+  const bytes=await response.arrayBuffer()
+  const digest=await crypto.subtle.digest('SHA-256',bytes)
+  const hash=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')
+  if(hash!=='511c57a783d65363cb46bc6898681bd94dc7ba8c3e95fdccb18b00d0e39d5b5d')
+    throw Error('Deluxe model integrity failure.')
+  return new TextDecoder().decode(bytes)
+}
+async function prepare(rig:NeuralAmp, base?:string, signal?:AbortSignal) {
   validateAmp(rig)
-  const model=rig.preset==='custom'?rig.capture!.json:circuit(rig.preset)
+  const model=rig.preset==='custom'?rig.capture!.json:
+    rig.preset==='deluxe'?await getDeluxe(base,signal):circuit(rig.preset)
   const {architecture,config}=JSON.parse(model)
-  const builtin=architecture==='LSTM'&&config.num_layers===1
+  const stacked=architecture==='LSTM'&&config.num_layers===3&&config.hidden_size===24
+  const builtin=architecture==='LSTM'&&(config.num_layers===1||stacked)
   if(!builtin&&!namRuntime) throw Error('Import nam-engine.wasm 4.1.0 first for A2, WaveNet or multi-layer models.')
-  return {model,rate:inspect(model),drive:10**(rig.driveDb/20),runtime:builtin?undefined:namRuntime}
+  return {model,stacked,rate:inspect(model),drive:10**(rig.driveDb/20),runtime:builtin?undefined:namRuntime}
 }
 
 // Original cabinet impulse. A high-pass resonance, cone break-up peak,
@@ -127,7 +139,7 @@ function speaker(kind:NeuralAmp['cabinet'],rate:number):CabinetImpulse|null {
 const assetRoot = (base?:string) => new URL(base??'assets/nam/', location.href)
 const cancelled = () => Object.assign(Error('Amp render cancelled.'),{code:'RENDER_CANCELED'})
 
-function bounce(samples: Float32Array<ArrayBuffer>, settings:ReturnType<typeof prepare>, base?:string, signal?:AbortSignal) {
+function bounce(samples: Float32Array<ArrayBuffer>, settings:Awaited<ReturnType<typeof prepare>>, base?:string, signal?:AbortSignal) {
   return new Promise<Float32Array<ArrayBuffer>>((resolve,reject)=>{
     const worker=new Worker(new URL('bounce.js',assetRoot(base)),{type:'module'})
     const timer=setTimeout(()=>fail(Error('NAM render timed out. Try a smaller model.')),180000)
@@ -158,12 +170,13 @@ async function convert(samples:Float32Array<ArrayBuffer>,from:number,to:number,l
 
 export async function applyNeuralAmp(stem:StereoStem,sampleRate:number,rig:NeuralAmp,
     options:{signal?:AbortSignal;assetBaseUrl?:string}={}):Promise<StereoStem> {
-  const settings=prepare(rig)
   const {signal,assetBaseUrl}=options
   const frames=stem.left.length
   if (![22050,44100,48000].includes(sampleRate)||!frames||frames!==stem.right.length)
     throw Error('Invalid amp source.')
   function guard(){if(signal?.aborted) throw cancelled()}
+  guard()
+  const settings=await prepare(rig,assetBaseUrl,signal).catch(error=>{guard();throw error})
   guard()
   const mono=new Float32Array(frames)
   for(let i=0;i<frames;i++) mono[i]=(stem.left[i]+stem.right[i])*.5
@@ -204,7 +217,7 @@ export async function applyNeuralAmp(stem:StereoStem,sampleRate:number,rig:Neura
 // The Workshop uses the cancellable worker above for repeatable exports.
 const worklets=new WeakMap<AudioContext, Promise<unknown>>()
 export async function attachLiveAmp(context:AudioContext,rig:NeuralAmp,assetBaseUrl?:string) {
-  const {model,drive,rate,runtime}=prepare(rig)
+  const {model,drive,rate,runtime,stacked}=await prepare(rig,assetBaseUrl)
   if (context.sampleRate!==rate) throw Error('Use an AudioContext at '+rate+' Hz for this amp.')
   const root=assetRoot(assetBaseUrl)
   if (!context.audioWorklet) throw Error('AudioWorklet requires HTTPS or localhost.')
@@ -225,7 +238,7 @@ export async function attachLiveAmp(context:AudioContext,rig:NeuralAmp,assetBase
       setup.catch(()=>worklets.delete(context))
     }
     await worklets.get(context)
-    const response=await fetch(new URL('lead-lstm.wasm',root))
+    const response=await fetch(new URL(stacked?'deluxe-lstm.wasm':'lead-lstm.wasm',root))
     if(!response.ok) throw Error('Lead amp module unavailable.')
     const module=await WebAssembly.compile(await response.arrayBuffer())
     const node=new AudioWorkletNode(context,'workshop-lead',{

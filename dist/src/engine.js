@@ -1,3 +1,7 @@
+import {processRecordedRig} from './project/captures.js';
+export {processRecordedRig};
+import {bindRoutes,partitionRoutes} from './routing.js';
+export {planBanks,bindRoutes} from './routing.js';
 import {specialistBanks,bankPath,specialistPerformance,selectSpecialist} from "./banks.js";
 export {specialistBanks,bankPath,specialistPerformance,selectSpecialist};
 // Rock N Rolla Song Workshop v0.12.0 — Standalone Game-Callable Audio Engine Module
@@ -70,7 +74,7 @@ export function createSpessaAudioEngine(config = {}) {
   let worker = null;
   let status = "idle"; // idle | loading | rendering | ready | failed
   let lastError = null;
-  let bankInfo = null;
+  let bankInfo = null, bankRegistry = null;
   let availablePresets = null;
   let initPromise = null;
   let jobCounter = 0;
@@ -89,7 +93,7 @@ export function createSpessaAudioEngine(config = {}) {
     ++bankEpoch;
     for(const w of workers.splice(0)) w.terminate();
     worker = null;
-    bankInfo = null;
+    bankInfo = bankRegistry = null;
     availablePresets = null;
     initPromise = null;
     rejectBankInit?.(reason);
@@ -129,6 +133,8 @@ export function createSpessaAudioEngine(config = {}) {
           const mResp = await fetch(manifestUrl);
           if (!mResp.ok) throw new Error(`Failed to load SoundFont manifest (${mResp.status}) from ${manifestUrl}`);
           const manifest = await mResp.json();
+          if (epoch !== bankEpoch) throw Object.assign(new Error('Obsolete bank load'), {code:'RENDER_CANCELED'});
+          bankRegistry=manifest;
           const bankId = config.bankId ?? manifest.activeBankId;
           const active = (manifest.banks || []).find(b => b.id === bankId);
           if (config.bankId && !active?.sha256) throw new Error("Missing registered SoundFont or checksum for " + bankId);
@@ -224,6 +230,7 @@ export function createSpessaAudioEngine(config = {}) {
       throw new Error(errMsgs || "Unresolved instrument preset(s).");
     }
 
+    const entries=bindRoutes(options.routes??perf.routes,bankRegistry,globalThis.location?.href);
     const jobId = ++jobCounter;
     setStatus("rendering", null);
 
@@ -240,9 +247,9 @@ export function createSpessaAudioEngine(config = {}) {
       };
       // The chord part is typically polyphonic. Pair it with the monophonic
       // bass and let the other synth alternate lead lines and percussion.
-      const groups = workers.length===2 ? [["lead","drums"],["chords","bass"]] : [undefined];
+      const groups = workers.length===2 ? partitionRoutes(entries) : [undefined];
       for (const [i,w] of workers.entries()) {
-        const onMsg = ({data:d}) => {
+        const onMsg = async ({data:d}) => {
           if (d?.jobId !== jobId) return;
           w.removeEventListener("message",onMsg);
           if (activeRender?.jobId !== jobId) return;
@@ -260,7 +267,11 @@ export function createSpessaAudioEngine(config = {}) {
             }
             if(Object.values(perf.tracks).some(t=>!t.silent && t.noteCount>0) &&
                !Object.values(bundle.stems).some(s=>s.peak>1e-5)) throw Error("Silent render");
-            processRig(bundle,perf);
+            bundle.routes=entries;
+            const guard=()=>{if(activeRender?.jobId!==jobId) throw Object.assign(Error('Obsolete capture'),{code:'RENDER_CANCELED'});};
+            await processRecordedRig(bundle,perf,config.assetBaseUrl,guard);
+            guard();
+            bundle.renderTimeMs=+(performance.now()-started).toFixed(1);
           } catch (error) { fail(error); return; }
           activeRender = null;
           setStatus("ready");
@@ -269,7 +280,7 @@ export function createSpessaAudioEngine(config = {}) {
         w.addEventListener("message",onMsg);
         try {
           w.postMessage({type:"render", jobId, performance:perf, options:{
-            roles:groups[i], terminateOnCancel:true, sampleRate:options.sampleRate || DEFAULT_SAMPLE_RATE,
+            roles:groups[i], routes:entries, terminateOnCancel:true, sampleRate:options.sampleRate || DEFAULT_SAMPLE_RATE,
             releaseSec:typeof options.releaseSec==="number"?options.releaseSec:DEFAULT_RELEASE_SEC
           }});
         } catch(error) { fail(error); return; }
@@ -308,7 +319,7 @@ export function createSpessaAudioEngine(config = {}) {
   };
 }
 
-export { GENRE_CATALOG, ARCHETYPE_PROFILES, getGenreProfile, createGenreSpec, composeGenreSong } from './genres/catalog_361.js';
+export { GENRE_CATALOG, ARCHETYPE_PROFILES, getGenreProfile, genreTempo, createGenreSpec, composeGenreSong } from './genres/catalog_361.js';
 export { editNote, NoteHistory, openProject, saveProject } from './project/song.ts';
 export { STUDIO_SESSIONS, studioSessionSpec } from './genres/sessions.js';
 export { exportDawProject } from './project/dawproject.js';

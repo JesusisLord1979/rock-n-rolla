@@ -18902,13 +18902,13 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     * The sequencer calls this function by default when loading the songs. (it can be disabled: {@link SpessaSynthSequencer.preload}).
     * @param synth The synthesizer to preload.
     */
-    preloadSynth(synth) {
+    preloadSynth(synth2) {
       SpessaLog.groupCollapsed(`%cPreloading samples...`, ConsoleColors.info);
       try {
-        const used = this.getUsedProgramsAndKeys(synth.soundBankManager);
+        const used = this.getUsedProgramsAndKeys(synth2.soundBankManager);
         for (const [preset, keys] of used.entries()) {
           SpessaLog.info(`%cPreloading used samples on %c${preset.name}%c...`, ConsoleColors.info, ConsoleColors.recognized, ConsoleColors.info);
-          for (const [midiNote, velocities] of keys.entries()) for (const velocity of velocities) synth.getVoicesForPreset(preset, midiNote, velocity);
+          for (const [midiNote, velocities] of keys.entries()) for (const velocity of velocities) synth2.getVoicesForPreset(preset, midiNote, velocity);
         }
       } finally {
         SpessaLog.groupEnd();
@@ -54624,6 +54624,78 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     }
   };
 
+  // src/banks.js
+  var roots = "roots_acoustic";
+  var guitar = "heavy_vintage_guitars";
+  var world = "world_brass_keys";
+  var synth = "electronic_bass_synths";
+  var machines = "vintage_drum_machines";
+  var specialistBanks = {
+    wurlitzer: ["electric_pianos", 4, "rhodes_electric_piano", "Wurlitzer EP200", 33, 96, "lead", 65],
+    pianet: ["electric_pianos", 5, "rhodes_electric_piano", "Pianet T", 29, 88, "lead", 65],
+    cp80: ["electric_pianos", 2, "grand", "CP80 Grand", 21, 108, "lead", 65],
+    archtop: ["archtop_mic", 25, "acoustic_plucked_string", "Archtop Acoustic", 37, 84, "lead", 65],
+    livingPiano: ["upright_kw", 0, "grand", "Living Room Piano", 21, 108, "lead", 65],
+    spanish: ["classical_acoustic", 24, "nylon", "Spanish Acoustic", 40, 84, "lead", 65],
+    fingerYR: ["electric_yr", 33, null, "Finger Electric", 28, 60, "bass", 65],
+    pickYR: ["electric_yr", 34, null, "Pick Electric", 28, 60, "bass", 65],
+    acousticKit: ["muldjord_kit", 0, null, "Muldjord Acoustic", 35, 59, "drums", 128],
+    direct: ["direct", 0, "clean_twang_guitar", "Direct electric", 35, 86],
+    clean: ["clean", 0, "clean_twang_guitar", "Clean electric", 35, 86],
+    jazz: ["jazz", 0, "hollow_guitar", "Jazz electric", 35, 86],
+    tenor: ["tenor", 0, "brass_sax_lead", "Tenor sax", 43, 89],
+    clarinet: ["clarinet", 0, "clarinet", "Clarinet", 45, 91],
+    steel: ["Workshop", 25, "acoustic_plucked_string", "Modeled steel"],
+    coil: ["Workshop", 27, "clean_twang_guitar", "Modeled single coil"],
+    reed: ["Workshop", 66, "brass_sax_lead", "Modeled tenor"],
+    air: ["Workshop", 73, "flute", "Modeled flute"],
+    membraneBanjo: [roots, 105, "banjo_5string_mylar", "Membrane Banjo", 50, 84, "lead", 64],
+    mandolin: [roots, 25, "acoustic_plucked_string", "Paired Mandolin", 55, 88, "lead", 64],
+    coneSlide: [roots, 26, "resonator_biscuit_slide", "Cone Resonator", 38, 82, "lead", 64],
+    slapUpright: [roots, 32, null, "Slap Upright", 28, 62, "bass", 64],
+    dampedGain: [guitar, 30, "highgain_4x12_metal", "Damped High Gain", 33, 80, "lead", 64],
+    twelveString: [guitar, 27, "clean_twang_guitar", "Twelve String", 40, 84, "lead", 64],
+    dividerCombo: [guitar, 18, "vox_combo_organ", "Divider Combo", 41, 88, "lead", 64],
+    reedBox: [world, 21, "accordion_reed_zydeco", "Double Reed Box", 43, 85, "lead", 64],
+    brassStab: [world, 61, "brass_section", "Brass Stab", 43, 83, "lead", 64],
+    brassSwell: [world, 62, "brass_section", "Brass Swell", 43, 83, "lead", 64],
+    latinKit: [world, 29, null, "Latin Hand Kit", 35, 81, "drums", 128],
+    ladderSaw: [synth, 38, null, "Ladder Saw", 24, 72, "bass", 64],
+    ladderPulse: [synth, 39, null, "Ladder Pulse", 24, 72, "bass", 64],
+    acidSaw: [synth, 40, null, "Acid Saw", 24, 72, "bass", 64],
+    acidPulse: [synth, 41, null, "Acid Pulse", 24, 72, "bass", 64],
+    sineSub: [synth, 42, null, "Sine Sub", 24, 72, "bass", 64],
+    resonantKit: [machines, 25, null, "Resonant Analog", 35, 81, "drums", 128],
+    punchKit: [machines, 26, null, "Punch Analog", 35, 81, "drums", 128],
+    dryKit: [machines, 27, null, "Dry Digital", 35, 81, "drums", 128],
+    choppedKit: [machines, 28, null, "12-bit Chopped", 35, 81, "drums", 128]
+  };
+  function selectSpecialist(presets, id) {
+    const [, program, , name, , , , msb = 0] = specialistBanks[id];
+    const choice = presets.find((p) => p.isGMGSDrum === (msb === 128) && p.program === program && p.bankMSB === (msb === 128 ? 0 : msb) && p.bankLSB === 0 && (!msb || p.name === name));
+    if (!choice) throw Error("Missing specialist preset " + name + " (" + msb + "/0/" + program + ")");
+    return choice;
+  }
+  function patchTrack(source, choice, id, stem) {
+    const track = structuredClone(source);
+    const limits = specialistBanks[id];
+    Object.assign(track.patch, choice, { presetName: choice.name });
+    for (const e of track.events) {
+      if (e.type === "program") e.program = choice.program;
+      if (e.type === "cc" && e.controller === 0) e.value = choice.bankMSB;
+      if (e.type === "cc" && e.controller === 32) e.value = choice.bankLSB;
+      if (limits && Number.isFinite(e.pitch)) {
+        if (stem === "drums") {
+          if (e.pitch < limits[4] || e.pitch > limits[5]) throw Error("Kit does not cover drum key " + e.pitch);
+          continue;
+        }
+        while (e.pitch < limits[4]) e.pitch += 12;
+        while (e.pitch > limits[5]) e.pitch -= 12;
+      }
+    }
+    return track;
+  }
+
   // src/instrument_map.js
   var MAPPING_VERSION = "0.19.0-gm-gs";
   var MELODIC_INSTRUMENT_MAP = Object.freeze({
@@ -54925,16 +54997,16 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     };
   }
   async function renderSingleTrack(bank, midiBytes, channel, totalSamples, sampleRate, isCanceled, progress) {
-    const synth = new SpessaSynthProcessor(sampleRate, {
+    const synth2 = new SpessaSynthProcessor(sampleRate, {
       effectsEnabled: false,
       eventsEnabled: false
     });
-    synth.soundBankManager.addSoundBank(bank, "main");
-    await synth.ready;
+    synth2.soundBankManager.addSoundBank(bank, "main");
+    await synth2.ready;
     const parsedMidi = BasicMIDI.fromArrayBuffer(
       midiBytes.buffer.slice(midiBytes.byteOffset, midiBytes.byteOffset + midiBytes.byteLength)
     );
-    const seq = new SpessaSynthSequencer(synth);
+    const seq = new SpessaSynthSequencer(synth2);
     seq.loopCount = 0;
     seq.skipToFirstNoteOn = false;
     seq.loadNewSongList([parsedMidi]);
@@ -54956,11 +55028,11 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
       }
       seq.processTick();
       const blockSize = Math.min(BLOCK_SIZE, totalSamples - filled);
-      synth.process(left, right, filled, blockSize);
+      synth2.process(left, right, filled, blockSize);
       filled += blockSize;
       blocks++;
     }
-    const ch = synth.midiChannels[channel];
+    const ch = synth2.midiChannels[channel];
     const actualPresetName = ch?.preset?.name || null;
     let peak = 0;
     for (let i2 = 0; i2 < totalSamples; i2++) {
@@ -54998,9 +55070,22 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
         actualPresets[key] = tr?.patch?.presetName || "SILENT";
         continue;
       }
-      const singleMidi = encodeSingleTrackMIDI(performance, key);
-      const rendered = await renderSingleTrack(bank, singleMidi, tr.channel, totalSamples, sr, isCanceled, options.progress);
+      const route = options.routes?.[key];
+      let current = bank, source = performance, expected;
+      if (route) {
+        const loaded = await options.loadSpecialist(route);
+        if (isCanceled && isCanceled()) return null;
+        const choice = selectSpecialist(loaded.presets, route.id);
+        expected = choice.name;
+        current = loaded.bank;
+        const updated = patchTrack(tr, choice, route.id, key);
+        source = { ...performance, tracks: { ...performance.tracks, [key]: updated } };
+      }
+      const singleMidi = encodeSingleTrackMIDI(source, key);
+      const rendered = await renderSingleTrack(current, singleMidi, tr.channel, totalSamples, sr, isCanceled, options.progress);
       if (!rendered) return null;
+      if (route && (rendered.actualPresetName !== expected || !rendered.peak))
+        throw Error("Invalid or silent " + key + " preset in " + route.bankId + ": expected " + expected + ", received " + rendered.actualPresetName);
       stems[key] = {
         left: rendered.left,
         right: rendered.right,
@@ -55049,11 +55134,26 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
   var cachedPresets = null;
   var cachedBankMeta = null;
   var activeJobId = null;
+  var activeBanks = /* @__PURE__ */ new Map();
+  async function specialist(route) {
+    const key = route.sha256;
+    if (activeBanks.has(key)) return activeBanks.get(key);
+    const resp = await fetch(route.url);
+    if (!resp.ok) throw Error("Cannot load " + route.bankId + " (" + resp.status + ")");
+    const bytes = await resp.arrayBuffer();
+    const hash = await crypto.subtle.digest("SHA-256", bytes);
+    const hex = Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, "0")).join("");
+    if (hex !== key) throw Error("SoundFont checksum mismatch: " + route.bankId);
+    const parsed = parseSoundBankFromBuffer(bytes);
+    activeBanks.set(key, parsed);
+    return parsed;
+  }
   self.onmessage = async (event) => {
     const msg = event.data || {};
     const { type, jobId } = msg;
     try {
       if (type === "init") {
+        activeBanks.clear();
         const bankUrl = msg.bankUrl;
         if (!bankUrl) throw new Error("Missing bankUrl in worker init.");
         const resp = msg.bankBytes ? new Response(msg.bankBytes) : await fetch(bankUrl);
@@ -55096,9 +55196,14 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
         }
         activeJobId = jobId;
         const progress = {};
+        const routes = msg.options?.routes || {};
+        const used = new Set((msg.options?.roles || Object.keys(routes)).map((k2) => routes[k2]?.sha256));
+        for (const key of activeBanks.keys()) if (!used.has(key)) activeBanks.delete(key);
         const bundle = await renderPerformanceCore(cachedBank, msg.performance, {
           progress,
           roles: msg.options?.roles,
+          routes,
+          loadSpecialist: specialist,
           sampleRate: msg.options?.sampleRate,
           releaseSec: msg.options?.releaseSec,
           isCanceled: msg.options?.terminateOnCancel ? null : () => activeJobId !== jobId

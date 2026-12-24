@@ -15,7 +15,7 @@ export function bindFeedback({getSong,getTitle,getTime}) {
     const song=getSong();
     if(!song)return;
     const spec=song.spec;
-    const next='rnr/notes/21/'+JSON.stringify([spec.genreId||spec.primaryStyleId,String(song.seed),spec.takeSeed,spec.recording,spec.bpm,spec.library17,spec.neuralAmp?.preset]);
+    const next='rnr/notes/21/'+JSON.stringify([spec.genreId||spec.primaryStyleId,String(song.seed),spec.takeSeed,spec.recording,spec.bpm,spec.library17,spec.mode,spec.key,spec.soundMode,spec.surfVoice,spec.surfChart,spec.routeChords,spec.routeBass,spec.routeDrums,spec.springSend,spec.dwell,spec.tankTone,spec.springMix,spec.cabCapture,spec.neuralAmp?.preset]);
     document.getElementById('feedbackSong').textContent=getTitle()+' · '+(spec.genreId||spec.primaryStyleId).replaceAll('_',' ')+' · Seed '+song.seed;
     if(next===key)return;
     key=next;
@@ -38,8 +38,9 @@ export function bindFeedback({getSong,getTitle,getTime}) {
     if(![notes.works,notes.issue,notes.change].some(x=>x.trim())){
       status.textContent='Add at least one observation before sharing.';return;
     }
-    const text=JSON.stringify({version:'0.21.0-rc.1',title:getTitle(),seed:String(song.seed),
-      genreId,primaryStyleId,recording,takeSeed,bpm,library17,notes},null,2);
+    const text=JSON.stringify({version:'0.22.0-rc.1',title:getTitle(),seed:String(song.seed),
+      genreId,primaryStyleId,recording,takeSeed,bpm,library17,notes,
+      routing:Object.fromEntries(['mode','key','soundMode','surfVoice','surfChart','routeChords','routeBass','routeDrums','springSend','dwell','tankTone','springMix','cabCapture'].map(k=>[k,song.spec[k]]))},null,2);
     if(event.submitter?.id==='copyNotes'){
       try{await navigator.clipboard.writeText(text);status.textContent='Copied. Paste into a message to the organizer.';}
       catch{status.textContent='Clipboard unavailable. Use Download notes instead.';}

@@ -25,10 +25,12 @@ export function guitarPlan(song,resolved,rows,notes,controls,tps){
  const spec=song.spec,style=spec.primaryStyleId;
  const player=song.players?.lead||{},signature=player.signature??.5;
  const auto=spec.technique==='auto';
- const technique=auto?(styles[style]||'normal'):spec.technique;
+ const surfVoice=spec.soundMode==='auto'&&(spec.genreId||style)==='surf_rock';
+ const technique=surfVoice&&(auto||!spec.technique)
+   ?(spec.surfVoice==='acoustic'?'travis':'surf'):auto?(styles[style]||'normal'):spec.technique;
  const slide=auto&&/steel_crying|biscuit_slide/.test(resolved.lead.instrumentId);
  const finger=technique==='travis',surf=technique==='surf',metal=technique==='metal';
- const spring=surf||style==='surf_rock';
+ const spring=!surfVoice&&(surf||style==='surf_rock');
  const lead=resolved.lead.program,driven=lead>=26&&(lead>=29||['stack','combo','fuzz'].includes(spec.amp));
  const electric=lead>=26,hard=['garage','punk','metal','staccato'].includes(technique);
  const home=Math.round(3+signature*6),vibrato=4.35+signature*1.8;
@@ -56,8 +58,8 @@ export function guitarPlan(song,resolved,rows,notes,controls,tps){
    const h=roll(),long=span>tps*.28;
    const forceLast=ev.sustained&&i===rows.length-1;
    const burst=technique==='tremolo'||(metal&&section==='solo')||
-    (surf&&ev.pick!==false&&!forceLast&&(!ev.sustained||section==='solo'||h<.33));
-   const count=burst?limit(Math.round(span/240),1,metal?10:surf?6:12):1;
+    (surf&&ev.pick!==false&&!forceLast&&(surfVoice||!ev.sustained||section==='solo'||h<.33));
+   const count=burst?limit(Math.round(span/240),1,metal?10:surf?(surfVoice?32:6):12):1;
    const ring=auto&&song.study==='fuzz'&&spec.garagePart!=='original';
    const short=!forceLast&&!ring&&(technique==='staccato'||(surf&&!ev.sustained&&count===1)||
      (hard&&section!=='solo'&&!ev.sustained));

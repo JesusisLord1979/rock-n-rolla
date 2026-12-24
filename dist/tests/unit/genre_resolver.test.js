@@ -67,7 +67,7 @@ test('compiled catalog matches all user-supplied CSV records in order',()=>{
   assert.throws(()=>createGenreSpec('bebop',{bpm:500}),/tempo range/);
 });
 test('verify SF3 byte sizes, SHA-256, provenance documents and extracted presets',async()=>{
-  assert.deepEqual(await auditBanks(),{banks:12,presets:316,genres:361});
+  assert.deepEqual(await auditBanks(),{banks:18,presets:325,genres:361});
   const file=readFileSync(new URL('../../assets/soundfonts/Workshop.sf3',import.meta.url));
   assert.deepEqual(inspectPresets(file).map(p=>p.patch),[25,27,66,73]);
   assert.throws(()=>inspectPresets(file.subarray(7)),/RIFF header/);
@@ -85,10 +85,10 @@ test('the same 64-bit seed reproduces MIDI and a high word changes the score',()
     assert.throws(()=>composeGenreSong('hard_bop',invalid,opts),/seed|Seed/);
   }
 });
-test('all entries compose, render-addressed tracks match their declared presets and MIDI has no duplicates',()=>{
+test('all base-palette entries compose, render-addressed tracks match their declared presets and MIDI has no duplicates',()=>{
   const hashes=new Set();
   for(const e of GENRE_CATALOG){
-    const song=composeGenreSong(e.id,1234,{structure:'simple'}), perf=buildPerformance(song);
+    const song=composeGenreSong(e.id,1234,{structure:'simple',soundMode:'base'}), perf=buildPerformance(song);
     assert.equal(song.spec.genreId,e.id);
     assert.equal(perf.resolvedPrograms.allResolved,true);
     for(const [role,tr] of Object.entries(perf.tracks)){
