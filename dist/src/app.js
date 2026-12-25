@@ -567,6 +567,7 @@ function syncTempo(){
   $('lockBpm').checked=!!state.lockBpm;
   state.bpm=selection.bpm;
   $('tempoFeel').value=state.tempoFeel;
+  if(id==='surf_rock')syncSurfScale();
   const value=$('tempoRange');
   value.min=genreMode?range.min:60;
   value.max=genreMode?range.max:210;
@@ -1414,22 +1415,25 @@ bindScoreSlider("tempoRange", "bpm", "tempoVal");
 $("keySelect")?.addEventListener("change", e => { state.key = e.target.value; generateAndRender(false); });
 function syncSurfScale(){
   $('surfHarmony').hidden=$('surfChoice').hidden||state.soundMode!=='auto';
-  const profile=surfSettings({...state,blendStyleId:state.blendSubgenre,genreId:canonicalId,primaryStyleId:state.subgenre});
+  const profile=surfSettings({...state,blueprintVersion:state.blueprintVersion??24,
+    tempoBand:tempoChoice('surf_rock',genreTempo('surf_rock',state),state.seed,fixedTempo()?'manual':state.tempoFeel,state.bpm).tempoBand,blendStyleId:state.blendSubgenre,genreId:canonicalId,primaryStyleId:state.subgenre});
   const chart=profile?.surfChart;
-  $('surfScale').options[0].text='Auto · '+(state.surfVoice==='acoustic'?'Mixolydian return':'Major pedal');
+  const chartName={melodic:'Melodic',noir:'Noir',stomp:'Stomp',drive:'Driving 12-bar',interchange:'Major pedal',plagal:'Mixolydian return'};
+  $('surfScale').options[0].text=state.mode==='auto'&&state.surfChart==='auto'?'Auto · '+(chartName[chart]||'Follow blend'):'Auto · follow tempo';
   $('surfScale').value=state.mode==='auto'?state.surfChart:state.mode;
   $('surfDetail').hidden=$('surfHarmony').hidden;
   $('surfDetail').textContent=chart==='interchange'?
     ['showcase','verse-chorus','simple'].includes(state.structure)?'I pedal · this form omits the bridge':
     'I pedal in the verse · ♭III – ♭VII – ♭VI in the bridge':
-    chart==='plagal'?'I – ♭VII – IV – I · gentle return':SCALES[state.mode]?.name||'Follow blend';
+    chart==='plagal'?'I – ♭VII – IV – I · gentle return':
+    chartName[chart]?chartName[chart]+' · '+SCALES[profile.scaleId].name:SCALES[state.mode]?.name||'Follow blend';
 
 }
 for(const option of $('modeSelect').options){
   if(!Array.from($('surfScale').options).some(o=>o.value===option.value))$('surfScale').add(new Option(option.text,option.value));
 }
 for(const id of ['modeSelect','surfScale'])$(id).addEventListener('change',e=>{
-  const fromSurf=id==='surfScale'&&['interchange','plagal','auto'].includes(e.target.value);
+  const fromSurf=id==='surfScale'&&['interchange','plagal','melodic','noir','stomp','drive','auto'].includes(e.target.value);
   state.surfChart=fromSurf?e.target.value:'auto';
   state.mode=fromSurf?'auto':e.target.value;
   // Harmony is independent of tempo. A manual BPM survives a voice change.

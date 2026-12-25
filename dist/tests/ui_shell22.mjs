@@ -114,16 +114,17 @@ try {
   await choose('surf','surf_rock');
   if(!legacy){
     assert(await page.isVisible('#surfChoice'));
-    assert.match(await page.innerText('#surfDetail'),/♭III/);
+    assert.match(await page.innerText('#surfDetail'),/Melodic|Noir|Stomp|Driving|♭III/);
     await page.selectOption('#surfVoice','keys');
     const variable=await page.locator('#tempoFeel').count();
     if(variable)await page.selectOption('#tempoFeel','slow');
     else assert.equal(await page.inputValue('#tempoRange'),'152');
     await page.selectOption('#surfVoice','acoustic');
     assert.match(await page.innerText('#surfDetail'),/IV – I/);
-    if(variable)assert(+await page.inputValue('#tempoRange')<=102);
+    if(variable)assert(+await page.inputValue('#tempoRange')<=112);
     else assert.equal(await page.inputValue('#tempoRange'),'92');
     await page.selectOption('#surfScale','interchange');
+    assert.match(await page.innerText('#surfDetail'),/♭III/);
     if(variable)assert.equal(await page.inputValue('#tempoFeel'),'slow');
     else assert.equal(await page.inputValue('#tempoRange'),'152');
     assert.equal(await page.evaluate(()=>RNR_WORKSHOP.state.song.spec.surfChart),'interchange');

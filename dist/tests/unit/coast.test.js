@@ -56,3 +56,34 @@ test('SIMD probe and aborting a pending offline insert',async()=>{
  controller.abort();
  await assert.rejects(promise,{code:'RENDER_CANCELED'});assert(ended&&disconnected);
 });
+test('Surf entrances, tonal centers, charts and phrasing change with the seed',()=>{
+ const charts=new Set(),openings={},keys=new Set();
+ for(let i=0;i<160;i++){
+  const s=composeGenreSong('surf_rock',i),[intro,verse]=s.sections;
+  const band=s.spec.tempoBand;
+  charts.add(s.effDNA.surfChart);keys.add(s.tonic);
+  openings[intro.entrance]=(openings[intro.entrance]??0)+1;
+  const sounding=['leadEvents','compEvents','bassEvents','drumEvents'].filter(field=>intro[field].some(e=>e.step8<8));
+  if(intro.entrance==='guitar_pickup')assert.deepEqual(sounding,['leadEvents']);
+  if(intro.entrance==='bass_hook')assert.deepEqual(sounding,['bassEvents']);
+  if(intro.entrance==='drum_pickup')assert.deepEqual(sounding,['drumEvents']);
+  if(intro.entrance==='full_band')assert(sounding.includes('leadEvents')&&sounding.includes('drumEvents'));
+  if(s.effDNA.surfChart==='drive')assert.equal(verse.bars,12);
+  for(const sec of s.sections){
+    assert(sec.leadEvents.every(e=>e.midi<77&&e.midi>=(band==='slow'?57:55)));
+    assert(!sec.drumEvents.some(e=>e.type.includes('hat')||e.type==='crash'&&e.step8!==0));
+    if(band==='slow')assert(sec.leadEvents.every(e=>e.pick===false&&e.sustained));
+  }
+  for(let b=0;b<verse.bars;b++){
+    const base=verse.bassEvents.filter(e=>e.step8>=b*8&&e.step8<(b+1)*8);
+    const turn=b%4===3||b+1===verse.bars;
+    assert(base.length<=(band==='slow'?turn?4:2:band==='mid'?turn?5:4:8));
+    if(!turn)assert(new Set(base.map(e=>e.midi)).size<=2);
+    assert.deepEqual(verse.drumEvents.filter(e=>e.type==='snare'&&e.step8>=b*8&&e.step8<(b+1)*8&&!e.ghost&&Number.isInteger(e.step8)).map(e=>e.step8%8),[2,6]);
+  }
+ }
+ assert(keys.size>=5);assert.equal(Object.keys(openings).length,4);
+ assert(openings.bass_hook>=6&&openings.bass_hook<33);
+ for(const chart of ['melodic','noir','stomp','drive','interchange'])assert(charts.has(chart),chart);
+ assert.equal(composeGenreSong('surf_rock',3,{surfVoice:'acoustic'}).effDNA.surfChart,'plagal');
+});

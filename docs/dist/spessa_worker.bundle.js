@@ -54888,8 +54888,8 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
   // package.json
   var package_default = {
     name: "rock-n-rolla-song-workshop",
-    version: "0.23.2",
-    description: "Rock N Rolla Song Workshop \u2014 Pacific Pulse",
+    version: "0.24.0",
+    description: "Rock N Rolla Song Workshop \u2014 Current Lines",
     main: "dist/rnr_engine.esm.js",
     directories: {
       test: "tests"

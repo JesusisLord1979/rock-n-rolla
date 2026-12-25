@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rock N Rolla — Song Workshop v0.23.2 Pacific Pulse</title>
+  <title>Rock N Rolla — Song Workshop v0.24.0 Current Lines</title>
   <link rel="stylesheet" href="dist/styles.css" />
 </head>
 <body class="font-sans text-sm antialiased selection:bg-sky-500/30 selection:text-white">
@@ -15,7 +15,7 @@
   <div class="wrap brand-row">
     <div class="brand"><span class="mark"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-8v6"/></svg></span>
       <div><div class="eyebrow">Rock N Rolla</div><h1>Song Workshop</h1></div>
-      <span class="version">v0.23.2</span>
+      <span class="version">v0.24.0</span>
     </div>
     <div class="system"><span id="engineStatusPill">Loading</span><span id="engineStatusText">SpessaSynth</span>
       <button id="retryEngineBtn" class="hidden">Retry</button><div id="offlineTools"></div>
@@ -102,10 +102,15 @@
       </label>
       <label hidden id="surfHarmony">Surf harmony
         <select id="surfScale"><option value="auto">Follow sound</option>
+        <option value="melodic">Melodic · minor / Dorian</option>
+        <option value="noir">Noir · Phrygian / harmonic minor</option>
+        <option value="stomp">Stomp · major / Mixolydian</option>
+        <option value="drive">Driving · 12-bar</option>
         <option value="interchange">Major pedal · borrowed bridge</option>
         <option value="plagal">Mixolydian · plagal return</option>
         <option value="phrygian_dominant">Phrygian dominant · flat 7</option>
         <option value="double_harmonic_major">Double harmonic major · raised 7</option>
+        <option value="harmonic_minor">Harmonic minor</option>
         <option value="aeolian">Minor · chromatic approaches</option>
         <option value="phrygian">Phrygian · minor 3rd</option>
         <option value="mixolydian">Mixolydian · free chart</option></select>

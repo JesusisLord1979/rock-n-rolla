@@ -67,7 +67,27 @@ export function surfRhythm(song,profiles,random,scales){
         for(let n=0;n<3;n++)hit(6.5+n*.5,n===0&&snareFirst?'snare':toms[n],.23+n*.045);
       }
       if(feature?.role==='chords' && start>=feature.start8 && start<feature.start8+feature.duration8)continue;
-      if(fast){
+      if(spec.blueprintVersion>=24){
+        const fifth=chord[2]==null?7:pc(chord[2]-root);
+        const change=next!==chord[0] && (transition||bar%4===3);
+        const walk=change&&roll()<.58?approach(root,next,scale,tonic):null;
+        if(slow){
+          pluck(0,root,3.62,.295);
+          pluck(4,root,walk?1.72:3.3,.254);
+          if(walk){pluck(6,walk[0],.85,.221);pluck(7,walk[1],.77,.213);}
+        }else if(fast){
+          for(let i=0;i<8;i++){
+            const n=walk&&i>=6?walk[i-6]:i===7?root+fifth:root;
+            pluck(i,n,.77,i%2?.234:.304);
+          }
+        }else{
+          const dark=dna.surfChart==='noir';
+          const bounce=!dark && roll()<.66;
+          for(let i=0;i<(walk?3:4);i++)
+            pluck(i*2,root+(i%2&&bounce?fifth:0),dark?1.3:1.56,i%2?.225:.301);
+          if(walk){pluck(6,walk[0],.87,.23);pluck(7,walk[1],.78,.218);}
+        }
+      }else if(fast){
         const walk=approach(root,next,scale,tonic);
         for(let i=0;i<8;i++)pluck(i,i<6?root:walk[i-6],.85,i%2?.255:.32);
       }else if(slow){

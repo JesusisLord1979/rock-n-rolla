@@ -31,7 +31,7 @@ test('Weighted Surf choices are deterministic and manual slider BPM survives see
     const {bpm,tempoBand}=tempoChoice('surf_rock',range,seed);
     assert.equal(tempoChoice('surf_rock',range,String(seed)).bpm,bpm);
     counts[tempoBand]++;
-    assert(bpm>=80&&bpm<=102||bpm>=112&&bpm<=132||bpm>=145&&bpm<=168);
+    assert(bpm>=88&&bpm<=112||bpm>=115&&bpm<=140||bpm>=145&&bpm<=168);
   }
   console.log('Surf seed distribution',counts);
   for(const [band,n] of Object.entries({slow:2500,mid:4500,fast:3000}))assert(Math.abs(counts[band]-n)<150);
@@ -145,7 +145,7 @@ test('Surf drum breaks leave space in all the pitched parts for both arrangers',
   }
 });
 test('Manual surf thresholds reserve fast grooves for 145 BPM and above',()=>{
-  for(const [bpm,expected] of [[92,'slow'],[102,'slow'],[112,'mid'],[132,'mid'],[144,'mid'],[145,'fast'],[168,'fast']]){
+  for(const [bpm,expected] of [[92,'slow'],[102,'slow'],[112,'slow'],[115,'mid'],[132,'mid'],[144,'mid'],[145,'fast'],[168,'fast']]){
     const spec=createGenreSpec('surf_rock',{seed:1,bpm});
     assert.equal(spec.tempoBand,expected);
     const workshop=composeFullSong({primaryStyleId:'surf_rock',bpm,structure:'simple'},1);

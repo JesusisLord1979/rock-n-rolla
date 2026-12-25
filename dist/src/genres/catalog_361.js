@@ -159,6 +159,8 @@ export function getGenreProfile(id) {
 export function genreTempo(id,options={}){
   id=resolveGenreId(id);
   const range=getGenreProfile(id).groove.bpm;
+  if(id==='surf_rock'&&options.blueprintVersion<=23 && options.tempoFeel)
+    return {...range,min:72,archived:true};
   if(id==='surf_rock' && options.tempoFeel && options.soundMode==='base')return {...range,min:72};
   if(['garage_rock','garage_punk_60s','rock','arena_rock'].includes(id) && !(options.blueprintVersion<=22))
     return {...range,min:Math.min(range.min,88),max:Math.max(range.max,164)};

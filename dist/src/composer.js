@@ -25,6 +25,7 @@ import {architecture,chartFor,arrange} from "./arrangement.js";
 
   const SCALES = {
     ionian:         { name: "Major (Ionian)",     degrees: [0, 2, 4, 5, 7, 9, 11] },
+    harmonic_minor: { name: "Harmonic minor", degrees: [0,2,3,5,7,8,11] },
     aeolian:        { name: "Natural Minor",      degrees: [0, 2, 3, 5, 7, 8, 10] },
     mixolydian:     { name: "Mixolydian",         degrees: [0, 2, 4, 5, 7, 9, 10] },
     dorian:         { name: "Dorian",             degrees: [0, 2, 3, 5, 7, 9, 10] },
@@ -374,7 +375,7 @@ import {architecture,chartFor,arrange} from "./arrangement.js";
     const sparse = /folk|delta|cool_jazz|drill|honky/.test(style);
     const density = design.density + (shape()-.5)*.36
       + (key==="solo" ? .15 : key==="verse" ? -.08 : 0);
-    const range = dna.lowStrings && !high ? [40,60] : dna.lead==="gfunk_whistle_sine" ? [72,85] : high ? [58,78] : [53,73];
+    const range = dna.leadRegister??(dna.lowStrings && !high ? [40,60] : dna.lead==="gfunk_whistle_sine" ? [72,85] : high ? [58,78] : [53,73]);
     const center = design.shift + Math.round((range[0]+range[1])/2)+pick(shape,[-3,-1,0,2,3]);
     const scale = (SCALES[dna.scaleId] || SCALES.mixolydian).degrees;
     const tones = [];
@@ -512,7 +513,7 @@ import {architecture,chartFor,arrange} from "./arrangement.js";
     if(spec.tempoFeel || spec.soundMode!=='base' && (spec.bpm==null||bareSurf)){
       const style=getStyleById(spec.primaryStyleId);
       const feel=spec.tempoFeel??(spec.bpm==null?'auto':'manual');
-      spec={...spec,...tempoChoice(style.id,workshopTempo(style),masterSeed,feel,spec.bpm)};
+      spec={...spec,...tempoChoice(style.id,{...workshopTempo(style),archived:spec.blueprintVersion<=23},masterSeed,feel,spec.bpm)};
     }
     spec={...spec,structure:spec.structure||'auto',meter:spec.meter||'4/4',bpm:clamp(Number(spec.bpm)||surfSettings(spec)?.tempo||getStyleById(spec.primaryStyleId).bpm,60,210)};
     for(const field of ['harmonyVariation','grooveVariation','melodyVariation'])spec[field]=Number(spec[field])>>>0;

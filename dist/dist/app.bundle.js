@@ -3,8 +3,8 @@
   // package.json
   var package_default = {
     name: "rock-n-rolla-song-workshop",
-    version: "0.23.2",
-    description: "Rock N Rolla Song Workshop \u2014 Pacific Pulse",
+    version: "0.24.0",
+    description: "Rock N Rolla Song Workshop \u2014 Current Lines",
     main: "dist/rnr_engine.esm.js",
     directories: {
       test: "tests"
@@ -691,10 +691,11 @@
       const { string: string2, fret } = pos;
       const h = roll(), long = span > tps * 0.28;
       const forceLast = ev.sustained && i === rows.length - 1;
-      const burst = technique === "tremolo" || metal && section === "solo" || surf && ev.pick !== false && !forceLast && (surfVoice || !ev.sustained || section === "solo" || h < 0.33);
+      const lyrical = surfVoice && spec.blueprintVersion >= 24 && spec.tempoBand === "slow";
+      const burst = technique === "tremolo" || metal && section === "solo" || surf && !lyrical && ev.pick !== false && !forceLast && (surfVoice || !ev.sustained || section === "solo" || h < 0.33);
       const count = burst ? limit2(Math.round(span / 240), 1, metal ? 10 : surf ? surfVoice ? 32 : 6 : 12) : 1;
       const ring = auto && song.study === "fuzz" && spec.garagePart !== "original";
-      const short = !forceLast && !ring && (technique === "staccato" || surf && !ev.sustained && count === 1 || hard && section !== "solo" && !ev.sustained);
+      const short = !forceLast && !ring && (technique === "staccato" || surf && !lyrical && !ev.sustained && count === 1 || hard && section !== "solo" && !ev.sustained);
       const amount = twang ? long ? 0.965 : h < 0.3 ? 0.81 : 0.915 : short ? 0.46 : count > 1 ? surf ? 0.72 : 0.85 : technique === "legato" ? 0.995 : limit2(0.95 * (ev.gateFactor ?? 1), 0.6, 0.98);
       const delta = pitch - (prev?.pitch ?? pitch);
       const linked = !ev.bend19 && !twang && connected && !prev.multi && !prev.bent && prev.string === string2 && Math.abs(delta) <= 2 && delta !== 0 && !burst && !short && !slide && (technique === "legato" || !surf && h < (ev.legato ? 0.63 : 0.23));
@@ -994,7 +995,7 @@
   }
   var feels = ["auto", "slow", "mid", "fast", "manual"];
   function tempoBands(id, range) {
-    if (id === "surf_rock") return { slow: [80, 102], mid: [112, 132], fast: [145, 168] };
+    if (id === "surf_rock") return range.archived ? { slow: [80, 102], mid: [112, 132], fast: [145, 168] } : { slow: [88, 112], mid: [115, 140], fast: [145, 168] };
     const { min, max } = range;
     const third = Math.floor((max - min + 1) / 3);
     return { slow: [min, min + third - 1], mid: [min + third, max - third], fast: [max - third + 1, max] };
@@ -1013,7 +1014,7 @@
     }
     const r = draw(id, seed, "feel");
     const band = feel === "auto" ? r < 0.25 ? "slow" : r < 0.7 ? "mid" : "fast" : feel;
-    const [lo, hi] = bands2[band];
+    const [lo, hi] = id === "surf_rock" && !range.archived && band === "mid" && draw(id, seed, "chart") >= 0.4 ? [118, 138] : bands2[band];
     return { tempoFeel: feel, tempoBand: band, bpm: lo + Math.floor(draw(id, seed, "bpm") * (hi - lo + 1)) };
   }
   function phraseByTempo(sec, spec) {
@@ -1029,13 +1030,27 @@
         return true;
       });
     };
+    const coastal = sec.surfPocket && spec.blueprintVersion >= 24;
     sec.leadEvents = space(sec.leadEvents, slow ? 1.5 : 1);
+    if (coastal && slow) {
+      let next = 0;
+      sec.leadEvents = sec.leadEvents.filter((e) => {
+        if (e.step8 < next && !e.sustained) return false;
+        next = e.step8 + 2;
+        return true;
+      });
+    }
     sec.leadEvents.forEach((ev, i, events) => {
       const next = events[i + 1]?.step8 ?? sec.gridEighths;
       const limit5 = sec.spotlight && ev.step8 < sec.spotlight.start8 ? Math.min(next, sec.spotlight.start8) : next;
       const available = limit5 - ev.step8;
       if (available > ev.duration8) ev.duration8 = Math.min(available * 0.98, ev.duration8 * (slow ? 1.65 : 1.2));
       if (available >= 1) ev.gateFactor = Math.max(ev.gateFactor ?? 0, slow ? 0.98 : 0.9);
+      if (coastal && slow) {
+        ev.pick = false;
+        ev.sustained = true;
+        ev.duration8 = Math.min(available, Math.max(ev.duration8, Math.min(3.9, available * 0.94)));
+      }
       if (i) ev.prevMidi = events[i - 1].midi;
       if (sec.surfPocket && (slow || sec.key !== "solo" || i % 3)) ev.pick = false;
     });
@@ -1046,7 +1061,7 @@
       sec.drumEvents = sec.drumEvents.filter((e, i) => {
         if (e.ghost) return !slow && i % 2 === 0;
         if (e.type !== "hihat_closed" || fill(e)) return true;
-        const slot = e.step8 * 16 / w;
+        const slot = spec.blueprintVersion >= 24 ? e.step8 * 2 : e.step8 * 16 / w;
         return slot % 2 === 0 || !slow && slot % 4 === 1;
       });
       if (!sec.spotlight && sec.bassEvents.length > sec.bars * 5) {
@@ -1312,23 +1327,43 @@
 
   // src/modal.js
   var pc = (n) => (n % 12 + 12) % 12;
-  var supported = /* @__PURE__ */ new Set(["phrygian_dominant", "double_harmonic_major", "phrygian", "aeolian"]);
+  var supported = /* @__PURE__ */ new Set(["phrygian_dominant", "double_harmonic_major", "phrygian", "aeolian", "harmonic_minor"]);
   var suffix = { "4,7": "", "3,7": "m", "3,6": "dim", "4,8": "aug", "4,6": "(\u266D5)", "3,8": "m(\u266F5)" };
   var templates = {
     interchange: { verse: ["1"], bridge: ["b3", "b7", "b6"] },
-    plagal: { all: ["1", "b7", "4", "1"] }
+    plagal: { all: ["1", "b7", "4", "1"] },
+    melodic: { all: ["1", "4", "6", "5", "1", "3", "4", "1"] },
+    noir: { all: ["1", "2", "1", "4", "6", "4", "2", "1"] },
+    stomp: { all: ["1", "1", "4", "1", "5", "4", "7", "1"] },
+    drive: { all: ["1", "1", "1", "1", "4", "4", "1", "1", "5", "4", "1", "5"] }
   };
   function surfSettings(spec) {
     if (spec.soundMode !== "auto" || (spec.genreId || spec.primaryStyleId) !== "surf_rock") return null;
     const acoustic = spec.surfVoice === "acoustic";
     const explicit = spec.mode && spec.mode !== "auto";
-    const chart = explicit || spec.blendRole === "harmony" && spec.blendStyleId ? null : Object.hasOwn(templates, spec.surfChart) ? spec.surfChart : acoustic ? "plagal" : "interchange";
-    const slow = chart ? chart === "plagal" : acoustic;
+    const modern = spec.blueprintVersion >= 24;
+    const seed = spec.seed64 ?? spec.seed;
+    const choose2 = seed != null && modern;
+    const color2 = draw("surf_rock", seed, "chart");
+    const band = spec.tempoBand ?? (spec.bpm <= 112 ? "slow" : spec.bpm >= 145 ? "fast" : "mid");
+    const auto = acoustic ? "plagal" : !choose2 ? "interchange" : band === "slow" ? "melodic" : band === "fast" ? color2 < 0.25 ? "interchange" : "drive" : color2 < 0.4 ? "noir" : "stomp";
+    const chart = explicit || spec.blendRole === "harmony" && spec.blendStyleId ? null : Object.hasOwn(templates, spec.surfChart) ? spec.surfChart : auto;
+    const slow = chart ? ["plagal", "melodic"].includes(chart) : acoustic;
+    const flavor = draw("surf_rock", seed, "mode");
+    const scale = {
+      melodic: flavor < 0.65 ? "aeolian" : "dorian",
+      noir: flavor < 0.33 ? "phrygian" : flavor < 0.68 ? "harmonic_minor" : "phrygian_dominant",
+      plagal: "mixolydian",
+      interchange: "ionian",
+      stomp: flavor < 0.5 ? "mixolydian" : "ionian",
+      drive: flavor < 0.45 ? "mixolydian" : "ionian"
+    };
     return {
       surfHarmony: true,
-      lowStrings: !acoustic,
+      lowStrings: !modern && !acoustic,
       surfChart: chart,
-      scaleId: explicit ? spec.mode : chart === "plagal" ? "mixolydian" : "ionian",
+      ...modern ? { leadRegister: [band === "slow" ? 57 : 55, 76] } : {},
+      scaleId: explicit ? spec.mode : scale[chart] ?? "ionian",
       defaultKey: chart === "plagal" ? 2 : 4,
       tempo: slow ? 92 : 152
     };
@@ -1341,8 +1376,11 @@
     if (!template) return plan;
     const pattern = template[plan.key] || template.all;
     if (!pattern) return plan;
+    const driving = dna.surfChart === "drive" && ["verse", "solo"].includes(plan.key) && plan.bars >= 8;
+    if (driving) plan = { ...plan, bars: 12 };
     const slots3 = Array.from({ length: plan.bars }, (_, i) => pattern[template.all ? i % pattern.length : Math.floor(i * pattern.length / plan.bars)]);
-    if (template.all && plan.bars < pattern.length) slots3.splice(0, plan.bars, ...pattern.slice(-plan.bars));
+    if (template.all && plan.bars < pattern.length && plan.key !== "verse") slots3.splice(0, plan.bars, ...pattern.slice(-plan.bars));
+    if (dna.surfChart === "drive" && (plan.final || plan.key === "outro")) slots3[slots3.length - 1] = "1";
     return { ...plan, texture: plan.texture === "breakdown" ? "full" : plan.texture, tokens: slots3 };
   }
   function surfScale(dna, scales, key) {
@@ -1371,6 +1409,19 @@
         const pedal = dna.surfChart === "interchange" && section.key === "verse" && events === section.bassEvents;
         if (pedal) e.midi = nearest3(e.midi, (n) => pc(n - tonic) === 0);
         else if (!passing) e.midi = nearest3(e.midi, allowed);
+        if (events === section.leadEvents && dna.leadRegister) {
+          const [lo, hi] = dna.leadRegister;
+          const prev = events[i - 1]?.midi;
+          let best = Infinity, pitch = e.midi;
+          for (let n = lo; n <= hi; n++) if (allowed(n)) {
+            const cost = Math.abs(n - e.midi) + Math.max(0, Math.abs(n - (prev ?? n)) - 7) * 3;
+            if (cost < best) {
+              best = cost;
+              pitch = n;
+            }
+          }
+          e.midi = pitch;
+        }
         if (e.prevMidi != null) e.prevMidi = events[i - 1]?.midi ?? e.midi;
       }
     }
@@ -2422,7 +2473,33 @@
           for (let n = 0; n < 3; n++) hit2(6.5 + n * 0.5, n === 0 && snareFirst ? "snare" : toms[n], 0.23 + n * 0.045);
         }
         if (feature?.role === "chords" && start >= feature.start8 && start < feature.start8 + feature.duration8) continue;
-        if (fast) {
+        if (spec.blueprintVersion >= 24) {
+          const fifth = chord2[2] == null ? 7 : pc3(chord2[2] - root);
+          const change = next !== chord2[0] && (transition || bar % 4 === 3);
+          const walk = change && roll() < 0.58 ? approach(root, next, scale, tonic) : null;
+          if (slow) {
+            pluck2(0, root, 3.62, 0.295);
+            pluck2(4, root, walk ? 1.72 : 3.3, 0.254);
+            if (walk) {
+              pluck2(6, walk[0], 0.85, 0.221);
+              pluck2(7, walk[1], 0.77, 0.213);
+            }
+          } else if (fast) {
+            for (let i = 0; i < 8; i++) {
+              const n = walk && i >= 6 ? walk[i - 6] : i === 7 ? root + fifth : root;
+              pluck2(i, n, 0.77, i % 2 ? 0.234 : 0.304);
+            }
+          } else {
+            const dark = dna.surfChart === "noir";
+            const bounce3 = !dark && roll() < 0.66;
+            for (let i = 0; i < (walk ? 3 : 4); i++)
+              pluck2(i * 2, root + (i % 2 && bounce3 ? fifth : 0), dark ? 1.3 : 1.56, i % 2 ? 0.225 : 0.301);
+            if (walk) {
+              pluck2(6, walk[0], 0.87, 0.23);
+              pluck2(7, walk[1], 0.78, 0.218);
+            }
+          }
+        } else if (fast) {
           const walk = approach(root, next, scale, tonic);
           for (let i = 0; i < 8; i++) pluck2(i, i < 6 ? root : walk[i - 6], 0.85, i % 2 ? 0.255 : 0.32);
         } else if (slow) {
@@ -3552,6 +3629,7 @@
   };
   var SCALES = {
     ionian: { name: "Major (Ionian)", degrees: [0, 2, 4, 5, 7, 9, 11] },
+    harmonic_minor: { name: "Harmonic minor", degrees: [0, 2, 3, 5, 7, 8, 11] },
     aeolian: { name: "Natural Minor", degrees: [0, 2, 3, 5, 7, 8, 10] },
     mixolydian: { name: "Mixolydian", degrees: [0, 2, 4, 5, 7, 9, 10] },
     dorian: { name: "Dorian", degrees: [0, 2, 3, 5, 7, 9, 10] },
@@ -4154,7 +4232,7 @@
     const sync = /funk|bop|jazz|soul|motown|house|boom_bap|ragtime/.test(style);
     const sparse = /folk|delta|cool_jazz|drill|honky/.test(style);
     const density = design.density + (shape() - 0.5) * 0.36 + (key === "solo" ? 0.15 : key === "verse" ? -0.08 : 0);
-    const range = dna.lowStrings && !high ? [40, 60] : dna.lead === "gfunk_whistle_sine" ? [72, 85] : high ? [58, 78] : [53, 73];
+    const range = dna.leadRegister ?? (dna.lowStrings && !high ? [40, 60] : dna.lead === "gfunk_whistle_sine" ? [72, 85] : high ? [58, 78] : [53, 73]);
     const center = design.shift + Math.round((range[0] + range[1]) / 2) + pick(shape, [-3, -1, 0, 2, 3]);
     const scale = (SCALES[dna.scaleId] || SCALES.mixolydian).degrees;
     const tones = [];
@@ -4313,7 +4391,7 @@
     if (spec.tempoFeel || spec.soundMode !== "base" && (spec.bpm == null || bareSurf)) {
       const style = getStyleById(spec.primaryStyleId);
       const feel = spec.tempoFeel ?? (spec.bpm == null ? "auto" : "manual");
-      spec = { ...spec, ...tempoChoice(style.id, workshopTempo(style), masterSeed, feel, spec.bpm) };
+      spec = { ...spec, ...tempoChoice(style.id, { ...workshopTempo(style), archived: spec.blueprintVersion <= 23 }, masterSeed, feel, spec.bpm) };
     }
     spec = { ...spec, structure: spec.structure || "auto", meter: spec.meter || "4/4", bpm: clamp(Number(spec.bpm) || surfSettings(spec)?.tempo || getStyleById(spec.primaryStyleId).bpm, 60, 210) };
     for (const field of ["harmonyVariation", "grooveVariation", "melodyVariation"]) spec[field] = Number(spec[field]) >>> 0;
@@ -7938,6 +8016,8 @@
   function genreTempo(id, options = {}) {
     id = resolveGenreId(id);
     const range = getGenreProfile(id).groove.bpm;
+    if (id === "surf_rock" && options.blueprintVersion <= 23 && options.tempoFeel)
+      return { ...range, min: 72, archived: true };
     if (id === "surf_rock" && options.tempoFeel && options.soundMode === "base") return { ...range, min: 72 };
     if (["garage_rock", "garage_punk_60s", "rock", "arena_rock"].includes(id) && !(options.blueprintVersion <= 22))
       return { ...range, min: Math.min(range.min, 88), max: Math.max(range.max, 164) };
@@ -10634,6 +10714,7 @@
     $2("lockBpm").checked = !!state.lockBpm;
     state.bpm = selection.bpm;
     $2("tempoFeel").value = state.tempoFeel;
+    if (id === "surf_rock") syncSurfScale();
     const value = $2("tempoRange");
     value.min = genreMode ? range.min : 60;
     value.max = genreMode ? range.max : 210;
@@ -11497,18 +11578,26 @@
   });
   function syncSurfScale() {
     $2("surfHarmony").hidden = $2("surfChoice").hidden || state.soundMode !== "auto";
-    const profile = surfSettings({ ...state, blendStyleId: state.blendSubgenre, genreId: canonicalId, primaryStyleId: state.subgenre });
+    const profile = surfSettings({
+      ...state,
+      blueprintVersion: state.blueprintVersion ?? 24,
+      tempoBand: tempoChoice("surf_rock", genreTempo("surf_rock", state), state.seed, fixedTempo() ? "manual" : state.tempoFeel, state.bpm).tempoBand,
+      blendStyleId: state.blendSubgenre,
+      genreId: canonicalId,
+      primaryStyleId: state.subgenre
+    });
     const chart = profile?.surfChart;
-    $2("surfScale").options[0].text = "Auto \xB7 " + (state.surfVoice === "acoustic" ? "Mixolydian return" : "Major pedal");
+    const chartName = { melodic: "Melodic", noir: "Noir", stomp: "Stomp", drive: "Driving 12-bar", interchange: "Major pedal", plagal: "Mixolydian return" };
+    $2("surfScale").options[0].text = state.mode === "auto" && state.surfChart === "auto" ? "Auto \xB7 " + (chartName[chart] || "Follow blend") : "Auto \xB7 follow tempo";
     $2("surfScale").value = state.mode === "auto" ? state.surfChart : state.mode;
     $2("surfDetail").hidden = $2("surfHarmony").hidden;
-    $2("surfDetail").textContent = chart === "interchange" ? ["showcase", "verse-chorus", "simple"].includes(state.structure) ? "I pedal \xB7 this form omits the bridge" : "I pedal in the verse \xB7 \u266DIII \u2013 \u266DVII \u2013 \u266DVI in the bridge" : chart === "plagal" ? "I \u2013 \u266DVII \u2013 IV \u2013 I \xB7 gentle return" : SCALES[state.mode]?.name || "Follow blend";
+    $2("surfDetail").textContent = chart === "interchange" ? ["showcase", "verse-chorus", "simple"].includes(state.structure) ? "I pedal \xB7 this form omits the bridge" : "I pedal in the verse \xB7 \u266DIII \u2013 \u266DVII \u2013 \u266DVI in the bridge" : chart === "plagal" ? "I \u2013 \u266DVII \u2013 IV \u2013 I \xB7 gentle return" : chartName[chart] ? chartName[chart] + " \xB7 " + SCALES[profile.scaleId].name : SCALES[state.mode]?.name || "Follow blend";
   }
   for (const option of $2("modeSelect").options) {
     if (!Array.from($2("surfScale").options).some((o) => o.value === option.value)) $2("surfScale").add(new Option(option.text, option.value));
   }
   for (const id of ["modeSelect", "surfScale"]) $2(id).addEventListener("change", (e) => {
-    const fromSurf = id === "surfScale" && ["interchange", "plagal", "auto"].includes(e.target.value);
+    const fromSurf = id === "surfScale" && ["interchange", "plagal", "melodic", "noir", "stomp", "drive", "auto"].includes(e.target.value);
     state.surfChart = fromSurf ? e.target.value : "auto";
     state.mode = fromSurf ? "auto" : e.target.value;
     syncControlsFromState();

@@ -57,11 +57,12 @@ export function guitarPlan(song,resolved,rows,notes,controls,tps){
    const {string,fret}=pos;
    const h=roll(),long=span>tps*.28;
    const forceLast=ev.sustained&&i===rows.length-1;
+   const lyrical=surfVoice&&spec.blueprintVersion>=24&&spec.tempoBand==='slow';
    const burst=technique==='tremolo'||(metal&&section==='solo')||
-    (surf&&ev.pick!==false&&!forceLast&&(surfVoice||!ev.sustained||section==='solo'||h<.33));
+    (surf&&!lyrical&&ev.pick!==false&&!forceLast&&(surfVoice||!ev.sustained||section==='solo'||h<.33));
    const count=burst?limit(Math.round(span/240),1,metal?10:surf?(surfVoice?32:6):12):1;
    const ring=auto&&song.study==='fuzz'&&spec.garagePart!=='original';
-   const short=!forceLast&&!ring&&(technique==='staccato'||(surf&&!ev.sustained&&count===1)||
+   const short=!forceLast&&!ring&&(technique==='staccato'||(surf&&!lyrical&&!ev.sustained&&count===1)||
      (hard&&section!=='solo'&&!ev.sustained));
    const amount=twang?(long?.965:h<.3?.81:.915):short?.46:count>1?(surf?.72:.85):technique==='legato'?.995:limit(.95*(ev.gateFactor??1),.6,.98);
    const delta=pitch-(prev?.pitch??pitch);
