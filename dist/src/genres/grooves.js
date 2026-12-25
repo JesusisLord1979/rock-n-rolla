@@ -1,3 +1,4 @@
+import {playMeter} from './meter.js';
 // Kit and bass figures share a sixteen-slot bar, independent of tempo. The
 // drummer's fourth-bar answer and bass pickups are part of the written score.
 // kick, backbeat, timekeeper, bass pulses, bass articulations, auxiliary voice,
@@ -46,8 +47,9 @@ const grids = {
   second:['036a','4c','26ae','036a','RFO3','tambourine','',1.12]
 };
 const slots = s => [...s].map(c=>parseInt(c,16));
-export function playPocket(sec,name,energy) {
+export function playPocket(sec,name,energy,meter) {
   if (!Object.hasOwn(grids,name)) throw Error('Unknown rhythm section '+name);
+  if(playMeter(sec,meter,grids[name],energy,name))return;
   const [kick,snare,hats,bass,notes,color,roll,gain]=grids[name];
   const step = sec.eighthsPerBar / 16;
   const drums=[], line=[];

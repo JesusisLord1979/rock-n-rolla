@@ -43,11 +43,11 @@ test('Weighted Surf choices are deterministic and manual slider BPM survives see
     assert.equal(composeGenreSong('surf_rock',seed,{...varied.spec,takeSeed:2}).bpm,varied.bpm);
   }
 });
-test('Both arrangers use the period kick, backbeat, toms, transitions and a distinct bass pocket per tempo',()=>{
+test('Archived v0.23 arrangers use the period kick, backbeat, toms, transitions and a distinct bass pocket per tempo',()=>{
  for(const game of [true,false]){
   let lastDensity=0;
   for(const [tempoFeel,bassSlots] of [['slow',[0,3,4,7]],['mid',[0,2,4,6]],['fast',[0,1,2,3,4,5,6,7]]]){
-    const song=compose({primaryStyleId:'surf_rock',genreDNA:game,genreId:game?'surf_rock':undefined,soundMode:'auto',tempoFeel,structure:'full'},42);
+    const song=compose({primaryStyleId:'surf_rock',genreDNA:game,genreId:game?'surf_rock':undefined,soundMode:'auto',blueprintVersion:23,tempoFeel,structure:'full'},42);
     const performance=buildPerformance(song);
     assert.equal(performance.routes.bass,'fingerYR');
     assert.equal(performance.routes.drums,'acousticKit');

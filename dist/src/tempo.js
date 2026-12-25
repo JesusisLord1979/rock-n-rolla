@@ -1,6 +1,6 @@
 // A separate seed stream keeps a song's tempo stable across edits and retakes.
 // The decimal input retains the high bits of game seeds, including uint64.
-function draw(id,seed,lane){
+export function draw(id,seed,lane){
   let h=2166136261;
   for(const ch of id+'/'+String(seed)+'/'+lane)h=Math.imul(h^ch.charCodeAt(0),16777619);
   h=Math.imul(h^(h>>>16),0x7feb352d);

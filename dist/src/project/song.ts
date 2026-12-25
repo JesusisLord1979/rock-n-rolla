@@ -277,6 +277,7 @@ export function openProject(text: string, compose: Composer, knownGenres: readon
   validateRoutes(spec)
   if(spec.tempoFeel!==undefined && !feels.includes(String(spec.tempoFeel)))throw Error('Unsupported tempo feel.')
   if(spec.genreDNA && spec.soundMode===undefined)spec.soundMode='base'
+  if(spec.tempoFeel!==undefined && spec.blueprintVersion===undefined)spec.blueprintVersion=23
   if(spec.tempoFeel===undefined && spec.blueprintVersion===undefined &&
     (spec.genreDNA && spec.soundMode==='auto' || spec.primaryStyleId==='surf_rock' && !spec.schema))spec.blueprintVersion=22
   const [minimum,maximum] = spec.genreDNA ? [40,260] : [60,210]

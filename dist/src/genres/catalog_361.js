@@ -181,7 +181,7 @@ export function createGenreSpec(id, overrides = {}) {
   const year=legacy?info.year:({surf_rock:1963,garage_rock_revival:2003}[info.id]??info.year);
   return {year,key:'auto',mode,meter,structure:'auto',soundMode,
     recording:p.dsp.era,amp:p.dsp.amp,eraMode:true,matchLevel:true,surface:p.dsp.surface,targetLufs:p.dsp.targetLufs,
-    ...overrides,primaryStyleId:info.source,genreId:info.id,genreDNA:true,...tempo};
+    ...overrides,...(legacy?{}:{blueprintVersion:overrides.blueprintVersion??24}),primaryStyleId:info.source,genreId:info.id,genreDNA:true,...tempo};
 }
 
 export function composeGenreSong(id, seed, options = {}) {

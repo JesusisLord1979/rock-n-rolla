@@ -1,6 +1,6 @@
 {
   "name": "rock-n-rolla-song-workshop",
-  "version": "0.23.1",
+  "version": "0.23.2",
   "description": "Rock N Rolla Song Workshop — Pacific Pulse",
   "main": "dist/rnr_engine.esm.js",
   "directories": {

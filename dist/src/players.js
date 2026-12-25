@@ -99,7 +99,8 @@ function expression(song,profiles,design){
        const looseKit=sec.calls&&role==='drums'&&['snare','lowtom','midtom','hightom','tambourine'].includes(e.type);
        e.offsetMs=+(e.step8===0?Math.max(0,delta):delta+(looseKit?(r()-.58)*23:0)).toFixed(2);
        const strength=(.91+p.touch*.16)*(1+(r()-.5)*(.08+rough*.24)+(accent ? .055:0)+.07*(phrase-.5));
-       e.velocity=+limit(e.velocity*strength*(live?1.055:demo ? .96:1),.015,.95).toFixed(5);
+       // The modern catalog shapes every final part together after arranging.
+       if(!(spec.genreDNA&&spec.blueprintVersion>=24))e.velocity=+limit(e.velocity*strength*(live?1.055:demo ? .96:1),.015,.95).toFixed(5);
        const last=song.spec.structure!=='simple'&&sec.index===song.sections.length-1&&bar===sec.bars-1;
        if(role==='lead'){
          e.legato=!!(e.legato&&/guitar|steel|slide|whistle|harmonica|fuzz/.test(effDNA.lead)&&r()<.38);

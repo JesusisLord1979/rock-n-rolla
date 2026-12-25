@@ -1,3 +1,4 @@
+import {autoKey,openPlan,playEntrance} from './genres/feel.js';
 import {APP_VERSION} from './constants.js';
 import {workshopTempo,tempoChoice,phraseByTempo} from './tempo.js';
 import {promptGenre} from './genres/aliases.js';
@@ -495,14 +496,19 @@ import {architecture,chartFor,arrange} from "./arrangement.js";
   function finalizeBand(song) {
     const result=performBand(song,SCALES);
     if(result.effDNA.surfHarmony)for(const sec of result.sections)fitSection(sec,result.effDNA,result.tonic,SCALES);
-    if(!result.study)for(const sec of result.sections)phraseByTempo(sec,result.spec);
+    if(!result.study)for(const sec of result.sections){
+      if(result.spec.blueprintVersion>=24)playEntrance(sec,result.spec,result.seed);
+      phraseByTempo(sec,result.spec);
+    }
     return result;
   }
 
   function composeFullSong(spec, masterSeed) {
+    if(spec.blueprintVersion==null && (spec.tempoFeel||!spec.schema&&spec.soundMode!=='base'))
+      spec={...spec,blueprintVersion:24,seed64:String(masterSeed)};
     // A bare Surf API request with a BPM selects its matching rhythm.
     // Complete older MusicSpec documents keep their saved arrangement.
-    const bareSurf=spec.primaryStyleId==='surf_rock' && !spec.schema && !spec.blueprintVersion;
+    const bareSurf=spec.primaryStyleId==='surf_rock' && !spec.schema && !(spec.blueprintVersion<=23);
     if(spec.tempoFeel || spec.soundMode!=='base' && (spec.bpm==null||bareSurf)){
       const style=getStyleById(spec.primaryStyleId);
       const feel=spec.tempoFeel??(spec.bpm==null?'auto':'manual');
@@ -512,14 +518,14 @@ import {architecture,chartFor,arrange} from "./arrangement.js";
     for(const field of ['harmonyVariation','grooveVariation','melodyVariation'])spec[field]=Number(spec[field])>>>0;
     masterSeed=masterSeed>>>0;
     const effDNA = resolveEffectiveDNA(spec);
-    const tonic = (spec.key != null && spec.key !== "auto") ? pc(parseInt(spec.key, 10)) : (effDNA.defaultKey??effDNA.primaryStyle.tonic);
+    const tonic = (spec.key != null && spec.key !== "auto") ? pc(parseInt(spec.key, 10)) : spec.blueprintVersion>=24?autoKey(spec,spec.seed64??masterSeed):(effDNA.defaultKey??effDNA.primaryStyle.tonic);
     const special=study(spec,masterSeed,effDNA,tonic,hashStr,mulberry32);
     if(special){
       const {sections,key,kind}=special;
       const totalBars=sections.reduce((n,s)=>n+s.bars,0);
       return finalizeBand({version:scoreVersion(spec),seed:masterSeed,spec:JSON.parse(JSON.stringify(spec)),effDNA,tonic:key,bpm:spec.bpm,meter:spec.meter,study:kind,totalBars,totalEighths:totalBars*8,durationSec:sections[0].tempo19?sections.reduce((sum,s)=>sum+s.bars*240/s.tempo19,0):totalBars*240/spec.bpm,sections});
     }
-    const plans=planFor(spec,effDNA,masterSeed);
+    const plans=planFor(spec,effDNA,masterSeed).map(p=>spec.blueprintVersion>=24?openPlan(p):p);
     const formKeys=plans.map(p=>p.key);
     const sections = formKeys.map((secKey, idx) => {
       const secSeed = spec.sectionSeeds?.[idx] ?? hashStr(`${masterSeed}::sec::${idx}::${secKey}`);

@@ -1,7 +1,7 @@
 // package.json
 var package_default = {
   name: "rock-n-rolla-song-workshop",
-  version: "0.23.1",
+  version: "0.23.2",
   description: "Rock N Rolla Song Workshop \u2014 Pacific Pulse",
   main: "dist/rnr_engine.esm.js",
   directories: {
@@ -50,23 +50,23 @@ var DEFAULT_RELEASE_SEC = 2;
 function aborted() {
   return Object.assign(Error("Superseded offline insert"), { code: "RENDER_CANCELED" });
 }
-function renderInsert(ctx, source, nodes, signal) {
+function renderInsert(ctx, source2, nodes, signal) {
   if (signal?.aborted) return Promise.reject(aborted());
   return new Promise((resolve, reject) => {
     const cleanup = () => {
       signal?.removeEventListener("abort", cancel);
-      for (const node of [source, ...nodes]) node.disconnect();
+      for (const node of [source2, ...nodes]) node.disconnect();
     };
     const cancel = () => {
       try {
-        source.stop(0);
+        source2.stop(0);
       } catch {
       }
       cleanup();
       reject(aborted());
     };
     signal?.addEventListener("abort", cancel, { once: true });
-    source.start();
+    source2.start();
     ctx.startRendering().then(resolve, reject).finally(cleanup);
   });
 }
@@ -797,7 +797,7 @@ async function impulse(name, ctx, base) {
   }
   return cache.get(key);
 }
-function springPath(ctx, source, ir, settings) {
+function springPath(ctx, source2, ir, settings) {
   const drive = clamp(settings.dwell ?? 55, 0, 100) / 100;
   const tone = clamp(settings.tone ?? 60, 0, 100) / 100;
   const wet = clamp(settings.spring, 0, 0.7);
@@ -811,7 +811,7 @@ function springPath(ctx, source, ir, settings) {
   const input = ctx.createGain(), shaper = ctx.createWaveShaper();
   input.gain.value = 10 ** ((drive * 22 - 7) / 20);
   shaper.curve = Float32Array.from({ length: 2049 }, (_, i) => 0.35 * Math.tanh((i / 1024 - 1) / 0.35));
-  source.connect(filter2("highpass", 235, 0)).connect(input).connect(shaper);
+  source2.connect(filter2("highpass", 235, 0)).connect(input).connect(shaper);
   const tank2 = ctx.createConvolver();
   tank2.normalize = false;
   tank2.buffer = ir;
@@ -827,7 +827,7 @@ function springPath(ctx, source, ir, settings) {
   const mix = ctx.createGain();
   mix.gain.value = wet / Math.sqrt(input.gain.value);
   returnEQ.connect(mix).connect(ctx.destination);
-  source.connect(ctx.destination);
+  source2.connect(ctx.destination);
   return [input, shaper, tank2, path, drip, mix];
 }
 async function capturedStem(stem, rate, name, settings, base = globalThis.location?.href, signal) {
@@ -837,20 +837,20 @@ async function capturedStem(stem, rate, name, settings, base = globalThis.locati
   const ctx = new OfflineAudioContext(2, stem.left.length, rate);
   const ir = await impulse(name, ctx, base);
   if (signal?.aborted) throw aborted();
-  const source = ctx.createBufferSource();
-  source.buffer = ctx.createBuffer(2, stem.left.length, rate);
-  source.buffer.copyToChannel(stem.left, 0);
-  source.buffer.copyToChannel(stem.right, 1);
+  const source2 = ctx.createBufferSource();
+  source2.buffer = ctx.createBuffer(2, stem.left.length, rate);
+  source2.buffer.copyToChannel(stem.left, 0);
+  source2.buffer.copyToChannel(stem.right, 1);
   let nodes;
-  if (name === "spring-akg.wav") nodes = springPath(ctx, source, ir, settings);
+  if (name === "spring-akg.wav") nodes = springPath(ctx, source2, ir, settings);
   else {
     const cab = ctx.createConvolver();
     cab.normalize = false;
     cab.buffer = ir;
-    source.connect(cab).connect(ctx.destination);
+    source2.connect(cab).connect(ctx.destination);
     nodes = [cab];
   }
-  const result = await renderInsert(ctx, source, nodes, signal);
+  const result = await renderInsert(ctx, source2, nodes, signal);
   const left = result.getChannelData(0), right = result.getChannelData(1);
   let peak = 0;
   for (let i = 0; i < left.length; i++) peak = Math.max(peak, Math.abs(left[i]), Math.abs(right[i]));
@@ -999,8 +999,8 @@ function selectSpecialist(presets, id) {
   if (!choice) throw Error("Missing specialist preset " + name + " (" + msb + "/0/" + program + ")");
   return choice;
 }
-function patchTrack(source, choice, id, stem) {
-  const track = structuredClone(source);
+function patchTrack(source2, choice, id, stem) {
+  const track = structuredClone(source2);
   const limits = specialistBanks[id];
   Object.assign(track.patch, choice, { presetName: choice.name });
   for (const e of track.events) {
@@ -1145,17 +1145,17 @@ function bindRoutes(routes, manifest, base) {
   return entries;
 }
 function partitionRoutes(entries) {
-  const groups = /* @__PURE__ */ new Map();
+  const groups2 = /* @__PURE__ */ new Map();
   const weights = { lead: 3, chords: 3, drums: 2, bass: 1 };
   for (const role of ["lead", "chords", "drums", "bass"]) {
     const key = entries[role]?.bankId ?? "gm/" + role;
-    if (!groups.has(key)) groups.set(key, { weight: 0, roles: [] });
-    const group = groups.get(key);
+    if (!groups2.has(key)) groups2.set(key, { weight: 0, roles: [] });
+    const group = groups2.get(key);
     group.roles.push(role);
     group.weight += weights[role];
   }
   const result = [[], []], cost = [0, 0];
-  for (const group of [...groups.values()].sort((a, b) => b.weight - a.weight)) {
+  for (const group of [...groups2.values()].sort((a, b) => b.weight - a.weight)) {
     const index = cost[0] <= cost[1] ? 0 : 1;
     result[index].push(...group.roles);
     cost[index] += group.weight;
@@ -1196,6 +1196,204 @@ function nearest(song, entries) {
     if (!best || score > best.score) best = { score, breakdown, title: entry.title };
   }
   return best;
+}
+
+// src/genres/archetypes/families.js
+var families = {
+  piano_rag: ["ragtime", "stride_piano", 1, "Jazz", "straight_16th", "48ce", "grand", "stride", 0.61],
+  jazz_combo: ["bebop", "swing_combo", 1, "Jazz", "swung_8th", "27a", "brass_sax_lead", "shell", 0.56],
+  jazz_modal: ["cool_jazz", "swing_combo", 1, "Jazz", "swung_8th", "39d", "muted_trumpet_cool", "shell", 0.89],
+  blues_acoustic: ["delta_blues", "blues", 1, "Blues", "shuffle", "02468ace", "resonator_biscuit_slide", "thumb", 0.8],
+  blues_electric: ["chicago_blues", "blues", 1, "Blues", "shuffle", "02468ace", "harmonica_chicago_amp", "boogie", 0.79],
+  bluegrass: ["bluegrass", "string_band", 1, "Folk", "double_time", "48c", "banjo_5string_mylar", "chop", 0.4],
+  folk: ["appalachian_folk", "string_band", 1, "Folk", "straight_8th", "02468ace", "acoustic_plucked_string", "roll", 0.86],
+  country: ["honky_tonk", "country_shuffle", 1, "Country", "shuffle", "048c", "pedal_steel_crying", "thumb", 0.7],
+  twang: ["bakersfield_country", "country_shuffle", 1, "Country", "straight_8th", "26ae", "clean_twang_guitar", "chop", 0.66],
+  rockabilly: ["rockabilly", "country_shuffle", 1, "Rock", "swung_8th", "246ace", "clean_twang_guitar", "boogie", 0.69],
+  gospel: ["sanctified_gospel", "gospel", 1, "Gospel", "swung_8th", "048acf", "hammond_b3_organ", "response", 0.91],
+  gospel_modern: ["urban_gospel", "gospel", 4, "Gospel", "swung_16th", "0369ce", "rhodes_electric_piano", "shell", 0.82],
+  garage: ["garage_punk_60s", "garage_rock", 2, "Rock", "straight_8th", "0368ce", "clean_twang_guitar", "power", 0.72],
+  surf: ["surf_rock", "surf_guitar", 2, "Rock", "straight_8th", "0268ae", "fender_jaguar_spring", "power", 0.54],
+  rock: ["classic_arena_rock", "electric_rock", 2, "Rock", "straight_8th", "048c", "electric_guitar_lead", "power", 0.9],
+  psych: ["surf_rock", "surf_guitar", 2, "Rock", "straight_8th", "039be", "chorus_guitar", "drone", 0.96],
+  punk: ["punk_77", "punk", 2, "Punk", "straight_8th", "02468ace", "electric_guitar_lead", "power", 0.77],
+  post_punk: ["punk_77", "punk", 2, "Rock", "straight_8th", "0269ce", "chorus_guitar", "dyad", 0.67],
+  indie: ["classic_arena_rock", "electric_rock", 2, "Rock", "straight_8th", "02469c", "twelve_guitar", "roll", 0.82],
+  metal: ["thrash_metal", "heavy_metal", 3, "Metal", "straight_16th", "0234678ace", "highgain_4x12_metal", "chug", 0.61],
+  soul: ["motown_sound", "soul", 4, "Soul/R&B", "straight_8th", "46ce", "brass_sax_lead", "response", 0.63],
+  rnb: ["neo_soul", "soul", 4, "Soul/R&B", "swung_16th", "039b", "rhodes_electric_piano", "shell", 0.91],
+  funk: ["p_funk", "funk", 4, "Funk", "straight_16th", "037ad", "clavinet_autowah", "scratch", 0.39],
+  disco: ["chicago_house", "house", 4, "Dance/Electronic", "straight_16th", "26ae", "rhodes_electric_piano", "octave", 0.52],
+  boom_bap: ["boom_bap", "hip_hop", 5, "Hip Hop/Rap", "swung_16th", "059", "sp1200_12bit_hit", "slice", 0.66],
+  g_funk: ["g_funk", "hip_hop", 5, "Hip Hop/Rap", "swung_16th", "037ad", "gfunk_whistle_sine", "octave", 0.74],
+  trap: ["ny_drill", "hip_hop", 5, "Hip Hop/Rap", "half_time", "038b", "warm_analog_lead", "roll", 0.79],
+  drill: ["ny_drill", "hip_hop", 5, "Hip Hop/Rap", "half_time", "069b", "pad", "slice", 0.68],
+  electro: ["synthpop", "synth_pop", 5, "Dance/Electronic", "straight_16th", "0368ace", "warm_analog_lead", "octave", 0.52],
+  breaks: ["boom_bap", "hip_hop", 5, "Dance/Electronic", "double_time", "0369be", "sp1200_12bit_hit", "slice", 0.49],
+  house: ["chicago_house", "house", 5, "Dance/Electronic", "straight_16th", "26ae", "rhodes_electric_piano", "stab", 0.44],
+  techno: ["chicago_house", "house", 5, "Dance/Electronic", "straight_16th", "03478acf", "warm_analog_lead", "pedal", 0.52],
+  synth_pop: ["synthpop", "synth_pop", 6, "Pop", "straight_16th", "02468ace", "warm_analog_lead", "octave", 0.74],
+  pop: ["yacht_rock", "soul", 6, "Pop", "straight_8th", "048c", "grand", "triad", 0.88],
+  world: ["zydeco", "louisiana", 6, "Other Notable Genres", "swung_8th", "26ae", "accordion_reed_zydeco", "chop", 0.55]
+};
+var colors = {
+  piano: "grand",
+  tack: "upright_tack_piano",
+  rhodes: "rhodes_electric_piano",
+  fm: "fm",
+  organ: "hammond_b3_organ",
+  combo: "vox_combo_organ",
+  clav: "clavinet_autowah",
+  string: "acoustic_plucked_string",
+  nylon: "nylon",
+  twelve: "twelve_guitar",
+  clean: "clean_twang_guitar",
+  choir: "choir_formant_pad",
+  jazz: "hollow_guitar",
+  crunch: "electric_guitar_lead",
+  fuzz: "germanium_fuzz_guitar",
+  muted: "muted",
+  chorus: "chorus_guitar",
+  slide: "resonator_biscuit_slide",
+  steel: "pedal_steel_crying",
+  banjo: "banjo_5string_mylar",
+  harp: "harmonica_chicago_amp",
+  sax: "brass_sax_lead",
+  alto: "alto_sax",
+  bari: "bari_sax",
+  clar: "clarinet",
+  flute: "flute",
+  brass: "brass_section",
+  tpt: "trumpet",
+  mutedbrass: "muted_trumpet_cool",
+  pad: "pad",
+  saw: "warm_analog_lead",
+  sq: "gfunk_whistle_sine",
+  reese: "synth_arp_bass",
+  sub: "sub_808_booming",
+  accordion: "accordion_reed_zydeco",
+  horn: "solo_horn",
+  oboe: "oboe"
+};
+
+// src/genres/feel.js
+var pools = {
+  guitar: [4, 9, 2, 7, 0, 11],
+  open: [7, 2, 9, 0, 4, 5],
+  horn: [10, 5, 3, 0, 8, 7],
+  piano: [0, 5, 10, 7, 3, 2],
+  dark: [4, 2, 0, 6, 9, 11],
+  soul: [5, 8, 10, 3, 0, 7],
+  dance: [5, 7, 0, 2, 9, 10, 3],
+  pop: [0, 2, 4, 5, 7, 9, 10]
+};
+var entrances = {
+  recital: [72, 0, 28, 0],
+  combo: [34, 14, 42, 10],
+  porch: [64, 6, 28, 2],
+  band: [35, 18, 37, 10],
+  coast: [35, 21, 32, 12],
+  rush: [24, 28, 45, 3],
+  groove: [17, 23, 45, 15],
+  floor: [15, 38, 34, 13],
+  ballad: [57, 7, 31, 5]
+};
+var groups = {
+  piano_rag: ["piano", "recital"],
+  jazz_combo: ["horn", "combo"],
+  jazz_modal: ["horn", "combo"],
+  blues_acoustic: ["open", "porch"],
+  blues_electric: ["guitar", "band"],
+  bluegrass: ["open", "porch"],
+  folk: ["open", "porch"],
+  country: ["open", "band"],
+  twang: ["guitar", "band"],
+  rockabilly: ["guitar", "band"],
+  gospel: ["soul", "ballad"],
+  gospel_modern: ["soul", "groove"],
+  garage: ["guitar", "rush"],
+  surf: ["guitar", "coast"],
+  rock: ["guitar", "band"],
+  psych: ["dark", "ballad"],
+  punk: ["guitar", "rush"],
+  post_punk: ["dark", "groove"],
+  indie: ["open", "band"],
+  metal: ["dark", "rush"],
+  soul: ["soul", "combo"],
+  rnb: ["soul", "ballad"],
+  funk: ["soul", "groove"],
+  disco: ["dance", "floor"],
+  boom_bap: ["dance", "groove"],
+  g_funk: ["dark", "groove"],
+  trap: ["dark", "floor"],
+  drill: ["dark", "floor"],
+  electro: ["dance", "floor"],
+  breaks: ["dance", "floor"],
+  house: ["dance", "floor"],
+  techno: ["dark", "floor"],
+  synth_pop: ["pop", "floor"],
+  pop: ["pop", "ballad"],
+  world: ["horn", "band"]
+};
+var source = /* @__PURE__ */ new Map();
+for (const [name, [style]] of Object.entries(families)) {
+  if (!groups[name]) throw Error("Missing entrance and key pool for " + name);
+  if (!source.has(style)) source.set(style, name);
+}
+function familyOf(spec) {
+  return source.get(spec.primaryStyleId) ?? "pop";
+}
+function autoKey(spec, seed, family = familyOf(spec)) {
+  const pool = pools[groups[family][0]];
+  return pool[Math.floor(draw(spec.genreId ?? spec.primaryStyleId, seed, "tonic") * pool.length)];
+}
+function openPlan(plan) {
+  return plan.key === "intro" ? { ...plan, texture: "full" } : plan;
+}
+function playEntrance(sec, spec, seed, family = familyOf(spec)) {
+  if (sec.key !== "intro" || sec.spotlight || sec.breakOnly) return;
+  const id = spec.genreId ?? spec.primaryStyleId;
+  const weights = entrances[family === "surf" && spec.tempoBand === "slow" ? "ballad" : groups[family][1]];
+  const first = sec.eighthsPerBar;
+  const has = (events) => events.some((e) => e.step8 < first);
+  const allowed = [has(sec.leadEvents), has(sec.drumEvents), true, has(sec.bassEvents)];
+  let roll = draw(id, seed, "opening") * weights.reduce((total, w, i) => total + (allowed[i] ? w : 0), 0);
+  const choice = weights.findIndex((weight, i) => allowed[i] && (roll -= weight) < 0);
+  const guitar2 = ["surf", "garage", "rock", "indie", "punk", "post_punk", "psych", "metal", "twang", "folk", "country", "blues_acoustic", "blues_electric", "rockabilly"].includes(family);
+  const type = [guitar2 ? "guitar_pickup" : "lead_pickup", "drum_pickup", "full_band", "bass_hook"][choice];
+  sec.entrance = type;
+  const downbeat = (events) => {
+    const e = events[0];
+    if (e && e.step8 > 0 && e.step8 < first) e.step8 = 0;
+  };
+  if (type === "full_band") {
+    downbeat(sec.leadEvents);
+    downbeat(sec.drumEvents);
+    if (!has(sec.leadEvents) && !has(sec.drumEvents)) downbeat(sec.compEvents);
+    return;
+  }
+  const bars = choice === 0 && sec.bars > 2 && draw(id, seed, "pickup length") < 0.28 ? 2 : 1;
+  const end = first * bars;
+  const keep = ["leadEvents", "drumEvents", "", "bassEvents"][choice];
+  for (const field of ["leadEvents", "compEvents", "bassEvents", "drumEvents"]) {
+    if (field !== keep) sec[field] = sec[field].filter((e) => e.step8 >= end);
+  }
+  downbeat(sec[keep]);
+  if (choice === 1) {
+    const drums = sec.drumEvents.filter((e) => e.step8 >= end);
+    const surf = family === "surf";
+    const types = surf ? ["floortom", "midtom", "snare", "floortom"] : ["snare", "snare", "midtom", "lowtom"];
+    drums.push({ step8: 0, type: "kick", velocity: 0.34 });
+    for (let j = 0; j < 4; j++) drums.push({ step8: first - 2 + j * 0.5, type: types[j], velocity: 0.21 + 0.045 * j });
+    sec.drumEvents = drums.sort((a, b) => a.step8 - b.step8);
+  }
+  for (const field of ["leadEvents", "bassEvents"]) {
+    const head = sec[field][0];
+    if (head) {
+      head.prevMidi = head.midi;
+      head.legato = false;
+    }
+  }
 }
 
 // src/genres/aliases.js
@@ -1701,7 +1899,7 @@ function cellar(s, key, part, repeat, last, kind, theme, r, spec, h, g) {
   const chorus = part === "C", breakdown = part === "X", instrumental = part === "S", organ = kind === "organ", harp = kind === "harp", sax = kind === "sax";
   const chant = choose(theme, [[7, 7, 10, 7, 5, 3, 0], [12, 12, 10, 7, 10, 5, 3], [3, 4, 7, 7, 10, 7, 5], [10, 7, 5, 7, 3, 0, 0], [7, 10, 12, 10, 12, 7, 3]]);
   const riff = choose(theme, [[0, 0, 3, 5, 3, 0, -2, 0], [0, 7, 5, 3, 0, 3, 4, 7], [0, 3, 0, 5, 6, 7, 5, 3], [0, 0, -2, 3, 0, 5, 3, 0], [0, 3, 4, 7, 0, 10, 7, 5]]);
-  const pulses2 = choose(g, [[0, 1, 2.5, 3, 4, 6, 7], [0, 1.5, 3, 4, 5, 6.5], [0, 2, 3, 4, 4.5, 6, 7], [0, 0.5, 2, 3.5, 4, 5.5, 7]]);
+  const pulses3 = choose(g, [[0, 1, 2.5, 3, 4, 6, 7], [0, 1.5, 3, 4, 5, 6.5], [0, 2, 3, 4, 4.5, 6, 7], [0, 0.5, 2, 3.5, 4, 5.5, 7]]);
   const cycle = chorus ? choose(h, [[5, 10, 0, 0, 5, 5, 7, 7], [0, 10, 5, 0, 3, 5, 7, 7], [5, 3, 0, 0, 10, 5, 0, 7]]) : part === "V" || instrumental ? choose(h, [[0, 0, 0, 0, 5, 5, 0, 0, 7, 5, 0, 7], [0, 0, 10, 0, 5, 5, 0, 0, 3, 5, 0, 7], [0, 5, 0, 0, 5, 5, 0, 0, 7, 10, 5, 7]]) : [0, 0, 0, 0, 0, 5, 0, 7];
   const hook = choose(g, [[0, 1, 2, 3.5, 4, 5.5, 6], [0.5, 1.5, 2, 3, 4, 5, 6.5], [0, 1, 1.5, 3, 4.5, 5, 6]]);
   const low = nearest2(key, 42), home = nearest2(key, organ ? 69 : sax ? 60 : 65);
@@ -1742,7 +1940,7 @@ function cellar(s, key, part, repeat, last, kind, theme, r, spec, h, g) {
       const n = thin ? 0 : !chorus && !instrumental && b % 2 === 0 ? riff[j] : line[j];
       bass(s, at + j, bottom + n, thin ? 1.58 : 0.91, j % 2 ? 0.255 : 0.318);
     }
-    const strokes = thin ? [0, 4] : organ || harp || sax ? pulses2 : [0, 2.5, 4, 6.5];
+    const strokes = thin ? [0, 4] : organ || harp || sax ? pulses3 : [0, 2.5, 4, 6.5];
     for (let i = 0; i < strokes.length; i++) {
       const t = strokes[i];
       if (t >= edge || lean && i % 2) continue;
@@ -1750,7 +1948,7 @@ function cellar(s, key, part, repeat, last, kind, theme, r, spec, h, g) {
       const chord2 = kind === "fuzz" ? [fifth + 12, fifth + 16, fifth + 22] : chorus || thin ? [fifth, fifth + 7] : i % 3 === 0 ? [n, n + 7] : [n];
       comp(s, at + t, chord2, Math.min(edge - t, thin ? 3.4 : kind === "fuzz" ? 1.13 : 0.89), kind === "fuzz" ? 0.157 : 0.217, kind === "fuzz" ? 1 : 8);
     }
-    let times = chorus ? hook : organ ? [0, 1, 2.5, 3, 4, 5, 6.5, 7] : pulses2;
+    let times = chorus ? hook : organ ? [0, 1, 2.5, 3, 4, 5, 6.5, 7] : pulses3;
     let pitches = chorus ? chant : riff;
     if (!chorus && !organ && b % 2 === 0 && part === "V") {
       times = [0, 1.5, 3, 4];
@@ -3018,7 +3216,7 @@ function expression(song, profiles2, design) {
         const looseKit = sec.calls && role === "drums" && ["snare", "lowtom", "midtom", "hightom", "tambourine"].includes(e.type);
         e.offsetMs = +(e.step8 === 0 ? Math.max(0, delta) : delta + (looseKit ? (r() - 0.58) * 23 : 0)).toFixed(2);
         const strength = (0.91 + p.touch * 0.16) * (1 + (r() - 0.5) * (0.08 + rough * 0.24) + (accent ? 0.055 : 0) + 0.07 * (phrase - 0.5));
-        e.velocity = +limit2(e.velocity * strength * (live ? 1.055 : demo ? 0.96 : 1), 0.015, 0.95).toFixed(5);
+        if (!(spec.genreDNA && spec.blueprintVersion >= 24)) e.velocity = +limit2(e.velocity * strength * (live ? 1.055 : demo ? 0.96 : 1), 0.015, 0.95).toFixed(5);
         const last = song.spec.structure !== "simple" && sec.index === song.sections.length - 1 && bar === sec.bars - 1;
         if (role === "lead") {
           e.legato = !!(e.legato && /guitar|steel|slide|whistle|harmonica|fuzz/.test(effDNA.lead) && r() < 0.38);
@@ -4207,11 +4405,16 @@ function composeSymbolicSection(key, index, count, spec, dna, tonic, seed, maste
 function finalizeBand(song) {
   const result = performBand(song, SCALES);
   if (result.effDNA.surfHarmony) for (const sec of result.sections) fitSection(sec, result.effDNA, result.tonic, SCALES);
-  if (!result.study) for (const sec of result.sections) phraseByTempo(sec, result.spec);
+  if (!result.study) for (const sec of result.sections) {
+    if (result.spec.blueprintVersion >= 24) playEntrance(sec, result.spec, result.seed);
+    phraseByTempo(sec, result.spec);
+  }
   return result;
 }
 function composeFullSong(spec, masterSeed) {
-  const bareSurf = spec.primaryStyleId === "surf_rock" && !spec.schema && !spec.blueprintVersion;
+  if (spec.blueprintVersion == null && (spec.tempoFeel || !spec.schema && spec.soundMode !== "base"))
+    spec = { ...spec, blueprintVersion: 24, seed64: String(masterSeed) };
+  const bareSurf = spec.primaryStyleId === "surf_rock" && !spec.schema && !(spec.blueprintVersion <= 23);
   if (spec.tempoFeel || spec.soundMode !== "base" && (spec.bpm == null || bareSurf)) {
     const style = getStyleById(spec.primaryStyleId);
     const feel = spec.tempoFeel ?? (spec.bpm == null ? "auto" : "manual");
@@ -4221,14 +4424,14 @@ function composeFullSong(spec, masterSeed) {
   for (const field of ["harmonyVariation", "grooveVariation", "melodyVariation"]) spec[field] = Number(spec[field]) >>> 0;
   masterSeed = masterSeed >>> 0;
   const effDNA = resolveEffectiveDNA(spec);
-  const tonic = spec.key != null && spec.key !== "auto" ? pc4(parseInt(spec.key, 10)) : effDNA.defaultKey ?? effDNA.primaryStyle.tonic;
+  const tonic = spec.key != null && spec.key !== "auto" ? pc4(parseInt(spec.key, 10)) : spec.blueprintVersion >= 24 ? autoKey(spec, spec.seed64 ?? masterSeed) : effDNA.defaultKey ?? effDNA.primaryStyle.tonic;
   const special = study(spec, masterSeed, effDNA, tonic, hashStr, mulberry32);
   if (special) {
     const { sections: sections2, key, kind } = special;
     const totalBars = sections2.reduce((n, s) => n + s.bars, 0);
     return finalizeBand({ version: scoreVersion(spec), seed: masterSeed, spec: JSON.parse(JSON.stringify(spec)), effDNA, tonic: key, bpm: spec.bpm, meter: spec.meter, study: kind, totalBars, totalEighths: totalBars * 8, durationSec: sections2[0].tempo19 ? sections2.reduce((sum, s) => sum + s.bars * 240 / s.tempo19, 0) : totalBars * 240 / spec.bpm, sections: sections2 });
   }
-  const plans = planFor(spec, effDNA, masterSeed);
+  const plans = planFor(spec, effDNA, masterSeed).map((p) => spec.blueprintVersion >= 24 ? openPlan(p) : p);
   const formKeys = plans.map((p) => p.key);
   const sections = formKeys.map((secKey, idx) => {
     const secSeed = spec.sectionSeeds?.[idx] ?? hashStr(`${masterSeed}::sec::${idx}::${secKey}`);
@@ -4929,8 +5132,8 @@ function buildPerformance(song, profile = {}) {
       });
     }
   }
-  song.sections.forEach((source, secIdx) => {
-    const sec = shapeParts(source, studio.ensemble);
+  song.sections.forEach((source2, secIdx) => {
+    const sec = shapeParts(source2, studio.ensemble);
     speed19 = sec.tempo19 ? bpm / sec.tempo19 : 1;
     const secStartTick = Math.round(cursorEighths * TICKS_PER_EIGHTH);
     const secDurTicks = Math.round(sec.gridEighths * speed19 * TICKS_PER_EIGHTH);
@@ -6951,83 +7154,59 @@ var heavy_default = {
   }
 };
 
-// src/genres/archetypes/families.js
-var families = {
-  piano_rag: ["ragtime", "stride_piano", 1, "Jazz", "straight_16th", "48ce", "grand", "stride", 0.61],
-  jazz_combo: ["bebop", "swing_combo", 1, "Jazz", "swung_8th", "27a", "brass_sax_lead", "shell", 0.56],
-  jazz_modal: ["cool_jazz", "swing_combo", 1, "Jazz", "swung_8th", "39d", "muted_trumpet_cool", "shell", 0.89],
-  blues_acoustic: ["delta_blues", "blues", 1, "Blues", "shuffle", "02468ace", "resonator_biscuit_slide", "thumb", 0.8],
-  blues_electric: ["chicago_blues", "blues", 1, "Blues", "shuffle", "02468ace", "harmonica_chicago_amp", "boogie", 0.79],
-  bluegrass: ["bluegrass", "string_band", 1, "Folk", "double_time", "48c", "banjo_5string_mylar", "chop", 0.4],
-  folk: ["appalachian_folk", "string_band", 1, "Folk", "straight_8th", "02468ace", "acoustic_plucked_string", "roll", 0.86],
-  country: ["honky_tonk", "country_shuffle", 1, "Country", "shuffle", "048c", "pedal_steel_crying", "thumb", 0.7],
-  twang: ["bakersfield_country", "country_shuffle", 1, "Country", "straight_8th", "26ae", "clean_twang_guitar", "chop", 0.66],
-  rockabilly: ["rockabilly", "country_shuffle", 1, "Rock", "swung_8th", "246ace", "clean_twang_guitar", "boogie", 0.69],
-  gospel: ["sanctified_gospel", "gospel", 1, "Gospel", "swung_8th", "048acf", "hammond_b3_organ", "response", 0.91],
-  gospel_modern: ["urban_gospel", "gospel", 4, "Gospel", "swung_16th", "0369ce", "rhodes_electric_piano", "shell", 0.82],
-  garage: ["garage_punk_60s", "garage_rock", 2, "Rock", "straight_8th", "0368ce", "clean_twang_guitar", "power", 0.72],
-  surf: ["surf_rock", "surf_guitar", 2, "Rock", "straight_8th", "0268ae", "fender_jaguar_spring", "power", 0.54],
-  rock: ["classic_arena_rock", "electric_rock", 2, "Rock", "straight_8th", "048c", "electric_guitar_lead", "power", 0.9],
-  psych: ["surf_rock", "surf_guitar", 2, "Rock", "straight_8th", "039be", "chorus_guitar", "drone", 0.96],
-  punk: ["punk_77", "punk", 2, "Punk", "straight_8th", "02468ace", "electric_guitar_lead", "power", 0.77],
-  post_punk: ["punk_77", "punk", 2, "Rock", "straight_8th", "0269ce", "chorus_guitar", "dyad", 0.67],
-  indie: ["classic_arena_rock", "electric_rock", 2, "Rock", "straight_8th", "02469c", "twelve_guitar", "roll", 0.82],
-  metal: ["thrash_metal", "heavy_metal", 3, "Metal", "straight_16th", "0234678ace", "highgain_4x12_metal", "chug", 0.61],
-  soul: ["motown_sound", "soul", 4, "Soul/R&B", "straight_8th", "46ce", "brass_sax_lead", "response", 0.63],
-  rnb: ["neo_soul", "soul", 4, "Soul/R&B", "swung_16th", "039b", "rhodes_electric_piano", "shell", 0.91],
-  funk: ["p_funk", "funk", 4, "Funk", "straight_16th", "037ad", "clavinet_autowah", "scratch", 0.39],
-  disco: ["chicago_house", "house", 4, "Dance/Electronic", "straight_16th", "26ae", "rhodes_electric_piano", "octave", 0.52],
-  boom_bap: ["boom_bap", "hip_hop", 5, "Hip Hop/Rap", "swung_16th", "059", "sp1200_12bit_hit", "slice", 0.66],
-  g_funk: ["g_funk", "hip_hop", 5, "Hip Hop/Rap", "swung_16th", "037ad", "gfunk_whistle_sine", "octave", 0.74],
-  trap: ["ny_drill", "hip_hop", 5, "Hip Hop/Rap", "half_time", "038b", "warm_analog_lead", "roll", 0.79],
-  drill: ["ny_drill", "hip_hop", 5, "Hip Hop/Rap", "half_time", "069b", "pad", "slice", 0.68],
-  electro: ["synthpop", "synth_pop", 5, "Dance/Electronic", "straight_16th", "0368ace", "warm_analog_lead", "octave", 0.52],
-  breaks: ["boom_bap", "hip_hop", 5, "Dance/Electronic", "double_time", "0369be", "sp1200_12bit_hit", "slice", 0.49],
-  house: ["chicago_house", "house", 5, "Dance/Electronic", "straight_16th", "26ae", "rhodes_electric_piano", "stab", 0.44],
-  techno: ["chicago_house", "house", 5, "Dance/Electronic", "straight_16th", "03478acf", "warm_analog_lead", "pedal", 0.52],
-  synth_pop: ["synthpop", "synth_pop", 6, "Pop", "straight_16th", "02468ace", "warm_analog_lead", "octave", 0.74],
-  pop: ["yacht_rock", "soul", 6, "Pop", "straight_8th", "048c", "grand", "triad", 0.88],
-  world: ["zydeco", "louisiana", 6, "Other Notable Genres", "swung_8th", "26ae", "accordion_reed_zydeco", "chop", 0.55]
+// src/genres/meter.js
+var pulses2 = {
+  "3/4": { beats: [0, 2, 4], kicks: [0], snare: [2, 4] },
+  "6/8": { beats: [0, 3], kicks: [0], snare: [3] },
+  "5/4": { beats: [0, 2, 4, 6, 8], kicks: [0, 4, 6], snare: [2, 8] },
+  "7/8": { beats: [0, 2, 4], kicks: [0, 4], snare: [2, 6] },
+  "12/8": { beats: [0, 3, 6, 9], kicks: [0, 6], snare: [3, 9] }
 };
-var colors = {
-  piano: "grand",
-  tack: "upright_tack_piano",
-  rhodes: "rhodes_electric_piano",
-  fm: "fm",
-  organ: "hammond_b3_organ",
-  combo: "vox_combo_organ",
-  clav: "clavinet_autowah",
-  string: "acoustic_plucked_string",
-  nylon: "nylon",
-  twelve: "twelve_guitar",
-  clean: "clean_twang_guitar",
-  choir: "choir_formant_pad",
-  jazz: "hollow_guitar",
-  crunch: "electric_guitar_lead",
-  fuzz: "germanium_fuzz_guitar",
-  muted: "muted",
-  chorus: "chorus_guitar",
-  slide: "resonator_biscuit_slide",
-  steel: "pedal_steel_crying",
-  banjo: "banjo_5string_mylar",
-  harp: "harmonica_chicago_amp",
-  sax: "brass_sax_lead",
-  alto: "alto_sax",
-  bari: "bari_sax",
-  clar: "clarinet",
-  flute: "flute",
-  brass: "brass_section",
-  tpt: "trumpet",
-  mutedbrass: "muted_trumpet_cool",
-  pad: "pad",
-  saw: "warm_analog_lead",
-  sq: "gfunk_whistle_sine",
-  reese: "synth_arp_bass",
-  sub: "sub_808_booming",
-  accordion: "accordion_reed_zydeco",
-  horn: "solo_horn",
-  oboe: "oboe"
-};
+function compGrid(pattern, meter, rule, width) {
+  const pulse = pulses2[meter];
+  if (!pulse) return [...pattern].map((c) => parseInt(c, 16) * width / 16);
+  if (["roll", "scratch", "chug"].includes(rule))
+    return Array.from({ length: width * (rule === "chug" ? 2 : 1) }, (_, i) => i / (rule === "chug" ? 2 : 1));
+  if (["chop", "stab"].includes(rule)) return pulse.beats.map((t) => t + 1);
+  return pulse.beats;
+}
+function playMeter(sec, meter, grid, energy, name) {
+  const pulse = pulses2[meter];
+  if (!pulse) return false;
+  const [, , hats, , notes, color2, roll, gain] = grid, w = sec.eighthsPerBar;
+  const drums = [], bass2 = [], power = gain * (0.7 + 0.36 * energy);
+  for (let bar = 0; bar < sec.bars; bar++) {
+    const start = w * bar, chord2 = sec.chords[bar];
+    const hit2 = (t, type, v) => drums.push({ step8: start + t, type, velocity: power * v });
+    const thin = sec.texture === "breakdown" && !bar;
+    for (const t of pulse.kicks) if (!thin || !t) hit2(t, "kick", t ? 0.335 : 0.398);
+    for (const t of pulse.snare) hit2(t, ["clap", "rim"].includes(color2) ? color2 : "snare", 0.344);
+    const fill = !thin && roll && (bar % 4 === 3 || bar === sec.bars - 1);
+    if (!thin) {
+      const cymbal = color2 === "ride" ? "ride" : "hihat_closed";
+      for (let t = 0; t < w - (fill ? 1 : 0); t += hats.length <= 4 ? 2 : 1)
+        hit2(t, cymbal, pulse.beats.includes(t) ? 0.249 : 0.162);
+      if (fill) for (let i = 0, n = +roll[1]; i < n; i++) hit2(w - 1 + i / n, cymbal, 0.242 - i * 0.02);
+    }
+    const root = 29 + ((chord2[0] - 29) % 12 + 12) % 12;
+    const line = thin ? [0] : notes.length <= 2 ? pulse.kicks : pulse.beats;
+    for (const [j, t] of line.entries()) {
+      const letter = notes[j % notes.length], glide = letter === "s" || name === "sliding" && j > 0;
+      const offset = letter === "F" ? 7 : /[sO]/.test(letter) ? 12 : letter === "3" ? ((chord2[1] ?? root + 3) - root + 60) % 12 : 0;
+      bass2.push({
+        step8: start + t,
+        duration8: ((line[j + 1] ?? w) - t) * 0.84,
+        midi: root + offset,
+        velocity: j ? 0.28 : 0.345,
+        prevMidi: bass2.at(-1)?.midi ?? root,
+        legato: glide
+      });
+    }
+  }
+  sec.drumEvents = drums.sort((a, b) => a.step8 - b.step8);
+  sec.bassEvents = bass2;
+  return true;
+}
 
 // src/genres/grooves.js
 var grids2 = {
@@ -7074,8 +7253,9 @@ var grids2 = {
   second: ["036a", "4c", "26ae", "036a", "RFO3", "tambourine", "", 1.12]
 };
 var slots2 = (s) => [...s].map((c) => parseInt(c, 16));
-function playPocket(sec, name, energy) {
+function playPocket(sec, name, energy, meter) {
   if (!Object.hasOwn(grids2, name)) throw Error("Unknown rhythm section " + name);
+  if (playMeter(sec, meter, grids2[name], energy, name)) return;
   const [kick, snare, hats, bass2, notes, color2, roll, gain] = grids2[name];
   const step = sec.eighthsPerBar / 16;
   const drums = [], line = [];
@@ -7482,9 +7662,9 @@ function voiceChord(chord2, rule, index) {
       return body;
   }
 }
-function playComp(sec, profile, energy) {
+function playComp(sec, profile, energy, meter) {
   const { accentPattern, comp: comp2, gate } = profile.gestures;
-  const pattern = [...accentPattern].map((c) => parseInt(c, 16) / 16 * sec.eighthsPerBar);
+  const pattern = compGrid(accentPattern, meter, comp2, sec.eighthsPerBar);
   sec.compEvents = [];
   for (let bar = 0; bar < sec.bars; bar++) {
     const chord2 = sec.chords[bar], w = sec.eighthsPerBar;
@@ -7505,36 +7685,65 @@ function playComp(sec, profile, energy) {
     }
   }
 }
-function resizeMeter(sec, width) {
+function resizeMeter(sec, width, modern) {
   const factor = width / sec.eighthsPerBar;
   if (factor === 1) return;
   for (const field of Object.values(fields)) for (const e of sec[field]) {
     e.step8 *= factor;
+    if (modern) e.step8 = Math.min(width * sec.bars - 0.5, Math.round(e.step8 * 2) / 2);
     if (e.duration8 != null) e.duration8 *= factor;
+  }
+  if (modern && sec.spotlight) {
+    sec.spotlight.start8 *= factor;
+    sec.spotlight.duration8 *= factor;
   }
   sec.eighthsPerBar = width;
   sec.gridEighths = width * sec.bars;
 }
-function realizeRare(section, type, tonic) {
+function keepFeature(sec) {
+  if (!sec.spotlight) return null;
+  const { role, start8, duration8 } = sec.spotlight;
+  const inside = (e) => e.step8 >= start8 && e.step8 < start8 + duration8;
+  const featured = { bass: "bassEvents", drums: "drumEvents", chords: "compEvents" }[role];
+  const solo = sec[featured].filter(inside);
+  return (clip2 = false) => {
+    for (const field of Object.values(fields)) {
+      if (field === "drumEvents" && role !== "drums") continue;
+      if (field === featured) {
+        if (!clip2 && solo.length) sec[field] = sec[field].filter((e) => !inside(e)).concat(solo).sort((a, b) => a.step8 - b.step8);
+        continue;
+      }
+      sec[field] = sec[field].filter((e) => !inside(e));
+      for (const e of sec[field]) if (e.step8 < start8) e.duration8 = Math.min(e.duration8, start8 - e.step8);
+      const next = sec[field].find((e) => e.step8 >= start8 + duration8);
+      if (next?.midi != null) {
+        next.legato = false;
+        next.prevMidi = next.midi;
+      }
+    }
+  };
+}
+function realizeRare(section, type, tonic, modern) {
   const w = section.eighthsPerBar, start = section.gridEighths - w;
   const cut = (role, at) => {
     const field = fields[role];
     section[field] = section[field].filter((e) => e.step8 < at);
     for (const e of section[field]) if (e.duration8) e.duration8 = Math.min(e.duration8, at - e.step8);
   };
+  const beat2 = modern ? Math.min(2, w / 2) : w / 4, half = modern ? w - 4 : w / 2, step = modern ? 1 : w / 8;
   if (type === "stop_time") {
-    for (const role of Object.keys(fields)) cut(role, start + w / 4);
+    for (const role of Object.keys(fields)) cut(role, start + beat2);
   } else if (type === "drum_pickup") {
-    cut("drums", start + w / 2);
+    cut("drums", start + half);
     for (const [i, hit2] of ["snare", "midtom", "lowtom", "snare"].entries()) section.drumEvents.push({
-      step8: start + w / 2 + i * w / 8,
+      step8: start + half + i * step,
       type: hit2,
       velocity: 0.27 + i * 0.022
     });
   } else if (type === "bass_walkdown") {
-    cut("bass", start + w / 2);
+    cut("bass", start + half);
     const root = 36 + tonic;
-    for (let i = 0; i < 4; i++) section.bassEvents.push({ step8: start + w / 2 + i * w / 8, midi: root + 3 - i, duration8: w * 0.11, velocity: 0.32 });
+    for (let i = 0; i < 4; i++) section.bassEvents.push({ step8: start + half + i * step, midi: root + 3 - i, duration8: w * 0.11, velocity: 0.32 });
   }
 }
 function musicianScore(spec, role, key, fallback) {
@@ -7554,7 +7763,7 @@ function shapePlaying(sec, profile, spec, tonic, progress) {
   if (!sec.surfPocket && !profile.instrumentation.drums.silent && profile.groove.ghostDensity) {
     const width = sec.eighthsPerBar;
     for (let bar = 0; bar < sec.bars; bar++) {
-      const t = bar * width + width * 11 / 16;
+      const t = bar * width + (spec.blueprintVersion >= 24 ? width - 2.5 : width * 11 / 16);
       if (kitRandom() >= profile.groove.ghostDensity || !sec.drumEvents.some((e) => e.type === "snare" && e.step8 >= bar * width && e.step8 < (bar + 1) * width)) continue;
       if (!sec.drumEvents.some((e) => e.type === "snare" && Math.abs(e.step8 - t) < 0.15)) sec.drumEvents.push({ step8: t, type: "snare", ghost: true, velocity: 0.13 });
     }
@@ -7631,12 +7840,13 @@ function performGenre(spec, masterSeed, profile, family) {
   if (!Object.hasOwn(SCALES, dna.scaleId)) throw new Error("Unsupported mode " + dna.scaleId);
   dna.room = profile.dsp.room;
   dna.gesture = profile.gestures.lead;
-  const tonic = spec.key != null && spec.key !== "auto" ? (Number(spec.key) % 12 + 12) % 12 : dna.defaultKey ?? dna.primaryStyle.tonic;
+  const modern = spec.blueprintVersion >= 24;
+  const tonic = spec.key != null && spec.key !== "auto" ? (Number(spec.key) % 12 + 12) % 12 : modern ? autoKey(spec, seedText, family) : dna.defaultKey ?? dna.primaryStyle.tonic;
   if (!Number.isInteger(tonic)) throw new RangeError("Invalid tonic");
   const [num, den] = spec.meter.split("/").map(Number);
   const sourceMeter = ["4/4", "3/4", "6/8"].includes(spec.meter) ? spec.meter : "4/4";
   const baseSpec = { ...spec, meter: sourceMeter };
-  const plans = sourcePlans(baseSpec, dna, profile, seed);
+  const plans = sourcePlans(baseSpec, dna, profile, seed).map((p) => modern ? openPlan(p) : p);
   const sections = plans.map((p, i) => composeSymbolicSection(
     p.key,
     i,
@@ -7669,10 +7879,12 @@ function performGenre(spec, masterSeed, profile, family) {
   const chance = clamp3(occurrence.probability + (musicianScore(spec, "lead", "creativeFlair", 50) - 50) / 1e3, 0.1, 0.2);
   const selected = rareRoll() < chance ? Math.floor(rareRoll() * Math.max(1, sections.length - 1)) : -1;
   for (const [i, sec] of sections.entries()) {
-    resizeMeter(sec, num * 8 / den);
+    resizeMeter(sec, num * 8 / den, modern);
+    const meter = modern ? spec.meter : void 0;
+    const feature = modern ? keepFeature(sec) : null;
     const energy = spec.structure === "auto" ? profile.arrangement.energy[i] : sec.energy;
     const surfKeys = spec.genreId === "surf_rock" && spec.soundMode === "auto" && ["acoustic", "keys"].includes(spec.surfVoice);
-    playComp(sec, surfKeys ? { ...profile, gestures: { ...profile.gestures, comp: "shell" } } : profile, energy);
+    playComp(sec, surfKeys ? { ...profile, gestures: { ...profile.gestures, comp: "shell" } } : profile, energy, meter);
     if (sec.surfPocket && sec.spotlight && sec.spotlight.role !== "chords") {
       const { start8, duration8 } = sec.spotlight;
       sec.compEvents = sec.compEvents.filter((e) => e.step8 < start8 || e.step8 >= start8 + duration8);
@@ -7680,15 +7892,18 @@ function performGenre(spec, masterSeed, profile, family) {
     const classic = spec.blueprintVersion === 20;
     const originalId = classic && ["hard_bop", "americana_folk", "country_blues", "hawaiian_slack_key_u_s_revival", "avant_garde_jazz_2"].includes(spec.genreId);
     applyRootsPlaying(sec, family, profile, tonic, mulberry32(hashStr(sec.seed + "/roots")), originalId ? "v20" : spec.genreId, classic);
-    if (!sec.surfPocket && !classic && pockets_default[spec.genreId]?.[0]) playPocket(sec, profile.gestures.drums, energy);
-    if (!sec.surfPocket && i === selected && !(occurrence.type === "drum_pickup" && profile.instrumentation.drums.silent)) {
-      realizeRare(sec, occurrence.type, tonic);
+    if (!sec.surfPocket && !classic && pockets_default[spec.genreId]?.[0]) playPocket(sec, profile.gestures.drums, energy, meter);
+    if (!feature && !sec.surfPocket && i === selected && !(occurrence.type === "drum_pickup" && profile.instrumentation.drums.silent)) {
+      realizeRare(sec, occurrence.type, tonic, modern);
       sec.rareOccurrence = occurrence.type;
     }
+    feature?.();
+    if (modern) playEntrance(sec, spec, seedText, family);
     shapePlaying(sec, profile, dna.surfHarmony ? { ...spec, mode: sectionMode(dna, sec.key) } : spec, tonic, i / Math.max(1, sections.length - 1));
     if (!classic) listenToBand(sec, profile, spec.bandChemistry);
     fitSection(sec, dna, tonic, SCALES);
     phraseByTempo(sec, spec);
+    feature?.(true);
   }
   return song;
 }
@@ -7812,15 +8027,15 @@ var keyData = {
 var details = /* @__PURE__ */ new Map();
 var archivedMix = /* @__PURE__ */ new Map();
 var canonicalRecords = canonical_default.map(([id, name, familyId, tempo, color2, riff, era]) => {
-  const [source, , wave, group] = families[familyId];
+  const [source2, , wave, group] = families[familyId];
   const parent = "family_" + familyId, p = byFamily.get(parent);
-  const style = styles2.get(source), overrides = heavy_default[id] ?? {};
+  const style = styles2.get(source2), overrides = heavy_default[id] ?? {};
   const bpm = overrides.bpm ?? tempo;
   const scale = overrides.mode ?? keyData[familyId] ?? style.scale;
   const lead = overrides.lead ?? colors[color2];
   if (!lead || !SCALES[scale]) throw new Error(id + ": unknown timbre or mode");
   const patchDNA = { ...style.dna, lead, comp: overrides.comp ?? style.dna.comp, bass: overrides.bass ?? style.dna.bass };
-  if (source === "garage_punk_60s" && patchDNA.lead === "germanium_fuzz_guitar") patchDNA.lead = "clean_twang_guitar";
+  if (source2 === "garage_punk_60s" && patchDNA.lead === "germanium_fuzz_guitar") patchDNA.lead = "clean_twang_guitar";
   const recording = overrides.era ?? era;
   const [low, high] = bands[recording];
   const width = ["jazz_combo", "metal", "folk"].includes(familyId) ? 26 : 16;
@@ -7840,7 +8055,7 @@ var canonicalRecords = canonical_default.map(([id, name, familyId, tempo, color2
     if (part) delta.instrumentation.comp = instrumentation({ ...style, dna: { ...patchDNA, comp: colors[part] } }).comp;
     if (drumDb != null) delta.instrumentation.drums.gainDb = drumDb;
   }
-  details.set(id, { id, name, wave, parent, group, family: familyId, source, year: { horn: 1918, disc: 1940, mono: 1955, basement: 1966, early: 1965, tape: 1975, glass: 1986, war: 1998, modern: 2016 }[recording] });
+  details.set(id, { id, name, wave, parent, group, family: familyId, source: source2, year: { horn: 1918, disc: 1940, mono: 1955, basement: 1966, early: 1965, tape: 1975, glass: 1986, war: 1998, modern: 2016 }[recording] });
   return { id, parent, delta };
 });
 for (const id of Object.keys(pockets_default)) if (!details.has(id)) throw Error("Unknown rhythm profile " + id);
@@ -7903,6 +8118,7 @@ function createGenreSpec(id, overrides = {}) {
     surface: p.dsp.surface,
     targetLufs: p.dsp.targetLufs,
     ...overrides,
+    ...legacy2 ? {} : { blueprintVersion: overrides.blueprintVersion ?? 24 },
     primaryStyleId: info.source,
     genreId: info.id,
     genreDNA: true,
@@ -8154,6 +8370,7 @@ function openProject(text, compose, knownGenres) {
   validateRoutes(spec);
   if (spec.tempoFeel !== void 0 && !feels.includes(String(spec.tempoFeel))) throw Error("Unsupported tempo feel.");
   if (spec.genreDNA && spec.soundMode === void 0) spec.soundMode = "base";
+  if (spec.tempoFeel !== void 0 && spec.blueprintVersion === void 0) spec.blueprintVersion = 23;
   if (spec.tempoFeel === void 0 && spec.blueprintVersion === void 0 && (spec.genreDNA && spec.soundMode === "auto" || spec.primaryStyleId === "surf_rock" && !spec.schema)) spec.blueprintVersion = 22;
   const [minimum, maximum] = spec.genreDNA ? [40, 260] : [60, 210];
   if (spec.bpm !== void 0 && (typeof spec.bpm !== "number" || !(spec.bpm >= minimum && spec.bpm <= maximum))) throw Error("Tempo is outside the engine range.");
@@ -8340,10 +8557,10 @@ async function applyCabinet(stem, sampleRate, ir, signal) {
   if (signal?.aborted) throw aborted();
   validateImpulse(ir);
   const render = new OfflineAudioContext(2, stem.left.length, sampleRate);
-  const source = render.createBufferSource();
-  source.buffer = render.createBuffer(2, stem.left.length, sampleRate);
-  source.buffer.copyToChannel(stem.left, 0);
-  source.buffer.copyToChannel(stem.right, 1);
+  const source2 = render.createBufferSource();
+  source2.buffer = render.createBuffer(2, stem.left.length, sampleRate);
+  source2.buffer.copyToChannel(stem.left, 0);
+  source2.buffer.copyToChannel(stem.right, 1);
   const taps = Math.max(1, Math.round(ir.channels[0].length * sampleRate / ir.sampleRate));
   const impulse2 = render.createBuffer(ir.channels.length, taps, sampleRate);
   ir.channels.forEach((samples, ch) => {
@@ -8358,8 +8575,8 @@ async function applyCabinet(stem, sampleRate, ir, signal) {
   cab.buffer = impulse2;
   const gain = render.createGain();
   gain.gain.value = 10 ** (ir.gainDb / 20);
-  source.connect(cab).connect(gain).connect(render.destination);
-  const buffer = await renderInsert(render, source, [cab, gain], signal);
+  source2.connect(cab).connect(gain).connect(render.destination);
+  const buffer = await renderInsert(render, source2, [cab, gain], signal);
   const left = buffer.getChannelData(0), right = buffer.getChannelData(1);
   let peak = 0;
   for (let i = 0; i < left.length; i++) peak = Math.max(peak, Math.abs(left[i]), Math.abs(right[i]));
@@ -8585,11 +8802,11 @@ function bounce2(samples, settings, base, signal) {
 async function convert(samples, from, to, length) {
   if (from === to) return samples;
   const ctx = new OfflineAudioContext(1, length, to);
-  const source = ctx.createBufferSource();
-  source.buffer = ctx.createBuffer(1, samples.length, from);
-  source.buffer.copyToChannel(samples, 0);
-  source.connect(ctx.destination);
-  source.start();
+  const source2 = ctx.createBufferSource();
+  source2.buffer = ctx.createBuffer(1, samples.length, from);
+  source2.buffer.copyToChannel(samples, 0);
+  source2.connect(ctx.destination);
+  source2.start();
   return (await ctx.startRendering()).getChannelData(0);
 }
 async function applyNeuralAmp(stem, sampleRate, rig, options = {}) {
@@ -8887,7 +9104,7 @@ function createSpessaAudioEngine(config = {}) {
         setStatus("failed", err.message);
         reject(err);
       };
-      const groups = workers.length === 2 ? partitionRoutes(entries) : [void 0];
+      const groups2 = workers.length === 2 ? partitionRoutes(entries) : [void 0];
       for (const [i, w] of workers.entries()) {
         const onMsg = async ({ data: d }) => {
           if (d?.jobId !== jobId) return;
@@ -8895,7 +9112,7 @@ function createSpessaAudioEngine(config = {}) {
           if (activeRender?.jobId !== jobId) return;
           if (d.type !== "render_ok") return fail(new Error(d.error || "SpessaSynth render failed."));
           parts[i] = d.bundle;
-          if (parts.filter(Boolean).length !== groups.length) return;
+          if (parts.filter(Boolean).length !== groups2.length) return;
           const bundle = parts[0];
           try {
             if (parts.length === 2) {
@@ -8926,7 +9143,7 @@ function createSpessaAudioEngine(config = {}) {
         w.addEventListener("message", onMsg);
         try {
           w.postMessage({ type: "render", jobId, performance: perf, options: {
-            roles: groups[i],
+            roles: groups2[i],
             routes: entries,
             terminateOnCancel: false,
             sampleRate: options.sampleRate || DEFAULT_SAMPLE_RATE,

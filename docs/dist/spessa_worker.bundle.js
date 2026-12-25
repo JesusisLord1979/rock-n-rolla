@@ -2794,17 +2794,17 @@
     * @param source the drum parameter instance to copy from.
     * @param dest the drum parameter instance to copy into.
     */
-    static copyInto(source, dest) {
-      dest.pitchCoarse = source.pitchCoarse;
-      dest.pitchFine = source.pitchFine;
-      dest.level = source.level;
-      dest.assignGroup = source.assignGroup;
-      dest.pan = source.pan;
-      dest.reverbSend = source.reverbSend;
-      dest.chorusSend = source.chorusSend;
-      dest.variationSend = source.variationSend;
-      dest.rxNoteOff = source.rxNoteOff;
-      dest.rxNoteOn = source.rxNoteOn;
+    static copyInto(source2, dest) {
+      dest.pitchCoarse = source2.pitchCoarse;
+      dest.pitchFine = source2.pitchFine;
+      dest.level = source2.level;
+      dest.assignGroup = source2.assignGroup;
+      dest.pan = source2.pan;
+      dest.reverbSend = source2.reverbSend;
+      dest.chorusSend = source2.chorusSend;
+      dest.variationSend = source2.variationSend;
+      dest.rxNoteOff = source2.rxNoteOff;
+      dest.rxNoteOn = source2.rxNoteOn;
     }
     /**
     * Checks if this drum parameter is the default.
@@ -2829,11 +2829,11 @@
     * @param source the user drum parameter instance to copy from.
     * @param dest the user drum parameter instance to copy into.
     */
-    static copyIntoUser(source, dest) {
-      this.copyInto(source, dest);
-      dest.sourceDrumSet = source.sourceDrumSet;
-      dest.sourceNoteNumber = source.sourceNoteNumber;
-      dest.program = source.program;
+    static copyIntoUser(source2, dest) {
+      this.copyInto(source2, dest);
+      dest.sourceDrumSet = source2.sourceDrumSet;
+      dest.sourceNoteNumber = source2.sourceNoteNumber;
+      dest.program = source2.program;
     }
   };
   function applySnapshotInternal(midi, snapshot) {
@@ -8288,9 +8288,9 @@
     * @param source The source to copy from.
     * @returns the copied source.
     */
-    static copyFrom(source) {
-      const curve = source.curve;
-      return new ModulatorSource2(source.index, curve instanceof CustomCurve && Object.isFrozen(curve) ? CustomCurve.copyFrom(curve) : curve, source.isCC, source.isBipolar, source.isNegative);
+    static copyFrom(source2) {
+      const curve = source2.curve;
+      return new ModulatorSource2(source2.index, curve instanceof CustomCurve && Object.isFrozen(curve) ? CustomCurve.copyFrom(curve) : curve, source2.isCC, source2.isBipolar, source2.isNegative);
     }
     toString() {
       return `${this.sourceName} ${this.curve.toString()} ${this.isBipolar ? "bipolar" : "unipolar"} ${this.isNegative ? "negative" : "positive"}`;
@@ -8305,8 +8305,8 @@
     * Checks if the source is identical to another source, per SF2 definition.
     * @param source The source to compare against.
     */
-    isIdentical(source) {
-      return this.index === source.index && this.isNegative === source.isNegative && this.isCC === source.isCC && this.isBipolar === source.isBipolar && this.curve.isIdentical(source.curve);
+    isIdentical(source2) {
+      return this.index === source2.index && this.isNegative === source2.isNegative && this.isCC === source2.isCC && this.isBipolar === source2.isBipolar && this.curve.isIdentical(source2.curve);
     }
     /**
     * Checks if the source is a given MIDI Controller.
@@ -8468,9 +8468,9 @@
     */
     linkCurves(user) {
       if (this.primarySource.user || this.secondarySource.user) throw new Error(ALREADY_LINKED);
-      for (const source of [this.primarySource, this.secondarySource]) {
-        source.user = user;
-        if (source.curve instanceof CustomCurve) source.curve.linkTo(user);
+      for (const source2 of [this.primarySource, this.secondarySource]) {
+        source2.user = user;
+        if (source2.curve instanceof CustomCurve) source2.curve.linkTo(user);
       }
     }
     /**
@@ -8478,11 +8478,11 @@
     * @internal
     */
     unlinkCurves() {
-      for (const source of [this.primarySource, this.secondarySource]) {
-        const user = source.user;
+      for (const source2 of [this.primarySource, this.secondarySource]) {
+        const user = source2.user;
         if (!user) continue;
-        if (source.curve instanceof CustomCurve) source.curve.unlinkFrom(user);
-        source.user = void 0;
+        if (source2.curve instanceof CustomCurve) source2.curve.unlinkFrom(user);
+        source2.user = void 0;
       }
     }
     toString() {
@@ -8542,7 +8542,7 @@ amount: ${this.transformAmount}` + (this.transformType === 2 ? "absolute value" 
     ModulatorControllerSources.pitchWheelRange,
     ModulatorControllerSources.modulationDepthRange
   ]);
-  var isIllegalSource = (source) => source.isCC ? source.index === 0 || source.index === 6 || source.index === 32 || source.index === 38 || source.index >= 98 && source.index <= 101 || source.index >= 120 : !GENERAL_SOURCES.has(source.index);
+  var isIllegalSource = (source2) => source2.isCC ? source2.index === 0 || source2.index === 6 || source2.index === 32 || source2.index === 38 || source2.index >= 98 && source2.index <= 101 || source2.index >= 120 : !GENERAL_SOURCES.has(source2.index);
   var DecodedModulator = class extends Modulator {
     /**
     * Reads an SF2 modulator
@@ -8631,15 +8631,15 @@ amount: ${this.transformAmount}` + (this.transformType === 2 ? "absolute value" 
   }
   function copyWithOwnCurves(modulators) {
     const curves = /* @__PURE__ */ new Map();
-    const copySource = (source) => {
-      const curve = source.curve;
-      if (!(curve instanceof CustomCurve)) return ModulatorSource.copyFrom(source);
+    const copySource = (source2) => {
+      const curve = source2.curve;
+      if (!(curve instanceof CustomCurve)) return ModulatorSource.copyFrom(source2);
       let own = curves.get(curve);
       if (!own) {
         own = CustomCurve.copyFrom(curve);
         curves.set(curve, own);
       }
-      return new ModulatorSource(source.index, own, source.isCC, source.isBipolar, source.isNegative);
+      return new ModulatorSource(source2.index, own, source2.isCC, source2.isBipolar, source2.isNegative);
     };
     return {
       modulators: modulators.map((m) => new Modulator(copySource(m.primarySource), copySource(m.secondarySource), m.destination, m.transformAmount, m.transformType)),
@@ -8695,8 +8695,8 @@ amount: ${this.transformAmount}` + (this.transformType === 2 ? "absolute value" 
   }
   function isSendModulator(m) {
     if (m.transformType !== 0 || m.secondarySource.toSourceEnum() !== 0) return false;
-    const source = m.primarySource.toSourceEnum();
-    return source === 219 && m.destination === GeneratorTypes.reverbEffectsSend || source === 221 && m.destination === GeneratorTypes.chorusEffectsSend;
+    const source2 = m.primarySource.toSourceEnum();
+    return source2 === 219 && m.destination === GeneratorTypes.reverbEffectsSend || source2 === 221 && m.destination === GeneratorTypes.chorusEffectsSend;
   }
   var SF2_DEPTH_SCALE = 32;
   function isDepthRange$1(s) {
@@ -10976,8 +10976,8 @@ amount: ${this.transformAmount}` + (this.transformType === 2 ? "absolute value" 
     transform;
     bipolar;
     invert;
-    constructor(source = DLSSources.none, transform = ModulatorCurveTypes.linear, bipolar = false, invert = false) {
-      this.source = source;
+    constructor(source2 = DLSSources.none, transform = ModulatorCurveTypes.linear, bipolar = false, invert = false) {
+      this.source = source2;
       this.transform = transform;
       this.bipolar = bipolar;
       this.invert = invert;
@@ -10991,9 +10991,9 @@ amount: ${this.transformAmount}` + (this.transformType === 2 ? "absolute value" 
     static copyFrom(inputSource) {
       return new ConnectionSource2(inputSource.source, inputSource.transform, inputSource.bipolar, inputSource.invert);
     }
-    static fromSFSource(source) {
+    static fromSFSource(source2) {
       let sourceEnum = void 0;
-      if (source.isCC) switch (source.index) {
+      if (source2.isCC) switch (source2.index) {
         case MIDIControllers.modulationWheel:
           sourceEnum = DLSSources.modulationWheel;
           break;
@@ -11012,7 +11012,7 @@ amount: ${this.transformAmount}` + (this.transformType === 2 ? "absolute value" 
         case MIDIControllers.reverbDepth:
           sourceEnum = DLSSources.reverb;
       }
-      else switch (source.index) {
+      else switch (source2.index) {
         case ModulatorControllerSources.noController:
           sourceEnum = DLSSources.none;
           break;
@@ -11034,8 +11034,8 @@ amount: ${this.transformAmount}` + (this.transformType === 2 ? "absolute value" 
         case ModulatorControllerSources.channelPressure:
           sourceEnum = DLSSources.channelPressure;
       }
-      if (sourceEnum === void 0 || source.curveType === ModulatorCurveTypes.custom) return;
-      return new ConnectionSource2(sourceEnum, source.curveType, source.isBipolar, source.isNegative);
+      if (sourceEnum === void 0 || source2.curveType === ModulatorCurveTypes.custom) return;
+      return new ConnectionSource2(sourceEnum, source2.curveType, source2.isBipolar, source2.isNegative);
     }
     toString() {
       return `${this.sourceName} ${this.transformName} ${this.bipolar ? "bipolar" : "unipolar"} ${this.invert ? "inverted" : "positive"}`;
@@ -11145,8 +11145,8 @@ amount: ${this.transformAmount}` + (this.transformType === 2 ? "absolute value" 
     * Like SF2 source transforms.
     */
     transform;
-    constructor(source = new ConnectionSource(), control = new ConnectionSource(), destination, transform, scale) {
-      this.source = source;
+    constructor(source2 = new ConnectionSource(), control = new ConnectionSource(), destination, transform, scale) {
+      this.source = source2;
       this.control = control;
       this.destination = destination;
       this.transform = transform;
@@ -11172,8 +11172,8 @@ amount: ${this.transformAmount}` + (this.transformType === 2 ? "absolute value" 
       const lScale = readLittleEndianIndexed(artData, 4) | 0;
       const transform = usTransform & 15;
       const control = new ConnectionSource(usControl, usTransform >> 4 & 15, bitMaskToBool(usTransform, 8), bitMaskToBool(usTransform, 9));
-      const source = new ConnectionSource(usSource, usTransform >> 10 & 15, bitMaskToBool(usTransform, 14), bitMaskToBool(usTransform, 15));
-      return new ConnectionBlock2(source, control, usDestination, transform, lScale);
+      const source2 = new ConnectionSource(usSource, usTransform >> 10 & 15, bitMaskToBool(usTransform, 14), bitMaskToBool(usTransform, 15));
+      return new ConnectionBlock2(source2, control, usDestination, transform, lScale);
     }
     static fromSFModulator(modulator2, articulation) {
       const failed = (msg) => {
@@ -11192,8 +11192,8 @@ amount: ${this.transformAmount}` + (this.transformType === 2 ? "absolute value" 
       }
       if (Modulator.isIdentical(m, DEFAULT_DLS_CHORUS, true) || Modulator.isIdentical(m, DEFAULT_DLS_REVERB, true)) return;
       if (m.transformAmount === 0 && m.destination === GeneratorTypes.filterQOffset && m.primarySource.isController(MIDIControllers.filterResonance)) return;
-      let source = ConnectionSource.fromSFSource(m.primarySource);
-      if (!source) {
+      let source2 = ConnectionSource.fromSFSource(m.primarySource);
+      if (!source2) {
         failed("Invalid primary source");
         return;
       }
@@ -11214,15 +11214,15 @@ amount: ${this.transformAmount}` + (this.transformType === 2 ? "absolute value" 
         destination = dlsDestination.destination;
         amount = dlsDestination.amount;
         if (dlsDestination.source !== DLSSources.none) {
-          if (control.source !== DLSSources.none && source.source !== DLSSources.none) {
+          if (control.source !== DLSSources.none && source2.source !== DLSSources.none) {
             failed("Articulation generators with secondary source are not supported");
             return;
           }
-          if (source.source !== DLSSources.none) control = source;
-          source = new ConnectionSource(dlsDestination.source, ModulatorCurveTypes.linear, dlsDestination.isBipolar);
+          if (source2.source !== DLSSources.none) control = source2;
+          source2 = new ConnectionSource(dlsDestination.source, ModulatorCurveTypes.linear, dlsDestination.isBipolar);
         }
       }
-      const bloc = new ConnectionBlock2(source, control, destination, 0, amount << 16);
+      const bloc = new ConnectionBlock2(source2, control, destination, 0, amount << 16);
       articulation.connectionBlocks.push(bloc);
     }
     static copyFrom(inputBlock) {
@@ -11240,17 +11240,17 @@ amount: ${this.transformAmount}` + (this.transformType === 2 ? "absolute value" 
         failed("Invalid type");
         return;
       }
-      const source = new ConnectionSource();
+      const source2 = new ConnectionSource();
       let destination;
       let amount = generator.value;
       if (typeof dlsDestination === "number") destination = dlsDestination;
       else {
         destination = dlsDestination.destination;
         amount = dlsDestination.amount;
-        source.source = dlsDestination.source;
-        source.bipolar = dlsDestination.isBipolar;
+        source2.source = dlsDestination.source;
+        source2.bipolar = dlsDestination.isBipolar;
       }
-      articulation.connectionBlocks.push(new ConnectionBlock2(source, new ConnectionSource(), destination, 0, amount << 16));
+      articulation.connectionBlocks.push(new ConnectionBlock2(source2, new ConnectionSource(), destination, 0, amount << 16));
     }
     /**
     * Converts an SF2 generator type into a DLS destination, with the converted amount if needed.
@@ -11552,14 +11552,14 @@ Destination: ${this.destinationName}`;
     * @returns either a matching SF generator or nothing.
     */
     toCombinedSFDestination() {
-      const source = this.source.source;
+      const source2 = this.source.source;
       const destination = this.destination;
-      if (source === DLSSources.vibratoLfo && destination === DLSDestinations.pitch) return GeneratorTypes.vibLfoToPitch;
-      else if (source === DLSSources.modLfo && destination === DLSDestinations.pitch) return GeneratorTypes.modLfoToPitch;
-      else if (source === DLSSources.modLfo && destination === DLSDestinations.filterCutoff) return GeneratorTypes.modLfoToFilterFc;
-      else if (source === DLSSources.modLfo && destination === DLSDestinations.gain) return GeneratorTypes.modLfoToVolume;
-      else if (source === DLSSources.modEnv && destination === DLSDestinations.filterCutoff) return GeneratorTypes.modEnvToFilterFc;
-      else if (source === DLSSources.modEnv && destination === DLSDestinations.pitch) return GeneratorTypes.modEnvToPitch;
+      if (source2 === DLSSources.vibratoLfo && destination === DLSDestinations.pitch) return GeneratorTypes.vibLfoToPitch;
+      else if (source2 === DLSSources.modLfo && destination === DLSDestinations.pitch) return GeneratorTypes.modLfoToPitch;
+      else if (source2 === DLSSources.modLfo && destination === DLSDestinations.filterCutoff) return GeneratorTypes.modLfoToFilterFc;
+      else if (source2 === DLSSources.modLfo && destination === DLSDestinations.gain) return GeneratorTypes.modLfoToVolume;
+      else if (source2 === DLSSources.modEnv && destination === DLSDestinations.filterCutoff) return GeneratorTypes.modEnvToFilterFc;
+      else if (source2 === DLSSources.modEnv && destination === DLSDestinations.pitch) return GeneratorTypes.modEnvToPitch;
       else return;
     }
     failedConversion(msg) {
@@ -11736,7 +11736,7 @@ Destination: ${this.destinationName}`;
       };
       for (const connection of this.connectionBlocks) {
         const amount = connection.shortScale;
-        const source = connection.source.source;
+        const source2 = connection.source.source;
         const control = connection.control.source;
         const destination = connection.destination;
         if (connection.isStaticParameter) {
@@ -11744,7 +11744,7 @@ Destination: ${this.destinationName}`;
           continue;
         }
         if (control === DLSSources.none) {
-          if (source === DLSSources.keyNum) {
+          if (source2 === DLSSources.keyNum) {
             if (destination === DLSDestinations.pitch) {
               zone.setGenerator(GeneratorTypes.scaleTuning, amount / 128);
               continue;
@@ -12211,17 +12211,17 @@ Destination: ${this.destinationName}`;
         const drumAliases = pgalData.slice(pgalData.currentIndex, pgalData.currentIndex + 128);
         pgalData.currentIndex += 128;
         for (let keyNum = 0; keyNum < 128; keyNum++) {
-          const source = drumAliases[keyNum];
-          if (source === keyNum) continue;
-          const region = drumInstrument.regions.find((r) => r.keyRange.max === source && r.keyRange.min === source);
+          const source2 = drumAliases[keyNum];
+          if (source2 === keyNum) continue;
+          const region = drumInstrument.regions.find((r) => r.keyRange.max === source2 && r.keyRange.min === source2);
           if (!region) {
-            SpessaLog.warn(`Invalid drum alias ${keyNum} to ${source}: region does not exist.`);
+            SpessaLog.warn(`Invalid drum alias ${keyNum} to ${source2}: region does not exist.`);
             continue;
           }
           const copied = DownloadableSoundsRegion.copyFrom(region);
           copied.keyRange.max = keyNum;
           copied.keyRange.min = keyNum;
-          const fixedKeyBlock = new ConnectionBlock(new ConnectionSource(DLSSources.none, 0, false, false), new ConnectionSource(DLSSources.none, 0, false, false), DLSDestinations.keyNum, 0, source << 16);
+          const fixedKeyBlock = new ConnectionBlock(new ConnectionSource(DLSSources.none, 0, false, false), new ConnectionSource(DLSSources.none, 0, false, false), DLSDestinations.keyNum, 0, source2 << 16);
           copied.articulation.connectionBlocks.push(fixedKeyBlock);
           drumInstrument.regions.push(copied);
         }
@@ -12415,10 +12415,10 @@ Destination: ${this.destinationName}`;
     * @param source The sample, instrument or curve that was cloned.
     * @returns The clone, or undefined if the session has not cloned the element.
     */
-    getClone(source) {
-      if (source instanceof BasicSample) return this.sampleClones.get(source);
-      if (source instanceof CustomCurve) return this.curveClones.get(source);
-      return this.instrumentClones.get(source);
+    getClone(source2) {
+      if (source2 instanceof BasicSample) return this.sampleClones.get(source2);
+      if (source2 instanceof CustomCurve) return this.curveClones.get(source2);
+      return this.instrumentClones.get(source2);
     }
     /**
     * Clones a custom curve.
@@ -12434,7 +12434,7 @@ Destination: ${this.destinationName}`;
     * @internal
     */
     cloneCurvesOf(modulators) {
-      for (const m of modulators) for (const source of [m.primarySource, m.secondarySource]) if (source.curve instanceof CustomCurve) source.curve = this.copyCurve(source.curve, this.options.reuseChildren);
+      for (const m of modulators) for (const source2 of [m.primarySource, m.secondarySource]) if (source2.curve instanceof CustomCurve) source2.curve = this.copyCurve(source2.curve, this.options.reuseChildren);
     }
     /**
     * Clones a sample and its stereo partner.
@@ -13474,10 +13474,10 @@ Destination: ${this.destinationName}`;
         instrument.name = name;
         instrument.globalZone.addGenerators(new Generator(GeneratorTypes.releaseVolEnv, RELEASE_TIMECENTS), new Generator(GeneratorTypes.initialAttenuation, attenuation), new Generator(GeneratorTypes.sampleModes, layout.playLoopEnd > layout.playLoopStart ? 1 : 0));
         instrument.globalZone.addModulators(...modulators.map((m) => Modulator.copyFrom(m)));
-        for (const [c, source] of channels.entries()) {
-          let data = source;
+        for (const [c, source2] of channels.entries()) {
+          let data = source2;
           if (layout.variant === TrackerSampleVariants.reverse) {
-            data = source.slice();
+            data = source2.slice();
             data.reverse();
           }
           const sample = new EmptySample();
@@ -16337,8 +16337,8 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
       this.channelCount = channelMap.length;
       for (const full of fullPatterns) {
         const pattern = new TrackerPattern(full.rows, this.channelCount);
-        for (let row = 0; row < full.rows; row++) for (const [c, source] of channelMap.entries()) {
-          const offset = full.getCellOffset(row, source);
+        for (let row = 0; row < full.rows; row++) for (const [c, source2] of channelMap.entries()) {
+          const offset = full.getCellOffset(row, source2);
           const muted = mutedChannels[c];
           pattern.setCell(row, c, muted ? 0 : full.getNote(offset), muted ? 0 : full.getInstrument(offset), muted ? 0 : full.getVolume(offset), full.getEffect(offset), full.getParam(offset));
         }
@@ -17511,9 +17511,9 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
         ch.preset = preset;
         return;
       }
-      const source = this.sampleBank.toSource(ch.preset, ch.samplePosition);
+      const source2 = this.sampleBank.toSource(ch.preset, ch.samplePosition);
       ch.preset = preset;
-      ch.sampleOffset = this.sampleBank.fromSource(preset, source.position, ch.reverse);
+      ch.sampleOffset = this.sampleBank.fromSource(preset, source2.position, ch.reverse);
       ch.samplePosition = ch.sampleOffset;
       ch.trigger = true;
     }
@@ -28737,15 +28737,15 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     * @param source The control source (0 or 1).
     * @param parameter The parameter (0-19).
     */
-    controlled(source, parameter) {
-      return Math.max(0, Math.min(127, this.parameters[parameter] + this.control[source]));
+    controlled(source2, parameter) {
+      return Math.max(0, Math.min(127, this.parameters[parameter] + this.control[source2]));
     }
     /**
     * The offset of an EFX control source, a signed byte (for the parameters it moves by a scaled amount).
     * @param source The control source (0 or 1).
     */
-    controlOffset(source) {
-      return this.control[source];
+    controlOffset(source2) {
+      return this.control[source2];
     }
   };
   var STAGE_GAIN = (127 / 128) ** 3;
@@ -46205,15 +46205,15 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
       this.controlValues.fill(0);
       this.setType(0);
     }
-    setControllerValue(source, value) {
-      if ((source < 1 || source > 95) && source !== GSInsertionControlSources.channelPressure && source !== GSInsertionControlSources.pitchBend) return;
-      const signed = source === GSInsertionControlSources.pitchBend ? value - 8192 >> 6 : value;
+    setControllerValue(source2, value) {
+      if ((source2 < 1 || source2 > 95) && source2 !== GSInsertionControlSources.channelPressure && source2 !== GSInsertionControlSources.pitchBend) return;
+      const signed = source2 === GSInsertionControlSources.pitchBend ? value - 8192 >> 6 : value;
       let matched = false;
-      if (source === this.controlSource1) {
+      if (source2 === this.controlSource1) {
         this.controlValues[0] = signed;
         matched = true;
       }
-      if (source === this.controlSource2) {
+      if (source2 === this.controlSource2) {
         this.controlValues[1] = signed;
         matched = true;
       }
@@ -46732,13 +46732,13 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     * @param destination the destination column
     * @param value the depth byte
     */
-    setCell(rules, source, destination, value) {
+    setCell(rules, source2, destination, value) {
       if (rules !== this.system) {
         this.reset();
         this.system = rules;
       }
       if (destination === D.pitch) value = Math.max(40, Math.min(88, value));
-      this.depths[source * 11 + destination] = value;
+      this.depths[source2 * 11 + destination] = value;
       this.updateFlags();
     }
     /**
@@ -48792,8 +48792,8 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     * @param value The controller value (14-bit for pitch bend).
     * @internal
     */
-    efxControl(source, value) {
-      if (source !== GSInsertionControlSources.off && this._midiParameters.efxAssign) this.synthCore.gsInsertionBlock.setControllerValue(source, value);
+    efxControl(source2, value) {
+      if (source2 !== GSInsertionControlSources.off && this._midiParameters.efxAssign) this.synthCore.gsInsertionBlock.setControllerValue(source2, value);
     }
     /**
     * Sets the pitch of the given channel.
@@ -48906,8 +48906,8 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     * @param value the depth byte.
     * @internal
     */
-    setMatrixCell(rules, source, destination, value) {
-      this.matrix.setCell(rules, source, destination, value);
+    setMatrixCell(rules, source2, destination, value) {
+      this.matrix.setCell(rules, source2, destination, value);
       this.recomputeMatrix();
     }
     /**
@@ -50037,7 +50037,7 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
           }
           const y0 = cursor | 0;
           let first = y0 + 1 - halfWidth;
-          let source = sampleData;
+          let source2 = sampleData;
           let direction = 1;
           if (first < (isLooping && hasLooped ? loopStart : 0) || first + taps > upperLimit) {
             if (first >= turn && first + taps <= loopEnd) {
@@ -50045,7 +50045,7 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
               direction = -1;
             } else {
               this.gather(first, taps, hasLooped);
-              source = scratch;
+              source2 = scratch;
               first = 0;
             }
           }
@@ -50056,7 +50056,7 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
           const rowEnd = row + taps;
           let out = 0;
           for (; row < rowEnd; row++) {
-            out += source[first] * (phases2[row] + phaseDeltas[row] * fraction);
+            out += source2[first] * (phases2[row] + phaseDeltas[row] * fraction);
             first += direction;
           }
           outputBuffer[i2] = out;
@@ -50082,7 +50082,7 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
           let first = Math.floor(cursor - reach) + 1;
           const taps = Math.floor(cursor + reach) - first + 1;
           let position = (first - cursor) * tableStep + center;
-          let source = sampleData;
+          let source2 = sampleData;
           let direction = 1;
           if (first < (isLooping && hasLooped ? loopStart : 0) || first + taps > upperLimit) {
             if (first >= turn && first + taps <= loopEnd) {
@@ -50090,14 +50090,14 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
               direction = -1;
             } else {
               this.gather(first, taps, hasLooped);
-              source = scratch;
+              source2 = scratch;
               first = 0;
             }
           }
           let out = 0;
           for (let k2 = 0; k2 < taps; k2++) {
             const index = position | 0;
-            out += source[first] * (table[index] + tableDeltas[index] * (position - index));
+            out += source2[first] * (table[index] + tableDeltas[index] * (position - index));
             position += tableStep;
             first += direction;
           }
@@ -51257,25 +51257,25 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
                 SpessaLog.gsFail(`Patch Parameter Controller for ${channel}`, syx, "Invalid part number.");
                 return;
               }
-              const source = a3 >> 4;
+              const source2 = a3 >> 4;
               const destination = a3 & 15;
-              if (source > 5 || destination > 10) {
+              if (source2 > 5 || destination > 10) {
                 SpessaLog.gsFail(`Patch Parameter Controller for ${channel}`, [a3]);
                 return;
               }
-              if (source === 0 && destination === 4) {
+              if (source2 === 0 && destination === 4) {
                 const cents = ch.setModulationDepthRange(Math.round(6.4 * data));
                 SpessaLog.gsInfo(`Modulation wheel depth for ${channel}`, cents, "cents");
                 return;
               }
-              if (source === 1 && destination === 0) {
+              if (source2 === 1 && destination === 0) {
                 const range = Math.max(0, Math.min(24, data - 64));
                 ch.setMIDIParameter("pitchWheelRange", range);
                 SpessaLog.gsInfo(`Pitch Wheel Range for ${channel}`, range, "semitones");
                 return;
               }
-              ch.setMatrixCell("gs", source, destination, data);
-              SpessaLog.gsInfo(`Controller matrix for ${channel}, source ${source} destination ${destination}`, data);
+              ch.setMatrixCell("gs", source2, destination, data);
+              SpessaLog.gsInfo(`Controller matrix for ${channel}, source ${source2} destination ${destination}`, data);
               return;
             }
             if (a2 >> 4 === 4) {
@@ -52020,29 +52020,29 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
           case 101:
           case 102: {
             let startAddr;
-            let source;
+            let source2;
             if (a3 <= 34) {
               startAddr = 29;
-              source = MatrixSources.modulationWheel;
+              source2 = MatrixSources.modulationWheel;
             } else if (a3 <= 40) {
               startAddr = 35;
-              source = MatrixSources.pitchWheel;
+              source2 = MatrixSources.pitchWheel;
             } else if (a3 <= 82) {
               startAddr = 77;
-              source = MatrixSources.channelPressure;
+              source2 = MatrixSources.channelPressure;
             } else if (a3 <= 88) {
               startAddr = 83;
-              source = MatrixSources.polyPressure;
+              source2 = MatrixSources.polyPressure;
             } else if (a3 <= 95) {
               startAddr = 90;
-              source = MatrixSources.cc1;
+              source2 = MatrixSources.cc1;
             } else {
               startAddr = 97;
-              source = MatrixSources.cc2;
+              source2 = MatrixSources.cc2;
             }
             const destination = XG_MATRIX_DESTINATIONS[a3 - startAddr];
-            ch.setMatrixCell("xg", source, destination, data);
-            SpessaLog.xgInfo(`Controller matrix for ${channel}, source ${source} destination ${destination}`, data);
+            ch.setMatrixCell("xg", source2, destination, data);
+            SpessaLog.xgInfo(`Controller matrix for ${channel}, source ${source2} destination ${destination}`, data);
             break;
           }
           case 103:
@@ -52291,7 +52291,7 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
   }
   var KNOWN_DESTINATIONS = new Set(Object.values(GeneratorTypes));
   KNOWN_DESTINATIONS.delete(GeneratorTypes.endOper);
-  var isDepthRange = (source) => !source.isCC && source.index === ModulatorControllerSources.modulationDepthRange;
+  var isDepthRange = (source2) => !source2.isCC && source2.index === ModulatorControllerSources.modulationDepthRange;
   function readModulators(modulatorChunk, allowSFe, curves = [], extendedChunk) {
     const mods = new Array();
     const flags = new Array();
@@ -52315,9 +52315,9 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     for (const flag of flags) if (flag) flaggedCount++;
     const ext = allowSFe && extendedChunk && extendedChunk.data.length % 16 === 0 && extendedChunk.data.length / 16 - 1 === flaggedCount ? extendedChunk.data : void 0;
     let record = 0;
-    const resolveCurve = (source, index) => {
-      if (source.curveType === ModulatorCurveTypes.custom && allowSFe) return curves[index];
-      return source.curveType <= ModulatorCurveTypes.switch ? source.curve : void 0;
+    const resolveCurve = (source2, index) => {
+      if (source2.curveType === ModulatorCurveTypes.custom && allowSFe) return curves[index];
+      return source2.curveType <= ModulatorCurveTypes.switch ? source2.curve : void 0;
     };
     for (let m = 0; m < mods.length; m++) {
       const mod = mods[m];
@@ -53497,17 +53497,17 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     * @param pressure The pressure value, from 0 to 127.
     */
     channelPressure(channel, pressure) {
-      const source = GSInsertionControlSources.channelPressure;
+      const source2 = GSInsertionControlSources.channelPressure;
       if (this.customChannelNumbers) {
         for (const ch2 of this.midiChannels) if (ch2.midiParameters.rxChannel === channel) {
           ch2.setMIDIParameter("pressure", pressure);
-          ch2.efxControl(source, pressure);
+          ch2.efxControl(source2, pressure);
         }
         return;
       }
       const ch = this.midiChannels[channel];
       ch.setMIDIParameter("pressure", pressure);
-      ch.efxControl(source, pressure);
+      ch.efxControl(source2, pressure);
     }
     /**
     * Executes a MIDI Pitch Wheel message on the specified channel.
@@ -53518,17 +53518,17 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     * Leave unset or set it to -1 for the regular pitch wheel.
     */
     pitchWheel(channel, pitch, midiNote = -1) {
-      const source = midiNote === -1 ? GSInsertionControlSources.pitchBend : GSInsertionControlSources.off;
+      const source2 = midiNote === -1 ? GSInsertionControlSources.pitchBend : GSInsertionControlSources.off;
       if (this.customChannelNumbers) {
         for (const ch2 of this.midiChannels) if (ch2.midiParameters.rxChannel === channel) {
           ch2.pitchWheel(pitch, midiNote);
-          ch2.efxControl(source, pitch);
+          ch2.efxControl(source2, pitch);
         }
         return;
       }
       const ch = this.midiChannels[channel];
       ch.pitchWheel(pitch, midiNote);
-      ch.efxControl(source, pitch);
+      ch.efxControl(source2, pitch);
     }
     /**
     * Executes a MIDI Program Change message on the specified channel.
@@ -54676,8 +54676,8 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     if (!choice) throw Error("Missing specialist preset " + name + " (" + msb + "/0/" + program + ")");
     return choice;
   }
-  function patchTrack(source, choice, id, stem) {
-    const track = structuredClone(source);
+  function patchTrack(source2, choice, id, stem) {
+    const track = structuredClone(source2);
     const limits = specialistBanks[id];
     Object.assign(track.patch, choice, { presetName: choice.name });
     for (const e of track.events) {
@@ -54802,10 +54802,93 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     chicago_blues: { chords: { cc7: 94 } }
   });
 
+  // src/genres/archetypes/families.js
+  var families = {
+    piano_rag: ["ragtime", "stride_piano", 1, "Jazz", "straight_16th", "48ce", "grand", "stride", 0.61],
+    jazz_combo: ["bebop", "swing_combo", 1, "Jazz", "swung_8th", "27a", "brass_sax_lead", "shell", 0.56],
+    jazz_modal: ["cool_jazz", "swing_combo", 1, "Jazz", "swung_8th", "39d", "muted_trumpet_cool", "shell", 0.89],
+    blues_acoustic: ["delta_blues", "blues", 1, "Blues", "shuffle", "02468ace", "resonator_biscuit_slide", "thumb", 0.8],
+    blues_electric: ["chicago_blues", "blues", 1, "Blues", "shuffle", "02468ace", "harmonica_chicago_amp", "boogie", 0.79],
+    bluegrass: ["bluegrass", "string_band", 1, "Folk", "double_time", "48c", "banjo_5string_mylar", "chop", 0.4],
+    folk: ["appalachian_folk", "string_band", 1, "Folk", "straight_8th", "02468ace", "acoustic_plucked_string", "roll", 0.86],
+    country: ["honky_tonk", "country_shuffle", 1, "Country", "shuffle", "048c", "pedal_steel_crying", "thumb", 0.7],
+    twang: ["bakersfield_country", "country_shuffle", 1, "Country", "straight_8th", "26ae", "clean_twang_guitar", "chop", 0.66],
+    rockabilly: ["rockabilly", "country_shuffle", 1, "Rock", "swung_8th", "246ace", "clean_twang_guitar", "boogie", 0.69],
+    gospel: ["sanctified_gospel", "gospel", 1, "Gospel", "swung_8th", "048acf", "hammond_b3_organ", "response", 0.91],
+    gospel_modern: ["urban_gospel", "gospel", 4, "Gospel", "swung_16th", "0369ce", "rhodes_electric_piano", "shell", 0.82],
+    garage: ["garage_punk_60s", "garage_rock", 2, "Rock", "straight_8th", "0368ce", "clean_twang_guitar", "power", 0.72],
+    surf: ["surf_rock", "surf_guitar", 2, "Rock", "straight_8th", "0268ae", "fender_jaguar_spring", "power", 0.54],
+    rock: ["classic_arena_rock", "electric_rock", 2, "Rock", "straight_8th", "048c", "electric_guitar_lead", "power", 0.9],
+    psych: ["surf_rock", "surf_guitar", 2, "Rock", "straight_8th", "039be", "chorus_guitar", "drone", 0.96],
+    punk: ["punk_77", "punk", 2, "Punk", "straight_8th", "02468ace", "electric_guitar_lead", "power", 0.77],
+    post_punk: ["punk_77", "punk", 2, "Rock", "straight_8th", "0269ce", "chorus_guitar", "dyad", 0.67],
+    indie: ["classic_arena_rock", "electric_rock", 2, "Rock", "straight_8th", "02469c", "twelve_guitar", "roll", 0.82],
+    metal: ["thrash_metal", "heavy_metal", 3, "Metal", "straight_16th", "0234678ace", "highgain_4x12_metal", "chug", 0.61],
+    soul: ["motown_sound", "soul", 4, "Soul/R&B", "straight_8th", "46ce", "brass_sax_lead", "response", 0.63],
+    rnb: ["neo_soul", "soul", 4, "Soul/R&B", "swung_16th", "039b", "rhodes_electric_piano", "shell", 0.91],
+    funk: ["p_funk", "funk", 4, "Funk", "straight_16th", "037ad", "clavinet_autowah", "scratch", 0.39],
+    disco: ["chicago_house", "house", 4, "Dance/Electronic", "straight_16th", "26ae", "rhodes_electric_piano", "octave", 0.52],
+    boom_bap: ["boom_bap", "hip_hop", 5, "Hip Hop/Rap", "swung_16th", "059", "sp1200_12bit_hit", "slice", 0.66],
+    g_funk: ["g_funk", "hip_hop", 5, "Hip Hop/Rap", "swung_16th", "037ad", "gfunk_whistle_sine", "octave", 0.74],
+    trap: ["ny_drill", "hip_hop", 5, "Hip Hop/Rap", "half_time", "038b", "warm_analog_lead", "roll", 0.79],
+    drill: ["ny_drill", "hip_hop", 5, "Hip Hop/Rap", "half_time", "069b", "pad", "slice", 0.68],
+    electro: ["synthpop", "synth_pop", 5, "Dance/Electronic", "straight_16th", "0368ace", "warm_analog_lead", "octave", 0.52],
+    breaks: ["boom_bap", "hip_hop", 5, "Dance/Electronic", "double_time", "0369be", "sp1200_12bit_hit", "slice", 0.49],
+    house: ["chicago_house", "house", 5, "Dance/Electronic", "straight_16th", "26ae", "rhodes_electric_piano", "stab", 0.44],
+    techno: ["chicago_house", "house", 5, "Dance/Electronic", "straight_16th", "03478acf", "warm_analog_lead", "pedal", 0.52],
+    synth_pop: ["synthpop", "synth_pop", 6, "Pop", "straight_16th", "02468ace", "warm_analog_lead", "octave", 0.74],
+    pop: ["yacht_rock", "soul", 6, "Pop", "straight_8th", "048c", "grand", "triad", 0.88],
+    world: ["zydeco", "louisiana", 6, "Other Notable Genres", "swung_8th", "26ae", "accordion_reed_zydeco", "chop", 0.55]
+  };
+
+  // src/genres/feel.js
+  var groups = {
+    piano_rag: ["piano", "recital"],
+    jazz_combo: ["horn", "combo"],
+    jazz_modal: ["horn", "combo"],
+    blues_acoustic: ["open", "porch"],
+    blues_electric: ["guitar", "band"],
+    bluegrass: ["open", "porch"],
+    folk: ["open", "porch"],
+    country: ["open", "band"],
+    twang: ["guitar", "band"],
+    rockabilly: ["guitar", "band"],
+    gospel: ["soul", "ballad"],
+    gospel_modern: ["soul", "groove"],
+    garage: ["guitar", "rush"],
+    surf: ["guitar", "coast"],
+    rock: ["guitar", "band"],
+    psych: ["dark", "ballad"],
+    punk: ["guitar", "rush"],
+    post_punk: ["dark", "groove"],
+    indie: ["open", "band"],
+    metal: ["dark", "rush"],
+    soul: ["soul", "combo"],
+    rnb: ["soul", "ballad"],
+    funk: ["soul", "groove"],
+    disco: ["dance", "floor"],
+    boom_bap: ["dance", "groove"],
+    g_funk: ["dark", "groove"],
+    trap: ["dark", "floor"],
+    drill: ["dark", "floor"],
+    electro: ["dance", "floor"],
+    breaks: ["dance", "floor"],
+    house: ["dance", "floor"],
+    techno: ["dark", "floor"],
+    synth_pop: ["pop", "floor"],
+    pop: ["pop", "ballad"],
+    world: ["horn", "band"]
+  };
+  var source = /* @__PURE__ */ new Map();
+  for (const [name, [style]] of Object.entries(families)) {
+    if (!groups[name]) throw Error("Missing entrance and key pool for " + name);
+    if (!source.has(style)) source.set(style, name);
+  }
+
   // package.json
   var package_default = {
     name: "rock-n-rolla-song-workshop",
-    version: "0.23.1",
+    version: "0.23.2",
     description: "Rock N Rolla Song Workshop \u2014 Pacific Pulse",
     main: "dist/rnr_engine.esm.js",
     directories: {
@@ -55146,7 +55229,7 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
         continue;
       }
       const route = options.routes?.[key];
-      let current = bank, source = performance, expected;
+      let current = bank, source2 = performance, expected;
       if (route) {
         const loaded = await options.loadSpecialist(route);
         if (isCanceled && isCanceled()) return null;
@@ -55154,9 +55237,9 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
         expected = choice.name;
         current = loaded.bank;
         const updated = patchTrack(tr, choice, route.id, key);
-        source = { ...performance, tracks: { ...performance.tracks, [key]: updated } };
+        source2 = { ...performance, tracks: { ...performance.tracks, [key]: updated } };
       }
-      const singleMidi = encodeSingleTrackMIDI(source, key);
+      const singleMidi = encodeSingleTrackMIDI(source2, key);
       const rendered = await renderSingleTrack(current, singleMidi, tr.channel, totalSamples, sr, isCanceled, options.progress);
       if (!rendered) return null;
       if (route && (rendered.actualPresetName !== expected || !rendered.peak))
