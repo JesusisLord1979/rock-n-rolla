@@ -1,8 +1,8 @@
-# Song Workshop 0.22.0 RC1 · Spring Coast
+# Song Workshop 0.23.0 RC1 · Pacific Pulse
 
 Serve this directory over HTTP on localhost or HTTPS. The built application includes its own assets. For local use, run `python3 -m http.server 8080 --bind 127.0.0.1` here and open http://127.0.0.1:8080/. To keep a copy in this browser, click Save offline.
 
-Choose Surf Rock in Studio. Try Electric Surf, Surf keys or Acoustic Surf. Set the harmony, choose the key and adjust the tempo. Find Deep Drip under Recording. Mark moments in Feedback and download your notes. See [release notes](RELEASE_NOTES.md) for details.
+Choose Surf Rock in Studio. Pick a sound and harmony, then compare Slow, Mid-Tempo and Fast. Set Tempo feel to Auto for variety or move the slider to lock BPM. Find Deep Drip under Recording. Mark moments in Feedback and download your notes. See [release notes](RELEASE_NOTES.md) for details.
 
 ## Historical setup notes
 

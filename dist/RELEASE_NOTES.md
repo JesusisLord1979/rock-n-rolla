@@ -1,3 +1,66 @@
+# Song Workshop 0.23.0 RC1 · Pacific Pulse
+
+Pacific Pulse builds on Spring Coast, commit 34e39df8. It keeps the v0.19 lineage, the local SpessaSynth 4.4.16 renderer, the existing recording library and 89 sessions.
+
+## Try the new rhythm section
+
+Choose **Studio → Surf Rock** in 4/4 and leave the instrument selectors on **Follow palette**. Play a take with each **Tempo feel** setting. Keeping the same seed makes it easier to compare arrangements. **Generate** changes the seed. Moving the BPM slider or typing a BPM in the prompt locks the tempo. Choose Auto to resume weighted choices.
+
+| Surf feel | Auto share | Tempo | What to listen for |
+| --- | --- | --- | --- |
+| Slow / Ballad | 25% | 80–102 BPM | Dotted-quarter and eighth-note bass, longer lead notes and space for the spring decay |
+| Mid-Tempo | 45% | 112–132 BPM | Root, fifth, sixth and fifth with occasional longer turns |
+| Fast / Upbeat | 30% | 145–168 BPM | Driving eighths, beat-four approaches into chord changes and more rack-tom pickups |
+
+The 4/4 surf arrangement puts kick on one and three with an optional extra kick after two, and snare on two and four. Toms carry the verse. Ride opens up the chorus and solo. Short rolls lead into transitions on active takes, with crashes reserved for section downbeats. Written drum breaks still leave the pitched parts out. Explicit rhythm blends and other meters retain their own patterns.
+
+The thump comes from the existing recorded Yamaha finger bass with a softened attack and upper frequencies. This is an approximation of muted flatwounds. No new bass recording, amplifier capture or third-party sample is bundled. All three Surf sound choices and both harmony settings remain available.
+
+## Tempos and saved music
+
+Each of the 361 game styles and 28 Workshop arrangements has a seeded tempo choice. Other styles use bands within their playing ranges. Lower tempos leave more space in the lead and accompaniment and reduce ghost notes and fast subdivisions. A retake keeps the tempo for the original song seed. Curated presets can specify a fixed BPM.
+
+The standalone module exports tempoBands, tempoChoice, GENRE_ALIASES and resolveGenreId. For example, call `composeGenreSong('surf_rock', 1045, {tempoFeel: 'mid'})` or supply `{bpm: 120}` to fix the tempo. Supported feel values are auto, slow, mid, fast and manual.
+
+Read the [merge and keep review](GENRE_AUDIT.md) for the 59 flagged name pairs. The picker distinguishes six same-name pairs by instrumentation. Year-qualified Garage Rock spellings resolve to one 1966 default, separate from Garage Punk and the 2000s revival. All canonical game IDs are retained. The supplied list has no independent Surf Pop ID.
+
+## Playback and rendering
+
+- The Studio player hands the completed stereo WAV to the browser's native media player. Pause and seek reuse the same local object URL. Changing the mix or replacing the song releases it.
+- Mixer changes and section auditions use a playback-latency Web Audio context. When necessary the audio is converted to the device context's sample rate before playback. The export keeps the selected project rate.
+- Superseded renders send cancellation messages to both workers. The workers retain the main bank and reuse required specialist banks. Roles sharing a specialist bank run on the same worker. A fault, timeout or disposal can still terminate a worker.
+- Rank 4 scores four arrangements without the optional neural amp, then prints the selected take through that amp once. Candidate scores describe the pre-amp comparison. Choosing another take renders it with the active rig.
+
+## Recording fixes
+
+- An incompatible drum kit is disabled and marked **missing percussion**. If a changed arrangement needs additional percussion, the Workshop explains the change and restores Follow palette. Unsupported manual selections are rejected before worker dispatch.
+- Dwell and Tank tone retain a useful send level when activating the spring on a non-Surf song. A manual zero remains available.
+- Recording changes update the editor history, so undoing a note edit keeps the current era and sound routes. Project import checks all four bank selectors and validates instrument coverage before replacing the open take.
+- MusicSpec JSON uses the configured sample rate if a rendered buffer is unavailable. The default is 44.1 kHz.
+
+## Verification and remaining checks
+
+Use Node 24 and Chromium. Run these commands from the folder containing this file.
+
+```sh
+npm ci
+npm run audit:genres
+npm run build:pages
+npm run test:catalog
+npm run test:worker
+npm run test:23
+npm run test:22
+npm run test:pages
+npm run test:studio
+```
+
+The build checks 18 banks, 325 presets and 361 IDs. The score and routing test composes 1,167 short arrangements across three bands. Across 10,000 Surf seeds the counts were 2,502 slow, 4,506 mid-tempo and 2,992 fast. The Chromium checks cover native media, seeking, mixer handoff, cancellation, percussion coverage, recording history, one neural bounce per ranking, project editing, installation and disconnected playback.
+
+Physical Bluetooth devices and iOS Safari require listening checks. This candidate makes no claim that every wireless dropout is resolved. The short arrangement checks do not certify full-song render latency, the 100-bar acoustic matrix or the human listening panel. Use **Feedback** to mark a time, describe the device and headphones, and save or export notes.
+
+---
+
+
 # Song Workshop 0.22.0 RC1 · Spring Coast
 
 Spring Coast continues from Studio Takes, commit d4156e2. The Pages build and standalone module ship together. The release candidate is ready for listening feedback.

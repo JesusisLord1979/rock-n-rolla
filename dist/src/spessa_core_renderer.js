@@ -80,7 +80,9 @@ async function renderSingleTrack(bank, midiBytes, channel, totalSamples, sampleR
       if (isCanceled()) return null;
       if (globalThis.performance.now() >= deadline) {
         if (progress) Object.assign(progress, { channel, filled, totalSamples });
-        await new Promise(resolve => setTimeout(resolve, 0));
+        // A posted task avoids Chromium's nested timer clamp on long renders.
+        if (globalThis.scheduler?.postTask) await globalThis.scheduler.postTask(() => {});
+        else await new Promise(resolve => setTimeout(resolve, 0));
         if (isCanceled()) return null;
         deadline = globalThis.performance.now() + 10;
       }

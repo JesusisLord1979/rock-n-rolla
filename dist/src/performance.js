@@ -391,6 +391,7 @@ export function buildPerformance(song, profile = {}) {
   }
   if(gear.soundMode){
     performance.routes=planBanks(gear,performance.tracks);
+    studio.mutedBass=gear.tempoBand && (gear.genreId||gear.primaryStyleId)==='surf_rock' && performance.routes.bass==='fingerYR';
     const surf=surfModes.has(studio.ensemble);
     const electric=surf&&studio.ensemble!=='acoustic'&&resolved.lead.program>=26&&resolved.lead.program<=31;
     const garage=(gear.genreId||gear.primaryStyleId)==='garage_punk_60s'&&resolved.lead.program>=26&&resolved.lead.program<=31;

@@ -54788,6 +54788,7 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     crash: 49,
     rim: 37,
     clap: 39,
+    floortom: 41,
     lowtom: 45,
     midtom: 47,
     hightom: 50,
@@ -54799,6 +54800,33 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     cool_jazz: { chords: { cc7: 75 } },
     soul_jazz: { chords: { cc7: 90 } },
     chicago_blues: { chords: { cc7: 94 } }
+  });
+
+  // src/genres/aliases.js
+  var GENRE_ALIASES = Object.freeze({
+    classic_arena_rock: "arena_rock",
+    sanctified_gospel: "holiness_pentecostal_gospel",
+    urban_gospel: "urban_contemporary_gospel",
+    p_funk: "p_funk_parliament_funkadelic",
+    bakersfield_country: "bakersfield_sound",
+    ny_drill: "brooklyn_drill_ny_drill",
+    punk_77: "punk_rock_u_s_original",
+    chicago_house: "house_chicago_house",
+    "60s_garage_rock": "garage_rock",
+    "1960s_garage_rock": "garage_rock",
+    garage_rock_60s: "garage_rock",
+    garage_rock_1960s: "garage_rock",
+    ...Object.fromEntries(Array.from({ length: 10 }, (_, i2) => 1960 + i2).flatMap((year) => [
+      [year + "_garage_rock", "garage_rock"],
+      ["garage_rock_" + year, "garage_rock"]
+    ])),
+    "1963_surf_rock": "surf_rock",
+    surf_rock_1963: "surf_rock",
+    instrumental_surf_rock: "surf_rock",
+    "1966_garage_fuzz_punk": "garage_punk_60s",
+    garage_fuzz_punk_1966: "garage_punk_60s",
+    garage_rock_revival_2000s: "garage_rock_revival",
+    "2000s_garage_rock_revival": "garage_rock_revival"
   });
 
   // src/studies.js
@@ -55021,7 +55049,9 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
         if (isCanceled()) return null;
         if (globalThis.performance.now() >= deadline) {
           if (progress) Object.assign(progress, { channel, filled, totalSamples });
-          await new Promise((resolve) => setTimeout(resolve, 0));
+          if (globalThis.scheduler?.postTask) await globalThis.scheduler.postTask(() => {
+          });
+          else await new Promise((resolve) => setTimeout(resolve, 0));
           if (isCanceled()) return null;
           deadline = globalThis.performance.now() + 10;
         }
@@ -55138,15 +55168,24 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
   async function specialist(route) {
     const key = route.sha256;
     if (activeBanks.has(key)) return activeBanks.get(key);
+    const pending = fetchSpecialist(route);
+    activeBanks.set(key, pending);
+    try {
+      return await pending;
+    } catch (error) {
+      if (activeBanks.get(key) === pending) activeBanks.delete(key);
+      throw error;
+    }
+  }
+  async function fetchSpecialist(route) {
+    const key = route.sha256;
     const resp = await fetch(route.url);
     if (!resp.ok) throw Error("Cannot load " + route.bankId + " (" + resp.status + ")");
     const bytes = await resp.arrayBuffer();
     const hash = await crypto.subtle.digest("SHA-256", bytes);
     const hex = Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, "0")).join("");
     if (hex !== key) throw Error("SoundFont checksum mismatch: " + route.bankId);
-    const parsed = parseSoundBankFromBuffer(bytes);
-    activeBanks.set(key, parsed);
-    return parsed;
+    return parseSoundBankFromBuffer(bytes);
   }
   self.onmessage = async (event) => {
     const msg = event.data || {};

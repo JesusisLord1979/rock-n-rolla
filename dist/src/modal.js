@@ -57,7 +57,7 @@ export function fitSection(section,dna,tonic,scales){
     for(let d=0;d<=6;d++)for(const n of [pitch-d,pitch+d])if(n>=0&&n<=127&&accept(n))return n;
     return pitch;
   };
-  for(const events of [section.leadEvents,section.bassEvents]){
+  for(const events of section.surfPocket?[section.leadEvents]:[section.leadEvents,section.bassEvents]){
     for(const [i,e] of events.entries()){
       const next=events[i+1]?.midi;
       const passing=dna.scaleId==='aeolian'&&e.step8%2!==0&&Math.abs(e.midi-next)===1&&allowed(next);

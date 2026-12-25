@@ -91,6 +91,7 @@ export const DRUM_HIT_MAP = Object.freeze({
   crash: 49,
   rim: 37,
   clap: 39,
+  floortom: 41,
   lowtom: 45,
   midtom: 47,
   hightom: 50,

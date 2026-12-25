@@ -47,6 +47,6 @@ export const STUDIO_SESSIONS = Object.freeze(waves.flatMap((rows,wave)=>rows.map
 export function studioSessionSpec(number) {
   const row=STUDIO_SESSIONS.find(s=>s.number===number);
   if (!row) throw new RangeError('Unknown workshop session '+number);
-  const spec=createGenreSpec(row.genreId,{key:row.key});
+  const spec=createGenreSpec(row.genreId,{key:row.key,tempoFeel:'manual'});
   return {...spec,title:row.title,seed:row.seed,style:spec.primaryStyleId,mode17:'era',level17:'match',wear17:spec.surface?'on':'off'};
 }

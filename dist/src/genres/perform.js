@@ -1,3 +1,4 @@
+import {phraseByTempo} from '../tempo.js';
 import {fitSection,applyChart,sectionMode} from '../modal.js';
 import {playPocket,listenToBand} from './grooves.js';
 import pockets from './archetypes/pockets.json' with {type:'json'};
@@ -119,7 +120,7 @@ function shapePlaying(sec,profile,spec,tonic,progress) {
   const phase=mulberry32(hashStr(sec.seed+'/shared pulse'))()*2-1;
   const allowed=(SCALES[spec.mode]?.degrees??profile.harmony.pitchClasses);
   const kitRandom=mulberry32(hashStr(sec.seed+'/snare grace'));
-  if(!profile.instrumentation.drums.silent && profile.groove.ghostDensity){
+  if(!sec.surfPocket && !profile.instrumentation.drums.silent && profile.groove.ghostDensity){
     const width=sec.eighthsPerBar;
     for(let bar=0;bar<sec.bars;bar++){
       const t=bar*width+width*11/16;
@@ -209,8 +210,8 @@ export function performGenre(spec, masterSeed, profile, family) {
   const plans=sourcePlans(baseSpec,dna,profile,seed);
   const sections=plans.map((p,i)=>composeSymbolicSection(p.key,i,plans.length,baseSpec,dna,tonic,
     spec.sectionSeeds?.[i]??hashStr(seed+'::sec::'+i+'::'+p.key),seed,plans));
-  const song=performBand({version:spec.soundMode==='auto'?'0.22.0':'0.21.0',seed,sourceSeed:seedText,spec:structuredClone(spec),effDNA:dna,tonic,bpm:spec.bpm,meter:sourceMeter,
-    sections,totalBars:sections.reduce((s,x)=>s+x.bars,0)});
+  const song=performBand({version:spec.tempoBand?'0.23.0':spec.soundMode==='auto'?'0.22.0':'0.21.0',seed,sourceSeed:seedText,spec:structuredClone(spec),effDNA:dna,tonic,bpm:spec.bpm,meter:sourceMeter,
+    sections,totalBars:sections.reduce((s,x)=>s+x.bars,0)},SCALES);
   song.genreMix=Object.fromEntries(Object.entries(profile.instrumentation).filter(([,v])=>!v.silent).map(([role,v])=>
     [role==='comp'?'chords':role,{gainDb:v.gainDb,pan:v.pan,velocity:[...v.velocity]}]));
   song.meter=spec.meter;
@@ -225,17 +226,22 @@ export function performGenre(spec, masterSeed, profile, family) {
     const energy=spec.structure==='auto'?profile.arrangement.energy[i]:sec.energy;
     const surfKeys=spec.genreId==='surf_rock'&&spec.soundMode==='auto'&&['acoustic','keys'].includes(spec.surfVoice);
     playComp(sec,surfKeys?{...profile,gestures:{...profile.gestures,comp:'shell'}}:profile,energy);
+    if(sec.surfPocket && sec.spotlight && sec.spotlight.role!=='chords'){
+      const {start8,duration8}=sec.spotlight;
+      sec.compEvents=sec.compEvents.filter(e=>e.step8<start8||e.step8>=start8+duration8);
+    }
     const classic=spec.blueprintVersion===20;
     const originalId = classic && ['hard_bop','americana_folk','country_blues','hawaiian_slack_key_u_s_revival','avant_garde_jazz_2'].includes(spec.genreId);
     applyRootsPlaying(sec,family,profile,tonic,mulberry32(hashStr(sec.seed+'/roots')),originalId?'v20':spec.genreId,classic);
-    if(!classic && pockets[spec.genreId]?.[0])playPocket(sec,profile.gestures.drums,energy);
-    if(i===selected && !(occurrence.type==='drum_pickup'&&profile.instrumentation.drums.silent)){
+    if(!sec.surfPocket && !classic && pockets[spec.genreId]?.[0])playPocket(sec,profile.gestures.drums,energy);
+    if(!sec.surfPocket && i===selected && !(occurrence.type==='drum_pickup'&&profile.instrumentation.drums.silent)){
       realizeRare(sec,occurrence.type,tonic);
       sec.rareOccurrence=occurrence.type;
     }
     shapePlaying(sec,profile,dna.surfHarmony?{...spec,mode:sectionMode(dna,sec.key)}:spec,tonic,i/Math.max(1,sections.length-1));
     if(!classic)listenToBand(sec,profile,spec.bandChemistry);
     fitSection(sec,dna,tonic,SCALES);
+    phraseByTempo(sec,spec);
   }
   return song;
 }

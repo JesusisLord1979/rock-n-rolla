@@ -10,7 +10,7 @@ const node = (tag,text,css='')=>{
 };
 const round = x => +x.toFixed(5);
 
-export function bindScoreEditor({getSong, getTitle, compose, genres, restore, save, notify, degrees, cue, timeline, ready}) {
+export function bindScoreEditor({getSong, getTitle, compose, genres, preflight, restore, save, notify, degrees, cue, timeline, ready}) {
   const section = $('scoreSection'), voice = $('scoreVoice'), note = $('scoreNote');
   const roll = $('editRoll'), pitch = $('scorePitch'), velocity = $('scoreVelocity');
   const step=$('scoreStep'), duration=$('scoreDuration'), board=$('takeBoard');
@@ -265,6 +265,7 @@ export function bindScoreEditor({getSong, getTitle, compose, genres, restore, sa
     try{
       if(file.size>8*1024*1024)throw Error('Project exceeds 8 MiB.');
       const project=openProject(await file.text(),compose,genres);
+      preflight?.(project.song);
       history=project.history;
       await commit(project.song,'Project loaded.',project.title);
     }catch(err){fail(err);}

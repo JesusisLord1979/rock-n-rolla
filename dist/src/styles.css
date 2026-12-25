@@ -207,3 +207,12 @@ summary::marker{color:var(--accent)}
 #studio16 #springKnobs output{display:inline;float:right;margin:0;font:12px ui-monospace,monospace}
 #studio16 .credits a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 #deepDrip{background:#184b4e;border-color:#2e776b}
+
+/* Studio tempo controls */
+.tempo-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:end}
+#tempoHint{color:var(--soft);font-size:12px;line-height:1.5;align-self:center;padding-top:14px}
+#tempoHint strong{color:var(--accent);display:block;font-weight:600}
+#playbackPath{color:var(--accent);margin-right:8px}
+#genreProfileStatus{line-height:1.4;font-family:inherit;font-size:12px}
+#surfDetail{margin-top:-8px}
+@media(max-width:520px){#playbackPath{display:none}.tempo-controls{grid-template-columns:1.3fr 1fr;gap:9px}}

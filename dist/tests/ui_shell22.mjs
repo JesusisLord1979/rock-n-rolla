@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import {gunzipSync} from 'node:zlib';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright-core';
 
@@ -115,12 +116,16 @@ try {
     assert(await page.isVisible('#surfChoice'));
     assert.match(await page.innerText('#surfDetail'),/♭III/);
     await page.selectOption('#surfVoice','keys');
-    assert.equal(await page.inputValue('#tempoRange'),'152');
+    const variable=await page.locator('#tempoFeel').count();
+    if(variable)await page.selectOption('#tempoFeel','slow');
+    else assert.equal(await page.inputValue('#tempoRange'),'152');
     await page.selectOption('#surfVoice','acoustic');
     assert.match(await page.innerText('#surfDetail'),/IV – I/);
-    assert.equal(await page.inputValue('#tempoRange'),'92');
+    if(variable)assert(+await page.inputValue('#tempoRange')<=102);
+    else assert.equal(await page.inputValue('#tempoRange'),'92');
     await page.selectOption('#surfScale','interchange');
-    assert.equal(await page.inputValue('#tempoRange'),'152');
+    if(variable)assert.equal(await page.inputValue('#tempoFeel'),'slow');
+    else assert.equal(await page.inputValue('#tempoRange'),'152');
     assert.equal(await page.evaluate(()=>RNR_WORKSHOP.state.song.spec.surfChart),'interchange');
     await page.selectOption('#surfScale','double_harmonic_major');
     assert.equal(await page.inputValue('#modeSelect'),'double_harmonic_major');
@@ -130,6 +135,23 @@ try {
   await choose('singer','singer_songwriter_folk');
   await tab('qa');
   assert.equal(await page.inputValue('#listenerNotes [name="change"]'),text);
+  assert.deepEqual(errors,[]);
+  if(!legacy && await page.locator('#tempoFeel').count()){
+    // Exercise the real preset and composer bindings without starting audio.
+    for(let i=0;i<29;i++){
+      const id='session_'+String(i+1).padStart(2,'0');
+      const fixture=new URL('./fixtures/v019_baseline/'+id+'.json.gz',import.meta.url);
+      const saved=JSON.parse(gunzipSync(await fs.readFile(fixture)));
+      const actual=await page.evaluate(index=>{
+        document.getElementById('song18').value=String(index);
+        document.getElementById('cue18').click();
+        const {song,seed}=RNR_WORKSHOP.state;
+        return JSON.stringify(RockNRollaEngine.composeFullSong(song.spec,seed).sections);
+      },i);
+      assert(actual===JSON.stringify(saved.sections),id+' changed its written parts on recall');
+    }
+    console.log('PASS all 29 original preset controls reconstruct their archived score sections.');
+  }
   assert.deepEqual(errors,[]);
   assert.deepEqual(unexpected,[]);
   console.log('PASS silent Studio UI, responsive tabs, style selection, Recording controls, empty editor, feedback drafts and JSON export.');

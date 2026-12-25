@@ -1,3 +1,5 @@
+import {workshopTempo,tempoChoice,phraseByTempo} from './tempo.js';
+import {promptGenre} from './genres/aliases.js';
 import {surfScale,fitSection,surfSettings,sectionMode} from './modal.js';
 import {study} from "./studies.js";
 import {leadDesign,performBand} from "./players.js";
@@ -247,6 +249,12 @@ import {architecture,chartFor,arrange} from "./arrangement.js";
       else spec.blendRole = "rhythm";
     }
 
+    const canonical=promptGenre(text);
+    if(canonical){
+      spec.genreId=canonical;spec.genreDNA=true;
+      if(canonical==='garage_rock')spec.bpm=137;
+      if(canonical==='garage_rock_revival'){spec.bpm=152;spec.year=2003;}
+    }
     // 2. Detect explicit BPM
     const bpmMatch = low.match(/(\d{2,3})\s*bpm/);
     if (bpmMatch) spec.bpm = clamp(parseInt(bpmMatch[1], 10), 60, 210);
@@ -278,6 +286,8 @@ import {architecture,chartFor,arrange} from "./arrangement.js";
     else if (/steady|loop|hypnotic/.test(low)) spec.energyCurve = "steady";
     else if (/laid.?back|chill|soft|intimate/.test(low)) spec.energyCurve = "laidback";
 
+    spec.tempoFeel=bpmMatch?'manual':/\b(slow|ballad)\b/.test(low)?'slow':
+      /\bmid[- ]tempo\b/.test(low)?'mid':/\b(fast|upbeat)\b/.test(low)?'fast':'auto';
     return spec;
   }
 
@@ -480,12 +490,21 @@ import {architecture,chartFor,arrange} from "./arrangement.js";
   }
 
   function finalizeBand(song) {
-    const result=performBand(song);
+    const result=performBand(song,SCALES);
     if(result.effDNA.surfHarmony)for(const sec of result.sections)fitSection(sec,result.effDNA,result.tonic,SCALES);
+    if(!result.study)for(const sec of result.sections)phraseByTempo(sec,result.spec);
     return result;
   }
 
   function composeFullSong(spec, masterSeed) {
+    // A bare Surf API request with a BPM selects its matching rhythm.
+    // Complete older MusicSpec documents keep their saved arrangement.
+    const bareSurf=spec.primaryStyleId==='surf_rock' && !spec.schema && !spec.blueprintVersion;
+    if(spec.tempoFeel || spec.soundMode!=='base' && (spec.bpm==null||bareSurf)){
+      const style=getStyleById(spec.primaryStyleId);
+      const feel=spec.tempoFeel??(spec.bpm==null?'auto':'manual');
+      spec={...spec,...tempoChoice(style.id,workshopTempo(style),masterSeed,feel,spec.bpm)};
+    }
     spec={...spec,structure:spec.structure||'auto',meter:spec.meter||'4/4',bpm:clamp(Number(spec.bpm)||surfSettings(spec)?.tempo||getStyleById(spec.primaryStyleId).bpm,60,210)};
     for(const field of ['harmonyVariation','grooveVariation','melodyVariation'])spec[field]=Number(spec[field])>>>0;
     masterSeed=masterSeed>>>0;

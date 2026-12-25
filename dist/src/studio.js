@@ -56,6 +56,22 @@ export function processRig(bundle,perf){
  if(!perf.studio||bundle.rigApplied)return bundle;
  bundle.rigApplied=true;
  const {amp,cab,recording}=perf.studio;
+ // Round off the recorded finger attack and damp pick noise. This is
+ // a tone treatment, not a claim about the strings on the source bass.
+ if(perf.studio.mutedBass){
+   const alpha=1-Math.exp(-2*Math.PI*1250/bundle.sampleRate);
+   const bass=bundle.stems.bass;
+   let peak=0;
+   for(const samples of [bass.left,bass.right]){
+     let lp=0;
+     for(let i=0;i<samples.length;i++){
+       lp+=alpha*(samples[i]-lp);
+       samples[i]=lp;
+       peak=Math.max(peak,Math.abs(lp));
+     }
+   }
+   bass.peak=peak;
+ }
  bundle.recording=recording;
  bundle.eraMode=!!perf.studio.eraMode;
  bundle.matchLevel=!!perf.studio.matchLevel;

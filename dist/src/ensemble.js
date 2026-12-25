@@ -16,6 +16,7 @@ export function setupParts(gear,dna,studio){
   studio.ensemble=mode;
   dna.room='none';
   if(surfModes.has(mode)){
+    if(gear.tempoBand)dna.bass='finger_electric_bass';
     dna.comp=mode==='electric'?'muted':'rhodes_electric_piano';
     if(mode==='acoustic')dna.lead='acoustic_plucked_string';
     if(mode==='acoustic' && (!gear.amp||gear.amp==='auto'))studio.amp='direct';
@@ -56,7 +57,7 @@ export function shapeParts(sec,mode){
     if(piano)return !quiet&&['kick','snare'].includes(e.type);
     return !acoustic||!['crash','ride_bell'].includes(e.type);
   }).map(e=>{
-    const type=piano&&e.type==='snare'?'rim':!acoustic&&!intimate&&e.type==='ride'?'lowtom':e.type;
+    const type=piano&&e.type==='snare'?'rim':!sec.surfPocket&&!acoustic&&!intimate&&e.type==='ride'?'lowtom':e.type;
     return {...e,type,velocity:velocity(e,piano?.52:acoustic?.6:type==='lowtom'?1.1:1)};
   });
   return {...sec,leadEvents,compEvents,bassEvents,drumEvents};

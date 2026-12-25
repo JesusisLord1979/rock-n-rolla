@@ -1,6 +1,7 @@
 import {processRecordedRig} from './project/captures.js';
 export {processRecordedRig};
-import {bindRoutes,partitionRoutes} from './routing.js';
+export {tempoChoice,tempoBands} from './tempo.js';
+import {bindRoutes,partitionRoutes,checkKit} from './routing.js';
 export {planBanks,bindRoutes} from './routing.js';
 import {specialistBanks,bankPath,specialistPerformance,selectSpecialist} from "./banks.js";
 export {specialistBanks,bankPath,specialistPerformance,selectSpecialist};
@@ -106,6 +107,7 @@ export function createSpessaAudioEngine(config = {}) {
     next.onerror = event => {
       if (!workers.includes(next)) return;
       const error = new Error(event.message || "SpessaSynth worker crashed.");
+      activeRender?.cleanup();
       activeRender?.reject(error);
       activeRender = null;
       closeWorker(error);
@@ -201,8 +203,9 @@ export function createSpessaAudioEngine(config = {}) {
       activeRender = null;
       const err = new Error(reason);
       err.code = "RENDER_CANCELED";
-      closeWorker(err);
-      setStatus("idle");
+      ar.cleanup();
+      for(const w of workers)w.postMessage({type:'cancel',jobId:ar.jobId});
+      setStatus(bankInfo?'ready':'idle');
       ar.reject(err);
     }
   }
@@ -231,22 +234,30 @@ export function createSpessaAudioEngine(config = {}) {
     }
 
     const entries=bindRoutes(options.routes??perf.routes,bankRegistry,globalThis.location?.href);
+    checkKit(entries.drums?.id,perf.tracks.drums);
     const jobId = ++jobCounter;
     setStatus("rendering", null);
 
     return new Promise((resolve, reject) => {
-      activeRender = { jobId, resolve, reject };
+      const listeners=new Map();
+      const timer=setTimeout(()=>fail(Error('Audio render timed out. Retry to reload the SoundFonts.')),config.renderTimeoutMs??180000);
+      function cleanup(){
+        clearTimeout(timer);
+        for(const [w,listener] of listeners)w.removeEventListener('message',listener);
+        listeners.clear();
+      }
+      activeRender = { jobId, resolve, reject, cleanup };
       const started = performance.now();
       const parts = [];
       const fail = err => {
         if (activeRender?.jobId !== jobId) return;
+        cleanup();
         activeRender = null;
         closeWorker(err);
         setStatus("failed",err.message);
         reject(err);
       };
-      // The chord part is typically polyphonic. Pair it with the monophonic
-      // bass and let the other synth alternate lead lines and percussion.
+      // Co-locate every stem that needs the same specialist bank.
       const groups = workers.length===2 ? partitionRoutes(entries) : [undefined];
       for (const [i,w] of workers.entries()) {
         const onMsg = async ({data:d}) => {
@@ -273,14 +284,16 @@ export function createSpessaAudioEngine(config = {}) {
             guard();
             bundle.renderTimeMs=+(performance.now()-started).toFixed(1);
           } catch (error) { fail(error); return; }
+          cleanup();
           activeRender = null;
           setStatus("ready");
           resolve({...bundle, performance:perf, bankInfo});
         };
+        listeners.set(w,onMsg);
         w.addEventListener("message",onMsg);
         try {
           w.postMessage({type:"render", jobId, performance:perf, options:{
-            roles:groups[i], routes:entries, terminateOnCancel:true, sampleRate:options.sampleRate || DEFAULT_SAMPLE_RATE,
+            roles:groups[i], routes:entries, terminateOnCancel:false, sampleRate:options.sampleRate || DEFAULT_SAMPLE_RATE,
             releaseSec:typeof options.releaseSec==="number"?options.releaseSec:DEFAULT_RELEASE_SEC
           }});
         } catch(error) { fail(error); return; }
@@ -319,7 +332,7 @@ export function createSpessaAudioEngine(config = {}) {
   };
 }
 
-export { GENRE_CATALOG, ARCHETYPE_PROFILES, getGenreProfile, genreTempo, createGenreSpec, composeGenreSong } from './genres/catalog_361.js';
+export { GENRE_CATALOG, ARCHETYPE_PROFILES, getGenreProfile, resolveGenreId, GENRE_ALIASES, genreTempo, createGenreSpec, composeGenreSong } from './genres/catalog_361.js';
 export { editNote, NoteHistory, openProject, saveProject } from './project/song.ts';
 export { STUDIO_SESSIONS, studioSessionSpec } from './genres/sessions.js';
 export { exportDawProject } from './project/dawproject.js';

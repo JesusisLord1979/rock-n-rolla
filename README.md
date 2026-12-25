@@ -1,8 +1,12 @@
 # Rock N Rolla Song Workshop
 
-**v0.22.0 RC1 · Spring Coast** continues the v0.19 Basement Circuit and v0.21 Studio Takes releases. Open Studio, find Surf Rock and try the electric, Wurlitzer and acoustic settings. Surf harmony offers a driving major pedal with a borrowed bridge and a slower Mixolydian return. The controls transpose with the selected key.
+**v0.23.0 RC1 · Pacific Pulse** builds on Spring Coast and the original v0.19 Basement Circuit codebase. [Open the Workshop](https://jesusislord1979.github.io/rock-n-rolla/).
 
-Recording adds independent instrument banks, a recorded spring and cabinets, and an optional Deluxe Reverb capture. Use Feedback to save time-stamped listening notes locally or export them as JSON. The focused checks passed. Full-song certification and panel listening are pending.
+Choose **Studio → Surf Rock** and try Slow, Mid-Tempo and Fast. The bass and drums change with the tempo. **Auto** varies the tempo with the seed across all 361 game styles and 28 Workshop arrangements. Drag the BPM slider to keep a fixed tempo on Generate.
+
+Finished mixes play through the browser's native media player. The Mixer and section auditions use Web Audio. Use **Feedback** to mark a time and save listening notes locally. Bluetooth hardware and full-catalog listening checks are still open.
+
+See the [genre review](dist/GENRE_AUDIT.md) for the retained IDs, year aliases and instrument labels.
 
 ## GitHub Pages
 
@@ -16,7 +20,10 @@ Use Node.js 24 and Chromium. Set `CHROME17` to the Chromium executable if it is 
 cd dist
 npm ci
 npm run build:pages
-npm run test:22
+npm run test:catalog
+npm run test:worker
+npm run test:23
+npm run test:pages
 ```
 
 To check the deployed files locally, run `sha256sum -c CHECKSUMS.sha256` from the repository's `docs` folder. Serve that folder over HTTP or HTTPS for playback.

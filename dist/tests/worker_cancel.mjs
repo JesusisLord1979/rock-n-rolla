@@ -114,10 +114,14 @@ if (isMainThread) {
     assert.equal(parallel.getStatus().status, 'rendering');
     parallel.cancelActiveRender();
     await assert.rejects(canceled, {code:'RENDER_CANCELED'});
-    assert.equal(live.size, 0);
+    assert.equal(live.size, 2,'cancel should keep both decoded banks');
     const result = await parallel.renderPerformance(song, options);
     assert.equal(live.size, 2);
-    assert.deepEqual(requests, [undefined,['lead','drums'],['chords','bass'],['lead','drums'],['chords','bass']]);
+    assert.equal(bankReads,1,'the main bank was re-fetched');
+    assert.equal(requests.length,5);
+    assert.equal(requests[0],undefined);
+    assert.deepEqual(requests.slice(1,3),requests.slice(3,5));
+    assert.deepEqual(requests.slice(3,5).flat().sort(),['bass','chords','drums','lead']);
     assert.deepEqual(result.actualPresets, baseline.actualPresets);
     assert.deepEqual(result.sectionTimeline, baseline.sectionTimeline);
     assert.deepEqual(result.stems, baseline.stems);

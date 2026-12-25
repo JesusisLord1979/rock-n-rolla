@@ -38,9 +38,9 @@ export function bindFeedback({getSong,getTitle,getTime}) {
     if(![notes.works,notes.issue,notes.change].some(x=>x.trim())){
       status.textContent='Add at least one observation before sharing.';return;
     }
-    const text=JSON.stringify({version:'0.22.0-rc.1',title:getTitle(),seed:String(song.seed),
+    const text=JSON.stringify({version:'0.23.0-rc.1',title:getTitle(),seed:String(song.seed),
       genreId,primaryStyleId,recording,takeSeed,bpm,library17,notes,
-      routing:Object.fromEntries(['mode','key','soundMode','surfVoice','surfChart','routeChords','routeBass','routeDrums','springSend','dwell','tankTone','springMix','cabCapture'].map(k=>[k,song.spec[k]]))},null,2);
+      routing:Object.fromEntries(['mode','key','tempoFeel','tempoBand','soundMode','surfVoice','surfChart','routeChords','routeBass','routeDrums','springSend','dwell','tankTone','springMix','cabCapture'].map(k=>[k,song.spec[k]]))},null,2);
     if(event.submitter?.id==='copyNotes'){
       try{await navigator.clipboard.writeText(text);status.textContent='Copied. Paste into a message to the organizer.';}
       catch{status.textContent='Clipboard unavailable. Use Download notes instead.';}

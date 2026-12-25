@@ -1,3 +1,7 @@
+import {validateRoutes} from '../routing.js'
+import {resolveGenreId, GENRE_CATALOG} from '../genres/catalog_361.js'
+import {feels} from '../tempo.js'
+
 // Project v2 stores the score as deterministic inputs, a take selection per
 // section and a sparse set of note overrides. Audio buffers never enter history.
 export interface Note {
@@ -246,6 +250,19 @@ export function openProject(text: string, compose: Composer, knownGenres: readon
     if (['__proto__', 'prototype', 'constructor'].includes(key)) throw Error('Invalid project key.')
     return value
   })
+  if(object(doc) && object(doc.musicSpec)){
+    const data=doc.musicSpec
+    const missingPrimary=!knownGenres.includes(String(data.primaryStyleId))
+    if((data.genreId!=null || missingPrimary) && typeof (data.genreId??data.primaryStyleId)==='string'){
+      const key=resolveGenreId(data.genreId??data.primaryStyleId)
+      const row=GENRE_CATALOG.find((entry:{id:string,source:string})=>entry.id===key)
+      if(row && (missingPrimary || data.genreId!==key)){
+        data.genreId=row.id
+        data.primaryStyleId=row.source
+        data.genreDNA=true
+      }
+    }
+  }
   if (!object(doc) || !integer(doc.seed, 0, 0xffffffff) || !object(doc.musicSpec) ||
       typeof doc.title !== 'string' || doc.title.length > 500 ||
       !knownGenres.includes(String(doc.musicSpec.primaryStyleId))) throw Error('Invalid project header or unknown style.')
@@ -255,7 +272,11 @@ export function openProject(text: string, compose: Composer, knownGenres: readon
   if (spec.meter !== undefined && !['4/4','2/4','3/4','5/4','6/8','7/8','12/8'].includes(String(spec.meter))) throw Error('Unsupported meter.')
   if (spec.rate17 !== undefined && !['22050','44100'].includes(String(spec.rate17))) throw Error('Unsupported sample rate.')
   if (native && doc.version === 1 && spec.genreDNA) spec.blueprintVersion = 20
-  if(spec.soundMode===undefined)spec.soundMode='base'
+  validateRoutes(spec)
+  if(spec.tempoFeel!==undefined && !feels.includes(String(spec.tempoFeel)))throw Error('Unsupported tempo feel.')
+  if(spec.genreDNA && spec.soundMode===undefined)spec.soundMode='base'
+  if(spec.tempoFeel===undefined && spec.blueprintVersion===undefined &&
+    (spec.genreDNA && spec.soundMode==='auto' || spec.primaryStyleId==='surf_rock' && !spec.schema))spec.blueprintVersion=22
   const [minimum,maximum] = spec.genreDNA ? [40,260] : [60,210]
   if (spec.bpm !== undefined && (typeof spec.bpm !== 'number' || !(spec.bpm >= minimum && spec.bpm <= maximum))) throw Error('Tempo is outside the engine range.')
   if (spec.sectionSeeds !== undefined && (!Array.isArray(spec.sectionSeeds) || spec.sectionSeeds.length > 256 ||

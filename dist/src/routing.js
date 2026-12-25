@@ -39,6 +39,27 @@ const defaults={
  rockabilly:{bass:'slapUpright'},acid_house:{bass:'acidSaw',drums:'punchKit'},
  synthpop:{bass:'ladderPulse',drums:'dryKit'},g_funk:{bass:'ladderSaw',drums:'resonantKit'}
 };
+export function kitCovers(id,track){
+ if(!track||track.silent||id==='auto'||id==='base'||id==null)return true;
+ if(!compatibleVoice(id,'drums'))return false;
+ const [,,,,low,high]=specialistBanks[id];
+ return !track.events.some(e=>Number.isFinite(e.pitch)&&(e.pitch<low||e.pitch>high));
+}
+export function checkKit(id,track){
+ if(!kitCovers(id,track)){
+   const name=specialistBanks[id]?.[3]||'This kit';
+   throw Object.assign(Error(name+' cannot play all the percussion in this arrangement. Choose Follow palette or GeneralUser GS.'),{code:'KIT_RANGE'});
+ }
+}
+export function validateRoutes(spec){
+ for(const [role,field] of Object.entries(controls)){
+   const id=spec[field];
+   if(id===undefined || id==='auto'||id==='base')continue;
+   // Old projects stored a single bass or kit override in library17.
+   if(typeof id!=='string'||!Object.hasOwn(specialistBanks,id)||role!=='lead'&&!compatibleVoice(id,role))
+     throw Error('Unknown or incompatible '+role+' SoundFont.');
+ }
+}
 export function planBanks(spec,tracks){
  const id=spec.genreId||spec.primaryStyleId;
  const auto=spec.soundMode==='auto';
@@ -56,13 +77,15 @@ export function planBanks(spec,tracks){
    if(selection==='auto'){
      const custom=role==='lead'&&spec.leadGear || role==='chords'&&spec.rhythmGear;
      selection=auto && ((!custom && preferred?.[role]) || (compatibleVoice(voices[inst],role) && voices[inst])) || 'base';
-     if(role==='drums'&&selection==='acousticKit' && track.events.some(e=>e.pitch>59||e.pitch<35)){
+     if(role==='bass' && auto && id==='surf_rock' && spec.tempoBand)selection='fingerYR';
+     if(role==='drums'&&!kitCovers(selection,track)){
        // Mixed hand percussion requires a kit that covers every key.
        selection='base';
      }
    }
    if(selection==='base')continue;
    if(!compatibleVoice(selection,role))throw Error('Invalid '+role+' SoundFont: '+selection);
+   if(role==='drums')checkKit(selection,track);
    if(!track.silent && track.noteCount)routes[role]=selection;
  }
  return routes;
@@ -82,13 +105,21 @@ export function bindRoutes(routes,manifest,base){
  return entries;
 }
 
-// Keep each specialist on one worker, including shared lead/chord banks.
+// Assign whole banks, with independent GM stems free to balance either
+// worker. The main bank is already resident on both workers.
 export function partitionRoutes(entries){
- const groups=[['lead','drums'],['chords','bass']];
- for(const [first,second] of [['lead','chords'],['drums','bass']]){
-   if(entries[first] && entries[first].bankId===entries[second]?.bankId){
-     groups[0].push(second);groups[1].splice(groups[1].indexOf(second),1);
-   }
+ const groups=new Map();
+ const weights={lead:3,chords:3,drums:2,bass:1};
+ for(const role of ['lead','chords','drums','bass']){
+   const key=entries[role]?.bankId??'gm/'+role;
+   if(!groups.has(key))groups.set(key,{weight:0,roles:[]});
+   const group=groups.get(key);
+   group.roles.push(role);group.weight+=weights[role];
  }
- return groups;
+ const result=[[],[]],cost=[0,0];
+ for(const group of [...groups.values()].sort((a,b)=>b.weight-a.weight)){
+   const index=cost[0]<=cost[1]?0:1;
+   result[index].push(...group.roles);cost[index]+=group.weight;
+ }
+ return result;
 }

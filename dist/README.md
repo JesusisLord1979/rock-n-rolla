@@ -1,6 +1,8 @@
-# Rock N Rolla — Song Workshop v0.22 Spring Coast RC1
+# Rock N Rolla — Song Workshop v0.23 Pacific Pulse RC1
 
-Choose Surf Rock in Studio for the new sound and harmony settings. Recording holds the independent instrument selectors, Deep Drip and the optional captured amp. See [the release notes](RELEASE_NOTES.md) for routing, provenance, tests and open listening checks.
+In Studio, choose Surf Rock and compare the three Tempo feel settings with a single seed. Generate with Auto for a different tempo, or drag the slider to lock BPM. Finished WAV mixes use the platform media player. Section cues and active mixing use Web Audio.
+
+See the [release notes](RELEASE_NOTES.md) for the new rhythms, recording fixes, tests and remaining listening checks. The [genre audit](GENRE_AUDIT.md) covers all 361 game IDs.
 
 For GitHub Pages, run `npm run build:pages` and publish the repository's `docs/` directory from `main`. Run `npm run test:pages` to check the resulting project URL and offline installation.
 See RELEASE_NOTES.md for the new controls, test results and game integration notes.

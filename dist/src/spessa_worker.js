@@ -11,15 +11,21 @@ const activeBanks=new Map();
 async function specialist(route){
   const key=route.sha256;
   if(activeBanks.has(key))return activeBanks.get(key);
+  // The next job may need this same bank before its fetch has finished.
+  const pending=fetchSpecialist(route);
+  activeBanks.set(key,pending);
+  try{return await pending;}
+  catch(error){if(activeBanks.get(key)===pending)activeBanks.delete(key);throw error;}
+}
+async function fetchSpecialist(route){
+  const key=route.sha256;
   const resp=await fetch(route.url);
   if(!resp.ok)throw Error('Cannot load '+route.bankId+' ('+resp.status+')');
   const bytes=await resp.arrayBuffer();
   const hash=await crypto.subtle.digest('SHA-256',bytes);
   const hex=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
   if(hex!==key)throw Error('SoundFont checksum mismatch: '+route.bankId);
-  const parsed=parseSoundBankFromBuffer(bytes);
-  activeBanks.set(key,parsed);
-  return parsed;
+  return parseSoundBankFromBuffer(bytes);
 }
 
 self.onmessage = async (event) => {

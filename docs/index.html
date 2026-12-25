@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rock N Rolla — Song Workshop v0.22 Spring Coast</title>
+  <title>Rock N Rolla — Song Workshop v0.23 Pacific Pulse</title>
   <link rel="stylesheet" href="dist/styles.css" />
 </head>
 <body class="font-sans text-sm antialiased selection:bg-sky-500/30 selection:text-white">
@@ -14,7 +14,7 @@
   <div class="wrap brand-row">
     <div class="brand"><span class="mark"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-8v6"/></svg></span>
       <div><div class="eyebrow">Rock N Rolla</div><h1>Song Workshop</h1></div>
-      <span class="version">v0.22 RC1</span>
+      <span class="version">v0.23 RC1</span>
     </div>
     <div class="system"><span id="engineStatusPill">Loading</span><span id="engineStatusText">SpessaSynth</span>
       <button id="retryEngineBtn" class="hidden">Retry</button><div id="offlineTools"></div>
@@ -53,7 +53,7 @@
               <div>
           <div class="flex justify-between text-xs font-mono text-slate-400 mb-1.5">
             <span id="nowPlayingLbl">Ready · Click Play to listen</span>
-            <span><span id="timeElapsedLbl">0:00</span> / <span id="timeTotalLbl">0:00</span></span>
+            <span><span id="playbackPath"></span><span id="timeElapsedLbl">0:00</span> / <span id="timeTotalLbl">0:00</span></span>
           </div>
           <div id="scrubberTrack" class="w-full h-3 bg-studio-input border border-studio-borderHi rounded-full overflow-hidden cursor-pointer">
             <div id="progBar" class="h-full w-0 bg-gradient-to-r from-rose-500 to-sky-400 rounded-full transition-all duration-75"></div>
@@ -68,13 +68,25 @@
       </div>
     </section>
     <section class="panel source">
-      <div class="row"><h2>Song style</h2><span id="waveBadge"></span></div>
+      <div class="row"><h2>Song style</h2><span id="waveBadge" title="Game styles use the career catalog. Workshop arrangements retain the original instrument and form controls."></span></div>
       <div class="filters">
         <label>Genre<select id="genreSelect"></select></label>
         <label>Find a style<input id="findGenre" type="search" placeholder="Name or game ID"></label>
       </div>
       <label>Style <output id="genreCount"></output><select id="subgenreSelect"></select></label>
       <output id="genreProfileStatus" aria-live="polite"></output>
+      <div class="tempo-controls">
+        <label for="tempoFeel">Tempo feel
+          <select id="tempoFeel" aria-describedby="tempoHint">
+            <option value="auto">Auto · varied</option>
+            <option value="slow">Slow / ballad</option>
+            <option value="mid">Mid-tempo</option>
+            <option value="fast">Fast / upbeat</option>
+            <option value="manual">Manual BPM</option>
+          </select>
+        </label>
+        <output id="tempoHint" aria-live="polite"></output>
+      </div>
       <div class="filters" id="surfPair">
       <label id="surfChoice" hidden>Surf sound
         <select id="surfVoice">

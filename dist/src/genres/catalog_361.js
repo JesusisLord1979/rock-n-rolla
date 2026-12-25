@@ -1,6 +1,8 @@
 // canonical.json follows the exact order, IDs and display names in the supplied
 // data/Rock_N_Rolla_361_Canonical_Genres.csv. Each row adds an authored family,
 // representative tempo, lead timbre, sixteenth-note accent pattern and era.
+import {aliasFor,slug} from './aliases.js';
+import {tempoChoice} from '../tempo.js';
 import {surfSettings} from '../modal.js';
 import {STYLE_CATALOG, SCALES} from '../composer.js';
 import {MELODIC_INSTRUMENT_MAP, DRUM_KIT_MAP} from '../instrument_map.js';
@@ -138,42 +140,54 @@ export const GENRE_CATALOG = freezeDeep(canonicalRecords.map(({id})=>{
   const profile=registry[id], info=details.get(id);
   return {...info,tags:[info.group,profile.groove.subdivision,profile.harmony.scale],profile};
 }));
-const alias = {
-  classic_arena_rock:'arena_rock',sanctified_gospel:'holiness_pentecostal_gospel',urban_gospel:'urban_contemporary_gospel',
-  p_funk:'p_funk_parliament_funkadelic',bakersfield_country:'bakersfield_sound',ny_drill:'brooklyn_drill_ny_drill',
-  punk_77:'punk_rock_u_s_original',chicago_house:'house_chicago_house'
-};
+export {GENRE_ALIASES} from './aliases.js';
+export function resolveGenreId(id) {
+  if(details.has(id)||id==='synthpop')return id;
+  const normalized=slug(id);
+  const target=aliasFor(normalized)??normalized;
+  if(details.has(target))return target;
+  throw new RangeError('Unknown genre ID '+id);
+}
 function genreInfo(id) {
   if (id==='synthpop') return {id,name:styles.get(id).name,source:id,family:'synth_pop',year:1984};
-  const entry=details.get(id)??details.get(alias[id]);
-  if (!entry) throw new RangeError('Unknown genre ID '+id);
-  return entry;
+  return details.get(resolveGenreId(id));
 }
 export function getGenreProfile(id) {
   const info=genreInfo(id);
   return registry[info.id]??legacy['legacy_'+info.source];
 }
 export function genreTempo(id,options={}){
+  id=resolveGenreId(id);
   const range=getGenreProfile(id).groove.bpm;
+  if(id==='surf_rock' && options.tempoFeel && options.soundMode==='base')return {...range,min:72};
+  if(['garage_rock','garage_punk_60s','rock','arena_rock'].includes(id) && !(options.blueprintVersion<=22))
+    return {...range,min:Math.min(range.min,88),max:Math.max(range.max,164)};
   const settings=surfSettings({...options,genreId:id,soundMode:options.soundMode??(options.blueprintVersion===20?'base':'auto')});
   return settings?{...range,min:72,default:settings.tempo}:range;
 }
 export function createGenreSpec(id, overrides = {}) {
   const info=genreInfo(id), p=getGenreProfile(id);
-  const range=genreTempo(id,overrides);
+  const legacy=overrides.blueprintVersion<=22 || (overrides.soundMode==='base'&&overrides.tempoFeel==null);
+  const tempoFeel=legacy?undefined:overrides.tempoFeel??(overrides.bpm==null?'auto':'manual');
+  const range=genreTempo(id,{...overrides,tempoFeel});
   const bpm=overrides.bpm??range.default;
   if (!Number.isFinite(bpm) || bpm < range.min || bpm > range.max) throw new RangeError(info.name+' tempo range is '+range.min+'–'+range.max+' BPM');
   const meter=overrides.meter??p.groove.meter;
   if (!['4/4','3/4','6/8','5/4','7/8','12/8'].includes(meter)) throw new RangeError('Unsupported meter '+meter);
   const soundMode=overrides.soundMode??(overrides.blueprintVersion===20?'base':'auto');
   const mode=soundMode==='auto' && info.id==='surf_rock'?'auto':p.harmony.scale;
-  return {year:info.year,key:'auto',mode,meter,structure:'auto',soundMode,
+  const seed=overrides.seed64??overrides.seed;
+  const tempo=tempoFeel&&seed!=null?tempoChoice(info.id,range,seed,tempoFeel,bpm):{bpm,...(tempoFeel?{tempoFeel}:{})};
+  const year=legacy?info.year:({surf_rock:1963,garage_rock_revival:2003}[info.id]??info.year);
+  return {year,key:'auto',mode,meter,structure:'auto',soundMode,
     recording:p.dsp.era,amp:p.dsp.amp,eraMode:true,matchLevel:true,surface:p.dsp.surface,targetLufs:p.dsp.targetLufs,
-    ...overrides,primaryStyleId:info.source,genreId:info.id,genreDNA:true,bpm};
+    ...overrides,primaryStyleId:info.source,genreId:info.id,genreDNA:true,...tempo};
 }
 
 export function composeGenreSong(id, seed, options = {}) {
   const spec=createGenreSpec(id,options);
+  if(spec.tempoFeel)Object.assign(spec,tempoChoice(spec.genreId,genreTempo(spec.genreId,spec),
+    seed??spec.seed64??0,spec.tempoFeel,spec.bpm));
   const profile=getGenreProfile(id);
   const archived=spec.blueprintVersion===20 && archivedMix.get(spec.genreId);
   return performGenre(spec,seed,archived?{...profile,instrumentation:archived}:profile,genreInfo(id).family);

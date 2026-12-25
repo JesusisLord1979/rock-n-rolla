@@ -1,3 +1,4 @@
+import {surfRhythm} from './surf_rhythm.js';
 import {lockPocket} from "./pocket.js";
 import {arrangeIdioms} from "./idioms.js";
 // Player identity follows the musician. The song and the take have separate seeds.
@@ -116,7 +117,7 @@ function expression(song,profiles,design){
    }
  }
 }
-export function performBand(song){
+export function performBand(song,scales){
  const profiles=lineup(song.spec), design=leadDesign(song.spec,song.effDNA.primaryStyle.id,song.seed);
  song.players=profiles;
  if(song.study){expression(song,profiles,design);return song;}
@@ -155,6 +156,7 @@ export function performBand(song){
  }
  arrangeIdioms(song,profiles,stream);
  lockPocket(song);
+ if(scales)surfRhythm(song,profiles,stream,scales);
  expression(song,profiles,design);
  // Keep one human offset per shared attack in locked grooves.
  if(song.lockedPocket)for(const sec of song.sections){
