@@ -83,7 +83,7 @@ export const DRUM_KIT_MAP = Object.freeze({
 });
 
 export const DRUM_HIT_MAP = Object.freeze({
-  guiro_short:73,guiro_long:74,cabasa:69,maracas:70,clack:76,
+  claves:75,conga_high:63,conga_low:64,guiro_short:73,guiro_long:74,cabasa:69,maracas:70,clack:76,
   kick: 36,
   snare: 38,
   hihat_closed: 42,

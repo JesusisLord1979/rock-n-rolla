@@ -1,3 +1,4 @@
+import {sections as sectionGear} from './genres/archetypes/sections.js';
 import {specialistBanks} from './banks.js';
 import {planBanks} from './routing.js';
 import {setupParts,shapeParts,surfModes} from './ensemble.js';
@@ -142,7 +143,7 @@ export function buildPerformance(song, profile = {}) {
   function eventTick(ev, swung=true) {
     const offset = Number.isFinite(ev.offsetMs) ? Math.round(ev.offsetMs * ticksPerSec / 1000) : 0;
     const nominal = Math.round((cursorEighths + ev.step8*speed19) * TICKS_PER_EIGHTH);
-    return Math.max(0, nominal + (swung ? Math.round(speed19*swingDelay(ev.step8)) : 0) + offset);
+    return Math.max(0, nominal + (swung && !ev.unswung ? Math.round(speed19*swingDelay(ev.step8)) : 0) + offset);
   }
 
   if(studio.style==='garage_punk_60s'){
@@ -262,6 +263,10 @@ export function buildPerformance(song, profile = {}) {
         const startTick = eventTick(ev);
         const durTicks = Math.max(24, Math.round(ev.duration8 * speed19 * TICKS_PER_EIGHTH));
         const gate = Math.max(20, Math.round(durTicks * (guitar&&ev.muted?.56:.88)));
+        if(ev.swell){
+          for(const [phase,value] of [[0,64],[.26,91],[.66,120],[.93,98],[1,127]])
+            chordsCtrl.push({tick:startTick+Math.round(phase*gate),order:23,type:'cc',channel:1,controller:11,value});
+        }
         let pitches=ev.chordMidis;
         if(guitar&&gear.fingering==='fretted'&&pitches.length>1){
           const shape=fretboard(pitches,hand);hand=shape.hand;pitches=shape.pitches;
@@ -397,13 +402,16 @@ export function buildPerformance(song, profile = {}) {
     const electric=surf&&studio.ensemble!=='acoustic'&&resolved.lead.program>=26&&resolved.lead.program<=31;
     const garage=(gear.genreId||gear.primaryStyleId)==='garage_punk_60s'&&resolved.lead.program>=26&&resolved.lead.program<=31;
     const auto=gear.soundMode==='auto';
+    const tradition=sectionGear[effDNA.family];
+    const pluggedIn=resolved.lead.program>=26&&resolved.lead.program<=31;
+    const picked=auto&&pluggedIn&&!gear.leadGear&&tradition;
     const blend=Number(gear.springMix);
     studio.spring=gear.springSend==='off'?0:gear.springSend==='manual'&&Number.isFinite(blend)?clamp(blend,0,70)/100:
-      surf?(electric?.36:studio.ensemble==='acoustic'?.07:0):0;
+      surf?(electric?.36:studio.ensemble==='acoustic'?.07:0):picked?.spring??0;
     studio.dwell=Number.isFinite(gear.dwell)?clamp(gear.dwell,0,100):65;
     studio.tone=Number.isFinite(gear.tankTone)?clamp(gear.tankTone,0,100):70;
     studio.capture=['us','uk','off'].includes(gear.cabCapture)?gear.cabCapture:
-      auto&&!gear.neuralAmp&&(studio.amp!=='direct')?(electric?'us':garage?'uk':'off'):'off';
+      auto&&!gear.neuralAmp&&(studio.amp!=='direct')?(electric?'us':picked?.cab??(garage?'uk':'off')):'off';
     if(gear.cabinetImpulse)studio.capture='off';
     studio.bypassLeadAmp=!!gear.neuralAmp || performance.routes.lead==='dampedGain';
   }

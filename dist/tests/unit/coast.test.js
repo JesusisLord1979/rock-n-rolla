@@ -87,3 +87,31 @@ test('Surf entrances, tonal centers, charts and phrasing change with the seed',(
  for(const chart of ['melodic','noir','stomp','drive','interchange'])assert(charts.has(chart),chart);
  assert.equal(composeGenreSong('surf_rock',3,{surfVoice:'acoustic'}).effDNA.surfChart,'plagal');
 });
+test('Specialist parts have idiomatic voicings, beat positions and patch routes',()=>{
+ const take=id=>composeGenreSong(id,871,{...simple,tempoFeel:'fast'});
+ const folk=take('folk_punk');
+ assert.equal(buildPerformance(folk).routes.chords,'archtop');
+ const ska=take('ska_punk_u_s_third_wave'),part=ska.sections[0];
+ assert.equal(ska.effDNA.lead,'brass_section');
+ assert(part.compEvents.every(e=>e.step8%2===1&&e.upstroke&&e.duration8<.6));
+ assert.equal(new Set(part.bassEvents.slice(0,4).map(e=>e.midi)).size,4);
+ const latin=take('latin_rock_u_s_fusion');
+ assert.equal(buildPerformance(latin).routes.drums,'latinKit');
+ assert(latin.sections[0].drumEvents.some(e=>e.type==='claves'));
+ for(const id of ['norte_o_u_s_crossover','tejano_tex_mex_pop']){
+   const s=take(id);
+   assert(s.sections[0].drumEvents.every(e=>!e.type.startsWith('guiro')));
+   assert.notEqual(s.effDNA.drums,'washboard_roots_kit');
+ }
+ assert(take('funk').sections[0].compEvents.some(e=>e.muted&&e.ghost));
+ assert(take('bebop').sections[0].bassEvents.every(e=>e.unswung));
+ assert(buildPerformance(take('deep_soul')).tracks.chords.events.some(e=>e.controller===11&&e.value===64));
+ assert(take('thrash_metal').sections[0].compEvents.some(e=>e.muted&&e.chordMidis.length===1));
+ assert(take('ragtime').sections[0].drumEvents.length===0);
+ assert(take('neo_soul').sections[0].compEvents.some(e=>e.chordMidis.length===4));
+ assert.equal(buildPerformance(take('thrash_metal')).studio.capture,'uk');
+ assert.equal(buildPerformance(take('punk_rock_u_s_original')).studio.capture,'uk');
+ const disco=composeGenreSong('house_chicago_house',11,{structure:'full'}).sections;
+ assert(disco.some(s=>s.texture==='drop'));
+ assert(disco.some(s=>s.texture==='build'&&s.bassEvents.every(n=>n.step8>=s.gridEighths/2)));
+});

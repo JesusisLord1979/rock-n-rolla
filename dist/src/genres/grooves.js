@@ -4,6 +4,18 @@ import {playMeter} from './meter.js';
 // kick, backbeat, timekeeper, bass pulses, bass articulations, auxiliary voice,
 // optional hat subdivisions (slot + count) and dynamic scale.
 const grids = {
+  bowery:['08a','4c','02468ace','02468ace','RRRFRRRF','snare','',1.02],
+  ram:['0268a','4c','02468ace','02468ace','RRRRRRRF','crash','',1.13],
+  motor:['048c','4c','26ae','02468ace','RROFRROF','snare','',1.04],
+  skank:['08','4c','26ae','048c','R3FS','snare','',1],
+  polka:['08','4c','48c','08','RF','rim','',.88],
+  tex:['06a','4c','26ae','068d','RFRO','rim','',.96],
+  clave:['06b','4c','02468ace','36b','FRF','rim','',.97],
+  interlock:['078b','4c','02568ade','078b','R3FO','rim','',.91],
+  dembow:['08','6c','02468ace','068c','RFRF','rim','',1.11],
+  motown:['068b','4c','02468ace','0368ace','R3FFOSR','tambourine','',1.01],
+  iron:['0278a','4c','02468ace','0278a','RRFRR','crash','',1.11],
+  doom:['0a','8','048c','08','RF','crash','',1.01],
   southern:['06b','8','02468ace','06be','RROs','clap','e3',1.07],
   mist:['0b','8','26ae','0b','RF','rim','',.74],
   crooked:['037d','8','0257ad','037','ROS','snare','73',.89],
@@ -46,6 +58,7 @@ const grids = {
   country:['08a','4c','0468ce','048ce','RFFOS','ride','',.9],
   second:['036a','4c','26ae','036a','RFO3','tambourine','',1.12]
 };
+export const hasGrid=key=>Object.hasOwn(grids,key);
 const slots = s => [...s].map(c=>parseInt(c,16));
 export function playPocket(sec,name,energy,meter) {
   if (!Object.hasOwn(grids,name)) throw Error('Unknown rhythm section '+name);

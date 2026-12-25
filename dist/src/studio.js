@@ -79,7 +79,7 @@ export function processRig(bundle,perf){
  for(const role of ['lead','chords']){
    const p=perf.resolvedPrograms[role].program;
    if(role==='lead' && perf.studio.bypassLeadAmp)continue;
-   if(role==='chords' && perf.studio.ensemble)continue;
+   if(role==='chords' && (perf.studio.ensemble||perf.routes?.chords==='dampedGain'))continue;
    if(p<24||p>31||amp==='direct'||(amp==='auto'&&p<26))continue;
    if(perf.studio.splitFuzz&&role==='lead'&&p>=26){
      splitFuzz(bundle.stems.lead,bundle.sampleRate,perf.studio.garageDepth,cab,perf.studio.garageCircuit);

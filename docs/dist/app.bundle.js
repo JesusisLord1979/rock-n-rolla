@@ -3,7 +3,7 @@
   // package.json
   var package_default = {
     name: "rock-n-rolla-song-workshop",
-    version: "0.24.0",
+    version: "0.24.1",
     description: "Rock N Rolla Song Workshop \u2014 Current Lines",
     main: "dist/rnr_engine.esm.js",
     directories: {
@@ -909,7 +909,7 @@
     for (const role of ["lead", "chords"]) {
       const p = perf.resolvedPrograms[role].program;
       if (role === "lead" && perf.studio.bypassLeadAmp) continue;
-      if (role === "chords" && perf.studio.ensemble) continue;
+      if (role === "chords" && (perf.studio.ensemble || perf.routes?.chords === "dampedGain")) continue;
       if (p < 24 || p > 31 || amp === "direct" || amp === "auto" && p < 26) continue;
       if (perf.studio.splitFuzz && role === "lead" && p >= 26) {
         splitFuzz(bundle.stems.lead, bundle.sampleRate, perf.studio.garageDepth, cab, perf.studio.garageCircuit);
@@ -1031,7 +1031,7 @@
       });
     };
     const coastal = sec.surfPocket && spec.blueprintVersion >= 24;
-    sec.leadEvents = space(sec.leadEvents, slow ? 1.5 : 1);
+    if (!sec.tremolo) sec.leadEvents = space(sec.leadEvents, slow ? 1.5 : 1);
     if (coastal && slow) {
       let next = 0;
       sec.leadEvents = sec.leadEvents.filter((e) => {
@@ -1054,7 +1054,7 @@
       if (i) ev.prevMidi = events[i - 1].midi;
       if (sec.surfPocket && (slow || sec.key !== "solo" || i % 3)) ev.pick = false;
     });
-    sec.compEvents = space(sec.compEvents, slow ? 1.6 : 1);
+    if (!sec.preserveComp) sec.compEvents = space(sec.compEvents, slow ? 1.6 : 1);
     if (!sec.surfPocket) {
       const w = sec.eighthsPerBar;
       const fill = (e) => Math.floor(e.step8 / w) % 4 === 3 || e.step8 >= sec.gridEighths - w;
@@ -1228,10 +1228,11 @@
     const weights = entrances[family === "surf" && spec.tempoBand === "slow" ? "ballad" : groups[family][1]];
     const first = sec.eighthsPerBar;
     const has = (events) => events.some((e) => e.step8 < first);
-    const allowed = [has(sec.leadEvents), has(sec.drumEvents), true, has(sec.bassEvents)];
+    const intimate = ["singer_songwriter_folk", "singer_songwriter_rock"].includes(id);
+    const allowed = [has(sec.leadEvents), !intimate && has(sec.drumEvents), true, !intimate && has(sec.bassEvents)];
     let roll = draw(id, seed, "opening") * weights.reduce((total, w, i) => total + (allowed[i] ? w : 0), 0);
     const choice = weights.findIndex((weight, i) => allowed[i] && (roll -= weight) < 0);
-    const guitar2 = ["surf", "garage", "rock", "indie", "punk", "post_punk", "psych", "metal", "twang", "folk", "country", "blues_acoustic", "blues_electric", "rockabilly"].includes(family);
+    const guitar2 = spec.genreId !== "singer_songwriter_rock" && ["surf", "garage", "rock", "indie", "punk", "post_punk", "psych", "metal", "twang", "folk", "country", "blues_acoustic", "blues_electric", "rockabilly"].includes(family);
     const type = [guitar2 ? "guitar_pickup" : "lead_pickup", "drum_pickup", "full_band", "bass_hook"][choice];
     sec.entrance = type;
     const downbeat = (events) => {
@@ -1516,10 +1517,10 @@
     const signature = pick(fillBank);
     for (let bar = 0; bar < s.bars; bar++) {
       let hit3 = function(t, type, v) {
-        const at = base + t, k = t + "/" + type;
-        if (t < 0 || t >= 8 || at < start || at >= limit5 || occupied.has(k)) return;
+        const at2 = base + t, k = t + "/" + type;
+        if (t < 0 || t >= 8 || at2 < start || at2 >= limit5 || occupied.has(k)) return;
         occupied.add(k);
-        out.push({ step8: at, type, velocity: Math.min(0.5, Math.max(0.15, v * (0.93 + 0.14 * r()))) });
+        out.push({ step8: at2, type, velocity: Math.min(0.5, Math.max(0.15, v * (0.93 + 0.14 * r()))) });
       }, line2 = function(type, times, v) {
         for (const t of times) hit3(t, type, v);
       };
@@ -1600,12 +1601,12 @@
     const entry = s.muteUntil ?? 0, end = s.stopAt ?? s.bars * 8;
     const guitar2 = [0, 2, 6, 8, 9].includes(id);
     for (let b = 0; b < s.bars; b++) {
-      const at = b * 8, odd = b % 2 === 1, turn2 = b % 4 === 3;
-      if (at + 8 <= entry || at >= end) continue;
+      const at2 = b * 8, odd = b % 2 === 1, turn2 = b % 4 === 3;
+      if (at2 + 8 <= entry || at2 >= end) continue;
       const pc5 = s.chords[b][0], third = (s.chords[b][1] - pc5 + 12) % 12 === 3 ? 3 : 4;
       const low = near(pc5, 48), organ = near(pc5, 68), reed = near(pc5, id === 4 ? 58 : 68);
       const push = (t, p, d, v, muted = false, upstroke = false) => {
-        const step8 = at + t, duration8 = Math.min(d, end - step8, 8 - t);
+        const step8 = at2 + t, duration8 = Math.min(d, end - step8, 8 - t);
         if (step8 < entry || duration8 <= 0) return;
         const chordMidis = Array.isArray(p) ? [...new Set(p)] : [p];
         const strumMs = guitar2 ? Math.round((muted ? 6 : 10) + r() * 6) : 1;
@@ -1867,40 +1868,40 @@
     const low = nearest(key, 42), home = nearest(key, organ ? 69 : sax ? 60 : 65);
     const busy = spec.arrangementFlavor === "drive", lean = spec.arrangementFlavor === "sparse";
     for (let b = 0; b < s.bars; b++) {
-      const at = b * 8, stop = last && b === s.bars - 1, turn2 = b % 4 === 3;
+      const at2 = b * 8, stop = last && b === s.bars - 1, turn2 = b % 4 === 3;
       const d = stop ? 0 : cycle[b % cycle.length], root = pc2(key + d);
       const fifth = nearest(root, 48), bottom = nearest(root, 40);
       harmony(s, root, d === 3 || d === 10 ? "" : "7");
       if (stop) {
-        hit(s, at, "kick", 0.53);
-        hit(s, at, "crash", 0.41);
-        hit(s, at, "snare", 0.45);
-        bass(s, at, low, 5, 0.39);
-        comp(s, at, [fifth, fifth + 7, fifth + 12], 6.5, 0.24, 11);
-        note(s, at, home + 12, 7.25, 0.36);
+        hit(s, at2, "kick", 0.53);
+        hit(s, at2, "crash", 0.41);
+        hit(s, at2, "snare", 0.45);
+        bass(s, at2, low, 5, 0.39);
+        comp(s, at2, [fifth, fifth + 7, fifth + 12], 6.5, 0.24, 11);
+        note(s, at2, home + 12, 7.25, 0.36);
         continue;
       }
       const thin = breakdown && b < s.bars - 2;
       const cut = turn2 && (part === "V" || chorus || breakdown);
       const edge = cut ? 5 : 8;
       const fill = (instrumental || breakdown || turn2) && b % 2 === 1;
-      if (!thin || b % 2 === 0) hit(s, at, "kick", 0.48);
+      if (!thin || b % 2 === 0) hit(s, at2, "kick", 0.48);
       if (!thin) {
         for (const t of [2, 6]) if (t < edge) {
-          hit(s, at + t, "snare", 0.445);
-          if (chorus || organ || busy) hit(s, at + t, "tambourine", 0.205);
+          hit(s, at2 + t, "snare", 0.445);
+          if (chorus || organ || busy) hit(s, at2 + t, "tambourine", 0.205);
         }
-        for (const t of busy || chorus ? [3, 4, 5.5] : [4, 6.5]) if (t < edge) hit(s, at + t, "kick", 0.365);
-        if (b === 0 && part !== "V") hit(s, at, "crash", 0.32);
-        for (let j = 0; j < edge; j++) if (!(fill && j >= 6)) hit(s, at + j, instrumental ? "ride" : "hihat_closed", j % 2 ? 0.135 : 0.22);
-        if (fill && !cut) [6, 6.5, 7, 7.5].forEach((t, i) => hit(s, at + t, ["snare", "snare", "midtom", "lowtom"][i], 0.28 + 0.034 * i));
-        if (cut && b === s.bars - 1) hit(s, at + 7.5, "snare", 0.255);
-      } else for (const t of [2, 6]) hit(s, at + t, "tambourine", 0.16);
+        for (const t of busy || chorus ? [3, 4, 5.5] : [4, 6.5]) if (t < edge) hit(s, at2 + t, "kick", 0.365);
+        if (b === 0 && part !== "V") hit(s, at2, "crash", 0.32);
+        for (let j = 0; j < edge; j++) if (!(fill && j >= 6)) hit(s, at2 + j, instrumental ? "ride" : "hihat_closed", j % 2 ? 0.135 : 0.22);
+        if (fill && !cut) [6, 6.5, 7, 7.5].forEach((t, i) => hit(s, at2 + t, ["snare", "snare", "midtom", "lowtom"][i], 0.28 + 0.034 * i));
+        if (cut && b === s.bars - 1) hit(s, at2 + 7.5, "snare", 0.255);
+      } else for (const t of [2, 6]) hit(s, at2 + t, "tambourine", 0.16);
       const line = organ ? [0, 0, 7, 10, 0, 0, 3, 5] : [0, 0, 7, 7, 0, 3, 4, 7];
       for (let j = 0; j < edge; j++) {
         if ((thin || lean) && j % 2) continue;
         const n = thin ? 0 : !chorus && !instrumental && b % 2 === 0 ? riff[j] : line[j];
-        bass(s, at + j, bottom + n, thin ? 1.58 : 0.91, j % 2 ? 0.255 : 0.318);
+        bass(s, at2 + j, bottom + n, thin ? 1.58 : 0.91, j % 2 ? 0.255 : 0.318);
       }
       const strokes = thin ? [0, 4] : organ || harp || sax ? pulses3 : [0, 2.5, 4, 6.5];
       for (let i = 0; i < strokes.length; i++) {
@@ -1908,7 +1909,7 @@
         if (t >= edge || lean && i % 2) continue;
         const n = fifth + (chorus || thin ? 0 : riff[i % 8]);
         const chord2 = kind === "fuzz" ? [fifth + 12, fifth + 16, fifth + 22] : chorus || thin ? [fifth, fifth + 7] : i % 3 === 0 ? [n, n + 7] : [n];
-        comp(s, at + t, chord2, Math.min(edge - t, thin ? 3.4 : kind === "fuzz" ? 1.13 : 0.89), kind === "fuzz" ? 0.157 : 0.217, kind === "fuzz" ? 1 : 8);
+        comp(s, at2 + t, chord2, Math.min(edge - t, thin ? 3.4 : kind === "fuzz" ? 1.13 : 0.89), kind === "fuzz" ? 0.157 : 0.217, kind === "fuzz" ? 1 : 8);
       }
       let times = chorus ? hook : organ ? [0, 1, 2.5, 3, 4, 5, 6.5, 7] : pulses3;
       let pitches = chorus ? chant : riff;
@@ -1946,7 +1947,7 @@
         if (lowFuzz && !instrumental) m -= 12;
         const gap = (times[j + 1] ?? 8) - t;
         const gate = lowFuzz && !instrumental ? 0.965 : thin || gap > 1.5 ? 0.97 : organ ? 0.73 : harp ? 0.92 : 0.77;
-        note(s, at + t, m, gap * gate, (chorus ? 0.32 : 0.289) * (j % 2 ? 0.89 : 1) * (sax ? 1.09 : 1));
+        note(s, at2 + t, m, gap * gate, (chorus ? 0.32 : 0.289) * (j % 2 ? 0.89 : 1) * (sax ? 1.09 : 1));
       }
     }
   }
@@ -1979,7 +1980,7 @@
     if (single) dna.swing = { stomp: 0.023, sneer: 0.16, haze: 0.065 }[spec.session18];
     const form = single ? { stomp: "IVCVCSICF", sneer: "IVCVCISCF", haze: "IVCVXSCF" }[spec.session18] : rag ? choose(rng(hash(seed + "/form")), kind === "concert" ? ["IAABBACCDD", "IAABBACDD"] : kind === "brisk" ? ["IAABBACC", "IAABACCD"] : ["IAABBACCA", "IAABACCA"]) : choose(rng(hash(seed + "/form")), ["IVCVCXSCF", "IVCVCXCF", "IVCVCSXCF"]);
     const title = rag ? { I: "Introduction", A: "A strain", B: "B strain", C: "Trio", D: "Final strain" } : { I: "Riff", V: "Verse", C: "Hook", X: "Feedback break", S: "Blues solo", F: "Tag" };
-    const seen = {}, sections = [];
+    const seen = {}, sections2 = [];
     for (const [index, part] of [...form].entries()) {
       const bars = single ? { I: index > 0 ? 2 : 4, V: spec.session18 === "sneer" ? 12 : 8, C: 8, S: 8, X: 8, F: 4 }[part] : rag ? part === "I" ? 2 : 8 : { I: 4, V: 12, C: 8, X: 4, S: 8, F: 4 }[part];
       const repeat = seen[part] || 0;
@@ -1994,13 +1995,13 @@
       if (duo) duo183(s, spec.session18, repeat);
       s.compEvents.sort((a, b) => a.step8 - b.step8);
       s.drumEvents.sort((a, b) => a.step8 - b.step8);
-      sections.push(s);
+      sections2.push(s);
     }
     if (duo) {
       dna.lead = "clean_twang_guitar";
       dna.comp = "vox_combo_organ";
     }
-    return { kind: duo ? "fuzz" : kind, sections, key };
+    return { kind: duo ? "fuzz" : kind, sections: sections2, key };
   }
   function duo183(s, mode, repeat) {
     const melody = s.leadEvents, stabs = s.compEvents;
@@ -2009,26 +2010,26 @@
     const keys = mode === "keysFirst", trade = mode === "trade";
     const hook = s.key === "chorus", solo = s.key === "solo", breakdown = s.key === "bridge";
     for (let b = 0; b < s.bars; b++) {
-      const at = b * 8, here = (e) => e.step8 >= at && e.step8 < at + 8;
+      const at2 = b * 8, here = (e) => e.step8 >= at2 && e.step8 < at2 + 8;
       const line = melody.filter(here), back = stabs.filter(here);
       const root = nearest(s.chords[b][0], 47);
       const guitarTurn = !line.length || breakdown || solo && b < 4 || !hook && (trade ? (b + repeat) % 2 === 0 : keys ? b % 4 === 3 : b % 4 !== 2);
       if (guitarTurn) {
         const phrase = breakdown ? [[0, 0, 3.6], [4, 10, 1], [5, 12, 2.8]] : b % 2 ? [[0, 0, 1.4], [1.5, 3, 0.48], [2, 4, 1.8], [4, 7, 1.3], [5.5, 5, 0.48], [6, 3, 1.6]] : [[0, 0, 1.8], [2, 0, 0.6], [3, 7, 0.8], [4, 10, 1.35], [5.5, 7, 0.48], [6, 0, 1.7]];
         if (solo && line.length) for (const e of line) note(s, e.step8, e.midi, e.duration8, 0.29);
-        else for (const [t, n, d] of phrase) note(s, at + t, root + n, d, 0.29);
+        else for (const [t, n, d] of phrase) note(s, at2 + t, root + n, d, 0.29);
         if (line.length && !breakdown && !solo) {
-          for (const e of line) if (e.step8 >= at + 4) comp(s, e.step8, [e.midi], e.duration8, 0.244);
-        } else if (b % 2 || !breakdown) comp(s, at + 2, [root + 16, root + 22], breakdown ? 5.7 : 1.7, 0.176);
+          for (const e of line) if (e.step8 >= at2 + 4) comp(s, e.step8, [e.midi], e.duration8, 0.244);
+        } else if (b % 2 || !breakdown) comp(s, at2 + 2, [root + 16, root + 22], breakdown ? 5.7 : 1.7, 0.176);
       } else {
         for (const e of line) comp(s, e.step8, [e.midi], e.duration8, 0.248);
         if (keys && !hook) {
-          for (const e of back) if (e.step8 < at + 3 || e.step8 >= at + 6) note(s, e.step8, e.chordMidis[0], e.duration8, 0.24);
+          for (const e of back) if (e.step8 < at2 + 3 || e.step8 >= at2 + 6) note(s, e.step8, e.chordMidis[0], e.duration8, 0.24);
         } else {
-          note(s, at, root, hook ? 2.65 : 1.6, 0.274);
-          if (!trade || hook) note(s, at + 3.5, root + 7, 0.48, 0.238);
-          note(s, at + 4, root + (b % 2 ? 3 : 0), b % 2 ? 1.25 : 2.85, 0.262);
-          if (b % 2) note(s, at + 6, root, 1.75, 0.273);
+          note(s, at2, root, hook ? 2.65 : 1.6, 0.274);
+          if (!trade || hook) note(s, at2 + 3.5, root + 7, 0.48, 0.238);
+          note(s, at2 + 4, root + (b % 2 ? 3 : 0), b % 2 ? 1.25 : 2.85, 0.262);
+          if (b % 2) note(s, at2 + 6, root, 1.75, 0.273);
         }
       }
     }
@@ -2048,32 +2049,32 @@
     s.stops = [];
     s.fills = [];
     for (let b = 0; b < s.bars; b++) {
-      const at = b * 8, end = b === s.bars - 1, last = part === "F" && end;
+      const at2 = b * 8, end = b === s.bars - 1, last = part === "F" && end;
       const change = last ? 0 : trip ? [0, 0, 3, 0, 0, 10, 5, 7][b] : chorus ? refrain[b % 8] : intro || part === "F" ? 0 : changes[b % changes.length];
       const root = pc2(key + change), g = nearest(root, 49), o = nearest(root, 67), lo = nearest(root, 39);
       harmony(s, root, trip ? "m7" : [3, 10].includes(change) ? "" : "7");
-      const drum = (t, name, v) => hit(s, at + t, name, v);
+      const drum = (t, name, v) => hit(s, at2 + t, name, v);
       if (last) {
         drum(0, "kick", 0.55);
         drum(0, "crash", 0.4);
         drum(0, "snare", 0.48);
-        bass(s, at, rootBass, 6, 0.39);
-        note(s, at, g, 6.8, 0.35);
-        comp(s, at, [o, o + 4, o + 10], 5.7, 0.22);
+        bass(s, at2, rootBass, 6, 0.39);
+        note(s, at2, g, 6.8, 0.35);
+        comp(s, at2, [o, o + 4, o + 10], 5.7, 0.22);
         continue;
       }
       const stop = part === "V" && end || fast && intro && end || chorus && b === 3 || trip && end;
       const cut = stop ? trip ? 1 : chorus ? 3 : fast ? 2 : 4 : 8;
-      if (stop) s.stops.push({ from: at + cut, to: at + 8 });
+      if (stop) s.stops.push({ from: at2 + cut, to: at2 + 8 });
       const fill = !stop && (end || (b + 1) % 4 === 0 && roll() < 0.8 || solo && b % 2 === 1);
       const lead = (t, n, d, v = 0.3) => {
-        if (t < cut) note(s, at + t, n, Math.min(cut - t, d), v);
+        if (t < cut) note(s, at2 + t, n, Math.min(cut - t, d), v);
       };
       const organ = (t, ns, d, v = 0.236) => {
-        if (t < cut) comp(s, at + t, ns, Math.min(cut - t, d), v);
+        if (t < cut) comp(s, at2 + t, ns, Math.min(cut - t, d), v);
       };
       const low = (t, n, d) => {
-        if (t < cut) bass(s, at + t, n, Math.min(cut - t, d), 0.32);
+        if (t < cut) bass(s, at2 + t, n, Math.min(cut - t, d), 0.32);
       };
       if (trip) {
         low(0, rootBass, 6.9);
@@ -2157,31 +2158,31 @@
     const titleHits = bounce3 ? [0, 2.5, 4] : minor ? [0, 1.5, 4] : [0, 1.5, 3, 4];
     const v = spec.bpm >= 145 ? 16 : 12, rave = Math.max(8, Math.round(spec.bpm / 32) * 4);
     const layout = [["intro", vamp ? 8 : 4, "Cold open"], ["verse", v, "Verse"], ["chorus", 8, "Title chant"], ["verse", v, "Verse 2"], ["chorus", 8, "Title chant 2"], ["solo", vamp ? 12 : 8, vamp ? "Handclaps and drums" : minor ? "Organ break" : "One-string break"], ["chorus", 8, "Last chant"], ["rave", rave, "Double time"], ["outro", 1, "Hard stop"]];
-    const sections = [];
+    const sections2 = [];
     for (const [index, [part, bars, name]] of layout.entries()) {
       const origin = hash(seed + "/cellar/" + index), sectionSeed = spec.sectionSeeds?.[index] ?? origin, roll = rng(sectionSeed);
       const s = { name, index, key: part, seed: sectionSeed, bars, eighthsPerBar: 8, gridEighths: bars * 8, texture: mode, energy: part === "rave" ? 1 : 0.83, figure: "Basement take", chords: [], chordNames: [], leadEvents: [], bassEvents: [], drumEvents: [], compEvents: [], calls: [] };
       const intro = part === "intro", hook = part === "chorus", breaktime = part === "solo", fast = part === "rave", end = part === "outro";
       for (let b = 0; b < bars; b++) {
-        const at = b * 8, turn2 = b % 4 === 3, delta = end ? 0 : cycle[b % 4], root = pc2(key + delta);
+        const at2 = b * 8, turn2 = b % 4 === 3, delta = end ? 0 : cycle[b % 4], root = pc2(key + delta);
         const g = nearest(root, 47), o = nearest(root, 68), l = nearest(root, 36);
         const flat = minor && delta === 0;
         harmony(s, root, flat ? "m" : "");
         const slam = hook && turn2, space = part === "verse" && b === bars - 1;
         const cut = space ? 3 : slam ? 5 : 8;
         const drum = (t, kind, v2) => {
-          if (t < cut) hit(s, at + t, kind, v2);
+          if (t < cut) hit(s, at2 + t, kind, v2);
         };
         const axe = (t, n, d, power = false) => {
           if (t >= cut) return;
-          note(s, at + t, n, Math.min(cut - t, d), 0.285 + roll() * 0.054);
+          note(s, at2 + t, n, Math.min(cut - t, d), 0.285 + roll() * 0.054);
           if (power) s.leadEvents.at(-1).fifth = true;
         };
         const vox = (t, n, d, v2 = 0.247) => {
-          if (t < cut) comp(s, at + t, Array.isArray(n) ? n : [n], Math.min(d, cut - t), v2);
+          if (t < cut) comp(s, at2 + t, Array.isArray(n) ? n : [n], Math.min(d, cut - t), v2);
         };
         const thud = (t, d) => {
-          if (t < cut) bass(s, at + t, l, Math.min(d, cut - t), 0.36);
+          if (t < cut) bass(s, at2 + t, l, Math.min(d, cut - t), 0.36);
         };
         if (end) {
           axe(0, g, vamp ? 0.7 : 4.6, true);
@@ -2235,7 +2236,7 @@
           for (let t = 0; t < 8; t++) vox(t, o + (t % 4 === 3 ? 7 : 0), 0.57, 0.218);
         } else if (hook) {
           if (b % 2 === 0) {
-            s.calls.push(at);
+            s.calls.push(at2);
             titleHits.forEach((t, j) => {
               axe(t, g, 0.89, true);
               vox(t, o + shout[j], j === titleHits.length - 1 ? 2.2 : 0.69);
@@ -2259,9 +2260,9 @@
         }
       }
       s.drumEvents.sort((a, b) => a.step8 - b.step8);
-      sections.push(s);
+      sections2.push(s);
     }
-    return { kind: "fuzz", sections, key };
+    return { kind: "fuzz", sections: sections2, key };
   }
   function cuts19(spec, id, seed, dna, key, hash, rng) {
     const random = (tag) => rng(hash(seed + "|" + id + "|" + tag));
@@ -2317,7 +2318,7 @@
     const pulse = patterns2[id].slice();
     if (music() < 0.47) pulse[1] += pulse[2] - pulse[1] > 0.5 ? 0.5 : -0.125;
     Object.assign(dna, { lead: "clean_twang_guitar", comp: sides19[id][5], bass: "pick_rock_bass", gesture: "plain", swing: [0.04, 0.105, 0.02, 0.03, 0.26, 0.22, 0.34, 0.12, 0, 0.015][id] });
-    const sections = [], seen = {}, drummer = random("drum" + spec.grooveVariation + player2("drums"));
+    const sections2 = [], seen = {}, drummer = random("drum" + spec.grooveVariation + player2("drums"));
     const stop = choose(drummer, [1, 2, 2, 0]), drive = 5 + Math.floor(drummer() * 5);
     const compact = spec.players?.lead?.activity != null ? spec.players.lead.activity > 0.72 : random("cut" + player2("lead"))() < 0.32;
     for (const [i, letter] of [...form].entries()) {
@@ -2335,18 +2336,18 @@
       for (let b = 0; b < bars; b++) {
         let guitar3 = function(t, n, length, power = false, bend = 0) {
           if (t >= cap) return;
-          note(s, at + t, n, Math.min(length, cap - t), 0.27 + 0.076 * roll());
+          note(s, at2 + t, n, Math.min(length, cap - t), 0.27 + 0.076 * roll());
           Object.assign(s.leadEvents.at(-1), { fifth: power, bend19: bend, drone19: !power && [0, 2, 9].includes(id) && t === 0 && n > key + 39, ring19: finish && [0, 8].includes(id) });
         }, thump2 = function(t, n, d) {
-          if (t < cap) bass(s, at + t, n, Math.min(d, cap - t), 0.32 + roll() * 0.052);
+          if (t < cap) bass(s, at2 + t, n, Math.min(d, cap - t), 0.32 + roll() * 0.052);
         };
         var guitar2 = guitar3, thump = thump2;
-        const at = b * 8, odd = b % 2 !== 0, cycle = hookBar ? chorusChanges : changes;
+        const at2 = b * 8, odd = b % 2 !== 0, cycle = hookBar ? chorusChanges : changes;
         const delta = finish ? 0 : cycle[b % cycle.length], root = pc2(key + delta);
         const g = nearest(root, 48), l = nearest(root, 36);
         harmony(s, root, [0, 2, 3, 7, 8].includes(id) && delta === 0 || [3, 7].includes(id) && delta === 5 ? "m" : "");
         if (s.breakOnly || pickup && id === 0 && b === 0) continue;
-        const cap = Math.min(8, s.stopAt - at);
+        const cap = Math.min(8, s.stopAt - at2);
         if (finish) {
           guitar3(0, g, [0, 3, 7, 8].includes(id) ? 4.7 : 0.84, true);
           thump2(0, l, 1);
@@ -2380,7 +2381,7 @@
           }
         } else if (hookBar && id !== 9) {
           if (!odd) {
-            s.calls.push(at);
+            s.calls.push(at2);
             guitar3(0, g, 2.7, true);
             guitar3(3, g + 5, 0.77, true);
             guitar3(4, g, 3.6, true);
@@ -2402,9 +2403,9 @@
       s.muteUntil = pickup && [1, 2, 3, 5, 7].includes(id) ? 8 : 0;
       drums19(s, id, rng(sectionSeed ^ hash("kit" + spec.grooveVariation + player2("drums"))));
       s.compEvents.sort((a, b) => a.step8 - b.step8);
-      sections.push(s);
+      sections2.push(s);
     }
-    return { kind: "fuzz", sections, key };
+    return { kind: "fuzz", sections: sections2, key };
   }
 
   // src/surf_rhythm.js
@@ -2424,12 +2425,12 @@
     return ladder.map((n) => n < 28 ? n + 12 : n);
   }
   function surfRhythm(song, profiles2, random, scales) {
-    const { spec, sections, effDNA: dna, tonic } = song;
+    const { spec, sections: sections2, effDNA: dna, tonic } = song;
     if (!spec.tempoBand || (spec.genreId || spec.primaryStyleId) !== "surf_rock" || spec.blendStyleId && spec.blendRole === "rhythm" || (spec.meter || "4/4") !== "4/4") return;
     const fast = spec.tempoBand === "fast", slow = spec.tempoBand === "slow";
     const feelSeed = [song.seed, spec.grooveVariation || 0, profiles2.drums.id, profiles2.bass.id].join("/");
     const heartbeat = random(feelSeed + "/kick")() > 0.4;
-    sections.forEach((sec, index) => {
+    sections2.forEach((sec, index) => {
       if (sec.breakOnly) return;
       sec.surfPocket = spec.tempoBand;
       const feature = sec.spotlight;
@@ -2440,9 +2441,9 @@
       const roll = random(feelSeed + "/" + sec.seed);
       for (let bar = 0; bar < sec.bars; bar++) {
         const start = 8 * bar, chord2 = sec.chords[bar], root = nearBass(chord2[0]);
-        const next = sec.chords[bar + 1]?.[0] ?? sections[index + 1]?.chords[0][0] ?? chord2[0];
-        const transition = bar === sec.bars - 1 && index < sections.length - 1;
-        const end = bar === sec.bars - 1 && index === sections.length - 1 && spec.structure !== "simple";
+        const next = sec.chords[bar + 1]?.[0] ?? sections2[index + 1]?.chords[0][0] ?? chord2[0];
+        const transition = bar === sec.bars - 1 && index < sections2.length - 1;
+        const end = bar === sec.bars - 1 && index === sections2.length - 1 && spec.structure !== "simple";
         const hit2 = (pos, type, v) => kit.push({ step8: start + pos, type, velocity: v * (0.77 + 0.23 * sec.energy) });
         const pluck2 = (pos, midi, duration8, velocity) => bass2.push({ step8: start + pos, midi, duration8, velocity, legato: false });
         if (feature && start >= feature.start8 && start < feature.start8 + feature.duration8) {
@@ -2522,7 +2523,7 @@
 
   // src/pocket.js
   function lockPocket(song) {
-    const { spec, effDNA, sections } = song;
+    const { spec, effDNA, sections: sections2 } = song;
     const id = (effDNA.blendRole === "rhythm" && effDNA.blendStyle || effDNA.primaryStyle).id;
     const zy = id === "zydeco", slap = id === "rockabilly", blues = id === "chicago_blues", train = ["honky_tonk", "bakersfield_country"].includes(id);
     if (!zy && !slap && !train && !blues || spec.session18 === "classic") return;
@@ -2532,7 +2533,7 @@
       effDNA.room = "dance_hall";
       effDNA.gesture = "bellows";
     } else if (slap || train) effDNA.room = "short_single";
-    for (const [index, s] of sections.entries()) {
+    for (const [index, s] of sections2.entries()) {
       const w = s.eighthsPerBar, compound = song.meter === "6/8", step = compound ? 3 : 2;
       s.figure = zy ? "Rubboard two-step" : slap ? "Upright slap" : blues ? "Chicago shuffle" : "Brush train";
       const keep = s.spotlight, inside = (e) => keep && e.step8 >= keep.start8 && e.step8 < keep.start8 + keep.duration8;
@@ -2541,20 +2542,20 @@
         if (!inside(e)) next[field].push(e);
       };
       for (let b = 0; b < s.bars; b++) {
-        const at = b * w, c = s.chords[b], root = 33 + (c[0] + 3) % 12, fifth = root + 7;
-        const target = s.chords[b + 1]?.[0] ?? sections[index + 1]?.chords[0][0] ?? c[0];
+        const at2 = b * w, c = s.chords[b], root = 33 + (c[0] + 3) % 12, fifth = root + 7;
+        const target = s.chords[b + 1]?.[0] ?? sections2[index + 1]?.chords[0][0] ?? c[0];
         const upper = c.map((n) => 48 + n).sort((x, y) => x - y);
         const strength = (s.texture === "breakdown" ? 0.72 : 0.95) * (0.82 + 0.25 * s.energy);
         const turn2 = b === s.bars - 1 || b % 4 === 3;
         const push = (s.seed + b + song.seed + (spec.grooveVariation || 0)) % 3;
         const drum = (t, type, v) => {
-          if (t < w) add("drumEvents", { step8: at + t, type, velocity: v * strength });
+          if (t < w) add("drumEvents", { step8: at2 + t, type, velocity: v * strength });
         };
-        const low = (t, midi, d, v = 0.33) => add("bassEvents", { step8: at + t, midi, duration8: Math.min(w - t, d), velocity: v * strength });
+        const low = (t, midi, d, v = 0.33) => add("bassEvents", { step8: at2 + t, midi, duration8: Math.min(w - t, d), velocity: v * strength });
         const chop = (t, notes = upper, d = 0.68, v = 0.215, mute = true) => {
-          if (t < w) add("compEvents", { step8: at + t, chordMidis: notes, duration8: Math.min(d, w - t), velocity: v * strength, muted: mute, upstroke: t % step !== 0, strumMs: mute ? 6 : 11 });
+          if (t < w) add("compEvents", { step8: at2 + t, chordMidis: notes, duration8: Math.min(d, w - t), velocity: v * strength, muted: mute, upstroke: t % step !== 0, strumMs: mute ? 6 : 11 });
         };
-        if (b === s.bars - 1 && index === sections.length - 1 && spec.structure !== "simple") {
+        if (b === s.bars - 1 && index === sections2.length - 1 && spec.structure !== "simple") {
           low(0, root, w - 0.3);
           drum(0, "kick", 0.41);
           chop(0, upper, w - 0.4, 0.235, false);
@@ -2793,7 +2794,7 @@
     sec.drumEvents.sort(byStep);
   }
   function arrangeIdioms(song, profiles2, stream2) {
-    const { spec, sections, effDNA } = song;
+    const { spec, sections: sections2, effDNA } = song;
     const flavor = spec.arrangementFlavor || "classic";
     const manual = spec.technique === "travis";
     if (flavor === "classic" && !manual) return;
@@ -2808,10 +2809,10 @@
     const usePick = canPick && (manual || spec.technique === "auto" && flavor !== "classic" && (/appalachian|delta_blues/.test(style) || /bluegrass|rockabilly|honky/.test(style) && roll() < 0.58));
     if (flavor === "classic" && !usePick) return;
     const seekBreak = flavor === "break" || flavor === "auto" && roll() < (style === "surf_rock" ? 0.72 : 0.29);
-    const candidates = sections.filter((s) => s.bars >= 4 && s.index !== sections.length - 1);
-    const selected = candidates.find((s) => s.key === "solo") || candidates[Math.floor(candidates.length / 2)] || sections.find((s) => s.bars >= 4);
-    for (const sec of sections) {
-      const w = sec.eighthsPerBar, final = sec.index === sections.length - 1;
+    const candidates = sections2.filter((s) => s.bars >= 4 && s.index !== sections2.length - 1);
+    const selected = candidates.find((s) => s.key === "solo") || candidates[Math.floor(candidates.length / 2)] || sections2.find((s) => s.bars >= 4);
+    for (const sec of sections2) {
+      const w = sec.eighthsPerBar, final = sec.index === sections2.length - 1;
       const variation = stream2(sec.seed + "/" + profiles2.chords.id + "/answer");
       const answer = (pattern + 1 + Math.floor(variation() * 2)) % 3;
       sec.arrangementFlavor = flavor;
@@ -2955,7 +2956,7 @@
     });
   }
   function performRhythm(song, profiles2) {
-    const { effDNA: dna, sections } = song;
+    const { effDNA: dna, sections: sections2 } = song;
     const id = (dna.blendRole === "rhythm" && dna.blendStyle || dna.primaryStyle).id;
     const [kit, kicks, basses, kind, gate] = pockets[id] || pockets.classic_arena_rock;
     const { drums: d, bass: b } = profiles2;
@@ -2966,7 +2967,7 @@
     const airy = kit === "cool" || kit === "bop", fast = kit === "metal" || kit === "punk";
     const walk = kind === "walk", pair = kit === "drill" || kit === "metal";
     const meter = song.meter || "4/4", compound = meter === "6/8";
-    sections.forEach((sec, index) => {
+    sections2.forEach((sec, index) => {
       const w = sec.eighthsPerBar, strength = sec.energy;
       const lifted = sec.texture === "lift" || sec.texture === "answer";
       const key = sec.seed + "/" + id + "/" + sec.groove;
@@ -2975,8 +2976,8 @@
       sec.drumEvents = [];
       for (let j = 0; j < sec.bars; j++) {
         const start = j * w, notes = sec.chords[j];
-        const next = sec.chords[j + 1]?.[0] ?? sections[index + 1]?.chords[0][0] ?? sec.chords[0][0];
-        const ending = index === sections.length - 1 && song.spec.structure !== "simple" && j === sec.bars - 1;
+        const next = sec.chords[j + 1]?.[0] ?? sections2[index + 1]?.chords[0][0] ?? sec.chords[0][0];
+        const ending = index === sections2.length - 1 && song.spec.structure !== "simple" && j === sec.bars - 1;
         const quiet = j < sec.bars / 2 && ["build", "pickup", "breakdown"].includes(sec.texture);
         if (quiet && sec.texture === "pickup") continue;
         const turn2 = j === sec.bars - 1 || j % 4 === 3;
@@ -3251,14 +3252,14 @@
         }
         if (mode === "reply" && sec.compEvents.length) {
           for (let bar = 1; bar < sec.bars - 1; bar += 2) {
-            const end = (bar + 1) * w, at = end - 1.5;
-            if (sec.leadEvents.some((e) => e.step8 < end && e.step8 >= at)) continue;
-            if (sec.compEvents.some((e) => e.step8 < end && e.step8 >= at)) continue;
-            for (const e of sec.compEvents) if (e.step8 < at && e.step8 + e.duration8 > at) e.duration8 = at - e.step8;
-            const last = sec.leadEvents.filter((e) => e.step8 < at).at(-1);
+            const end = (bar + 1) * w, at2 = end - 1.5;
+            if (sec.leadEvents.some((e) => e.step8 < end && e.step8 >= at2)) continue;
+            if (sec.compEvents.some((e) => e.step8 < end && e.step8 >= at2)) continue;
+            for (const e of sec.compEvents) if (e.step8 < at2 && e.step8 + e.duration8 > at2) e.duration8 = at2 - e.step8;
+            const last = sec.leadEvents.filter((e) => e.step8 < at2).at(-1);
             if (!last) continue;
             const tones = sec.chords[bar].map((pc5) => 48 + pc5).sort((a, b) => Math.abs(a - last.midi) - Math.abs(b - last.midi));
-            for (let i = 0; i < 2; i++) sec.compEvents.push({ ...sec.compEvents[0], step8: at + i * 0.75, duration8: 0.55, velocity: 0.17, chordMidis: [tones[i % tones.length]], answer: true });
+            for (let i = 0; i < 2; i++) sec.compEvents.push({ ...sec.compEvents[0], step8: at2 + i * 0.75, duration8: 0.55, velocity: 0.17, chordMidis: [tones[i % tones.length]], answer: true });
           }
           sec.compEvents.sort((a, b) => a.step8 - b.step8);
         }
@@ -4400,20 +4401,20 @@
     const tonic = spec.key != null && spec.key !== "auto" ? pc4(parseInt(spec.key, 10)) : spec.blueprintVersion >= 24 ? autoKey(spec, spec.seed64 ?? masterSeed) : effDNA.defaultKey ?? effDNA.primaryStyle.tonic;
     const special2 = study(spec, masterSeed, effDNA, tonic, hashStr, mulberry32);
     if (special2) {
-      const { sections: sections2, key, kind } = special2;
-      const totalBars = sections2.reduce((n, s) => n + s.bars, 0);
-      return finalizeBand({ version: scoreVersion(spec), seed: masterSeed, spec: JSON.parse(JSON.stringify(spec)), effDNA, tonic: key, bpm: spec.bpm, meter: spec.meter, study: kind, totalBars, totalEighths: totalBars * 8, durationSec: sections2[0].tempo19 ? sections2.reduce((sum, s) => sum + s.bars * 240 / s.tempo19, 0) : totalBars * 240 / spec.bpm, sections: sections2 });
+      const { sections: sections3, key, kind } = special2;
+      const totalBars = sections3.reduce((n, s) => n + s.bars, 0);
+      return finalizeBand({ version: scoreVersion(spec), seed: masterSeed, spec: JSON.parse(JSON.stringify(spec)), effDNA, tonic: key, bpm: spec.bpm, meter: spec.meter, study: kind, totalBars, totalEighths: totalBars * 8, durationSec: sections3[0].tempo19 ? sections3.reduce((sum, s) => sum + s.bars * 240 / s.tempo19, 0) : totalBars * 240 / spec.bpm, sections: sections3 });
     }
     const plans = planFor(spec, effDNA, masterSeed).map((p) => spec.blueprintVersion >= 24 ? openPlan(p) : p);
     const formKeys = plans.map((p) => p.key);
-    const sections = formKeys.map((secKey, idx) => {
+    const sections2 = formKeys.map((secKey, idx) => {
       const secSeed = spec.sectionSeeds?.[idx] ?? hashStr(`${masterSeed}::sec::${idx}::${secKey}`);
       return composeSymbolicSection(secKey, idx, formKeys.length, spec, effDNA, tonic, secSeed, masterSeed, plans);
     });
     const beatSec = 60 / clamp(spec.bpm, 60, 210);
     const eighthSec = beatSec * 0.5;
     let totalEighths = 0;
-    sections.forEach((s) => {
+    sections2.forEach((s) => {
       totalEighths += s.gridEighths;
     });
     return finalizeBand({
@@ -4424,10 +4425,10 @@
       tonic,
       bpm: spec.bpm,
       meter: spec.meter,
-      totalBars: sections.reduce((a, s) => a + s.bars, 0),
+      totalBars: sections2.reduce((a, s) => a + s.bars, 0),
       totalEighths,
       durationSec: Number((totalEighths * eighthSec).toFixed(3)),
-      sections
+      sections: sections2
     });
   }
   function regenerateSingleSection(song, secIndex) {
@@ -4440,8 +4441,8 @@
       Object.assign(song, composeFullSong({ ...song.spec, sectionSeeds }, song.seed));
       return song;
     }
-    const sections = song.sections.slice();
-    sections[secIndex] = composeSymbolicSection(
+    const sections2 = song.sections.slice();
+    sections2[secIndex] = composeSymbolicSection(
       oldSec.key,
       secIndex,
       song.sections.length,
@@ -4451,7 +4452,7 @@
       newSeed,
       song.seed
     );
-    const scratch = { ...song, sections: sections.map((s, i) => i === secIndex ? s : { ...s, leadEvents: [], compEvents: [], bassEvents: [], drumEvents: [] }) };
+    const scratch = { ...song, sections: sections2.map((s, i) => i === secIndex ? s : { ...s, leadEvents: [], compEvents: [], bassEvents: [], drumEvents: [] }) };
     song.sections[secIndex] = finalizeBand(scratch).sections[secIndex];
     song.spec.sectionSeeds = song.sections.map((s) => s.seed);
     return song;
@@ -5057,6 +5058,13 @@
         bpm,
         library17,
         notes,
+        realized: {
+          tonic: song.tonic,
+          scale: song.effDNA.scaleId,
+          chart: song.effDNA.surfChart,
+          entrance: song.sections[0].entrance,
+          sourceSeed: song.sourceSeed ?? String(song.seed)
+        },
         routing: Object.fromEntries(["mode", "key", "tempoFeel", "tempoBand", "soundMode", "surfVoice", "surfChart", "routeChords", "routeBass", "routeDrums", "springSend", "dwell", "tankTone", "springMix", "cabCapture"].map((k) => [k, song.spec[k]]))
       }, null, 2);
       if (event.submitter?.id === "copyNotes") {
@@ -5640,7 +5648,7 @@
   function header(size, signature) {
     const bytes = new Uint8Array(size), data = new DataView(bytes.buffer);
     data.setUint32(0, signature, true);
-    return { bytes, u16: (at, n) => data.setUint16(at, n, true), u32: (at, n) => data.setUint32(at, n, true) };
+    return { bytes, u16: (at2, n) => data.setUint16(at2, n, true), u32: (at2, n) => data.setUint32(at2, n, true) };
   }
   function storedZip(files) {
     let offset = 0, centralSize = 0;
@@ -5690,6 +5698,500 @@
     const project = '<?xml version="1.0" encoding="UTF-8"?><Project version="1.0"><Application name="Rock N Rolla Song Workshop" version="' + APP_VERSION + '"/><Transport><Tempo id="tempo" value="' + song.bpm + '" unit="bpm"/><TimeSignature numerator="' + numerator + '" denominator="' + denominator + '"/></Transport><Structure>' + tracks.join("") + '</Structure><Arrangement name="' + xml(title) + '"><Lanes timeUnit="seconds">' + lanes2.join("") + '</Lanes><Markers timeUnit="seconds">' + markers + '</Markers><TempoAutomation timeUnit="seconds" unit="bpm"><Target parameter="tempo"/>' + tempos + "</TempoAutomation></Arrangement></Project>";
     files.unshift(["project.xml", utf8.encode(project)], ["metadata.xml", utf8.encode('<?xml version="1.0" encoding="UTF-8"?><MetaData><Title>' + xml(title) + "</Title></MetaData>")]);
     return storedZip(files);
+  }
+
+  // src/genres/archetypes/parts.json
+  var parts_default = {
+    punk: { grid: "ram", rule: "power", riff: "02468ace", gate: 0.64 },
+    punk_rock_u_s_original: { lead: "clean", grid: "bowery", rule: "power", riff: "024689ce", comp: "crunch", gate: 0.86 },
+    folk_punk: { grid: "train", rule: "strum", comp: "string", bass: "upright_acoustic_bass", lead: "banjo", mode: "mixolydian", riff: "02468ace" },
+    cowpunk: { grid: "country", comp: "twelve", rule: "strum" },
+    ska_punk_u_s_third_wave: { grid: "skank", rule: "skank", lead: "brass", comp: "clean", bass: "finger_electric_bass", mode: "mixolydian", riff: "26ae" },
+    skacore: { grid: "skank", rule: "skank", lead: "sax", comp: "crunch", riff: "26ae" },
+    anarcho_punk_u_s_scene: { grid: "ram", rule: "power", riff: "02368ace", comp: "fuzz", gate: 0.53 },
+    street_punk_u_s_scene: { grid: "stomp", rule: "power", riff: "0248ac", gate: 0.92, mode: "mixolydian" },
+    hardcore_punk: { grid: "ram", gate: 0.46, riff: "024678ace" },
+    skate_punk: { grid: "ram", comp: "muted", mode: "ionian" },
+    garage_rock: { comp: "clean", rule: "power", grid: "bowery", riff: "048c" },
+    garage_punk_60s: { rule: "power", grid: "bowery", riff: "02468ace", gate: 0.69 },
+    garage_rock_revival: { comp: "crunch", grid: "ram", rule: "dyad" },
+    indie_rock_revival: { rule: "jangle", comp: "chorus", grid: "skip" },
+    college_rock_u_s: { rule: "jangle", comp: "twelve", mode: "mixolydian" },
+    folk_rock: { rule: "jangle", comp: "twelve", grid: "porch", mode: "mixolydian" },
+    power_pop: { rule: "jangle", comp: "twelve", grid: "bowery" },
+    power_pop_revival: { rule: "strum", comp: "crunch", grid: "pop" },
+    grunge: { rule: "contrast", comp: "fuzz", grid: "lurch", mode: "aeolian" },
+    post_grunge: { rule: "contrast", comp: "crunch", grid: "pop", mode: "aeolian" },
+    alternative_rock_mainstream_u_s: { rule: "contrast", comp: "crunch", grid: "bowery" },
+    psychedelic_rock: { rule: "swells", comp: "combo", mode: "dorian", riff: "069c" },
+    paisley_underground: { rule: "jangle", comp: "twelve", mode: "mixolydian" },
+    post_punk: { rule: "jangle", comp: "chorus", grid: "motor", bass: "finger_electric_bass" },
+    noise_rock: { rule: "drone", comp: "fuzz", grid: "lurch" },
+    industrial_rock_u_s: { grid: "motor", rule: "chug" },
+    blues_rock_u_s_wave: { rule: "boogie", comp: "organ", grid: "second", mode: "blues_hex" },
+    southern_rock: { rule: "strum", comp: "crunch", grid: "country", mode: "mixolydian" },
+    latin_rock_u_s_fusion: { drumDb: 0, grid: "clave", rule: "montuno", comp: "piano", mode: "dorian", bass: "finger_electric_bass" },
+    singer_songwriter_rock: { rule: "twoHands", grid: "porch", comp: "piano", lead: "piano" },
+    singer_songwriter_folk: { rule: "fingerstyle", comp: "string", lead: "string" },
+    norte_o_u_s_crossover: { rule: "polka", grid: "polka", comp: "string", drums: "country_train_kit", mode: "ionian", swing: 0.51 },
+    tejano_tex_mex_pop: { rule: "tejano", grid: "tex", comp: "rhodes", drums: "studio_rock_kit", bass: "finger_electric_bass", mode: "mixolydian", swing: 0.5 },
+    cajun_modern_revival: { grid: "country", comp: "string", rule: "strum" },
+    other_notable_genres: { grid: "second", comp: "piano", rule: "triad" },
+    latin_trap_u_s_crossover: { grid: "dembow", rule: "slice" },
+    moombahton: { rule: "stab", grid: "dembow" },
+    freestyle_latin_freestyle: { grid: "clave", rule: "montuno", comp: "fm" },
+    afro_gospel_u_s_scene: { grid: "interlock", comp: "clean", rule: "scratch" },
+    acid_rock: { mode: "phrygian", rule: "drone" },
+    deathcore: { rule: "breakdown", grid: "blast", mode: "phrygian" },
+    symphonic_deathcore_u_s_wave: { rule: "breakdown", grid: "blast" },
+    grindcore_u_s_scene: { grid: "blast", gate: 0.38 },
+    deathgrind_u_s_scene: { grid: "blast", rule: "pedal" },
+    death_metal_revival_u_s: { grid: "blast", mode: "phrygian" },
+    metalcore: { rule: "breakdown", grid: "gallop" },
+    melodic_metalcore: { rule: "breakdown", grid: "gallop", mode: "harmonic_minor" },
+    speed_metal_u_s_wave: { grid: "gallop", riff: "0234678abcef" },
+    thrash_metal: { rule: "chug", riff: "0234678abcef" },
+    groove_metal: { grid: "lurch", rule: "chug", mode: "phrygian" },
+    blackgaze_u_s_scene: { grid: "blast", rule: "tremolo", riff: "02468ace" },
+    doom_metal_u_s_scene: { rule: "drone", grid: "doom", riff: "08", gate: 0.97 },
+    drone_metal: { drumDb: -10, rule: "drone", grid: "doom", riff: "0", gate: 1 },
+    stoner_metal: { grid: "lurch", rule: "drone", riff: "068b" },
+    hair_metal: { grid: "bowery", rule: "power" },
+    early_u_s_heavy_metal: { grid: "bowery", rule: "power" },
+    power_metal_u_s_style: { grid: "gallop", mode: "harmonic_minor" },
+    bluegrass_country_crossover: { rule: "strum", comp: "string", riff: "0248ac", gate: 0.78 },
+    new_acoustic_newgrass: { rule: "jangle", comp: "twelve", mode: "dorian", riff: "039b" },
+    alt_folk_indie: { rule: "fingerstyle", comp: "nylon", mode: "aeolian" },
+    indie_folk: { rule: "jangle", comp: "twelve", riff: "0246ace" },
+    folk: { rule: "fingerstyle", comp: "string" },
+    hootenanny_folk: { rule: "strum", comp: "banjo", riff: "246ace", gate: 0.57 },
+    protest_folk: { rule: "fingerstyle", lead: "harp", comp: "string", mode: "mixolydian" },
+    cowboy_songs_western_folk: { rule: "strum", comp: "string", riff: "048c", gate: 0.95 },
+    alt_country_americana: { grid: "porch", comp: "string", rule: "fingerstyle", drumDb: -5 },
+    progressive_country: { comp: "piano", grid: "country", rule: "strum", mode: "dorian" },
+    urban_cowboy: { comp: "fm", grid: "pulse", rule: "stab", swing: 0.51 },
+    pluggnb: { comp: "rhodes", rule: "extensions", riff: "039b", drumDb: -6 },
+    blue_eyed_soul_2000s_revival: { comp: "muted", rule: "scratch", mode: "dorian" },
+    countrypolitan: { rule: "twoHands", comp: "piano", grid: "porch" },
+    nashville_sound_country_western: { rule: "swells", comp: "pad", grid: "slow", riff: "08" },
+    bro_country: { grid: "pop", comp: "crunch", rule: "strum" },
+    outlaw_country: { rule: "strum", comp: "string", grid: "train" },
+    post_bop: { rule: "extensions", comp: "piano", riff: "0359be" },
+    avant_garde_jazz: { comp: "piano", rule: "quartal", riff: "16b" },
+    jazz_fusion: { rule: "extensions", comp: "rhodes", mode: "dorian" },
+    jazz_funk: { rule: "scratch", comp: "clav", grid: "go" },
+    boogie_blues: { rule: "barrelhouse", comp: "tack" },
+    chicago_blues: { comp: "crunch", rule: "boogie", riff: "02468ace" },
+    soul_blues: { rule: "swells", comp: "organ", riff: "048c", mode: "dorian" },
+    soul_blues_2: { rule: "extensions", comp: "rhodes", grid: "drag" },
+    deep_soul: { rule: "swells", comp: "organ", grid: "slow", swing: 0.61 },
+    doo_wop: { rule: "triplets", comp: "piano", grid: "porch", swing: 0.5, mode: "ionian" },
+    motown_sound: { grid: "motown", rule: "stab", comp: "piano" },
+    northern_soul: { grid: "motor", rule: "stab", comp: "brass" },
+    progressive_soul: { rule: "extensions", grid: "drag", comp: "rhodes" },
+    psychedelic_soul: { rule: "swells", grid: "go", comp: "fuzz", mode: "dorian" },
+    quiet_storm: { rule: "extensions", grid: "slow", comp: "rhodes" },
+    new_jack_swing: { grid: "jack", rule: "stab", swing: 0.61, comp: "fm" },
+    funk_revival_retro_soul: { grid: "second", comp: "muted", rule: "scratch" },
+    funk_rock: { rule: "scratch", grid: "bowery", comp: "crunch" },
+    go_go_funk: { grid: "go", comp: "clav", rule: "scratch" },
+    drill_chicago: { grid: "street", rule: "stab", comp: "tack", mode: "aeolian", riff: "08", drumDb: 0 },
+    melodic_drill_ny: { grid: "sing", rule: "roll", comp: "piano", mode: "aeolian", riff: "02469c" },
+    blog_era_rap: { grid: "club", rule: "octave", comp: "saw" },
+    conscious_rap: { grid: "rim", rule: "extensions", comp: "rhodes", riff: "39b" },
+    backpack_rap: { rule: "slice", comp: "jazz", riff: "03a" },
+    alternative_hip_hop: { rule: "scratch", riff: "0269de" },
+    gangsta_rap: { grid: "street", comp: "brass", rule: "stab" },
+    hyphy_bay_area: { grid: "jersey", comp: "clav", rule: "octave" },
+    chopped_and_screwed: { grid: "slow", comp: "pad", rule: "swells", riff: "08" },
+    west_coast_hip_hop: { grid: "chop", comp: "rhodes", rule: "extensions" },
+    old_school_hip_hop: { grid: "breaks", comp: "muted", rule: "scratch" },
+    lo_fi_hip_hop: { rule: "extensions", riff: "039c" },
+    detroit_techno: { grid: "motor", rule: "pedal", comp: "saw" },
+    trance_u_s_club_wave: { grid: "pulse", rule: "roll", comp: "pad" },
+    future_bass_u_s_acts: { grid: "half", rule: "swells", comp: "saw" },
+    dubstep_u_s_brostep: { grid: "half", rule: "stab", comp: "reese" },
+    hip_house_chicago: { grid: "jack", comp: "brass", rule: "stab" },
+    ghetto_house: { grid: "jersey", comp: "sq", rule: "slice" },
+    gospel_house_u_s: { rule: "swells" },
+    chiptune_u_s_scene: { rule: "roll", comp: "sq", grid: "motor", riff: "0123456789abcdef" },
+    yacht_rock: { rule: "extensions", comp: "rhodes", grid: "second" },
+    psychedelic_pop_u_s: { rule: "swells", grid: "pop", comp: "combo", mode: "mixolydian" },
+    sunshine_pop: { rule: "jangle", grid: "country", comp: "twelve" }
+  };
+
+  // src/genres/archetypes/sections.js
+  var sections = {
+    piano_rag: {},
+    jazz_combo: { straightBass: true },
+    jazz_modal: { straightBass: true },
+    blues_acoustic: {},
+    blues_electric: { snare: 6, cab: "us", spring: 0.12 },
+    bluegrass: {},
+    folk: {},
+    country: { cab: "us", spring: 0.08 },
+    twang: { cab: "us", spring: 0.15 },
+    rockabilly: { cab: "us", spring: 0.19, snare: -3 },
+    gospel: {},
+    gospel_modern: { grid: "church" },
+    garage: { cab: "us", snare: -4 },
+    surf: { snare: -5 },
+    rock: { cab: "us", grid: "bowery" },
+    psych: { cab: "uk", grid: "porch" },
+    punk: { cab: "uk", snare: -5, grid: "ram" },
+    post_punk: { cab: "uk", grid: "motor", rule: "jangle" },
+    indie: { cab: "us", grid: "pop", rule: "jangle" },
+    metal: { cab: "uk", grid: "iron", snare: -2 },
+    soul: { grid: "second" },
+    rnb: { grid: "drag", rule: "extensions", snare: 4 },
+    funk: { grid: "go", rule: "scratch" },
+    disco: { grid: "pulse", rule: "scratch" },
+    boom_bap: { grid: "crate", snare: 6 },
+    g_funk: { grid: "chop", snare: 4 },
+    trap: { grid: "southern" },
+    drill: { grid: "sliding" },
+    electro: { grid: "club" },
+    breaks: { grid: "breaks" },
+    house: { grid: "pulse" },
+    techno: { grid: "motor" },
+    synth_pop: { grid: "club" },
+    pop: { grid: "pop" },
+    world: {}
+  };
+
+  // src/genres/meter.js
+  var pulses2 = {
+    "3/4": { beats: [0, 2, 4], kicks: [0], snare: [2, 4] },
+    "6/8": { beats: [0, 3], kicks: [0], snare: [3] },
+    "5/4": { beats: [0, 2, 4, 6, 8], kicks: [0, 4, 6], snare: [2, 8] },
+    "7/8": { beats: [0, 2, 4], kicks: [0, 4], snare: [2, 6] },
+    "12/8": { beats: [0, 3, 6, 9], kicks: [0, 6], snare: [3, 9] }
+  };
+  function compGrid(pattern, meter, rule, width) {
+    const pulse = pulses2[meter];
+    if (!pulse) return [...pattern].map((c) => parseInt(c, 16) * width / 16);
+    if (["roll", "scratch", "chug"].includes(rule))
+      return Array.from({ length: width * (rule === "chug" ? 2 : 1) }, (_, i) => i / (rule === "chug" ? 2 : 1));
+    if (["chop", "stab"].includes(rule)) return pulse.beats.map((t) => t + 1);
+    return pulse.beats;
+  }
+  function playMeter(sec, meter, grid, energy, name) {
+    const pulse = pulses2[meter];
+    if (!pulse) return false;
+    const [, , hats, , notes, color2, roll, gain] = grid, w = sec.eighthsPerBar;
+    const drums = [], bass2 = [], power = gain * (0.7 + 0.36 * energy);
+    for (let bar = 0; bar < sec.bars; bar++) {
+      const start = w * bar, chord2 = sec.chords[bar];
+      const hit2 = (t, type, v) => drums.push({ step8: start + t, type, velocity: power * v });
+      const thin = sec.texture === "breakdown" && !bar;
+      for (const t of pulse.kicks) if (!thin || !t) hit2(t, "kick", t ? 0.335 : 0.398);
+      for (const t of pulse.snare) hit2(t, ["clap", "rim"].includes(color2) ? color2 : "snare", 0.344);
+      const fill = !thin && roll && (bar % 4 === 3 || bar === sec.bars - 1);
+      if (!thin) {
+        const cymbal = color2 === "ride" ? "ride" : "hihat_closed";
+        for (let t = 0; t < w - (fill ? 1 : 0); t += hats.length <= 4 ? 2 : 1)
+          hit2(t, cymbal, pulse.beats.includes(t) ? 0.249 : 0.162);
+        if (fill) for (let i = 0, n = +roll[1]; i < n; i++) hit2(w - 1 + i / n, cymbal, 0.242 - i * 0.02);
+      }
+      const root = 29 + ((chord2[0] - 29) % 12 + 12) % 12;
+      const line = thin ? [0] : notes.length <= 2 ? pulse.kicks : pulse.beats;
+      for (const [j, t] of line.entries()) {
+        const letter = notes[j % notes.length], glide = letter === "s" || name === "sliding" && j > 0;
+        const offset = letter === "F" ? 7 : /[sO]/.test(letter) ? 12 : letter === "3" ? ((chord2[1] ?? root + 3) - root + 60) % 12 : 0;
+        bass2.push({
+          step8: start + t,
+          duration8: ((line[j + 1] ?? w) - t) * 0.84,
+          midi: root + offset,
+          velocity: j ? 0.28 : 0.345,
+          prevMidi: bass2.at(-1)?.midi ?? root,
+          legato: glide
+        });
+      }
+    }
+    sec.drumEvents = drums.sort((a, b) => a.step8 - b.step8);
+    sec.bassEvents = bass2;
+    return true;
+  }
+
+  // src/genres/grooves.js
+  var grids2 = {
+    bowery: ["08a", "4c", "02468ace", "02468ace", "RRRFRRRF", "snare", "", 1.02],
+    ram: ["0268a", "4c", "02468ace", "02468ace", "RRRRRRRF", "crash", "", 1.13],
+    motor: ["048c", "4c", "26ae", "02468ace", "RROFRROF", "snare", "", 1.04],
+    skank: ["08", "4c", "26ae", "048c", "R3FS", "snare", "", 1],
+    polka: ["08", "4c", "48c", "08", "RF", "rim", "", 0.88],
+    tex: ["06a", "4c", "26ae", "068d", "RFRO", "rim", "", 0.96],
+    clave: ["06b", "4c", "02468ace", "36b", "FRF", "rim", "", 0.97],
+    interlock: ["078b", "4c", "02568ade", "078b", "R3FO", "rim", "", 0.91],
+    dembow: ["08", "6c", "02468ace", "068c", "RFRF", "rim", "", 1.11],
+    motown: ["068b", "4c", "02468ace", "0368ace", "R3FFOSR", "tambourine", "", 1.01],
+    iron: ["0278a", "4c", "02468ace", "0278a", "RRFRR", "crash", "", 1.11],
+    doom: ["0a", "8", "048c", "08", "RF", "crash", "", 1.01],
+    southern: ["06b", "8", "02468ace", "06be", "RROs", "clap", "e3", 1.07],
+    mist: ["0b", "8", "26ae", "0b", "RF", "rim", "", 0.74],
+    crooked: ["037d", "8", "0257ad", "037", "ROS", "snare", "73", 0.89],
+    plugg: ["05ae", "8", "02469bce", "05ae", "R3FO", "clap", "c4", 0.83],
+    phonk: ["038b", "4c", "02468ace", "038b", "RFFO", "ride_bell", "", 1.11],
+    crunk: ["046ac", "8", "048c", "048c", "RROR", "clap", "", 1.22],
+    tresillo: ["0368b", "38b", "02468ace", "0368b", "RFFRO", "rim", "", 0.97],
+    street: ["057ae", "8", "02468ace", "057ae", "RRsRO", "snare", "64", 1.14],
+    half: ["06", "8", "048c", "06c", "R3F", "rim", "", 0.84],
+    highway: ["038a", "4c", "02468ace", "048c", "RFRF", "clap", "e3", 0.96],
+    sing: ["0ad", "8", "02468ace", "0ad", "RFO", "clap", "e4", 0.9],
+    sliding: ["059e", "8", "02468ace", "059de", "ROsFS", "snare", "a3", 1.18],
+    chop: ["037a", "4c", "0268ad", "037a", "R3FO", "snare", "", 0.89],
+    crate: ["06a", "4c", "02468ace", "06ab", "RFF3", "snare", "", 1.12],
+    rim: ["09", "4c", "26ae", "049c", "R3FS", "rim", "", 0.78],
+    brush: ["03a", "4c", "0468ce", "048c", "R3FS", "ride", "", 0.82],
+    verse: ["029b", "4c", "02468ace", "029", "RRF", "snare", "", 0.97],
+    breaks: ["0379e", "4c", "023568acef", "039e", "ROFR", "snare", "", 1.05],
+    club: ["048be", "4c", "26ae", "08b", "RRF", "clap", "", 1.13],
+    jersey: ["048ad", "4c", "26ade", "08ad", "RROS", "clap", "", 1.04],
+    skip: ["048ad", "4c", "26a", "04ad", "R3OF", "rim", "d3", 0.85],
+    stutter: ["0368bde", "4c", "0369ce", "0368bd", "RRFOFR", "clap", "93", 1.04],
+    flight: ["038b", "8", "0269ce", "038", "RFO", "clap", "64", 0.85],
+    pulse: ["048c", "4c", "26ae", "26ae", "RORO", "clap", "", 1.05],
+    jack: ["048c", "4c", "02468ace", "0369be", "R3ROFO", "clap", "", 0.9],
+    gospel: ["048c", "4c", "26ae", "04689c", "R3FROS", "tambourine", "", 0.96],
+    stomp: ["048c", "4c", "48c", "08", "RR", "clap", "", 1.18],
+    go: ["0378ac", "4c", "02468ace", "0378ac", "R3ORFS", "lowtom", "", 0.98],
+    pop: ["068", "4c", "02468ace", "068b", "RFRO", "clap", "", 0.93],
+    drag: ["07a", "4c", "02689e", "036a", "R3FS", "rim", "", 0.83],
+    church: ["08", "4c", "048c", "048c", "R3FS", "tambourine", "", 0.82],
+    pew: ["0", "4c", "4c", "08", "RF", "clap", "", 0.74],
+    revival: ["068a", "4c", "02468ace", "0468ace", "R3FRFOS", "tambourine", "", 1.09],
+    slow: ["08", "c", "26ae", "08c", "R3F", "rim", "", 0.71],
+    gallop: ["0234678abcef", "4c", "02468ace", "0234678abcef", "RRRFRRROFRRR", "crash", "", 1.08],
+    blast: ["0123456789abcdef", "13579bdf", "02468ace", "02468ace", "RRRFRRRO", "ride", "", 0.92],
+    lurch: ["039b", "8", "048c", "039b", "RRFR", "crash", "", 1.01],
+    train: ["08", "4c", "02468ace", "08", "RF", "snare", "", 0.88],
+    porch: ["08", "4c", "48c", "08", "RF", "rim", "", 0.73],
+    country: ["08a", "4c", "0468ce", "048ce", "RFFOS", "ride", "", 0.9],
+    second: ["036a", "4c", "26ae", "036a", "RFO3", "tambourine", "", 1.12]
+  };
+  var hasGrid = (key) => Object.hasOwn(grids2, key);
+  var slots2 = (s) => [...s].map((c) => parseInt(c, 16));
+  function playPocket(sec, name, energy, meter) {
+    if (!Object.hasOwn(grids2, name)) throw Error("Unknown rhythm section " + name);
+    if (playMeter(sec, meter, grids2[name], energy, name)) return;
+    const [kick, snare, hats, bass2, notes, color2, roll, gain] = grids2[name];
+    const step = sec.eighthsPerBar / 16;
+    const drums = [], line = [];
+    const dynamic = gain * (0.7 + 0.36 * energy);
+    for (let bar = 0; bar < sec.bars; bar++) {
+      const start = bar * sec.eighthsPerBar;
+      const at2 = (i) => start + i * step;
+      const last = bar === sec.bars - 1, fill = bar % 4 === 3 || last;
+      const thin = sec.texture === "breakdown" && !bar;
+      const hit2 = (i, type, v, ghost = false) => drums.push({ step8: at2(i), type, velocity: v * dynamic, ghost });
+      for (const i of slots2(kick)) if (!thin || !i) hit2(i, "kick", i % 4 ? 0.315 : 0.406);
+      for (const i of slots2(snare)) {
+        hit2(i, ["rim", "clap"].includes(color2) ? color2 : "snare", name === "blast" ? 0.29 : 0.365);
+        if (color2 === "tambourine") hit2(i, "tambourine", 0.25);
+      }
+      if (!thin) {
+        for (const i of slots2(hats)) {
+          if (roll && fill && i >= parseInt(roll[0], 16) && i < parseInt(roll[0], 16) + 2) continue;
+          hit2(i, color2 === "ride" ? "ride" : "hihat_closed", i % 4 ? 0.177 : 0.264);
+        }
+        if (roll && fill) {
+          const pos = parseInt(roll[0], 16), count = Number(roll[1]);
+          for (let n = 0; n < count; n++) hit2(pos + n * 2 / count, "hihat_closed", 0.26 - 0.11 * n / count);
+        }
+        if (color2 === "lowtom" || color2 === "ride_bell") for (const i of [3, 6, 10, 13]) hit2(i, color2, 0.282);
+        if (color2 === "crash" && !bar) hit2(0, color2, 0.31);
+        if (name === "train") for (const i of [0, 2, 6, 8, 10, 14]) hit2(i, "snare", i % 4 ? 0.17 : 0.21, true);
+        if (fill && !roll && name !== "blast" && name !== "train" && !snare.includes("f")) hit2(15, "snare", 0.18, true);
+      }
+      const chord2 = sec.chords[bar], next = sec.chords[(bar + 1) % sec.bars][0];
+      const root = 29 + ((chord2[0] - 29) % 12 + 12) % 12;
+      const positions = slots2(bass2);
+      for (const [j, i] of positions.entries()) {
+        if (thin && j) continue;
+        const degree = notes[j];
+        const pitch = {
+          R: root,
+          F: root + 7,
+          O: root + 12,
+          "3": root + ((chord2[1] ?? root + 3) - root + 48) % 12,
+          S: 29 + (next - 29 + 36) % 12 - 1,
+          s: root + 12
+        }[degree];
+        if (!Number.isInteger(pitch)) throw Error("Unvoiced bass pulse: " + name);
+        const glide = degree === "s" || name === "sliding" && j > 0;
+        line.push({
+          step8: at2(i),
+          duration8: ((positions[j + 1] ?? 16) - i) * step * (glide ? 0.98 : name === "jack" ? 0.54 : 0.85),
+          velocity: !j ? 0.345 : degree === "O" ? 0.243 : 0.29,
+          midi: pitch,
+          legato: glide,
+          prevMidi: line.at(-1)?.midi ?? pitch
+        });
+      }
+    }
+    sec.drumEvents = drums.sort((a, b) => a.step8 - b.step8);
+    sec.bassEvents = line;
+  }
+  function listenToBand(sec, profile, chemistry) {
+    if (!Number.isFinite(chemistry) || !sec.drumEvents.length) return;
+    const mix = Math.max(0, Math.min(1, chemistry / 100));
+    const pocket = profile.groove.timingMs;
+    const drums = /* @__PURE__ */ new Map(), lead = /* @__PURE__ */ new Set();
+    for (const e of sec.drumEvents) if (!e.ghost && ["kick", "snare", "clap", "rim"].includes(e.type)) {
+      const key = Math.round(e.step8 * 96);
+      if (e.type === "kick" || !drums.has(key)) drums.set(key, e);
+    }
+    for (const e of sec.leadEvents) lead.add(Math.round(e.step8 * 96));
+    for (const [role, events, scale] of [["bass", sec.bassEvents, 290], ["comp", sec.compEvents, 460]]) {
+      const [lo, hi] = profile.instrumentation[role].velocity;
+      for (const note2 of events) {
+        const key = Math.round(note2.step8 * 96), hit2 = drums.get(key);
+        const partnered = hit2 && role === "bass" === (hit2.type === "kick");
+        let accent = 1;
+        if (partnered) {
+          const target = pocket[role] + hit2.offsetMs - pocket.drums;
+          note2.offsetMs = +(note2.offsetMs + (target - note2.offsetMs) * mix * (role === "bass" ? 0.88 : 0.55)).toFixed(2);
+          accent += mix * (hit2.velocity - 0.23) * 0.5;
+        }
+        if (role === "comp" && lead.has(key)) accent -= mix * 0.14;
+        note2.velocity = Math.max(lo, Math.min(hi, note2.velocity * scale * accent)) / scale;
+      }
+    }
+  }
+
+  // src/genres/schema.js
+  var number = (minimum, maximum) => ({ type: "number", minimum, maximum });
+  var integer = (minimum, maximum) => ({ ...number(minimum, maximum), type: "integer" });
+  var string = { type: "string", minLength: 1 };
+  var enumeration = (...values) => ({ enum: values });
+  var array = (items, minItems = 1, maxItems = 256) => ({ type: "array", items, minItems, maxItems });
+  var object = (properties, required = Object.keys(properties)) => ({
+    type: "object",
+    properties,
+    required,
+    additionalProperties: false
+  });
+  var roles = ["lead", "comp", "bass", "drums"];
+  var eachRole = (field) => Object.fromEntries(roles.map((role) => [role, field]));
+  var patch = object({
+    bank: string,
+    msb: integer(0, 128),
+    lsb: integer(0, 127),
+    program: integer(0, 127)
+  });
+  var voice2 = object({
+    instrument: string,
+    patch,
+    gainDb: number(-96, 0),
+    pan: number(-100, 100),
+    velocity: array(integer(1, 127), 2, 2)
+  });
+  var silent = object({ instrument: string, silent: { const: true } });
+  var GENRE_SCHEMA = {
+    $schema: "https://json-schema.org/draft/2020-12/schema",
+    ...object({
+      instrumentation: object({
+        lead: voice2,
+        comp: voice2,
+        bass: voice2,
+        drums: { oneOf: [silent, voice2] },
+        accent: voice2
+      }, roles),
+      groove: object({
+        meter: enumeration("4/4", "3/4", "6/8", "5/4", "7/8", "12/8"),
+        bpm: object({ min: integer(30, 320), default: integer(30, 320), max: integer(30, 320) }),
+        subdivision: enumeration("straight_8th", "swung_8th", "straight_16th", "swung_16th", "shuffle", "half_time", "double_time"),
+        swing: number(0.5, 0.75),
+        timingMs: object(eachRole(number(-50, 50))),
+        ghostDensity: number(0, 1),
+        velocityJitter: number(0, 32)
+      }),
+      harmony: object({
+        scale: string,
+        pitchClasses: array(integer(0, 11), 2, 12),
+        voicing: string,
+        progression: array(array(integer(0, 11), 1, 8)),
+        transitions: array(array(number(0, 1))),
+        cadence: string,
+        maxLeap: integer(1, 24),
+        contour: string
+      }),
+      gestures: object({ lead: string, comp: string, bass: string, drums: string, accentPattern: string, gate: number(0.05, 1) }),
+      arrangement: object({
+        form: array(string),
+        bars: array(integer(1, 128)),
+        energy: array(number(0, 1)),
+        rare: array(object({ type: enumeration("stop_time", "drum_pickup", "bass_walkdown"), probability: number(0.1, 0.2) })),
+        forbidden: array(string)
+      }),
+      dsp: object({
+        era: enumeration("horn", "disc", "mono", "basement", "early", "tape", "glass", "war", "modern"),
+        highPassHz: number(0, 1e3),
+        lowPassHz: number(1e3, 24e3),
+        bus: enumeration("mono", "stereo"),
+        surface: { type: "boolean" },
+        targetLufs: { const: -14 },
+        room: string,
+        amp: string
+      })
+    })
+  };
+  function check(value, schema, path) {
+    const fail = (reason) => {
+      throw new TypeError(path + ": " + reason);
+    };
+    if (schema.oneOf) {
+      const matches = schema.oneOf.filter((branch) => {
+        try {
+          check(value, branch, path);
+          return true;
+        } catch {
+          return false;
+        }
+      });
+      if (matches.length !== 1) fail("requires a silent role or a complete patch and mix");
+      return;
+    }
+    if ("const" in schema && value !== schema.const) fail("must equal " + schema.const);
+    if (schema.enum && !schema.enum.includes(value)) fail("expected one of " + schema.enum.join(", "));
+    if (schema.type === "object") {
+      if (!value || ![Object.prototype, null].includes(Object.getPrototypeOf(value))) fail("expected object");
+      for (const key of schema.required) if (!Object.hasOwn(value, key)) fail("missing " + key);
+      for (const [key, child] of Object.entries(value)) {
+        if (!Object.hasOwn(schema.properties, key)) fail("unknown property " + key);
+        check(child, schema.properties[key], path + "." + key);
+      }
+    } else if (schema.type === "array") {
+      if (!Array.isArray(value) || value.length < schema.minItems || value.length > schema.maxItems) fail("invalid array length");
+      value.forEach((item, i) => check(item, schema.items, path + "[" + i + "]"));
+    } else if (schema.type === "number" || schema.type === "integer") {
+      if (!Number.isFinite(value) || value < schema.minimum || value > schema.maximum || schema.type === "integer" && !Number.isInteger(value)) fail("number out of range");
+    } else if (schema.type && (typeof value !== schema.type || schema.minLength && !value.trim())) {
+      fail("expected nonempty " + schema.type);
+    }
+  }
+  function patchKey({ bank: bank2, msb, lsb, program }) {
+    return [bank2, msb, lsb, program].join(":");
+  }
+  function validateGenre(profile, presets, id = "genre") {
+    check(profile, GENRE_SCHEMA, id);
+    const { bpm } = profile.groove;
+    if (bpm.min > bpm.default || bpm.default > bpm.max) throw new RangeError(id + ": unordered BPM range");
+    const { pitchClasses, progression, transitions } = profile.harmony;
+    if (new Set(pitchClasses).size !== pitchClasses.length) throw new Error(id + ": duplicate pitch class");
+    if (transitions.length !== progression.length || transitions.some((row) => row.length !== progression.length || Math.abs(row.reduce((a, b) => a + b, 0) - 1) > 1e-8)) {
+      throw new Error(id + ": invalid harmonic transition matrix");
+    }
+    if (!/^(?:[0-9a-f]){1,16}$/.test(profile.gestures.accentPattern) || [...profile.gestures.accentPattern].sort().join("") !== profile.gestures.accentPattern || new Set(profile.gestures.accentPattern).size !== profile.gestures.accentPattern.length) throw new Error(id + ": invalid sixteenth-note accent pattern");
+    const { form, bars, energy } = profile.arrangement;
+    if (form.length !== bars.length || bars.length !== energy.length) throw new Error(id + ": unmatched form, bars and energy");
+    for (const [role, voice3] of Object.entries(profile.instrumentation)) {
+      if (voice3.silent) continue;
+      if (voice3.velocity[0] > voice3.velocity[1]) throw new Error(id + ": unordered velocity range for " + role);
+      if (role === "drums" !== (voice3.patch.msb === 128)) throw new Error(id + ": incorrect percussion bank for " + role);
+      if (presets && !presets.has(patchKey(voice3.patch))) throw new Error(id + ": missing SoundFont preset " + patchKey(voice3.patch));
+    }
+    return profile;
   }
 
   // src/instrument_map.js
@@ -5772,6 +6274,9 @@
     trap_drill_ratchet_kit: { silent: false, family: "Electronic", bankMSB: 0, bankLSB: 0, program: 25, cc7: 106, expectedName: "808/909", approximationNote: "Mapped to verified GeneralUser GS 808/909 drum kit (prog 25)" }
   });
   var DRUM_HIT_MAP = Object.freeze({
+    claves: 75,
+    conga_high: 63,
+    conga_low: 64,
     guiro_short: 73,
     guiro_long: 74,
     cabasa: 69,
@@ -6011,141 +6516,6 @@
       drums,
       diagnostics
     };
-  }
-
-  // src/genres/schema.js
-  var number = (minimum, maximum) => ({ type: "number", minimum, maximum });
-  var integer = (minimum, maximum) => ({ ...number(minimum, maximum), type: "integer" });
-  var string = { type: "string", minLength: 1 };
-  var enumeration = (...values) => ({ enum: values });
-  var array = (items, minItems = 1, maxItems = 256) => ({ type: "array", items, minItems, maxItems });
-  var object = (properties, required = Object.keys(properties)) => ({
-    type: "object",
-    properties,
-    required,
-    additionalProperties: false
-  });
-  var roles = ["lead", "comp", "bass", "drums"];
-  var eachRole = (field) => Object.fromEntries(roles.map((role) => [role, field]));
-  var patch = object({
-    bank: string,
-    msb: integer(0, 128),
-    lsb: integer(0, 127),
-    program: integer(0, 127)
-  });
-  var voice2 = object({
-    instrument: string,
-    patch,
-    gainDb: number(-96, 0),
-    pan: number(-100, 100),
-    velocity: array(integer(1, 127), 2, 2)
-  });
-  var silent = object({ instrument: string, silent: { const: true } });
-  var GENRE_SCHEMA = {
-    $schema: "https://json-schema.org/draft/2020-12/schema",
-    ...object({
-      instrumentation: object({
-        lead: voice2,
-        comp: voice2,
-        bass: voice2,
-        drums: { oneOf: [silent, voice2] },
-        accent: voice2
-      }, roles),
-      groove: object({
-        meter: enumeration("4/4", "3/4", "6/8", "5/4", "7/8", "12/8"),
-        bpm: object({ min: integer(30, 320), default: integer(30, 320), max: integer(30, 320) }),
-        subdivision: enumeration("straight_8th", "swung_8th", "straight_16th", "swung_16th", "shuffle", "half_time", "double_time"),
-        swing: number(0.5, 0.75),
-        timingMs: object(eachRole(number(-50, 50))),
-        ghostDensity: number(0, 1),
-        velocityJitter: number(0, 32)
-      }),
-      harmony: object({
-        scale: string,
-        pitchClasses: array(integer(0, 11), 2, 12),
-        voicing: string,
-        progression: array(array(integer(0, 11), 1, 8)),
-        transitions: array(array(number(0, 1))),
-        cadence: string,
-        maxLeap: integer(1, 24),
-        contour: string
-      }),
-      gestures: object({ lead: string, comp: string, bass: string, drums: string, accentPattern: string, gate: number(0.05, 1) }),
-      arrangement: object({
-        form: array(string),
-        bars: array(integer(1, 128)),
-        energy: array(number(0, 1)),
-        rare: array(object({ type: enumeration("stop_time", "drum_pickup", "bass_walkdown"), probability: number(0.1, 0.2) })),
-        forbidden: array(string)
-      }),
-      dsp: object({
-        era: enumeration("horn", "disc", "mono", "basement", "early", "tape", "glass", "war", "modern"),
-        highPassHz: number(0, 1e3),
-        lowPassHz: number(1e3, 24e3),
-        bus: enumeration("mono", "stereo"),
-        surface: { type: "boolean" },
-        targetLufs: { const: -14 },
-        room: string,
-        amp: string
-      })
-    })
-  };
-  function check(value, schema, path) {
-    const fail = (reason) => {
-      throw new TypeError(path + ": " + reason);
-    };
-    if (schema.oneOf) {
-      const matches = schema.oneOf.filter((branch) => {
-        try {
-          check(value, branch, path);
-          return true;
-        } catch {
-          return false;
-        }
-      });
-      if (matches.length !== 1) fail("requires a silent role or a complete patch and mix");
-      return;
-    }
-    if ("const" in schema && value !== schema.const) fail("must equal " + schema.const);
-    if (schema.enum && !schema.enum.includes(value)) fail("expected one of " + schema.enum.join(", "));
-    if (schema.type === "object") {
-      if (!value || ![Object.prototype, null].includes(Object.getPrototypeOf(value))) fail("expected object");
-      for (const key of schema.required) if (!Object.hasOwn(value, key)) fail("missing " + key);
-      for (const [key, child] of Object.entries(value)) {
-        if (!Object.hasOwn(schema.properties, key)) fail("unknown property " + key);
-        check(child, schema.properties[key], path + "." + key);
-      }
-    } else if (schema.type === "array") {
-      if (!Array.isArray(value) || value.length < schema.minItems || value.length > schema.maxItems) fail("invalid array length");
-      value.forEach((item, i) => check(item, schema.items, path + "[" + i + "]"));
-    } else if (schema.type === "number" || schema.type === "integer") {
-      if (!Number.isFinite(value) || value < schema.minimum || value > schema.maximum || schema.type === "integer" && !Number.isInteger(value)) fail("number out of range");
-    } else if (schema.type && (typeof value !== schema.type || schema.minLength && !value.trim())) {
-      fail("expected nonempty " + schema.type);
-    }
-  }
-  function patchKey({ bank: bank2, msb, lsb, program }) {
-    return [bank2, msb, lsb, program].join(":");
-  }
-  function validateGenre(profile, presets, id = "genre") {
-    check(profile, GENRE_SCHEMA, id);
-    const { bpm } = profile.groove;
-    if (bpm.min > bpm.default || bpm.default > bpm.max) throw new RangeError(id + ": unordered BPM range");
-    const { pitchClasses, progression, transitions } = profile.harmony;
-    if (new Set(pitchClasses).size !== pitchClasses.length) throw new Error(id + ": duplicate pitch class");
-    if (transitions.length !== progression.length || transitions.some((row) => row.length !== progression.length || Math.abs(row.reduce((a, b) => a + b, 0) - 1) > 1e-8)) {
-      throw new Error(id + ": invalid harmonic transition matrix");
-    }
-    if (!/^(?:[0-9a-f]){1,16}$/.test(profile.gestures.accentPattern) || [...profile.gestures.accentPattern].sort().join("") !== profile.gestures.accentPattern || new Set(profile.gestures.accentPattern).size !== profile.gestures.accentPattern.length) throw new Error(id + ": invalid sixteenth-note accent pattern");
-    const { form, bars, energy } = profile.arrangement;
-    if (form.length !== bars.length || bars.length !== energy.length) throw new Error(id + ": unmatched form, bars and energy");
-    for (const [role, voice3] of Object.entries(profile.instrumentation)) {
-      if (voice3.silent) continue;
-      if (voice3.velocity[0] > voice3.velocity[1]) throw new Error(id + ": unordered velocity range for " + role);
-      if (role === "drums" !== (voice3.patch.msb === 128)) throw new Error(id + ": incorrect percussion bank for " + role);
-      if (presets && !presets.has(patchKey(voice3.patch))) throw new Error(id + ": missing SoundFont preset " + patchKey(voice3.patch));
-    }
-    return profile;
   }
 
   // src/genres/resolver.js
@@ -7086,190 +7456,208 @@
     }
   };
 
-  // src/genres/meter.js
-  var pulses2 = {
-    "3/4": { beats: [0, 2, 4], kicks: [0], snare: [2, 4] },
-    "6/8": { beats: [0, 3], kicks: [0], snare: [3] },
-    "5/4": { beats: [0, 2, 4, 6, 8], kicks: [0, 4, 6], snare: [2, 8] },
-    "7/8": { beats: [0, 2, 4], kicks: [0, 4], snare: [2, 6] },
-    "12/8": { beats: [0, 3, 6, 9], kicks: [0, 6], snare: [3, 9] }
+  // src/genres/parts.js
+  var at = (n, low) => low + ((n - low) % 12 + 12) % 12;
+  var sort = (a, b) => a.step8 - b.step8;
+  var bassNotes = (sec, bar, slots3, intervals3, gate = 0.84) => {
+    const w = sec.eighthsPerBar, root = at(sec.chords[bar][0], 29);
+    for (const [j, t] of slots3.entries()) {
+      const duration8 = ((slots3[j + 1] ?? w) - t) * gate;
+      sec.bassEvents.push({ step8: bar * w + t, duration8, midi: root + intervals3[j % intervals3.length], velocity: j ? 0.254 : 0.324 });
+    }
   };
-  function compGrid(pattern, meter, rule, width) {
-    const pulse = pulses2[meter];
-    if (!pulse) return [...pattern].map((c) => parseInt(c, 16) * width / 16);
-    if (["roll", "scratch", "chug"].includes(rule))
-      return Array.from({ length: width * (rule === "chug" ? 2 : 1) }, (_, i) => i / (rule === "chug" ? 2 : 1));
-    if (["chop", "stab"].includes(rule)) return pulse.beats.map((t) => t + 1);
-    return pulse.beats;
+  function chordShape(chord2, rule) {
+    const root = at(chord2[0], 40);
+    const degrees = chord2.map((n) => (n - chord2[0] + 12) % 12);
+    const third = degrees.includes(3) ? 3 : 4;
+    const fifth = degrees.includes(6) ? 6 : degrees.includes(8) && !degrees.includes(7) ? 8 : 7;
+    const seventh = degrees.includes(11) ? 11 : 10;
+    if (rule === "quartal") return [root + 12, root + 17, root + 22];
+    if (rule === "drone") return [root, root + 7, root + 12];
+    if (rule === "extensions") return [root + third + 12, root + seventh, root + 14, root + 21].sort((a, b) => a - b);
+    return [root, root + third, root + fifth, root + 12];
   }
-  function playMeter(sec, meter, grid, energy, name) {
-    const pulse = pulses2[meter];
-    if (!pulse) return false;
-    const [, , hats, , notes, color2, roll, gain] = grid, w = sec.eighthsPerBar;
-    const drums = [], bass2 = [], power = gain * (0.7 + 0.36 * energy);
-    for (let bar = 0; bar < sec.bars; bar++) {
-      const start = w * bar, chord2 = sec.chords[bar];
-      const hit2 = (t, type, v) => drums.push({ step8: start + t, type, velocity: power * v });
-      const thin = sec.texture === "breakdown" && !bar;
-      for (const t of pulse.kicks) if (!thin || !t) hit2(t, "kick", t ? 0.335 : 0.398);
-      for (const t of pulse.snare) hit2(t, ["clap", "rim"].includes(color2) ? color2 : "snare", 0.344);
-      const fill = !thin && roll && (bar % 4 === 3 || bar === sec.bars - 1);
-      if (!thin) {
-        const cymbal = color2 === "ride" ? "ride" : "hihat_closed";
-        for (let t = 0; t < w - (fill ? 1 : 0); t += hats.length <= 4 ? 2 : 1)
-          hit2(t, cymbal, pulse.beats.includes(t) ? 0.249 : 0.162);
-        if (fill) for (let i = 0, n = +roll[1]; i < n; i++) hit2(w - 1 + i / n, cymbal, 0.242 - i * 0.02);
+  function compFigure(sec, rule, bar) {
+    const chord2 = sec.chords[bar], c = chordShape(chord2, rule);
+    const send = (t, notes, len, v, mute = false, up = false) => {
+      sec.compEvents.push({
+        step8: bar * 8 + t,
+        chordMidis: notes,
+        duration8: Math.min(8 - t, len),
+        velocity: v,
+        strumMs: rule === "strum" ? 17 : 3,
+        muted: mute,
+        upstroke: up
+      });
+    };
+    const treble = c.slice(1).map((n) => n + 12);
+    switch (rule) {
+      case "skank":
+        for (const t of [1, 3, 5, 7]) send(t, treble, 0.46, 0.22, true, true);
+        break;
+      case "polka":
+      case "tejano":
+        for (const t of rule === "polka" ? [2, 6] : [1, 3, 4.5, 7]) send(t, c.slice(1), 0.63, 0.21, false, true);
+        break;
+      case "montuno":
+        for (const [j, t] of (bar % 2 ? [0, 1.5, 3, 5, 7] : [0, 2, 3, 4.5, 6.5]).entries())
+          send(t, j % 2 ? [c[1] + 12, c[2] + 12] : [c[0] + 12, c[0] + 24], 0.8, 0.2);
+        break;
+      case "triplets":
+        for (let i = 0; i < 12; i++) send(i * 2 / 3, c.slice(1), 0.55, i % 3 ? 0.121 : 0.18);
+        break;
+      case "barrelhouse":
+        for (let i = 0; i < 8; i++) {
+          const low = c[0] + [0, 4, 7, 9, 10, 9, 7, 4][i];
+          send(i, [low, low + 12], 0.69, i % 2 ? 0.15 : 0.202);
+        }
+        break;
+      case "fingerstyle":
+      case "twoHands":
+        for (let i = 0; i < 4; i++) {
+          send(i * 2, [i % 2 ? c[2] : c[0]], 1.45, i % 2 ? 0.145 : 0.204);
+          if (rule === "twoHands") send(i * 2 + (i % 2 ? 0.5 : 0), treble.slice(0, 2), 1.45, 0.139);
+          else send(i * 2 + (bar % 2 && i === 1 ? 0.5 : 1), [treble[(i + bar) % 3]], 0.96, 0.169);
+        }
+        break;
+      case "breakdown":
+        for (const t of [0, 1.5, 4, 7]) send(t, [c[0] - 5, c[0] + 2], t === 4 ? 1.55 : 0.59, 0.264, true);
+        break;
+    }
+  }
+  var fixed = /* @__PURE__ */ new Set(["polka", "tejano", "skank", "montuno", "triplets", "barrelhouse", "fingerstyle", "twoHands"]);
+  function phraseParts(sec, spec, profile, family) {
+    const id = spec.genreId, config = sections[family], w = sec.eighthsPerBar;
+    const verse = sec.key === "verse", rise = sec.key === "chorus", bridge = sec.key === "bridge";
+    let rule = profile.gestures.comp;
+    const breakdown = rule === "breakdown" && (bridge || sec.key === "solo" || sec.texture === "breakdown");
+    if (rule === "breakdown" && !breakdown) rule = "chug";
+    if (rule === "contrast") rule = verse ? "jangle" : "power";
+    if (w === 8 && (fixed.has(rule) || breakdown)) {
+      sec.preserveComp = true;
+      sec.compEvents = [];
+      for (let b = 0; b < sec.bars; b++) compFigure(sec, rule, b);
+    }
+    if (w === 8 && (rule === "skank" || rule === "polka" || rule === "tejano" || breakdown)) {
+      sec.bassEvents = [];
+      for (let b = 0; b < sec.bars; b++) {
+        if (rule === "skank") {
+          const chord2 = sec.chords[b], shape = chordShape(chord2, rule), third = shape[1] - shape[0];
+          const next = sec.chords[(b + 1) % sec.bars][0];
+          const target = at(next, 29) - at(chord2[0], 29);
+          const approach2 = target + (target <= 0 ? 1 : -1);
+          bassNotes(sec, b, [0, 2, 4, 6], [0, third, 7, [0, third, 7].includes(approach2) ? target + 1 : approach2]);
+        } else if (rule === "polka") bassNotes(sec, b, [0, 4], [0, 7], 0.6);
+        else if (rule === "tejano") bassNotes(sec, b, [0, 3, 4, 6.5], [0, 7, 0, 12]);
+        else bassNotes(sec, b, [0, 1.5, 4, 7], [-5], 0.69);
       }
-      const root = 29 + ((chord2[0] - 29) % 12 + 12) % 12;
-      const line = thin ? [0] : notes.length <= 2 ? pulse.kicks : pulse.beats;
-      for (const [j, t] of line.entries()) {
-        const letter = notes[j % notes.length], glide = letter === "s" || name === "sliding" && j > 0;
-        const offset = letter === "F" ? 7 : /[sO]/.test(letter) ? 12 : letter === "3" ? ((chord2[1] ?? root + 3) - root + 60) % 12 : 0;
-        bass2.push({
-          step8: start + t,
-          duration8: ((line[j + 1] ?? w) - t) * 0.84,
-          midi: root + offset,
-          velocity: j ? 0.28 : 0.345,
-          prevMidi: bass2.at(-1)?.midi ?? root,
-          legato: glide
+    }
+    if (rule === "scratch") {
+      const occupied = new Set(sec.compEvents.map((e) => e.step8));
+      for (let t = 0.5; t < sec.gridEighths; t += 2) {
+        if (occupied.has(t) || spec.tempoBand === "slow" && t % 4 > 2) continue;
+        const c = chordShape(sec.chords[Math.floor(t / w)], rule);
+        sec.compEvents.push({
+          step8: t,
+          chordMidis: [c[2] + 12],
+          duration8: 0.16,
+          velocity: 0.083,
+          strumMs: 1,
+          muted: true,
+          ghost: true,
+          upstroke: true
         });
       }
+      sec.compEvents.sort(sort);
     }
-    sec.drumEvents = drums.sort((a, b) => a.step8 - b.step8);
-    sec.bassEvents = bass2;
-    return true;
-  }
-
-  // src/genres/grooves.js
-  var grids2 = {
-    southern: ["06b", "8", "02468ace", "06be", "RROs", "clap", "e3", 1.07],
-    mist: ["0b", "8", "26ae", "0b", "RF", "rim", "", 0.74],
-    crooked: ["037d", "8", "0257ad", "037", "ROS", "snare", "73", 0.89],
-    plugg: ["05ae", "8", "02469bce", "05ae", "R3FO", "clap", "c4", 0.83],
-    phonk: ["038b", "4c", "02468ace", "038b", "RFFO", "ride_bell", "", 1.11],
-    crunk: ["046ac", "8", "048c", "048c", "RROR", "clap", "", 1.22],
-    tresillo: ["0368b", "38b", "02468ace", "0368b", "RFFRO", "rim", "", 0.97],
-    street: ["057ae", "8", "02468ace", "057ae", "RRsRO", "snare", "64", 1.14],
-    half: ["06", "8", "048c", "06c", "R3F", "rim", "", 0.84],
-    highway: ["038a", "4c", "02468ace", "048c", "RFRF", "clap", "e3", 0.96],
-    sing: ["0ad", "8", "02468ace", "0ad", "RFO", "clap", "e4", 0.9],
-    sliding: ["059e", "8", "02468ace", "059de", "ROsFS", "snare", "a3", 1.18],
-    chop: ["037a", "4c", "0268ad", "037a", "R3FO", "snare", "", 0.89],
-    crate: ["06a", "4c", "02468ace", "06ab", "RFF3", "snare", "", 1.12],
-    rim: ["09", "4c", "26ae", "049c", "R3FS", "rim", "", 0.78],
-    brush: ["03a", "4c", "0468ce", "048c", "R3FS", "ride", "", 0.82],
-    verse: ["029b", "4c", "02468ace", "029", "RRF", "snare", "", 0.97],
-    breaks: ["0379e", "4c", "023568acef", "039e", "ROFR", "snare", "", 1.05],
-    club: ["048be", "4c", "26ae", "08b", "RRF", "clap", "", 1.13],
-    jersey: ["048ad", "4c", "26ade", "08ad", "RROS", "clap", "", 1.04],
-    skip: ["048ad", "4c", "26a", "04ad", "R3OF", "rim", "d3", 0.85],
-    stutter: ["0368bde", "4c", "0369ce", "0368bd", "RRFOFR", "clap", "93", 1.04],
-    flight: ["038b", "8", "0269ce", "038", "RFO", "clap", "64", 0.85],
-    pulse: ["048c", "4c", "26ae", "26ae", "RORO", "clap", "", 1.05],
-    jack: ["048c", "4c", "02468ace", "0369be", "R3ROFO", "clap", "", 0.9],
-    gospel: ["048c", "4c", "26ae", "04689c", "R3FROS", "tambourine", "", 0.96],
-    stomp: ["048c", "4c", "48c", "08", "RR", "clap", "", 1.18],
-    go: ["0378ac", "4c", "02468ace", "0378ac", "R3ORFS", "lowtom", "", 0.98],
-    pop: ["068", "4c", "02468ace", "068b", "RFRO", "clap", "", 0.93],
-    drag: ["07a", "4c", "02689e", "036a", "R3FS", "rim", "", 0.83],
-    church: ["08", "4c", "048c", "048c", "R3FS", "tambourine", "", 0.82],
-    pew: ["0", "4c", "4c", "08", "RF", "clap", "", 0.74],
-    revival: ["068a", "4c", "02468ace", "0468ace", "R3FRFOS", "tambourine", "", 1.09],
-    slow: ["08", "c", "26ae", "08c", "R3F", "rim", "", 0.71],
-    gallop: ["0234678abcef", "4c", "02468ace", "0234678abcef", "RRRFRRROFRRR", "crash", "", 1.08],
-    blast: ["0123456789abcdef", "13579bdf", "02468ace", "02468ace", "RRRFRRRO", "ride", "", 0.92],
-    lurch: ["039b", "8", "048c", "039b", "RRFR", "crash", "", 1.01],
-    train: ["08", "4c", "02468ace", "08", "RF", "snare", "", 0.88],
-    porch: ["08", "4c", "48c", "08", "RF", "rim", "", 0.73],
-    country: ["08a", "4c", "0468ce", "048ce", "RFFOS", "ride", "", 0.9],
-    second: ["036a", "4c", "26ae", "036a", "RFO3", "tambourine", "", 1.12]
-  };
-  var slots2 = (s) => [...s].map((c) => parseInt(c, 16));
-  function playPocket(sec, name, energy, meter) {
-    if (!Object.hasOwn(grids2, name)) throw Error("Unknown rhythm section " + name);
-    if (playMeter(sec, meter, grids2[name], energy, name)) return;
-    const [kick, snare, hats, bass2, notes, color2, roll, gain] = grids2[name];
-    const step = sec.eighthsPerBar / 16;
-    const drums = [], line = [];
-    const dynamic = gain * (0.7 + 0.36 * energy);
-    for (let bar = 0; bar < sec.bars; bar++) {
-      const start = bar * sec.eighthsPerBar;
-      const at = (i) => start + i * step;
-      const last = bar === sec.bars - 1, fill = bar % 4 === 3 || last;
-      const thin = sec.texture === "breakdown" && !bar;
-      const hit2 = (i, type, v, ghost = false) => drums.push({ step8: at(i), type, velocity: v * dynamic, ghost });
-      for (const i of slots2(kick)) if (!thin || !i) hit2(i, "kick", i % 4 ? 0.315 : 0.406);
-      for (const i of slots2(snare)) {
-        hit2(i, ["rim", "clap"].includes(color2) ? color2 : "snare", name === "blast" ? 0.29 : 0.365);
-        if (color2 === "tambourine") hit2(i, "tambourine", 0.25);
+    for (const [i, e] of sec.compEvents.entries()) {
+      const c = chordShape(sec.chords[Math.floor(e.step8 / w)], rule);
+      if (rule === "extensions" || rule === "quartal" || rule === "drone") e.chordMidis = c;
+      if (rule === "power") e.chordMidis = [c[0], c[0] + 7, c[0] + 12];
+      if (rule === "jangle") {
+        const note2 = [0, 2, 1, 3, 2, 1][i % 6];
+        e.chordMidis = [c[note2] + (note2 === 0 ? 0 : 12)];
+        e.duration8 = Math.min(w - e.step8 % w, Math.max(1.31, e.duration8));
+        e.strumMs = 2;
       }
-      if (!thin) {
-        for (const i of slots2(hats)) {
-          if (roll && fill && i >= parseInt(roll[0], 16) && i < parseInt(roll[0], 16) + 2) continue;
-          hit2(i, color2 === "ride" ? "ride" : "hihat_closed", i % 4 ? 0.177 : 0.264);
-        }
-        if (roll && fill) {
-          const pos = parseInt(roll[0], 16), count = Number(roll[1]);
-          for (let n = 0; n < count; n++) hit2(pos + n * 2 / count, "hihat_closed", 0.26 - 0.11 * n / count);
-        }
-        if (color2 === "lowtom" || color2 === "ride_bell") for (const i of [3, 6, 10, 13]) hit2(i, color2, 0.282);
-        if (color2 === "crash" && !bar) hit2(0, color2, 0.31);
-        if (name === "train") for (const i of [0, 2, 6, 8, 10, 14]) hit2(i, "snare", i % 4 ? 0.17 : 0.21, true);
-        if (fill && !roll && name !== "blast" && name !== "train" && !snare.includes("f")) hit2(15, "snare", 0.18, true);
+      if (rule === "chug") {
+        const root = c[0] - (/death|nu_metal|groove_metal|sludge|metalcore/.test(id) ? 5 : 0);
+        e.muted = e.step8 % 4 !== 0;
+        e.chordMidis = e.muted ? [root] : [root, root + 7];
+        e.upstroke = false;
+        e.strumMs = 2;
+        e.duration8 *= e.muted ? 0.82 : 1.08;
       }
-      const chord2 = sec.chords[bar], next = sec.chords[(bar + 1) % sec.bars][0];
-      const root = 29 + ((chord2[0] - 29) % 12 + 12) % 12;
-      const positions = slots2(bass2);
-      for (const [j, i] of positions.entries()) {
-        if (thin && j) continue;
-        const degree = notes[j];
-        const pitch = {
-          R: root,
-          F: root + 7,
-          O: root + 12,
-          "3": root + ((chord2[1] ?? root + 3) - root + 48) % 12,
-          S: 29 + (next - 29 + 36) % 12 - 1,
-          s: root + 12
-        }[degree];
-        if (!Number.isInteger(pitch)) throw Error("Unvoiced bass pulse: " + name);
-        const glide = degree === "s" || name === "sliding" && j > 0;
-        line.push({
-          step8: at(i),
-          duration8: ((positions[j + 1] ?? 16) - i) * step * (glide ? 0.98 : name === "jack" ? 0.54 : 0.85),
-          velocity: !j ? 0.345 : degree === "O" ? 0.243 : 0.29,
-          midi: pitch,
-          legato: glide,
-          prevMidi: line.at(-1)?.midi ?? pitch
-        });
+      if (rule === "swells") {
+        e.chordMidis = c.slice(1);
+        e.swell = true;
+        e.strumMs = 4;
+        e.duration8 = Math.min(sec.gridEighths - e.step8, (sec.compEvents[i + 1]?.step8 ?? sec.gridEighths) - e.step8) * 0.96;
+      }
+      if (rule === "scratch" || rule === "slice") {
+        e.muted = true;
+        e.duration8 = Math.min(0.47, e.duration8);
+      }
+      if (rule === "strum") {
+        e.chordMidis = c;
+        e.strumMs = 16;
+        e.upstroke = !!(i % 2);
       }
     }
-    sec.drumEvents = drums.sort((a, b) => a.step8 - b.step8);
-    sec.bassEvents = line;
-  }
-  function listenToBand(sec, profile, chemistry) {
-    if (!Number.isFinite(chemistry) || !sec.drumEvents.length) return;
-    const mix = Math.max(0, Math.min(1, chemistry / 100));
-    const pocket = profile.groove.timingMs;
-    const drums = /* @__PURE__ */ new Map(), lead = /* @__PURE__ */ new Set();
-    for (const e of sec.drumEvents) if (!e.ghost && ["kick", "snare", "clap", "rim"].includes(e.type)) {
-      const key = Math.round(e.step8 * 96);
-      if (e.type === "kick" || !drums.has(key)) drums.set(key, e);
+    if (rule === "tremolo") {
+      sec.tremolo = true;
+      sec.leadEvents = sec.leadEvents.flatMap((e) => {
+        const n = Math.max(1, Math.round(e.duration8 * 2));
+        return Array.from({ length: n }, (_, j) => ({
+          ...e,
+          step8: e.step8 + j * e.duration8 / n,
+          duration8: e.duration8 * 0.84 / n,
+          velocity: e.velocity * (j % 2 ? 0.79 : 1),
+          pick: false
+        }));
+      });
     }
-    for (const e of sec.leadEvents) lead.add(Math.round(e.step8 * 96));
-    for (const [role, events, scale] of [["bass", sec.bassEvents, 290], ["comp", sec.compEvents, 460]]) {
-      const [lo, hi] = profile.instrumentation[role].velocity;
-      for (const note2 of events) {
-        const key = Math.round(note2.step8 * 96), hit2 = drums.get(key);
-        const partnered = hit2 && role === "bass" === (hit2.type === "kick");
-        let accent = 1;
-        if (partnered) {
-          const target = pocket[role] + hit2.offsetMs - pocket.drums;
-          note2.offsetMs = +(note2.offsetMs + (target - note2.offsetMs) * mix * (role === "bass" ? 0.88 : 0.55)).toFixed(2);
-          accent += mix * (hit2.velocity - 0.23) * 0.5;
-        }
-        if (role === "comp" && lead.has(key)) accent -= mix * 0.14;
-        note2.velocity = Math.max(lo, Math.min(hi, note2.velocity * scale * accent)) / scale;
+    if (config.straightBass) for (const e of sec.bassEvents) e.unswung = true;
+    if (rule === "triplets") for (const e of sec.compEvents) e.unswung = true;
+    if (config.snare) {
+      for (const e of sec.drumEvents) if (["snare", "rim", "clap"].includes(e.type)) e.pocketMs = config.snare;
+    }
+    if (profile.gestures.comp === "contrast") {
+      for (const field of ["bassEvents", "drumEvents", "compEvents", "leadEvents"])
+        for (const e of sec[field]) e.velocity *= verse ? field === "compEvents" ? 0.48 : 0.71 : rise ? 1.19 : 1;
+      if (verse) sec.drumEvents = sec.drumEvents.filter((e) => !e.ghost && e.type !== "crash" && e.step8 % 1 === 0);
+    }
+    const electronic = ["house", "breaks", "techno", "electro"].includes(family);
+    if (electronic && bridge) {
+      sec.texture = "build";
+      const entry = sec.gridEighths / 2;
+      sec.bassEvents = sec.bassEvents.filter((e) => e.step8 >= entry);
+      sec.drumEvents = sec.drumEvents.filter((e) => e.type !== "kick" || e.step8 >= entry);
+      for (let t = sec.gridEighths - w; t < sec.gridEighths; t += 0.5)
+        sec.drumEvents.push({ step8: t, type: "snare", velocity: 0.12 + 0.2 * (t - sec.gridEighths + w) / w });
+      sec.drumEvents.sort(sort);
+    }
+    if (electronic && rise) {
+      sec.texture = "drop";
+      for (const e of sec.compEvents) if (e.step8 % 2 === 0) e.velocity *= 0.68;
+    }
+    if (breakdown) {
+      sec.texture = "breakdown";
+      sec.leadEvents = sec.leadEvents.filter((e) => e.step8 % w < w / 2);
+    }
+    if (["clave", "tex", "interlock", "dembow"].includes(profile.gestures.drums) && w === 8) {
+      const interlock = profile.gestures.drums === "interlock";
+      for (let b = 0; b < sec.bars; b++) {
+        const row = b % 2 ? [2, 4] : [0, 3, 6];
+        for (const t of row) sec.drumEvents.push({ step8: b * w + t, type: "claves", velocity: 0.22 });
+        for (const t of interlock ? [0.5, 2.5, 5, 7] : [1.5, 4.5, 7])
+          sec.drumEvents.push({ step8: b * w + t, type: t < 4 ? "conga_high" : "conga_low", velocity: 0.239 });
       }
+      sec.drumEvents.sort(sort);
+    }
+    if (w === 8 && ["garage", "rock", "country", "punk", "twang", "indie"].includes(family) && !["skank", "montuno", "barrelhouse"].includes(rule) && spec.tempoBand === "slow") {
+      sec.bassEvents = sec.bassEvents.filter((e) => e.step8 % 4 === 0 || e.step8 % w === 3 || e.step8 % 32 >= 30);
+      for (const [j, e] of sec.bassEvents.entries()) e.duration8 = Math.min(3.4, (sec.bassEvents[j + 1]?.step8 ?? sec.gridEighths) - e.step8) * 0.88;
     }
   }
 
@@ -7277,8 +7665,8 @@
   var pitchAt = (pc5, low) => low + ((pc5 - low) % 12 + 12) % 12;
   var beat = (bar, fraction) => bar.start + fraction * bar.length;
   var voiced = (chord2, low) => chord2.map((pc5) => pitchAt(pc5, low)).sort((a, b) => a - b);
-  function pluck(part, at, length, midi, velocity, extra) {
-    part.push({ step8: at, duration8: length, midi, velocity, ...extra });
+  function pluck(part, at2, length, midi, velocity, extra) {
+    part.push({ step8: at2, duration8: length, midi, velocity, ...extra });
   }
   function playStride(s, bars, id, classic) {
     s.bassEvents = [];
@@ -7657,10 +8045,10 @@
   }
   function realizeRare(section, type, tonic, modern) {
     const w = section.eighthsPerBar, start = section.gridEighths - w;
-    const cut = (role, at) => {
+    const cut = (role, at2) => {
       const field = fields[role];
-      section[field] = section[field].filter((e) => e.step8 < at);
-      for (const e of section[field]) if (e.duration8) e.duration8 = Math.min(e.duration8, at - e.step8);
+      section[field] = section[field].filter((e) => e.step8 < at2);
+      for (const e of section[field]) if (e.duration8) e.duration8 = Math.min(e.duration8, at2 - e.step8);
     };
     const beat2 = modern ? Math.min(2, w / 2) : w / 4, half = modern ? w - 4 : w / 2, step = modern ? 1 : w / 8;
     if (type === "stop_time") {
@@ -7726,7 +8114,7 @@
       sec[field] = sec[field].filter((event) => {
         if (role === "drums" && event.ghost && random() > (ability + 50) / 140) return false;
         const error = ((touch2() * 2 - 1) * (1 - shared) + phase * shared) * jitter;
-        event.offsetMs = +(profile.groove.timingMs[role] + error - 4 * (energy - 0.5) * 2).toFixed(2);
+        event.offsetMs = +(profile.groove.timingMs[role] + (event.pocketMs ?? 0) + error - 4 * (energy - 0.5) * 2).toFixed(2);
         const velocity = event.velocity * velocityScale + (energy - 0.5) * 24 + (touch2() * 2 - 1) * profile.groove.velocityJitter - fatigue * progress * 10 - (1 - morale) * 4;
         event.velocity = clamp2(velocity, ...target.velocity) / velocityScale;
         if (event.duration8) event.duration8 = clamp2(event.duration8 * (1 - 0.14 * (energy - 0.5)), 0.04, sec.gridEighths - event.step8);
@@ -7770,6 +8158,7 @@
     dna.swing = (profile.groove.swing - 0.5) * 4;
     if (!dna.surfHarmony) dna.scaleId = spec.mode && spec.mode !== "auto" ? spec.mode : profile.harmony.scale;
     if (!Object.hasOwn(SCALES, dna.scaleId)) throw new Error("Unsupported mode " + dna.scaleId);
+    if (spec.blueprintVersion >= 25) dna.family = family;
     dna.room = profile.dsp.room;
     dna.gesture = profile.gestures.lead;
     const modern = spec.blueprintVersion >= 24;
@@ -7779,7 +8168,7 @@
     const sourceMeter = ["4/4", "3/4", "6/8"].includes(spec.meter) ? spec.meter : "4/4";
     const baseSpec = { ...spec, meter: sourceMeter };
     const plans = sourcePlans(baseSpec, dna, profile, seed).map((p) => modern ? openPlan(p) : p);
-    const sections = plans.map((p, i) => composeSymbolicSection(
+    const sections2 = plans.map((p, i) => composeSymbolicSection(
       p.key,
       i,
       plans.length,
@@ -7799,8 +8188,8 @@
       tonic,
       bpm: spec.bpm,
       meter: sourceMeter,
-      sections,
-      totalBars: sections.reduce((s, x) => s + x.bars, 0)
+      sections: sections2,
+      totalBars: sections2.reduce((s, x) => s + x.bars, 0)
     }, SCALES);
     song.genreMix = Object.fromEntries(Object.entries(profile.instrumentation).filter(([, v]) => !v.silent).map(([role, v]) => [role === "comp" ? "chords" : role, { gainDb: v.gainDb, pan: v.pan, velocity: [...v.velocity] }]));
     song.meter = spec.meter;
@@ -7809,8 +8198,8 @@
     const rareRoll = mulberry32(hashStr(seed + "/rare"));
     const occurrence = profile.arrangement.rare[Math.floor(rareRoll() * profile.arrangement.rare.length)];
     const chance = clamp2(occurrence.probability + (musicianScore(spec, "lead", "creativeFlair", 50) - 50) / 1e3, 0.1, 0.2);
-    const selected = rareRoll() < chance ? Math.floor(rareRoll() * Math.max(1, sections.length - 1)) : -1;
-    for (const [i, sec] of sections.entries()) {
+    const selected = rareRoll() < chance ? Math.floor(rareRoll() * Math.max(1, sections2.length - 1)) : -1;
+    for (const [i, sec] of sections2.entries()) {
       resizeMeter(sec, num * 8 / den, modern);
       const meter = modern ? spec.meter : void 0;
       const feature = modern ? keepFeature(sec) : null;
@@ -7824,14 +8213,17 @@
       const classic = spec.blueprintVersion === 20;
       const originalId = classic && ["hard_bop", "americana_folk", "country_blues", "hawaiian_slack_key_u_s_revival", "avant_garde_jazz_2"].includes(spec.genreId);
       applyRootsPlaying(sec, family, profile, tonic, mulberry32(hashStr(sec.seed + "/roots")), originalId ? "v20" : spec.genreId, classic);
-      if (!sec.surfPocket && !classic && pockets_default[spec.genreId]?.[0]) playPocket(sec, profile.gestures.drums, energy, meter);
+      const current = spec.blueprintVersion >= 25;
+      if (!sec.surfPocket && !classic && (current ? hasGrid(profile.gestures.drums) : pockets_default[spec.genreId]?.[0]))
+        playPocket(sec, profile.gestures.drums, energy, meter);
+      if (current) phraseParts(sec, spec, profile, family);
       if (!feature && !sec.surfPocket && i === selected && !(occurrence.type === "drum_pickup" && profile.instrumentation.drums.silent)) {
         realizeRare(sec, occurrence.type, tonic, modern);
         sec.rareOccurrence = occurrence.type;
       }
       feature?.();
       if (modern) playEntrance(sec, spec, seedText, family);
-      shapePlaying(sec, profile, dna.surfHarmony ? { ...spec, mode: sectionMode(dna, sec.key) } : spec, tonic, i / Math.max(1, sections.length - 1));
+      shapePlaying(sec, profile, dna.surfHarmony ? { ...spec, mode: sectionMode(dna, sec.key) } : spec, tonic, i / Math.max(1, sections2.length - 1));
       if (!classic) listenToBand(sec, profile, spec.bandChemistry);
       fitSection(sec, dna, tonic, SCALES);
       phraseByTempo(sec, spec);
@@ -7992,7 +8384,79 @@
   });
   for (const id of Object.keys(pockets_default)) if (!details.has(id)) throw Error("Unknown rhythm profile " + id);
   if (new Set(details.keys()).size !== CATALOG_TARGET_COUNT) throw new Error("Canonical catalog must contain exactly 361 unique IDs");
-  var registry = compileRegistry([...familyRecords, ...canonicalRecords]);
+  var archive = compileRegistry([...familyRecords, ...canonicalRecords]);
+  for (const id of Object.keys(parts_default)) if (!details.has(id)) throw Error("Unknown section style " + id);
+  var registry = { ...archive };
+  for (const { id, family } of details.values()) {
+    const base = archive[id], config = sections[family], part = parts_default[id] ?? {};
+    if (!config) throw Error("Missing section settings for " + family);
+    const grid = part.grid ?? pockets_default[id]?.[0] ?? config.grid;
+    if (grid && !hasGrid(grid)) throw Error("Missing grid " + grid + " for " + id);
+    const rule = part.rule ?? config.rule ?? base.gestures.comp;
+    for (const field of Object.keys(part)) if (!["grid", "rule", "riff", "mode", "gate", "swing", "drumDb", ...roles2].includes(field))
+      throw Error(id + ": unknown part override " + field);
+    if (![
+      "stride",
+      "shell",
+      "boogie",
+      "thumb",
+      "chop",
+      "roll",
+      "response",
+      "power",
+      "drone",
+      "dyad",
+      "chug",
+      "scratch",
+      "octave",
+      "slice",
+      "stab",
+      "pedal",
+      "triad",
+      "strum",
+      "skank",
+      "swells",
+      "contrast",
+      "jangle",
+      "montuno",
+      "twoHands",
+      "fingerstyle",
+      "polka",
+      "tejano",
+      "breakdown",
+      "tremolo",
+      "extensions",
+      "quartal",
+      "barrelhouse",
+      "triplets"
+    ].includes(rule))
+      throw Error(id + ": unknown comping rule " + rule);
+    const style = styles2.get(details.get(id).source);
+    const voices3 = { ...base.instrumentation };
+    for (const role of roles2) {
+      if (!part[role]) continue;
+      const instrument = colors[part[role]] ?? part[role];
+      const voice3 = instrumentation({ ...style, dna: { ...style.dna, [role]: instrument } })[role];
+      voices3[role] = voice3;
+    }
+    if (part.drumDb != null) voices3.drums = { ...voices3.drums, gainDb: part.drumDb };
+    const scale = part.mode ?? base.harmony.scale;
+    const profile = {
+      ...base,
+      instrumentation: voices3,
+      gestures: {
+        ...base.gestures,
+        comp: rule,
+        drums: grid ?? base.gestures.drums,
+        accentPattern: part.riff ?? base.gestures.accentPattern,
+        gate: part.gate ?? base.gestures.gate
+      },
+      groove: { ...base.groove, swing: part.swing ?? base.groove.swing },
+      harmony: { ...base.harmony, scale, pitchClasses: SCALES[scale].degrees, voicing: part.rule ?? base.harmony.voicing }
+    };
+    registry[id] = freezeDeep(validateGenre(profile, null, id));
+  }
+  Object.freeze(registry);
   var ARCHETYPE_PROFILES = freezeDeep(Object.fromEntries(familyRecords.map((r) => [r.id, registry[r.id]])));
   var GENRE_CATALOG = freezeDeep(canonicalRecords.map(({ id }) => {
     const profile = registry[id], info = details.get(id);
@@ -8025,8 +8489,9 @@
     return settings ? { ...range, min: 72, default: settings.tempo } : range;
   }
   function createGenreSpec(id, overrides = {}) {
-    const info = genreInfo(id), p = getGenreProfile(id);
-    const legacy2 = overrides.blueprintVersion <= 22 || overrides.soundMode === "base" && overrides.tempoFeel == null;
+    const info = genreInfo(id);
+    const legacy2 = overrides.blueprintVersion <= 22;
+    const p = legacy2 || overrides.blueprintVersion <= 24 ? archive[info.id] ?? getGenreProfile(id) : getGenreProfile(id);
     const tempoFeel = legacy2 ? void 0 : overrides.tempoFeel ?? (overrides.bpm == null ? "auto" : "manual");
     const range = genreTempo(id, { ...overrides, tempoFeel });
     const bpm = overrides.bpm ?? range.default;
@@ -8052,7 +8517,7 @@
       surface: p.dsp.surface,
       targetLufs: p.dsp.targetLufs,
       ...overrides,
-      ...legacy2 ? {} : { blueprintVersion: overrides.blueprintVersion ?? 24 },
+      ...legacy2 ? {} : { blueprintVersion: overrides.blueprintVersion ?? 25 },
       primaryStyleId: info.source,
       genreId: info.id,
       genreDNA: true,
@@ -8068,7 +8533,7 @@
       spec.tempoFeel,
       spec.bpm
     ));
-    const profile = getGenreProfile(id);
+    const profile = spec.blueprintVersion >= 25 ? getGenreProfile(id) : archive[spec.genreId] ?? getGenreProfile(id);
     const archived = spec.blueprintVersion === 20 && archivedMix.get(spec.genreId);
     return performGenre(spec, seed, archived ? { ...profile, instrumentation: archived } : profile, genreInfo(id).family);
   }
@@ -8316,7 +8781,18 @@
   function planBanks(spec, tracks) {
     const id = spec.genreId || spec.primaryStyleId;
     const auto = spec.soundMode === "auto";
-    const preferred = id === "surf_rock" && ["keys", "acoustic"].includes(spec.surfVoice) ? { ...defaults.surf_rock, lead: spec.surfVoice === "acoustic" ? "archtop" : "direct", chords: "wurlitzer" } : defaults[id];
+    const legacyDefault = id === "surf_rock" && ["keys", "acoustic"].includes(spec.surfVoice) ? { ...defaults.surf_rock, lead: spec.surfVoice === "acoustic" ? "archtop" : "direct", chords: "wurlitzer" } : defaults[id];
+    const modern = spec.blueprintVersion >= 25;
+    const latin = [
+      "latin_rock_u_s_fusion",
+      "freestyle_latin_freestyle",
+      "latin_trap_u_s_crossover",
+      "moombahton",
+      "tejano_tex_mex_pop",
+      "afro_gospel_u_s_scene",
+      "go_go_funk"
+    ].includes(id);
+    const preferred = modern && latin ? { ...legacyDefault, drums: "latinKit" } : legacyDefault;
     const routes = {};
     const legacyRole = specialistBanks[spec.library17]?.[6] || "lead";
     for (const role of roles3) {
@@ -8327,6 +8803,7 @@
       if (selection === "auto") {
         const custom = role === "lead" && spec.leadGear || role === "chords" && spec.rhythmGear;
         selection = auto && (!custom && preferred?.[role] || compatibleVoice(voices[inst], role) && voices[inst]) || "base";
+        if (modern && auto && !custom && inst === "highgain_4x12_metal" && role === "chords") selection = "dampedGain";
         if (role === "bass" && auto && id === "surf_rock" && spec.tempoBand) selection = "fingerYR";
         if (role === "drums" && !kitCovers(selection, track)) {
           selection = "base";
@@ -8402,9 +8879,9 @@
     if (!notes?.[change.index]) throw Error("The selected note is outside this arrangement.");
     const next = notes.slice();
     next[change.index] = changedNote(notes[change.index], change, section.gridEighths);
-    const sections = song.sections.slice();
-    sections[change.section] = { ...section, [change.voice]: next };
-    return { ...song, sections };
+    const sections2 = song.sections.slice();
+    sections2[change.section] = { ...section, [change.voice]: next };
+    return { ...song, sections: sections2 };
   }
   var Takes = class {
     cache = /* @__PURE__ */ new Map();
@@ -8428,8 +8905,8 @@
     }
     baseline(takes) {
       if (takes !== void 0 && (!Array.isArray(takes) || takes.length !== this.song.sections.length || !takes.every((n) => integer2(n, 0, 3)))) throw Error("Invalid section takes.");
-      const sections = this.song.sections.map((_, i) => this.section(takes?.[i] ?? 0, i));
-      const result = { ...this.song, sections };
+      const sections2 = this.song.sections.map((_, i) => this.section(takes?.[i] ?? 0, i));
+      const result = { ...this.song, sections: sections2 };
       if (takes?.some(Boolean)) result.sectionTakes = takes.slice();
       else delete result.sectionTakes;
       return result;
@@ -8437,7 +8914,7 @@
     select(song, { first, last, lane }) {
       if (!integer2(first, 0, song.sections.length - 1) || !integer2(last, first, song.sections.length - 1) || !integer2(lane, 0, 3)) throw Error("Invalid take range.");
       const selection = song.sections.map((_, i) => song.sectionTakes?.[i] ?? 0);
-      const sections = song.sections.slice();
+      const sections2 = song.sections.slice();
       for (let i = first; i <= last; i++) {
         if (selection[i] === lane) continue;
         const edits = sectionEdits(this.section(selection[i], i), song.sections[i], i);
@@ -8450,10 +8927,10 @@
             notes[edit.index] = changedNote(notes[edit.index], edit, replacement.gridEighths);
           }
         }
-        sections[i] = replacement;
+        sections2[i] = replacement;
         selection[i] = lane;
       }
-      const result = { ...song, sections };
+      const result = { ...song, sections: sections2 };
       if (selection.some(Boolean)) result.sectionTakes = selection;
       else delete result.sectionTakes;
       return result;
@@ -8601,6 +9078,7 @@
     if (spec.tempoFeel !== void 0 && !feels.includes(String(spec.tempoFeel))) throw Error("Unsupported tempo feel.");
     if (spec.genreDNA && spec.soundMode === void 0) spec.soundMode = "base";
     if (spec.tempoFeel !== void 0 && spec.blueprintVersion === void 0) spec.blueprintVersion = 23;
+    if (spec.genreDNA && spec.soundMode === "base" && spec.blueprintVersion === void 0) spec.blueprintVersion = 21;
     if (spec.tempoFeel === void 0 && spec.blueprintVersion === void 0 && (spec.genreDNA && spec.soundMode === "auto" || spec.primaryStyleId === "surf_rock" && !spec.schema)) spec.blueprintVersion = 22;
     const [minimum, maximum] = spec.genreDNA ? [40, 260] : [60, 210];
     if (spec.bpm !== void 0 && (typeof spec.bpm !== "number" || !(spec.bpm >= minimum && spec.bpm <= maximum))) throw Error("Tempo is outside the engine range.");
@@ -9161,8 +9639,8 @@
     } catch (error) {
       if (error.code !== "KIT_RANGE") throw error;
       const spec = { ...normalizeRecording(song.spec), routeDrums: "auto" };
-      const fixed = { ...song, spec };
-      return { song: fixed, performance: build(fixed), notice: error.message + " Using Follow palette." };
+      const fixed2 = { ...song, spec };
+      return { song: fixed2, performance: build(fixed2), notice: error.message + " Using Follow palette." };
     }
   }
 
@@ -9476,8 +9954,8 @@
     const slur = mode === "legato" || song.spec.primaryStyleId === "cool_jazz";
     const blues = mode === "blues" || /blues|soul/.test(song.spec.primaryStyleId);
     const tick = (s) => Math.round(s * ticksPerSec);
-    const expr = (at, v) => leadCtrl.push({ tick: at, channel: 0, type: "cc", controller: 11, order: 27, value: limit4(Math.round(v), 1, 127) });
-    const bend = (at, cents) => leadCtrl.push({ tick: at, channel: 0, type: "pitchBend", order: 28, value: limit4(Math.round(8192 + cents * 40.96), 0, 16383) });
+    const expr = (at2, v) => leadCtrl.push({ tick: at2, channel: 0, type: "cc", controller: 11, order: 27, value: limit4(Math.round(v), 1, 127) });
+    const bend = (at2, cents) => leadCtrl.push({ tick: at2, channel: 0, type: "pitchBend", order: 28, value: limit4(Math.round(8192 + cents * 40.96), 0, 16383) });
     const slides = new Set(leadCtrl.filter((e) => e.type === "pitchBend" && e.order === 25 && e.value !== 8192).map((e) => e.tick));
     const notes = leadNotes.slice().sort((a, b) => a.startTick - b.startTick);
     fitRegister(notes, lo, hi, shift, tick(0.22));
@@ -9509,15 +9987,15 @@
       const onset = 0.17 + random() * 0.11;
       const steps = Math.max(1, Math.ceil(dur / 0.018));
       for (let j = 0; j < steps; j++) {
-        const at = start + Math.floor((end - start) * j / steps), t = (at - start) / ticksPerSec;
+        const at2 = start + Math.floor((end - start) * j / steps), t = (at2 - start) / ticksPerSec;
         const drift = Math.sin((rate * t + 0.1 * t * t) * Math.PI * 2) * limit4((t - onset) * 5, 0, 1);
         const attackDip = (entrance ? 26 : slur ? 8 : 13) * Math.max(0, 1 - t / attack);
         const release = limit4(1 - (dur - t) / Math.min(0.17, dur * 0.3), 0, 1);
         const swell = dur > 0.32 ? 10 * (1 - Math.sin(Math.PI * t / dur)) : 0;
-        expr(at, top - attackDip - (tail ? 28 : 6) * release - swell + 2.4 * drift);
+        expr(at2, top - attackDip - (tail ? 28 : 6) * release - swell + 2.4 * drift);
         if (slides.has(start) && t < 0.09) continue;
         const lip = -bendIn * Math.pow(Math.max(0, 1 - t / 0.093), 2) - bendOut * release * release;
-        if (bendIn || lip !== 0 || t > onset) bend(at, lip + drift * vibrato);
+        if (bendIn || lip !== 0 || t > onset) bend(at2, lip + drift * vibrato);
       }
       leadCtrl.push({ tick: end, order: 22, type: "pitchBend", channel: 0, value: 8192 });
       if (!next) expr(end, 127);
@@ -9624,7 +10102,7 @@
     function eventTick(ev, swung = true) {
       const offset = Number.isFinite(ev.offsetMs) ? Math.round(ev.offsetMs * ticksPerSec / 1e3) : 0;
       const nominal = Math.round((cursorEighths + ev.step8 * speed19) * TICKS_PER_EIGHTH);
-      return Math.max(0, nominal + (swung ? Math.round(speed19 * swingDelay(ev.step8)) : 0) + offset);
+      return Math.max(0, nominal + (swung && !ev.unswung ? Math.round(speed19 * swingDelay(ev.step8)) : 0) + offset);
     }
     if (studio.style === "garage_punk_60s") {
       studio.amp = gear.amp || "auto";
@@ -9649,7 +10127,7 @@
     const leadCtrl = [];
     const chordsNotes = [];
     const chordsCtrl = [];
-    const bassNotes = [];
+    const bassNotes2 = [];
     const bassCtrl = [];
     const drumNotes = [];
     const drumCtrl = [];
@@ -9733,6 +10211,10 @@
           const startTick = eventTick(ev);
           const durTicks = Math.max(24, Math.round(ev.duration8 * speed19 * TICKS_PER_EIGHTH));
           const gate = Math.max(20, Math.round(durTicks * (guitar2 && ev.muted ? 0.56 : 0.88)));
+          if (ev.swell) {
+            for (const [phase, value] of [[0, 64], [0.26, 91], [0.66, 120], [0.93, 98], [1, 127]])
+              chordsCtrl.push({ tick: startTick + Math.round(phase * gate), order: 23, type: "cc", channel: 1, controller: 11, value });
+          }
           let pitches = ev.chordMidis;
           if (guitar2 && gear.fingering === "fretted" && pitches.length > 1) {
             const shape = fretboard(pitches, hand);
@@ -9766,7 +10248,7 @@
           } else {
             bassCtrl.push({ tick: startTick, order: 25, type: "pitchBend", channel: 2, value: PITCH_BEND_CENTER });
           }
-          bassNotes.push({ startTick, endTick: startTick + gate, pitch: ev.midi, velocity: vel });
+          bassNotes2.push({ startTick, endTick: startTick + gate, pitch: ev.midi, velocity: vel });
           bassCtrl.push({ tick: startTick + gate, order: 21, type: "pitchBend", channel: 2, value: PITCH_BEND_CENTER });
         });
       }
@@ -9809,7 +10291,7 @@
       leadTrack.trackEndTick = Math.max(leadTrack.trackEndTick, other.trackEndTick);
     }
     const chordsTrack = finalizeNotesToEvents(chordsNotes, 1, [...chordsInit, ...chordsCtrl], endTick);
-    const bassTrack = finalizeNotesToEvents(bassNotes, 2, [...bassInit, ...bassCtrl], endTick);
+    const bassTrack = finalizeNotesToEvents(bassNotes2, 2, [...bassInit, ...bassCtrl], endTick);
     const drumsTrack = finalizeNotesToEvents(drumNotes, 9, [...drumsInit, ...drumCtrl], endTick);
     const finalEndTick = Math.max(endTick, leadTrack.trackEndTick, chordsTrack.trackEndTick, bassTrack.trackEndTick, drumsTrack.trackEndTick);
     const performance2 = {
@@ -9856,11 +10338,14 @@
       const electric = surf && studio.ensemble !== "acoustic" && resolved.lead.program >= 26 && resolved.lead.program <= 31;
       const garage = (gear.genreId || gear.primaryStyleId) === "garage_punk_60s" && resolved.lead.program >= 26 && resolved.lead.program <= 31;
       const auto = gear.soundMode === "auto";
+      const tradition = sections[effDNA.family];
+      const pluggedIn = resolved.lead.program >= 26 && resolved.lead.program <= 31;
+      const picked = auto && pluggedIn && !gear.leadGear && tradition;
       const blend = Number(gear.springMix);
-      studio.spring = gear.springSend === "off" ? 0 : gear.springSend === "manual" && Number.isFinite(blend) ? clamp(blend, 0, 70) / 100 : surf ? electric ? 0.36 : studio.ensemble === "acoustic" ? 0.07 : 0 : 0;
+      studio.spring = gear.springSend === "off" ? 0 : gear.springSend === "manual" && Number.isFinite(blend) ? clamp(blend, 0, 70) / 100 : surf ? electric ? 0.36 : studio.ensemble === "acoustic" ? 0.07 : 0 : picked?.spring ?? 0;
       studio.dwell = Number.isFinite(gear.dwell) ? clamp(gear.dwell, 0, 100) : 65;
       studio.tone = Number.isFinite(gear.tankTone) ? clamp(gear.tankTone, 0, 100) : 70;
-      studio.capture = ["us", "uk", "off"].includes(gear.cabCapture) ? gear.cabCapture : auto && !gear.neuralAmp && studio.amp !== "direct" ? electric ? "us" : garage ? "uk" : "off" : "off";
+      studio.capture = ["us", "uk", "off"].includes(gear.cabCapture) ? gear.cabCapture : auto && !gear.neuralAmp && studio.amp !== "direct" ? electric ? "us" : picked?.cab ?? (garage ? "uk" : "off") : "off";
       if (gear.cabinetImpulse) studio.capture = "off";
       studio.bypassLeadAmp = !!gear.neuralAmp || performance2.routes.lead === "dampedGain";
     }
@@ -10682,7 +11167,7 @@
     drawVisualizer(0);
   }
   function releasePreset() {
-    if (!genreMode || state.blueprintVersion <= 23) {
+    if (!genreMode || state.blueprintVersion <= 24) {
       const id = canonicalId || mappedStyle(state.subgenre);
       const catalog = createGenreSpec(id, { seed: state.seed });
       genreMode = true;
@@ -10703,13 +11188,13 @@
   function syncTempo() {
     const id = canonicalId || state.subgenre;
     const range = genreMode ? genreTempo(id, state) : workshopTempo(getStyleById(id));
-    const fixed = fixedTempo();
+    const fixed2 = fixedTempo();
     const selection = tempoChoice(
       id,
       range,
       state.seed,
-      fixed ? "manual" : state.tempoFeel,
-      genreMode ? clamp(fixed ? state.fixedRecipe.bpm : state.bpm, range.min, range.max) : state.bpm
+      fixed2 ? "manual" : state.tempoFeel,
+      genreMode ? clamp(fixed2 ? state.fixedRecipe.bpm : state.bpm, range.min, range.max) : state.bpm
     );
     $2("lockBpm").checked = !!state.lockBpm;
     state.bpm = selection.bpm;
@@ -10721,7 +11206,7 @@
     value.value = state.bpm;
     setText("tempoVal", state.bpm);
     const [lo, hi] = tempoBands(id, range)[selection.tempoBand];
-    const manual = fixed || state.tempoFeel === "manual";
+    const manual = fixed2 || state.tempoFeel === "manual";
     const label = document.createElement("strong");
     label.textContent = manual ? (state.lockBpm ? "Locked \xB7 " : "This take \xB7 ") + state.bpm + " BPM" : { slow: "Slow", mid: "Mid", fast: "Fast" }[selection.tempoBand] + " \xB7 " + lo + "\u2013" + hi + " BPM";
     $2("tempoHint").replaceChildren(label, state.lockBpm ? "Stays fixed on Generate" : manual ? "Generate varies the tempo" : "Move the slider for this take");
@@ -10941,6 +11426,8 @@
   async function selectCandidate(idx, autoPlay = false) {
     const c = state.candidates[idx];
     if (!c) return false;
+    if (autoPlay) player.prepareLive().catch(() => {
+    });
     clearPendingSlider();
     stopPlay();
     state.seed = c.seed;
@@ -11262,13 +11749,13 @@
     if (reset || vizMode !== "roll") ctx.clearRect(0, 0, W, H);
     if ((!lightDisplay.matches || vizMode === "scope") && (transportState === "playing" || vizMode === "scope") && state.mixedMaster && (vizMode === "both" || vizMode === "scope")) {
       const { left, right, sampleRate } = state.mixedMaster;
-      const at = Math.floor(Math.max(0, pausedAtSec) * sampleRate);
+      const at2 = Math.floor(Math.max(0, pausedAtSec) * sampleRate);
       ctx.strokeStyle = "#34d399";
       ctx.lineWidth = 2;
       ctx.beginPath();
       const sw = W / 512;
       for (let i = 0; i < 512; i++) {
-        const y = (1 + ((left[at + i] || 0) + (right[at + i] || 0)) * 0.5) * (H / 2);
+        const y = (1 + ((left[at2 + i] || 0) + (right[at2 + i] || 0)) * 0.5) * (H / 2);
         if (i === 0) ctx.moveTo(0, y);
         else ctx.lineTo(i * sw, y);
       }
@@ -11580,7 +12067,7 @@
     $2("surfHarmony").hidden = $2("surfChoice").hidden || state.soundMode !== "auto";
     const profile = surfSettings({
       ...state,
-      blueprintVersion: state.blueprintVersion ?? 24,
+      blueprintVersion: state.blueprintVersion ?? 25,
       tempoBand: tempoChoice("surf_rock", genreTempo("surf_rock", state), state.seed, fixedTempo() ? "manual" : state.tempoFeel, state.bpm).tempoBand,
       blendStyleId: state.blendSubgenre,
       genreId: canonicalId,
@@ -11785,7 +12272,7 @@
   };
   var previousRoom = "auto";
   function studioDisplay(song, rec) {
-    const mono = ["basement", "horn", "disc", "mono"].includes(rec);
+    const mono = song.spec.eraMode && ["basement", "horn", "disc", "mono"].includes(rec);
     const width = $2("stereoWidthRange");
     width.disabled = mono;
     width.title = mono ? "This recording chain sums both channels to mono." : "";

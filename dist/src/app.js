@@ -21,7 +21,7 @@ import {capturedStem} from './project/captures.js';
 import {specialistBanks,specialistPerformance} from "./banks.js";
 import {fingerprint,nearest} from "./catalog.js";
 import {media,medium} from "./studio.js";
-// Rock N Rolla — Song Workshop v0.23.0 Application Controller
+// Rock N Rolla — Song Workshop application controller
 // Sole Audio Engine: SpessaSynth (spessasynth_core) + GeneralUser GS SF2
 
 import {
@@ -540,7 +540,7 @@ function stopPlay() {
 // 4. ASYNC RENDER WORKFLOWS & LOW-MEMORY 4-CANDIDATE RERANKER
 // ==========================================================================
 function releasePreset(){
-  if(!genreMode || state.blueprintVersion<=23){
+  if(!genreMode || state.blueprintVersion<=24){
     const id=canonicalId || mappedStyle(state.subgenre);
     const catalog=createGenreSpec(id,{seed:state.seed});
     genreMode=true;
@@ -776,6 +776,7 @@ async function runFourCandidateRerank() {
 async function selectCandidate(idx, autoPlay = false) {
   const c = state.candidates[idx];
   if (!c) return false;
+  if(autoPlay)player.prepareLive().catch(()=>{});
   clearPendingSlider();
   stopPlay();
   state.seed = c.seed;
@@ -1415,7 +1416,7 @@ bindScoreSlider("tempoRange", "bpm", "tempoVal");
 $("keySelect")?.addEventListener("change", e => { state.key = e.target.value; generateAndRender(false); });
 function syncSurfScale(){
   $('surfHarmony').hidden=$('surfChoice').hidden||state.soundMode!=='auto';
-  const profile=surfSettings({...state,blueprintVersion:state.blueprintVersion??24,
+  const profile=surfSettings({...state,blueprintVersion:state.blueprintVersion??25,
     tempoBand:tempoChoice('surf_rock',genreTempo('surf_rock',state),state.seed,fixedTempo()?'manual':state.tempoFeel,state.bpm).tempoBand,blendStyleId:state.blendSubgenre,genreId:canonicalId,primaryStyleId:state.subgenre});
   const chart=profile?.surfChart;
   const chartName={melodic:'Melodic',noir:'Noir',stomp:'Stomp',drive:'Driving 12-bar',interchange:'Major pedal',plagal:'Mixolydian return'};
@@ -1566,7 +1567,7 @@ const roomNotes={
 };
 let previousRoom='auto';
 function studioDisplay(song,rec){
- const mono=['basement','horn','disc','mono'].includes(rec);
+ const mono=song.spec.eraMode&&['basement','horn','disc','mono'].includes(rec);
  const width=$('stereoWidthRange');
  width.disabled=mono;
  width.title=mono?'This recording chain sums both channels to mono.':'';

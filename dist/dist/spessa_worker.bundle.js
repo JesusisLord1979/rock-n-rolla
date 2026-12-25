@@ -54776,6 +54776,9 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     trap_drill_ratchet_kit: { silent: false, family: "Electronic", bankMSB: 0, bankLSB: 0, program: 25, cc7: 106, expectedName: "808/909", approximationNote: "Mapped to verified GeneralUser GS 808/909 drum kit (prog 25)" }
   });
   var DRUM_HIT_MAP = Object.freeze({
+    claves: 75,
+    conga_high: 63,
+    conga_low: 64,
     guiro_short: 73,
     guiro_long: 74,
     cabasa: 69,
@@ -54888,7 +54891,7 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
   // package.json
   var package_default = {
     name: "rock-n-rolla-song-workshop",
-    version: "0.24.0",
+    version: "0.24.1",
     description: "Rock N Rolla Song Workshop \u2014 Current Lines",
     main: "dist/rnr_engine.esm.js",
     directories: {

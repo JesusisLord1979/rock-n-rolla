@@ -41,6 +41,8 @@ export function bindFeedback({getSong,getTitle,getTime}) {
     }
     const text=JSON.stringify({version:APP_VERSION,title:getTitle(),seed:String(song.seed),
       genreId,primaryStyleId,recording,takeSeed,bpm,library17,notes,
+      realized:{tonic:song.tonic,scale:song.effDNA.scaleId,chart:song.effDNA.surfChart,
+        entrance:song.sections[0].entrance,sourceSeed:song.sourceSeed??String(song.seed)},
       routing:Object.fromEntries(['mode','key','tempoFeel','tempoBand','soundMode','surfVoice','surfChart','routeChords','routeBass','routeDrums','springSend','dwell','tankTone','springMix','cabCapture'].map(k=>[k,song.spec[k]]))},null,2);
     if(event.submitter?.id==='copyNotes'){
       try{await navigator.clipboard.writeText(text);status.textContent='Copied. Paste into a message to the organizer.';}

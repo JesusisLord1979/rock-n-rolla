@@ -1,3 +1,7 @@
+import parts from './archetypes/parts.json' with {type:'json'};
+import {sections} from './archetypes/sections.js';
+import {hasGrid} from './grooves.js';
+import {validateGenre} from './schema.js';
 // canonical.json follows the exact order, IDs and display names in the supplied
 // data/Rock_N_Rolla_361_Canonical_Genres.csv. Each row adds an authored family,
 // representative tempo, lead timbre, sixteenth-note accent pattern and era.
@@ -134,7 +138,39 @@ const canonicalRecords = canonical.map(([id,name,familyId,tempo,color,riff,era])
 });
 for(const id of Object.keys(pockets))if(!details.has(id))throw Error("Unknown rhythm profile "+id);
 if (new Set(details.keys()).size!==CATALOG_TARGET_COUNT) throw new Error('Canonical catalog must contain exactly 361 unique IDs');
-const registry = compileRegistry([...familyRecords,...canonicalRecords]);
+const archive = compileRegistry([...familyRecords,...canonicalRecords]);
+for(const id of Object.keys(parts))if(!details.has(id))throw Error('Unknown section style '+id);
+const registry={...archive};
+for(const {id,family} of details.values()){
+  const base=archive[id],config=sections[family],part=parts[id]??{};
+  if(!config)throw Error('Missing section settings for '+family);
+  const grid=part.grid??pockets[id]?.[0]??config.grid;
+  if(grid&&!hasGrid(grid))throw Error('Missing grid '+grid+' for '+id);
+  const rule=part.rule??config.rule??base.gestures.comp;
+  for(const field of Object.keys(part))if(!['grid','rule','riff','mode','gate','swing','drumDb',...roles].includes(field))
+    throw Error(id+': unknown part override '+field);
+  if(!['stride','shell','boogie','thumb','chop','roll','response','power','drone','dyad','chug','scratch','octave',
+    'slice','stab','pedal','triad','strum','skank','swells','contrast','jangle','montuno','twoHands','fingerstyle',
+    'polka','tejano','breakdown','tremolo','extensions','quartal','barrelhouse','triplets'].includes(rule))
+    throw Error(id+': unknown comping rule '+rule);
+  const style=styles.get(details.get(id).source);
+  const voices={...base.instrumentation};
+  for(const role of roles){
+    if(!part[role])continue;
+    const instrument=colors[part[role]]??part[role];
+    const voice=instrumentation({...style,dna:{...style.dna,[role]:instrument}})[role];
+    voices[role]=voice;
+  }
+  if(part.drumDb!=null)voices.drums={...voices.drums,gainDb:part.drumDb};
+  const scale=part.mode??base.harmony.scale;
+  const profile={...base,instrumentation:voices,
+    gestures:{...base.gestures,comp:rule,drums:grid??base.gestures.drums,
+      accentPattern:part.riff??base.gestures.accentPattern,gate:part.gate??base.gestures.gate},
+    groove:{...base.groove,swing:part.swing??base.groove.swing},
+    harmony:{...base.harmony,scale,pitchClasses:SCALES[scale].degrees,voicing:part.rule??base.harmony.voicing}};
+  registry[id]=freezeDeep(validateGenre(profile,null,id));
+}
+Object.freeze(registry);
 export const ARCHETYPE_PROFILES = freezeDeep(Object.fromEntries(familyRecords.map(r=>[r.id,registry[r.id]])));
 export const GENRE_CATALOG = freezeDeep(canonicalRecords.map(({id})=>{
   const profile=registry[id], info=details.get(id);
@@ -168,8 +204,9 @@ export function genreTempo(id,options={}){
   return settings?{...range,min:72,default:settings.tempo}:range;
 }
 export function createGenreSpec(id, overrides = {}) {
-  const info=genreInfo(id), p=getGenreProfile(id);
-  const legacy=overrides.blueprintVersion<=22 || (overrides.soundMode==='base'&&overrides.tempoFeel==null);
+  const info=genreInfo(id);
+  const legacy=overrides.blueprintVersion<=22;
+  const p=legacy||overrides.blueprintVersion<=24?archive[info.id]??getGenreProfile(id):getGenreProfile(id);
   const tempoFeel=legacy?undefined:overrides.tempoFeel??(overrides.bpm==null?'auto':'manual');
   const range=genreTempo(id,{...overrides,tempoFeel});
   const bpm=overrides.bpm??range.default;
@@ -183,14 +220,14 @@ export function createGenreSpec(id, overrides = {}) {
   const year=legacy?info.year:({surf_rock:1963,garage_rock_revival:2003}[info.id]??info.year);
   return {year,key:'auto',mode,meter,structure:'auto',soundMode,
     recording:p.dsp.era,amp:p.dsp.amp,eraMode:true,matchLevel:true,surface:p.dsp.surface,targetLufs:p.dsp.targetLufs,
-    ...overrides,...(legacy?{}:{blueprintVersion:overrides.blueprintVersion??24}),primaryStyleId:info.source,genreId:info.id,genreDNA:true,...tempo};
+    ...overrides,...(legacy?{}:{blueprintVersion:overrides.blueprintVersion??25}),primaryStyleId:info.source,genreId:info.id,genreDNA:true,...tempo};
 }
 
 export function composeGenreSong(id, seed, options = {}) {
   const spec=createGenreSpec(id,options);
   if(spec.tempoFeel)Object.assign(spec,tempoChoice(spec.genreId,genreTempo(spec.genreId,spec),
     seed??spec.seed64??0,spec.tempoFeel,spec.bpm));
-  const profile=getGenreProfile(id);
+  const profile=spec.blueprintVersion>=25?getGenreProfile(id):archive[spec.genreId]??getGenreProfile(id);
   const archived=spec.blueprintVersion===20 && archivedMix.get(spec.genreId);
   return performGenre(spec,seed,archived?{...profile,instrumentation:archived}:profile,genreInfo(id).family);
 }

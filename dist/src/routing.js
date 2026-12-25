@@ -63,9 +63,13 @@ export function validateRoutes(spec){
 export function planBanks(spec,tracks){
  const id=spec.genreId||spec.primaryStyleId;
  const auto=spec.soundMode==='auto';
- const preferred=id==='surf_rock' && ['keys','acoustic'].includes(spec.surfVoice)
+ const legacyDefault=id==='surf_rock' && ['keys','acoustic'].includes(spec.surfVoice)
     ? {...defaults.surf_rock,lead:spec.surfVoice==='acoustic'?'archtop':'direct',chords:'wurlitzer'}
     :defaults[id];
+ const modern=spec.blueprintVersion>=25;
+ const latin=['latin_rock_u_s_fusion','freestyle_latin_freestyle','latin_trap_u_s_crossover','moombahton',
+   'tejano_tex_mex_pop','afro_gospel_u_s_scene','go_go_funk'].includes(id);
+ const preferred=modern&&latin?{...legacyDefault,drums:'latinKit'}:legacyDefault;
  const routes={};
  // Imported v0.21 projects can keep a bass or drum override in library17.
  const legacyRole=specialistBanks[spec.library17]?.[6]||'lead';
@@ -77,6 +81,7 @@ export function planBanks(spec,tracks){
    if(selection==='auto'){
      const custom=role==='lead'&&spec.leadGear || role==='chords'&&spec.rhythmGear;
      selection=auto && ((!custom && preferred?.[role]) || (compatibleVoice(voices[inst],role) && voices[inst])) || 'base';
+     if(modern&&auto&&!custom&&inst==='highgain_4x12_metal'&&role==='chords')selection='dampedGain';
      if(role==='bass' && auto && id==='surf_rock' && spec.tempoBand)selection='fingerYR';
      if(role==='drums'&&!kitCovers(selection,track)){
        // Mixed hand percussion requires a kit that covers every key.

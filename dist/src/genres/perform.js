@@ -1,9 +1,10 @@
+import {phraseParts} from './parts.js';
 import {autoKey,openPlan,playEntrance} from './feel.js';
 import {compGrid} from './meter.js';
 import {APP_VERSION} from '../constants.js';
 import {phraseByTempo} from '../tempo.js';
 import {fitSection,applyChart,sectionMode} from '../modal.js';
-import {playPocket,listenToBand} from './grooves.js';
+import {playPocket,listenToBand,hasGrid} from './grooves.js';
 import pockets from './archetypes/pockets.json' with {type:'json'};
 // The six-axis catalog calls the original Basement Circuit writers and player
 // engine. It returns the same score that MIDI, WAV and section editing consume.
@@ -185,7 +186,7 @@ function shapePlaying(sec,profile,spec,tonic,progress) {
     sec[field]=sec[field].filter(event=>{
       if (role==='drums' && event.ghost && random()>(ability+50)/140)return false;
       const error=((touch()*2-1)*(1-shared)+phase*shared)*jitter;
-      event.offsetMs=+(profile.groove.timingMs[role]+error-4*(energy-.5)*2).toFixed(2);
+      event.offsetMs=+(profile.groove.timingMs[role]+(event.pocketMs??0)+error-4*(energy-.5)*2).toFixed(2);
       const velocity=event.velocity*velocityScale+(energy-.5)*24+(touch()*2-1)*profile.groove.velocityJitter-fatigue*progress*10-(1-morale)*4;
       event.velocity=clamp(velocity,...target.velocity)/velocityScale;
       if(event.duration8)event.duration8=clamp(event.duration8*(1-.14*(energy-.5)),.04,sec.gridEighths-event.step8);
@@ -232,6 +233,7 @@ export function performGenre(spec, masterSeed, profile, family) {
   dna.swing=(profile.groove.swing-.5)*4;
   if(!dna.surfHarmony)dna.scaleId=spec.mode&&spec.mode!=='auto'?spec.mode:profile.harmony.scale;
   if(!Object.hasOwn(SCALES,dna.scaleId))throw new Error('Unsupported mode '+dna.scaleId);
+  if(spec.blueprintVersion>=25)dna.family=family;
   dna.room=profile.dsp.room; dna.gesture=profile.gestures.lead;
   const modern=spec.blueprintVersion>=24;
   const tonic=spec.key!=null&&spec.key!=='auto'?((Number(spec.key)%12)+12)%12:modern?autoKey(spec,seedText,family):(dna.defaultKey??dna.primaryStyle.tonic);
@@ -267,7 +269,10 @@ export function performGenre(spec, masterSeed, profile, family) {
     const classic=spec.blueprintVersion===20;
     const originalId = classic && ['hard_bop','americana_folk','country_blues','hawaiian_slack_key_u_s_revival','avant_garde_jazz_2'].includes(spec.genreId);
     applyRootsPlaying(sec,family,profile,tonic,mulberry32(hashStr(sec.seed+'/roots')),originalId?'v20':spec.genreId,classic);
-    if(!sec.surfPocket && !classic && pockets[spec.genreId]?.[0])playPocket(sec,profile.gestures.drums,energy,meter);
+    const current=spec.blueprintVersion>=25;
+    if(!sec.surfPocket && !classic && (current?hasGrid(profile.gestures.drums):pockets[spec.genreId]?.[0]))
+      playPocket(sec,profile.gestures.drums,energy,meter);
+    if(current)phraseParts(sec,spec,profile,family);
     if(!feature && !sec.surfPocket && i===selected && !(occurrence.type==='drum_pickup'&&profile.instrumentation.drums.silent)){
       realizeRare(sec,occurrence.type,tonic,modern);
       sec.rareOccurrence=occurrence.type;

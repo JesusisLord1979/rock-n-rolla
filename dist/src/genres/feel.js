@@ -46,10 +46,11 @@ export function playEntrance(sec,spec,seed,family=familyOf(spec)){
   const weights=entrances[family==='surf'&&spec.tempoBand==='slow'?'ballad':groups[family][1]];
   const first=sec.eighthsPerBar;
   const has=events=>events.some(e=>e.step8<first);
-  const allowed=[has(sec.leadEvents),has(sec.drumEvents),true,has(sec.bassEvents)];
+  const intimate=['singer_songwriter_folk','singer_songwriter_rock'].includes(id);
+  const allowed=[has(sec.leadEvents),!intimate&&has(sec.drumEvents),true,!intimate&&has(sec.bassEvents)];
   let roll=draw(id,seed,'opening')*weights.reduce((total,w,i)=>total+(allowed[i]?w:0),0);
   const choice=weights.findIndex((weight,i)=>allowed[i]&&(roll-=weight)<0);
-  const guitar=['surf','garage','rock','indie','punk','post_punk','psych','metal','twang','folk','country','blues_acoustic','blues_electric','rockabilly'].includes(family);
+  const guitar=spec.genreId!=='singer_songwriter_rock'&&['surf','garage','rock','indie','punk','post_punk','psych','metal','twang','folk','country','blues_acoustic','blues_electric','rockabilly'].includes(family);
   const type=[guitar?'guitar_pickup':'lead_pickup','drum_pickup','full_band','bass_hook'][choice];
   sec.entrance=type;
   const downbeat=events=>{

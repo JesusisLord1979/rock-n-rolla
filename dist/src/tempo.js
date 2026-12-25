@@ -50,7 +50,7 @@ export function phraseByTempo(sec,spec){
     });
   };
   const coastal=sec.surfPocket && spec.blueprintVersion>=24;
-  sec.leadEvents=space(sec.leadEvents,slow?1.5:1);
+  if(!sec.tremolo)sec.leadEvents=space(sec.leadEvents,slow?1.5:1);
   if(coastal&&slow){
     let next=0;
     sec.leadEvents=sec.leadEvents.filter(e=>{
@@ -72,7 +72,7 @@ export function phraseByTempo(sec,spec){
     if(i)ev.prevMidi=events[i-1].midi;
     if(sec.surfPocket&&(slow||sec.key!=='solo'||i%3))ev.pick=false;
   });
-  sec.compEvents=space(sec.compEvents,slow?1.6:1);
+  if(!sec.preserveComp)sec.compEvents=space(sec.compEvents,slow?1.6:1);
   if(!sec.surfPocket){
     // Keep the final fill of every phrase, including trap and drill rolls.
     // Away from fills, thin short hat subdivisions and soft passing bass hits.

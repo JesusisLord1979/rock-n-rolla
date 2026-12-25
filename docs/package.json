@@ -1,6 +1,6 @@
 {
   "name": "rock-n-rolla-song-workshop",
-  "version": "0.24.0",
+  "version": "0.24.1",
   "description": "Rock N Rolla Song Workshop — Current Lines",
   "main": "dist/rnr_engine.esm.js",
   "directories": {
