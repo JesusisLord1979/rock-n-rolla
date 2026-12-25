@@ -35,3 +35,15 @@ export function commitSoundSpec(state,editor,patch){
   state.candidates=[];
   return spec;
 }
+
+// A valid manual kit can become incompatible after a change of arrangement.
+// Recover only this specific failure. Missing presets and bad IDs are fatal.
+export function preparePerformance(song,build){
+  try{return {song,performance:build(song)};}
+  catch(error){
+    if(error.code!=='KIT_RANGE')throw error;
+    const spec={...normalizeRecording(song.spec),routeDrums:'auto'};
+    const fixed={...song,spec};
+    return {song:fixed,performance:build(fixed),notice:error.message+' Using Follow palette.'};
+  }
+}

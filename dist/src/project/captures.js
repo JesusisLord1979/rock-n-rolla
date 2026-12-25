@@ -1,3 +1,4 @@
+import {renderInsert,aborted} from './offline_render.ts';
 // Process only the supplied lead. The spring send is parallel and upstream of
 // the amp. The speaker response replaces the modeled box after the drive stage.
 import captures from '../../assets/captures/manifest.json' with {type:'json'};
@@ -60,32 +61,36 @@ function springPath(ctx,source,ir,settings){
   const mix=ctx.createGain();mix.gain.value=wet/Math.sqrt(input.gain.value);
   returnEQ.connect(mix).connect(ctx.destination);
   source.connect(ctx.destination);
+  return [input,shaper,tank,path,drip,mix];
 }
-export async function capturedStem(stem,rate,name,settings,base=globalThis.location?.href){
+export async function capturedStem(stem,rate,name,settings,base=globalThis.location?.href,signal){
+  if(signal?.aborted)throw aborted();
   if(!stem.peak)return stem;
   if(typeof OfflineAudioContext==='undefined')throw Error('Captured responses require OfflineAudioContext.');
   const ctx=new OfflineAudioContext(2,stem.left.length,rate);
   const ir=await impulse(name,ctx,base);
+  if(signal?.aborted)throw aborted();
   const source=ctx.createBufferSource();
   source.buffer=ctx.createBuffer(2,stem.left.length,rate);
   source.buffer.copyToChannel(stem.left,0);source.buffer.copyToChannel(stem.right,1);
-  if(name==='spring-akg.wav')springPath(ctx,source,ir,settings);
+  let nodes;
+  if(name==='spring-akg.wav')nodes=springPath(ctx,source,ir,settings);
   else{
     const cab=ctx.createConvolver();cab.normalize=false;cab.buffer=ir;
-    source.connect(cab).connect(ctx.destination);
+    source.connect(cab).connect(ctx.destination);nodes=[cab];
   }
-  source.start();
-  const result=await ctx.startRendering();
+  const result=await renderInsert(ctx,source,nodes,signal);
   const left=result.getChannelData(0),right=result.getChannelData(1);
   let peak=0;
   for(let i=0;i<left.length;i++)peak=Math.max(peak,Math.abs(left[i]),Math.abs(right[i]));
   if(!Number.isFinite(peak)||peak===0)throw Error('Invalid output from '+name);
   return {left,right,peak};
 }
-export async function processRecordedRig(bundle,perf,base,guard=()=>{}){
+export async function processRecordedRig(bundle,perf,base,guard=()=>{},signal){
+  guard();
   const settings=perf.studio||{};
   const insert=async name=>{
-    bundle.stems.lead=await capturedStem(bundle.stems.lead,bundle.sampleRate,name,settings,base);
+    bundle.stems.lead=await capturedStem(bundle.stems.lead,bundle.sampleRate,name,settings,base,signal);
     guard();
   };
   if(settings.spring>0)await insert('spring-akg.wav');

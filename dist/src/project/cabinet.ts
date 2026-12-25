@@ -1,3 +1,4 @@
+import {renderInsert,aborted} from './offline_render.ts'
 export interface CabinetImpulse {
   name: string
   sampleRate: number
@@ -21,7 +22,8 @@ export async function readCabinetImpulse(file: File, sampleRate: number): Promis
   return ir
 }
 export interface StereoStem {left:Float32Array<ArrayBuffer>; right:Float32Array<ArrayBuffer>; peak:number}
-export async function applyCabinet(stem:StereoStem, sampleRate:number, ir:CabinetImpulse): Promise<StereoStem> {
+export async function applyCabinet(stem:StereoStem, sampleRate:number, ir:CabinetImpulse,signal?:AbortSignal): Promise<StereoStem> {
+  if(signal?.aborted)throw aborted()
   validateImpulse(ir)
   const render=new OfflineAudioContext(2,stem.left.length,sampleRate)
   const source=render.createBufferSource()
@@ -43,8 +45,7 @@ export async function applyCabinet(stem:StereoStem, sampleRate:number, ir:Cabine
   const gain=render.createGain()
   gain.gain.value=10**(ir.gainDb/20)
   source.connect(cab).connect(gain).connect(render.destination)
-  source.start()
-  const buffer=await render.startRendering()
+  const buffer=await renderInsert(render,source,[cab,gain],signal)
   const left=buffer.getChannelData(0),right=buffer.getChannelData(1)
   let peak=0
   for(let i=0;i<left.length;i++) peak=Math.max(peak,Math.abs(left[i]),Math.abs(right[i]))

@@ -14,9 +14,10 @@ import { accumulator, addScore, addSpectrum, addStemEnergy, summarize, distanceM
 const { values } = parseArgs({ options: {
   output: { type: 'string', default: 'tests/distinctiveness-report.json' },
   bars: { type: 'string', default: '100' }, styles: { type: 'string' }, expect: { type: 'string' },
-  clips: { type: 'string' }, cache: { type: 'string' }, legacy: { type: 'boolean' }, seed: { type: 'string', default: '12345' }
+  study: { type:'boolean' }, clips: { type: 'string' }, cache: { type: 'string' }, legacy: { type: 'boolean' }, seed: { type: 'string', default: '12345' }
 } });
 const root = fileURLToPath(new URL('../', import.meta.url));
+if(values.study && (values.legacy||values.clips))throw Error("Short studies require the catalog and no --clips");
 const canonical = !values.legacy && typeof engine.composeGenreSong === 'function' && Array.isArray(engine.GENRE_CATALOG);
 if (values.expect && !canonical) throw Error('A release roster must use the compiled genre registry');
 const catalog = canonical ? engine.GENRE_CATALOG : STYLE_CATALOG;
@@ -72,7 +73,7 @@ const engineCode = fs.readFileSync(path.join(root, 'dist/rnr_engine.esm.js'), 'u
 const sharedCode = engineCode.split(/(?=^\/\/ src\/)/m).filter(section =>
   !/^\/\/ src\/genres\/(?:canonical|archetypes\/[\w-]+)\.json\r?\n/.test(section)).join('');
 const report = {
-  processing:'Specialist stems and console, before browser convolution and optional neural amp',
+  study:!!values.study, processing:'Specialist stems and console, before browser convolution and optional neural amp',
   releaseCertified:false,
   seed, registry: canonical ? 'genre-dna' : 'v019-styles', rendererSha256: sha(fs.readFileSync(path.join(root, 'dist/spessa_worker.bundle.js'))),
   engineSha256: sha(fs.readFileSync(path.join(root, 'dist/rnr_engine.esm.js'))),
@@ -85,7 +86,7 @@ const cacheFingerprint = sha(JSON.stringify({
   engine: sha(sharedCode), renderer: report.rendererSha256, manifest,
   analysis: sha(fs.readFileSync(new URL('./acoustics/features.mjs', import.meta.url))),
   runner: sha(fs.readFileSync(fileURLToPath(import.meta.url))),
-  seed, sr, targetBars, canonical
+  seed, sr, targetBars, canonical, study:!!values.study
 }));
 report.analysisFingerprint = cacheFingerprint;
 const cacheDir = values.cache && path.join(values.cache, cacheFingerprint);
@@ -102,7 +103,7 @@ for (const id of selected) {
       const takeSeed = (seed + Math.imul(0x9e3779b9, takes.length)) >>> 0;
       const spec = { primaryStyleId: id, bpm: style.bpm, year: style.year, meter: style.meter || '4/4',
         structure: 'auto', recording: 'auto', eraMode: true, matchLevel: true, surface: true };
-      const song = canonical ? engine.composeGenreSong(id, takeSeed) : composeFullSong(spec, takeSeed);
+      const song = canonical ? engine.composeGenreSong(id, takeSeed, values.study ? {structure:'simple'} : {}) : composeFullSong(spec, takeSeed);
       const renderedId = song.spec.genreId ?? song.spec.primaryStyleId;
       if (renderedId !== id || !(song.totalBars > 0)) throw Error('Unrecognized or empty genre');
       const perf = buildPerformance(song, { availablePresets: presets });
@@ -191,7 +192,7 @@ for (const id of selected) {
 if (!report.errors.length) report.matrix = distanceMatrix(report.rows);
 report.passed = Boolean(report.matrix) && report.rows.every(r => !r.failures.length && r.bars >= targetBars) &&
   report.matrix.pairs.every(p => p.pass);
-report.scope = report.allPlayable && targetBars >= 100 ? 'pre-capture-catalog' : 'diagnostic-subset';
+report.scope = values.study?'short-verse-diagnostic':report.allPlayable && targetBars >= 100 ? 'pre-capture-catalog' : 'diagnostic-subset';
 fs.mkdirSync(path.dirname(values.output), { recursive: true });
 fs.writeFileSync(values.output, JSON.stringify(report, null, 2) + '\n');
 console.log(report.passed ? 'PASS' : 'FAIL', report.scope, report.matrix?.pairs.length || 0, 'pairs', values.output);

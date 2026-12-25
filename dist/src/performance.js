@@ -123,6 +123,7 @@ export function buildPerformance(song, profile = {}) {
   }
   const effDNA={...song.effDNA};
   const studio={style:gear.primaryStyleId,session18:song.study,legacyDrive:gear.session18==="classic",eraMode:!!gear.eraMode,matchLevel:!!gear.matchLevel,surface:!!gear.surface,amp:gear.amp||'direct',cab:gear.cab||'auto',recording:gear.recording==='auto'?medium(gear.year||effDNA.primaryStyle?.year,!!gear.eraMode):gear.recording||'digital'};
+  studio.legacyMeter=(!gear.soundMode || gear.soundMode==='base') && !gear.tempoFeel && !gear.genreDNA;
   setupParts(gear,effDNA,studio);
   if(gear.recording&&effDNA.room==='parlor_1910_horn')effDNA.room='none';
   if(gear.leadGear){effDNA.lead=gear.leadGear;if(!/guitar|fender/.test(effDNA.lead))effDNA.gesture='plain';}

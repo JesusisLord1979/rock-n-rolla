@@ -1,3 +1,4 @@
+import {APP_VERSION} from './constants.js';
 import {workshopTempo,tempoChoice,phraseByTempo} from './tempo.js';
 import {promptGenre} from './genres/aliases.js';
 import {surfScale,fitSection,surfSettings,sectionMode} from './modal.js';
@@ -8,7 +9,9 @@ import {architecture,chartFor,arrange} from "./arrangement.js";
 
 
   export const PMG = {};
-  PMG.VERSION = "0.19.0";
+  PMG.VERSION = APP_VERSION;
+  // The original session JSON is also a byte-level reference fixture.
+  const scoreVersion=spec=>spec.schema&&!spec.tempoFeel&&!spec.soundMode?'0.19.0':APP_VERSION;
 
   // ==========================================================================
   // 0. CORE MATH, PRNG & MUSIC THEORY UTILITIES
@@ -514,7 +517,7 @@ import {architecture,chartFor,arrange} from "./arrangement.js";
     if(special){
       const {sections,key,kind}=special;
       const totalBars=sections.reduce((n,s)=>n+s.bars,0);
-      return finalizeBand({version:PMG.VERSION,seed:masterSeed,spec:JSON.parse(JSON.stringify(spec)),effDNA,tonic:key,bpm:spec.bpm,meter:spec.meter,study:kind,totalBars,totalEighths:totalBars*8,durationSec:sections[0].tempo19?sections.reduce((sum,s)=>sum+s.bars*240/s.tempo19,0):totalBars*240/spec.bpm,sections});
+      return finalizeBand({version:scoreVersion(spec),seed:masterSeed,spec:JSON.parse(JSON.stringify(spec)),effDNA,tonic:key,bpm:spec.bpm,meter:spec.meter,study:kind,totalBars,totalEighths:totalBars*8,durationSec:sections[0].tempo19?sections.reduce((sum,s)=>sum+s.bars*240/s.tempo19,0):totalBars*240/spec.bpm,sections});
     }
     const plans=planFor(spec,effDNA,masterSeed);
     const formKeys=plans.map(p=>p.key);
@@ -529,7 +532,7 @@ import {architecture,chartFor,arrange} from "./arrangement.js";
     sections.forEach(s => { totalEighths += s.gridEighths; });
 
     return finalizeBand({
-      version: PMG.VERSION,
+      version: scoreVersion(spec),
       seed: masterSeed >>> 0,
       spec: JSON.parse(JSON.stringify(spec)),
       effDNA,

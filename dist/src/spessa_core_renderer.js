@@ -13,9 +13,8 @@ import { encodeSingleTrackMIDI } from "./midi.js";
 import { applyRoomDSP } from "./dsp.js";
 import { MAPPING_VERSION } from "./instrument_map.js";
 
-export const RENDERER_VERSION = "0.12.0-spessasynth-core";
-export const DEFAULT_SAMPLE_RATE = 22050;
-export const DEFAULT_RELEASE_SEC = 2.0;
+import {RENDERER_VERSION,DEFAULT_SAMPLE_RATE,DEFAULT_RELEASE_SEC} from './constants.js';
+export {RENDERER_VERSION,DEFAULT_SAMPLE_RATE,DEFAULT_RELEASE_SEC};
 const BLOCK_SIZE = 128;
 
 export function parseSoundBankFromBuffer(arrayBuffer) {
@@ -205,7 +204,8 @@ export async function renderPerformanceCore(bank, performance, options = {}) {
     sampleRate: sr,
     length: totalSamples,
     durationSec: totalSamples / sr,
-    musicalDurationSec,
+    musicalDurationSec: performance.musicalDurationSec ?? musicalDurationSec,
+    legacyMeter: !!performance.studio?.legacyMeter,
     releaseSec,
     renderTimeMs: Number(elapsed.toFixed(1)),
     sectionTimeline: performance.sectionTimeline,

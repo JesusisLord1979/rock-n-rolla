@@ -1,4 +1,4 @@
-import {applyNeuralAmp, ampPresets, cabinetPresets, validateAmp, setNAMRuntime} from './amp.ts';
+import {supportsSimd,applyNeuralAmp, ampPresets, cabinetPresets, validateAmp, setNAMRuntime} from './amp.ts';
 
 export function bindNeuralRack(host, commit) {
   host.innerHTML=`<details class="score-editor"><summary>Lead amp · <span id="namTitle">Bypassed</span></summary>
@@ -29,6 +29,7 @@ export function bindNeuralRack(host, commit) {
     preset.querySelector('option[value="custom"]')?.remove();
     if(capture) preset.add(new Option(capture.name,'custom'));
   };
+  const bypassed=()=>current?.preset==='deluxe'&&!supportsSimd();
   function restore(rig) {
     if(rig) validateAmp(rig);
     ++revision;
@@ -41,7 +42,10 @@ export function bindNeuralRack(host, commit) {
     label();
     el('Off').disabled=!rig;
     el('Title').textContent=rig?preset.selectedOptions[0].text:'Bypassed';
-    status.textContent='';
+    if(bypassed()){
+      el('Title').textContent='Deluxe bypassed · SIMD unavailable';
+      status.textContent='This device cannot run the Deluxe capture. Using the cabinet and spring controls instead.';
+    }else status.textContent='';
   }
   function draft(){
     const rig={preset:preset.value,driveDb:Number(drive.value),cabinet:cabinet.value};
@@ -71,7 +75,7 @@ export function bindNeuralRack(host, commit) {
   };
   async function apply(rig) {
     restore(rig);
-    if(rig) status.textContent='Preparing the lead…';
+    if(rig&&!bypassed()) status.textContent='Preparing the lead…';
     await commit(rig);
   }
   el('Print').onclick=()=>apply(draft());
@@ -79,6 +83,7 @@ export function bindNeuralRack(host, commit) {
   restore(null);
   return {
     restore,
+    get bypassed(){return bypassed();},
     get rig(){return current;},
     cancel(){controller?.abort();},
     async render(stem,rate,overrideCab){

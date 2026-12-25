@@ -28,7 +28,22 @@ async function fetchSpecialist(route){
   return parseSoundBankFromBuffer(bytes);
 }
 
-self.onmessage = async (event) => {
+// Control messages must reach an in-flight render immediately. Serialize
+// synth jobs so a superseded render can unwind before allocating the next one.
+let queue=Promise.resolve(),latest;
+self.onmessage=event=>{
+  const msg=event.data;
+  if(msg.type!=='render'){
+    if(msg.type==='dispose'||(msg.type==='cancel'&&(!msg.jobId||msg.jobId===latest)))latest=null;
+    return handle(event);
+  }
+  latest=msg.jobId;
+  activeJobId=null;
+  queue=queue.then(()=>latest===msg.jobId?handle(event):
+    self.postMessage({type:'render_canceled',jobId:msg.jobId,progress:{}}));
+  return queue;
+};
+async function handle(event) {
   const msg = event.data || {};
   const { type, jobId } = msg;
 

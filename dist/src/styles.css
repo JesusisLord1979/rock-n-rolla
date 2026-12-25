@@ -216,3 +216,11 @@ summary::marker{color:var(--accent)}
 #genreProfileStatus{line-height:1.4;font-family:inherit;font-size:12px}
 #surfDetail{margin-top:-8px}
 @media(max-width:520px){#playbackPath{display:none}.tempo-controls{grid-template-columns:1.3fr 1fr;gap:9px}}
+
+#vizScope, #vizHead { position:absolute; inset:0; height:100%; pointer-events:none; }
+#vizScope { width:100%; }
+#vizHead { width:1px; background:#fff; will-change:transform; }
+#stereoWidthRange:disabled { opacity:.4; cursor:not-allowed; }
+
+.tempo-controls .tempo-lock { display:flex; align-items:center; gap:.45rem; margin-top:.4rem; font-size:.76rem; cursor:pointer; }
+.tempo-lock input { width:1rem; height:1rem; accent-color:var(--accent,#38bdf8); }

@@ -4,7 +4,9 @@ import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
 import {specialistBanks,bankPath} from '../banks.js';
 import {validateGenre, patchKey} from './schema.js';
-import {GENRE_CATALOG, ARCHETYPE_PROFILES} from './catalog_361.js';
+import {buildPerformance} from '../performance.js';
+import {bindRoutes,checkKit} from '../routing.js';
+import {composeGenreSong,GENRE_CATALOG, ARCHETYPE_PROFILES} from './catalog_361.js';
 
 // Read the directory of presets directly from RIFF's pdta/phdr chunk. The
 // percussion bank is 128 in SF3 storage (channel 10 selects it on MIDI).
@@ -74,7 +76,22 @@ export async function auditBanks(root = new URL('../../', import.meta.url)) {
     }
   }
   for (const [id,profile] of Object.entries(ARCHETYPE_PROFILES)) validateGenre(profile,presets,id);
-  for (const entry of GENRE_CATALOG) validateGenre(entry.profile,presets,entry.id);
+  // Check the resolved score as well. Technique choices and recorded-bank
+  // routing can alter the actual patches after the registry is compiled.
+  for (const entry of GENRE_CATALOG){
+    validateGenre(entry.profile,presets,entry.id);
+    const perf=buildPerformance(composeGenreSong(entry.id,30109));
+    const bindings=bindRoutes(perf.routes,manifest);
+    checkKit(bindings.drums?.id,perf.tracks.drums);
+    for(const [role,track] of Object.entries(perf.tracks)){
+      if(track.silent)continue;
+      const {bankMSB,bankLSB,program}=track.patch;
+      const tuple=patchKey({bank:'generaluser-gs-2.0.3',msb:role==='drums'?128:bankMSB,lsb:bankLSB,program});
+      if(!track.patch.resolved||!presets.has(tuple))throw Error(entry.id+' '+role+' unresolved '+tuple);
+    }
+    for(const d of perf.diagnostics)if(d.severity==='error'||d.code==='UNRECOGNIZED_DRUM_HIT')
+      throw Error(entry.id+' '+d.message);
+  }
   return {banks:banks.size,presets:presets.size,genres:GENRE_CATALOG.length};
 }
 

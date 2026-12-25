@@ -1,3 +1,76 @@
+// package.json
+var package_default = {
+  name: "rock-n-rolla-song-workshop",
+  version: "0.23.1",
+  description: "Rock N Rolla Song Workshop \u2014 Pacific Pulse",
+  main: "dist/rnr_engine.esm.js",
+  directories: {
+    test: "tests"
+  },
+  scripts: {
+    "build:css": "tailwindcss -i src/styles.css -o dist/styles.css --minify",
+    "build:worker": "esbuild src/spessa_worker.js --bundle --format=iife --outfile=dist/spessa_worker.bundle.js",
+    "build:app": "esbuild src/app.js --bundle --format=iife --outfile=dist/app.bundle.js",
+    "build:engine": "esbuild src/engine.js --bundle --format=esm --outfile=dist/rnr_engine.esm.js",
+    prebuild: "tsc --noEmit && node src/genres/audit_banks.mjs",
+    build: "npm run build:css && npm run build:worker && npm run build:app && npm run build:engine && node scripts/build_offline.mjs",
+    "build:pages": "npm run build && node scripts/build_pages.mjs",
+    "test:catalog": "node --test tests/unit/*.test.js tests/unit/*.test.mjs tests/acoustics/features.test.mjs",
+    "test:pages": "node tests/workshop20_browser.mjs ../docs && node tests/offline_install.mjs ../docs",
+    "test:studio": "node tests/editor21_browser.mjs ../docs && node tests/specialists_browser.mjs ../docs && node tests/amp_browser.mjs ../docs",
+    "test:worker": "node tests/worker_cancel.mjs",
+    "audit:genres": "node scripts/audit_genres.mjs",
+    "test:23": "node --test tests/unit/pulse23.test.js && node tests/ui_shell22.mjs ../docs && CHECK_RANK=1 node tests/pulse23_browser.mjs ../docs",
+    "test:22": "node --test tests/unit/routing22.test.js tests/unit/recorded_banks.test.js tests/unit/specialists.test.js tests/unit/*lstm* && node tests/ui_shell22.mjs ../docs && node tests/routing22_browser.mjs ../docs",
+    "test:unit": "node tests/run_acceptance_node.mjs",
+    "test:browser": "node tests/run_acceptance_browser.mjs"
+  },
+  keywords: [],
+  author: "",
+  license: "ISC",
+  dependencies: {
+    spessasynth_core: "4.4.16"
+  },
+  devDependencies: {
+    esbuild: "0.28.2",
+    "playwright-core": "1.48.2",
+    tailwindcss: "3.4.17",
+    typescript: "5.9.3"
+  },
+  type: "module"
+};
+
+// src/constants.js
+var APP_VERSION = package_default.version;
+var RENDERER_VERSION = APP_VERSION + "-spessasynth-core";
+var DEFAULT_SAMPLE_RATE = 48e3;
+var DEFAULT_RELEASE_SEC = 2;
+
+// src/project/offline_render.ts
+function aborted() {
+  return Object.assign(Error("Superseded offline insert"), { code: "RENDER_CANCELED" });
+}
+function renderInsert(ctx, source, nodes, signal) {
+  if (signal?.aborted) return Promise.reject(aborted());
+  return new Promise((resolve, reject) => {
+    const cleanup = () => {
+      signal?.removeEventListener("abort", cancel);
+      for (const node of [source, ...nodes]) node.disconnect();
+    };
+    const cancel = () => {
+      try {
+        source.stop(0);
+      } catch {
+      }
+      cleanup();
+      reject(aborted());
+    };
+    signal?.addEventListener("abort", cancel, { once: true });
+    source.start();
+    ctx.startRendering().then(resolve, reject).finally(cleanup);
+  });
+}
+
 // assets/captures/manifest.json
 var manifest_default = {
   "vintage-us.wav": {
@@ -755,25 +828,29 @@ function springPath(ctx, source, ir, settings) {
   mix.gain.value = wet / Math.sqrt(input.gain.value);
   returnEQ.connect(mix).connect(ctx.destination);
   source.connect(ctx.destination);
+  return [input, shaper, tank2, path, drip, mix];
 }
-async function capturedStem(stem, rate, name, settings, base = globalThis.location?.href) {
+async function capturedStem(stem, rate, name, settings, base = globalThis.location?.href, signal) {
+  if (signal?.aborted) throw aborted();
   if (!stem.peak) return stem;
   if (typeof OfflineAudioContext === "undefined") throw Error("Captured responses require OfflineAudioContext.");
   const ctx = new OfflineAudioContext(2, stem.left.length, rate);
   const ir = await impulse(name, ctx, base);
+  if (signal?.aborted) throw aborted();
   const source = ctx.createBufferSource();
   source.buffer = ctx.createBuffer(2, stem.left.length, rate);
   source.buffer.copyToChannel(stem.left, 0);
   source.buffer.copyToChannel(stem.right, 1);
-  if (name === "spring-akg.wav") springPath(ctx, source, ir, settings);
+  let nodes;
+  if (name === "spring-akg.wav") nodes = springPath(ctx, source, ir, settings);
   else {
     const cab = ctx.createConvolver();
     cab.normalize = false;
     cab.buffer = ir;
     source.connect(cab).connect(ctx.destination);
+    nodes = [cab];
   }
-  source.start();
-  const result = await ctx.startRendering();
+  const result = await renderInsert(ctx, source, nodes, signal);
   const left = result.getChannelData(0), right = result.getChannelData(1);
   let peak = 0;
   for (let i = 0; i < left.length; i++) peak = Math.max(peak, Math.abs(left[i]), Math.abs(right[i]));
@@ -781,10 +858,11 @@ async function capturedStem(stem, rate, name, settings, base = globalThis.locati
   return { left, right, peak };
 }
 async function processRecordedRig(bundle, perf, base, guard = () => {
-}) {
+}, signal) {
+  guard();
   const settings = perf.studio || {};
   const insert = async (name) => {
-    bundle.stems.lead = await capturedStem(bundle.stems.lead, bundle.sampleRate, name, settings, base);
+    bundle.stems.lead = await capturedStem(bundle.stems.lead, bundle.sampleRate, name, settings, base, signal);
     guard();
   };
   if (settings.spring > 0) await insert("spring-akg.wav");
@@ -3341,7 +3419,8 @@ function arrange(plan, chords, energy, dna, meter, random, nextRoot) {
 
 // src/composer.js
 var PMG = {};
-PMG.VERSION = "0.19.0";
+PMG.VERSION = APP_VERSION;
+var scoreVersion = (spec) => spec.schema && !spec.tempoFeel && !spec.soundMode ? "0.19.0" : APP_VERSION;
 var PC_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 var NOTE_TO_PC = {
   C: 0,
@@ -4147,7 +4226,7 @@ function composeFullSong(spec, masterSeed) {
   if (special) {
     const { sections: sections2, key, kind } = special;
     const totalBars = sections2.reduce((n, s) => n + s.bars, 0);
-    return finalizeBand({ version: PMG.VERSION, seed: masterSeed, spec: JSON.parse(JSON.stringify(spec)), effDNA, tonic: key, bpm: spec.bpm, meter: spec.meter, study: kind, totalBars, totalEighths: totalBars * 8, durationSec: sections2[0].tempo19 ? sections2.reduce((sum, s) => sum + s.bars * 240 / s.tempo19, 0) : totalBars * 240 / spec.bpm, sections: sections2 });
+    return finalizeBand({ version: scoreVersion(spec), seed: masterSeed, spec: JSON.parse(JSON.stringify(spec)), effDNA, tonic: key, bpm: spec.bpm, meter: spec.meter, study: kind, totalBars, totalEighths: totalBars * 8, durationSec: sections2[0].tempo19 ? sections2.reduce((sum, s) => sum + s.bars * 240 / s.tempo19, 0) : totalBars * 240 / spec.bpm, sections: sections2 });
   }
   const plans = planFor(spec, effDNA, masterSeed);
   const formKeys = plans.map((p) => p.key);
@@ -4162,7 +4241,7 @@ function composeFullSong(spec, masterSeed) {
     totalEighths += s.gridEighths;
   });
   return finalizeBand({
-    version: PMG.VERSION,
+    version: scoreVersion(spec),
     seed: masterSeed >>> 0,
     spec: JSON.parse(JSON.stringify(spec)),
     effDNA,
@@ -4777,6 +4856,7 @@ function buildPerformance(song, profile = {}) {
   }
   const effDNA = { ...song.effDNA };
   const studio = { style: gear.primaryStyleId, session18: song.study, legacyDrive: gear.session18 === "classic", eraMode: !!gear.eraMode, matchLevel: !!gear.matchLevel, surface: !!gear.surface, amp: gear.amp || "direct", cab: gear.cab || "auto", recording: gear.recording === "auto" ? medium(gear.year || effDNA.primaryStyle?.year, !!gear.eraMode) : gear.recording || "digital" };
+  studio.legacyMeter = (!gear.soundMode || gear.soundMode === "base") && !gear.tempoFeel && !gear.genreDNA;
   setupParts(gear, effDNA, studio);
   if (gear.recording && effDNA.room === "parlor_1910_horn") effDNA.room = "none";
   if (gear.leadGear) {
@@ -5587,7 +5667,10 @@ function mixAndMasterStems(bundle, mixOpts) {
     for (let i = 0; i < len; i++) inputPeak = Math.max(inputPeak, Math.abs(left[i]), Math.abs(right[i]));
   }
   const ceiling = 10 ** (-1.25 / 20);
-  let loudness = integratedLoudness(left, right, sr);
+  const region = bundle.legacyMeter ? len : musicalLen;
+  const musicL = left.subarray(0, region), musicR = right.subarray(0, region);
+  const measure = () => integratedLoudness(musicL, musicR, sr);
+  let loudness = measure();
   const volume = Math.max(0, masterVol);
   const hot = mode && (recording === "modern" || recording === "war");
   const calibrate = (normalizeLufs || mode && match) && volume > 0 && Number.isFinite(loudness);
@@ -5596,7 +5679,7 @@ function mixAndMasterStems(bundle, mixOpts) {
     const gain = calibrate ? 10 ** ((goal - loudness) / 20) : volume;
     masterGain(left, right, sr, gain, inputPeak, ceiling, hot);
     inputPeak = Math.min(ceiling, inputPeak * gain);
-    loudness = integratedLoudness(left, right, sr);
+    loudness = measure();
     if (!calibrate || !Number.isFinite(loudness) || Math.abs(goal - loudness) < 0.03) break;
   }
   if (mode && match && calibrate && Number.isFinite(loudness)) {
@@ -5606,7 +5689,7 @@ function mixAndMasterStems(bundle, mixOpts) {
         left[i] *= trim;
         right[i] *= trim;
       }
-      loudness = integratedLoudness(left, right, sr);
+      loudness = measure();
     }
   }
   let finalSumSq = 0, sumDC = 0, peak = 0, clipCount = 0;
@@ -5635,6 +5718,7 @@ function mixAndMasterStems(bundle, mixOpts) {
     metrics: {
       rms: Number(finalRms.toFixed(5)),
       lufs: measuredLufs,
+      measuredFrames: region,
       targetLufs: mode && match ? -14 : targetLufs,
       crestDb: finalRms > 0 ? Number((20 * Math.log10(peak / finalRms)).toFixed(2)) : 0,
       peak: Number(peak.toFixed(4)),
@@ -5793,11 +5877,6 @@ function runFaultInjectionSuite(song, mixed) {
   const passedCount = results.filter((r) => r.caught).length;
   return { passed: passedCount === 3, passedCount, executed: 3, tests: results };
 }
-
-// src/constants.js
-var RENDERER_VERSION = "0.12.0-spessasynth-core";
-var DEFAULT_SAMPLE_RATE = 22050;
-var DEFAULT_RELEASE_SEC = 2;
 
 // src/genres/schema.js
 var number = (minimum, maximum) => ({ type: "number", minimum, maximum });
@@ -7570,7 +7649,7 @@ function performGenre(spec, masterSeed, profile, family) {
     plans
   ));
   const song = performBand({
-    version: spec.tempoBand ? "0.23.0" : spec.soundMode === "auto" ? "0.22.0" : "0.21.0",
+    version: APP_VERSION,
     seed,
     sourceSeed: seedText,
     spec: structuredClone(spec),
@@ -8035,6 +8114,7 @@ var NoteHistory = class {
 function saveProject(song, title, compose, history) {
   const project = {
     schema: "RockNRolla.Project",
+    appVersion: APP_VERSION,
     version: 2,
     title,
     seed: song.seed,
@@ -8069,7 +8149,7 @@ function openProject(text, compose, knownGenres) {
   if (native ? doc.version !== 1 && doc.version !== 2 : doc.schema !== void 0 || !Array.isArray(doc.sections)) throw Error("Unsupported project version or MusicSpec document.");
   const spec = doc.musicSpec;
   if (spec.meter !== void 0 && !["4/4", "2/4", "3/4", "5/4", "6/8", "7/8", "12/8"].includes(String(spec.meter))) throw Error("Unsupported meter.");
-  if (spec.rate17 !== void 0 && !["22050", "44100"].includes(String(spec.rate17))) throw Error("Unsupported sample rate.");
+  if (spec.rate17 !== void 0 && !["22050", "44100", "48000"].includes(String(spec.rate17))) throw Error("Unsupported sample rate.");
   if (native && doc.version === 1 && spec.genreDNA) spec.blueprintVersion = 20;
   validateRoutes(spec);
   if (spec.tempoFeel !== void 0 && !feels.includes(String(spec.tempoFeel))) throw Error("Unsupported tempo feel.");
@@ -8245,7 +8325,7 @@ function exportDawProject(song, performance2, bundle, title) {
   const [numerator, denominator] = song.meter.split("/").map(Number);
   const markers = performance2.sectionTimeline.map((s) => '<Marker name="' + xml(s.name ?? s.key) + '" time="' + s.startSec + '"/>').join("");
   const tempos = performance2.sectionTimeline.map((s) => '<RealPoint value="' + (s.bpm ?? song.bpm) + '" interpolation="hold" time="' + s.startSec + '"/>').join("");
-  const project = '<?xml version="1.0" encoding="UTF-8"?><Project version="1.0"><Application name="Rock N Rolla Song Workshop" version="0.22.0"/><Transport><Tempo id="tempo" value="' + song.bpm + '" unit="bpm"/><TimeSignature numerator="' + numerator + '" denominator="' + denominator + '"/></Transport><Structure>' + tracks.join("") + '</Structure><Arrangement name="' + xml(title) + '"><Lanes timeUnit="seconds">' + lanes.join("") + '</Lanes><Markers timeUnit="seconds">' + markers + '</Markers><TempoAutomation timeUnit="seconds" unit="bpm"><Target parameter="tempo"/>' + tempos + "</TempoAutomation></Arrangement></Project>";
+  const project = '<?xml version="1.0" encoding="UTF-8"?><Project version="1.0"><Application name="Rock N Rolla Song Workshop" version="' + APP_VERSION + '"/><Transport><Tempo id="tempo" value="' + song.bpm + '" unit="bpm"/><TimeSignature numerator="' + numerator + '" denominator="' + denominator + '"/></Transport><Structure>' + tracks.join("") + '</Structure><Arrangement name="' + xml(title) + '"><Lanes timeUnit="seconds">' + lanes.join("") + '</Lanes><Markers timeUnit="seconds">' + markers + '</Markers><TempoAutomation timeUnit="seconds" unit="bpm"><Target parameter="tempo"/>' + tempos + "</TempoAutomation></Arrangement></Project>";
   files.unshift(["project.xml", utf8.encode(project)], ["metadata.xml", utf8.encode('<?xml version="1.0" encoding="UTF-8"?><MetaData><Title>' + xml(title) + "</Title></MetaData>")]);
   return storedZip(files);
 }
@@ -8256,7 +8336,8 @@ function validateImpulse(ir) {
   const length = ir.channels[0]?.length;
   if (!length || length > 4096 || ir.channels.some((ch) => !Array.isArray(ch) || ch.length !== length || !ch.every((v) => Number.isFinite(v) && Math.abs(v) <= 1))) throw Error("Cabinet impulses require up to 4096 finite frames per channel.");
 }
-async function applyCabinet(stem, sampleRate, ir) {
+async function applyCabinet(stem, sampleRate, ir, signal) {
+  if (signal?.aborted) throw aborted();
   validateImpulse(ir);
   const render = new OfflineAudioContext(2, stem.left.length, sampleRate);
   const source = render.createBufferSource();
@@ -8278,8 +8359,7 @@ async function applyCabinet(stem, sampleRate, ir) {
   const gain = render.createGain();
   gain.gain.value = 10 ** (ir.gainDb / 20);
   source.connect(cab).connect(gain).connect(render.destination);
-  source.start();
-  const buffer = await render.startRendering();
+  const buffer = await renderInsert(render, source, [cab, gain], signal);
   const left = buffer.getChannelData(0), right = buffer.getChannelData(1);
   let peak = 0;
   for (let i = 0; i < left.length; i++) peak = Math.max(peak, Math.abs(left[i]), Math.abs(right[i]));
@@ -8389,7 +8469,44 @@ async function setNAMRuntime(bytes) {
     throw Error("Expected the unmodified nam-engine.wasm from neural-amp-modeler-wasm 4.1.0.");
   namRuntime = copy;
 }
+function supportsSimd() {
+  try {
+    return WebAssembly.validate(Uint8Array.of(
+      0,
+      97,
+      115,
+      109,
+      1,
+      0,
+      0,
+      0,
+      1,
+      5,
+      1,
+      96,
+      0,
+      1,
+      123,
+      3,
+      2,
+      1,
+      0,
+      10,
+      22,
+      1,
+      20,
+      0,
+      253,
+      12,
+      ...Array(16).fill(0),
+      11
+    ));
+  } catch {
+    return false;
+  }
+}
 async function getDeluxe(base, signal) {
+  if (!supportsSimd()) throw Error("Deluxe Reverb requires WebAssembly SIMD.");
   const response = await fetch(new URL("deluxe.nam", assetRoot(base)), { signal });
   if (!response.ok) throw Error("Deluxe model unavailable.");
   const bytes = await response.arrayBuffer();
@@ -8509,7 +8626,7 @@ async function applyNeuralAmp(stem, sampleRate, rig, options = {}) {
   if (peak < 1e-8 && stem.peak > 1e-5) throw Error("The loaded amp model returned silence.");
   const cabinet = speaker(rig.cabinet, sampleRate);
   const wet = { left: samples, right: samples, peak };
-  const result = cabinet ? await applyCabinet(wet, sampleRate, cabinet) : wet;
+  const result = cabinet ? await applyCabinet(wet, sampleRate, cabinet, signal) : wet;
   guard();
   if (!Number.isFinite(result.peak)) throw Error("Invalid cabinet output.");
   if (result.peak > 0.88) {
@@ -8725,6 +8842,7 @@ function createSpessaAudioEngine(config = {}) {
       activeRender = null;
       const err = new Error(reason);
       err.code = "RENDER_CANCELED";
+      ar.controller.abort();
       ar.cleanup();
       for (const w of workers) w.postMessage({ type: "cancel", jobId: ar.jobId });
       setStatus(bankInfo ? "ready" : "idle");
@@ -8756,13 +8874,15 @@ function createSpessaAudioEngine(config = {}) {
         for (const [w, listener] of listeners) w.removeEventListener("message", listener);
         listeners.clear();
       }
-      activeRender = { jobId, resolve, reject, cleanup };
+      const controller = new AbortController();
+      activeRender = { jobId, resolve, reject, cleanup, controller };
       const started = performance.now();
       const parts = [];
       const fail = (err) => {
         if (activeRender?.jobId !== jobId) return;
         cleanup();
         activeRender = null;
+        controller.abort();
         closeWorker(err);
         setStatus("failed", err.message);
         reject(err);
@@ -8790,7 +8910,7 @@ function createSpessaAudioEngine(config = {}) {
             const guard = () => {
               if (activeRender?.jobId !== jobId) throw Object.assign(Error("Obsolete capture"), { code: "RENDER_CANCELED" });
             };
-            await processRecordedRig(bundle, perf, config.assetBaseUrl, guard);
+            await processRecordedRig(bundle, perf, config.assetBaseUrl, guard, controller.signal);
             guard();
             bundle.renderTimeMs = +(performance.now() - started).toFixed(1);
           } catch (error) {
@@ -8845,6 +8965,7 @@ function createSpessaAudioEngine(config = {}) {
   };
 }
 export {
+  APP_VERSION,
   ARCHETYPE_PROFILES,
   GENRE_ALIASES,
   GENRE_CATALOG,

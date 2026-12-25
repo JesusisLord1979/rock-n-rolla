@@ -1,3 +1,4 @@
+import {APP_VERSION} from '../constants.js';
 import {validateRoutes} from '../routing.js'
 import {resolveGenreId, GENRE_CATALOG} from '../genres/catalog_361.js'
 import {feels} from '../tempo.js'
@@ -51,6 +52,7 @@ interface Journal {
 }
 export interface Project extends Snapshot {
   schema: 'RockNRolla.Project'
+  appVersion?: string
   version: 2
   title: string
   seed: number
@@ -237,7 +239,7 @@ export class NoteHistory<T extends SongAST> {
   }
 }
 export function saveProject<T extends SongAST>(song:T, title:string, compose:Composer, history?:NoteHistory<T>): Project {
-  const project: Project = {schema:'RockNRolla.Project', version:2, title, seed:song.seed,
+  const project: Project = {schema:'RockNRolla.Project', appVersion:APP_VERSION, version:2, title, seed:song.seed,
     musicSpec:structuredClone(song.spec), ...snapshot(song,new Takes<SongAST>(song, compose))}
   if (history?.song === song && (history.canUndo || history.canRedo)) project.history = history.journal(compose)
   if (new TextEncoder().encode(JSON.stringify(project)).length > 8*1024*1024) throw Error('Project exceeds 8 MiB.')
@@ -270,7 +272,7 @@ export function openProject(text: string, compose: Composer, knownGenres: readon
   if (native ? (doc.version !== 1 && doc.version !== 2) : (doc.schema !== undefined || !Array.isArray(doc.sections))) throw Error('Unsupported project version or MusicSpec document.')
   const spec = doc.musicSpec as SongAST['spec']
   if (spec.meter !== undefined && !['4/4','2/4','3/4','5/4','6/8','7/8','12/8'].includes(String(spec.meter))) throw Error('Unsupported meter.')
-  if (spec.rate17 !== undefined && !['22050','44100'].includes(String(spec.rate17))) throw Error('Unsupported sample rate.')
+  if (spec.rate17 !== undefined && !['22050','44100','48000'].includes(String(spec.rate17))) throw Error('Unsupported sample rate.')
   if (native && doc.version === 1 && spec.genreDNA) spec.blueprintVersion = 20
   validateRoutes(spec)
   if(spec.tempoFeel!==undefined && !feels.includes(String(spec.tempoFeel)))throw Error('Unsupported tempo feel.')

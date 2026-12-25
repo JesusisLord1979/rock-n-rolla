@@ -265,7 +265,8 @@ export function bindScoreEditor({getSong, getTitle, compose, genres, preflight, 
     try{
       if(file.size>8*1024*1024)throw Error('Project exceeds 8 MiB.');
       const project=openProject(await file.text(),compose,genres);
-      preflight?.(project.song);
+      const checked=preflight?.(project.song);
+      if(checked && checked!==project.song)project.song=project.history.replaceSound(checked.spec);
       history=project.history;
       await commit(project.song,'Project loaded.',project.title);
     }catch(err){fail(err);}

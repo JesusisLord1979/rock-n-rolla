@@ -1,5 +1,53 @@
 "use strict";
 (() => {
+  // package.json
+  var package_default = {
+    name: "rock-n-rolla-song-workshop",
+    version: "0.23.1",
+    description: "Rock N Rolla Song Workshop \u2014 Pacific Pulse",
+    main: "dist/rnr_engine.esm.js",
+    directories: {
+      test: "tests"
+    },
+    scripts: {
+      "build:css": "tailwindcss -i src/styles.css -o dist/styles.css --minify",
+      "build:worker": "esbuild src/spessa_worker.js --bundle --format=iife --outfile=dist/spessa_worker.bundle.js",
+      "build:app": "esbuild src/app.js --bundle --format=iife --outfile=dist/app.bundle.js",
+      "build:engine": "esbuild src/engine.js --bundle --format=esm --outfile=dist/rnr_engine.esm.js",
+      prebuild: "tsc --noEmit && node src/genres/audit_banks.mjs",
+      build: "npm run build:css && npm run build:worker && npm run build:app && npm run build:engine && node scripts/build_offline.mjs",
+      "build:pages": "npm run build && node scripts/build_pages.mjs",
+      "test:catalog": "node --test tests/unit/*.test.js tests/unit/*.test.mjs tests/acoustics/features.test.mjs",
+      "test:pages": "node tests/workshop20_browser.mjs ../docs && node tests/offline_install.mjs ../docs",
+      "test:studio": "node tests/editor21_browser.mjs ../docs && node tests/specialists_browser.mjs ../docs && node tests/amp_browser.mjs ../docs",
+      "test:worker": "node tests/worker_cancel.mjs",
+      "audit:genres": "node scripts/audit_genres.mjs",
+      "test:23": "node --test tests/unit/pulse23.test.js && node tests/ui_shell22.mjs ../docs && CHECK_RANK=1 node tests/pulse23_browser.mjs ../docs",
+      "test:22": "node --test tests/unit/routing22.test.js tests/unit/recorded_banks.test.js tests/unit/specialists.test.js tests/unit/*lstm* && node tests/ui_shell22.mjs ../docs && node tests/routing22_browser.mjs ../docs",
+      "test:unit": "node tests/run_acceptance_node.mjs",
+      "test:browser": "node tests/run_acceptance_browser.mjs"
+    },
+    keywords: [],
+    author: "",
+    license: "ISC",
+    dependencies: {
+      spessasynth_core: "4.4.16"
+    },
+    devDependencies: {
+      esbuild: "0.28.2",
+      "playwright-core": "1.48.2",
+      tailwindcss: "3.4.17",
+      typescript: "5.9.3"
+    },
+    type: "module"
+  };
+
+  // src/constants.js
+  var APP_VERSION = package_default.version;
+  var RENDERER_VERSION = APP_VERSION + "-spessasynth-core";
+  var DEFAULT_SAMPLE_RATE = 48e3;
+  var DEFAULT_RELEASE_SEC = 2;
+
   // src/eras.js
   var models = {
     basement: [62, 9200, 0.39, 3700, 0.205, 85e-5, 3e-4, [[290, -2, 1], [1550, 2.5, 1.15], [3200, 1, 0.9]]],
@@ -3282,7 +3330,8 @@
 
   // src/composer.js
   var PMG = {};
-  PMG.VERSION = "0.19.0";
+  PMG.VERSION = APP_VERSION;
+  var scoreVersion = (spec) => spec.schema && !spec.tempoFeel && !spec.soundMode ? "0.19.0" : APP_VERSION;
   var PC_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
   var NOTE_TO_PC = {
     C: 0,
@@ -3356,22 +3405,6 @@
     }
     return best;
   }
-  var MAJOR_GENRES = [
-    "Rock",
-    "Jazz",
-    "Blues",
-    "Country",
-    "Folk",
-    "Gospel",
-    "Soul/R&B",
-    "Funk",
-    "Hip Hop/Rap",
-    "Metal",
-    "Punk",
-    "Pop",
-    "Dance/Electronic",
-    "Other Notable Genres"
-  ];
   var STYLE_CATALOG = [
     // --- ROCK ---
     {
@@ -4088,7 +4121,7 @@
     if (special2) {
       const { sections: sections2, key, kind } = special2;
       const totalBars = sections2.reduce((n, s) => n + s.bars, 0);
-      return finalizeBand({ version: PMG.VERSION, seed: masterSeed, spec: JSON.parse(JSON.stringify(spec)), effDNA, tonic: key, bpm: spec.bpm, meter: spec.meter, study: kind, totalBars, totalEighths: totalBars * 8, durationSec: sections2[0].tempo19 ? sections2.reduce((sum, s) => sum + s.bars * 240 / s.tempo19, 0) : totalBars * 240 / spec.bpm, sections: sections2 });
+      return finalizeBand({ version: scoreVersion(spec), seed: masterSeed, spec: JSON.parse(JSON.stringify(spec)), effDNA, tonic: key, bpm: spec.bpm, meter: spec.meter, study: kind, totalBars, totalEighths: totalBars * 8, durationSec: sections2[0].tempo19 ? sections2.reduce((sum, s) => sum + s.bars * 240 / s.tempo19, 0) : totalBars * 240 / spec.bpm, sections: sections2 });
     }
     const plans = planFor(spec, effDNA, masterSeed);
     const formKeys = plans.map((p) => p.key);
@@ -4103,7 +4136,7 @@
       totalEighths += s.gridEighths;
     });
     return finalizeBand({
-      version: PMG.VERSION,
+      version: scoreVersion(spec),
       seed: masterSeed >>> 0,
       spec: JSON.parse(JSON.stringify(spec)),
       effDNA,
@@ -4300,7 +4333,10 @@
       for (let i = 0; i < len; i++) inputPeak = Math.max(inputPeak, Math.abs(left[i]), Math.abs(right[i]));
     }
     const ceiling = 10 ** (-1.25 / 20);
-    let loudness = integratedLoudness(left, right, sr);
+    const region = bundle.legacyMeter ? len : musicalLen;
+    const musicL = left.subarray(0, region), musicR = right.subarray(0, region);
+    const measure = () => integratedLoudness(musicL, musicR, sr);
+    let loudness = measure();
     const volume = Math.max(0, masterVol);
     const hot = mode && (recording === "modern" || recording === "war");
     const calibrate = (normalizeLufs || mode && match) && volume > 0 && Number.isFinite(loudness);
@@ -4309,7 +4345,7 @@
       const gain = calibrate ? 10 ** ((goal - loudness) / 20) : volume;
       masterGain(left, right, sr, gain, inputPeak, ceiling, hot);
       inputPeak = Math.min(ceiling, inputPeak * gain);
-      loudness = integratedLoudness(left, right, sr);
+      loudness = measure();
       if (!calibrate || !Number.isFinite(loudness) || Math.abs(goal - loudness) < 0.03) break;
     }
     if (mode && match && calibrate && Number.isFinite(loudness)) {
@@ -4319,7 +4355,7 @@
           left[i] *= trim;
           right[i] *= trim;
         }
-        loudness = integratedLoudness(left, right, sr);
+        loudness = measure();
       }
     }
     let finalSumSq = 0, sumDC = 0, peak = 0, clipCount = 0;
@@ -4348,6 +4384,7 @@
       metrics: {
         rms: Number(finalRms.toFixed(5)),
         lufs: measuredLufs,
+        measuredFrames: region,
         targetLufs: mode && match ? -14 : targetLufs,
         crestDb: finalRms > 0 ? Number((20 * Math.log10(peak / finalRms)).toFixed(2)) : 0,
         peak: Number(peak.toFixed(4)),
@@ -4509,15 +4546,24 @@
 
   // src/project/playback.js
   function createPlayback(onEnd, onPause) {
-    let media2, url, master, context, live;
+    const media2 = document.getElementById("masterPlayer");
+    let url, master, context, live, cancelWait;
     let token = 0, path = "idle", until = Infinity;
     function position2() {
       if (path === "media") return media2.currentTime;
       if (path === "live") return Math.max(0, context.currentTime - live.anchor);
       return 0;
     }
+    function safe(action) {
+      try {
+        action();
+      } catch (error) {
+        if (error.name !== "InvalidStateError" && error.name !== "InvalidAccessError") throw error;
+      }
+    }
     function retire(node2, fade = 0) {
-      if (!node2) return;
+      if (!node2 || node2.retired) return;
+      node2.retired = true;
       const now = context.currentTime;
       node2.source.onended = null;
       if (fade) {
@@ -4525,54 +4571,79 @@
         node2.gain.gain.setValueAtTime(node2.gain.gain.value, now);
         node2.gain.gain.linearRampToValueAtTime(0, now + fade);
       }
-      node2.source.stop(now + fade);
       const cleanup = () => {
-        node2.source.disconnect();
-        node2.gain.disconnect();
+        safe(() => node2.source.disconnect());
+        safe(() => node2.gain.disconnect());
       };
-      if (fade) setTimeout(cleanup, 80);
-      else cleanup();
+      try {
+        safe(() => node2.source.stop(now + fade));
+      } finally {
+        if (fade) setTimeout(cleanup, 80);
+        else cleanup();
+      }
     }
     function stop() {
       ++token;
+      cancelWait?.();
       path = "idle";
-      if (media2) {
-        media2.onpause = media2.onended = media2.onerror = null;
-        media2.pause();
-      }
+      media2.onpause = media2.onended = media2.onerror = null;
+      media2.pause();
       retire(live);
       live = null;
+    }
+    function clearMedia() {
+      if (!url) return;
+      media2.removeAttribute("src");
+      media2.load();
+      URL.revokeObjectURL(url);
+      url = master = null;
     }
     function release() {
       stop();
       clearMedia();
     }
-    function clearMedia() {
-      if (media2) {
-        media2.removeAttribute("src");
-        media2.load();
-        URL.revokeObjectURL(url);
-        media2 = url = master = null;
-      }
+    function prime(pcm) {
+      if (master === pcm && url && !media2.error) return;
+      clearMedia();
+      const wav = encodeStereoWAV(pcm.left, pcm.right, pcm.sampleRate);
+      url = URL.createObjectURL(new Blob([wav], { type: "audio/wav" }));
+      master = pcm;
+      media2.src = url;
+      media2.load();
     }
     function prepareLive() {
-      if (!context) {
+      if (!context || context.state === "closed") {
         const Context = window.AudioContext || window.webkitAudioContext;
         context = new Context({ latencyHint: "playback" });
       }
       return context.state === "running" ? Promise.resolve() : context.resume();
     }
-    async function native(masterPCM, offset) {
-      if (master !== masterPCM) {
-        release();
-        const wav = encodeStereoWAV(masterPCM.left, masterPCM.right, masterPCM.sampleRate);
-        media2 = new Audio();
-        url = URL.createObjectURL(new Blob([wav], { type: "audio/wav" }));
-        media2.src = url;
-        master = masterPCM;
-      }
+    function waitReady() {
+      return new Promise((resolve, reject) => {
+        const done = (error) => {
+          media2.removeEventListener("canplay", ready);
+          media2.removeEventListener("error", fail);
+          clearTimeout(timer);
+          cancelWait = null;
+          if (error) reject(error);
+          else resolve();
+        };
+        const ready = () => done(), fail = () => done(Error("The rendered WAV could not be buffered. Tap Play to retry."));
+        const timer = setTimeout(fail, 15e3);
+        cancelWait = ready;
+        media2.addEventListener("canplay", ready);
+        media2.addEventListener("error", fail);
+        if (media2.error) fail();
+        else if (media2.readyState >= 3) ready();
+      });
+    }
+    async function native(pcm, offset) {
+      prime(pcm);
       const id = ++token;
       path = "media";
+      if (media2.readyState < 3) await waitReady();
+      if (id !== token) return false;
+      if (Math.abs(media2.currentTime - offset) > 2e-3) media2.currentTime = offset;
       media2.onended = () => {
         if (id === token) onEnd();
       };
@@ -4582,11 +4653,12 @@
       media2.onerror = () => {
         if (id === token) onEnd("The device could not play the rendered WAV.");
       };
-      media2.currentTime = offset;
       try {
         await media2.play();
       } catch (error) {
-        if (id === token) throw error;
+        if (id !== token) return false;
+        if (error.name === "NotAllowedError" && context?.state === "running") return audition(pcm, offset, until);
+        throw error;
       }
       return id === token;
     }
@@ -4594,18 +4666,9 @@
       const id = ++token;
       await prepareLive();
       if (id !== token) return false;
-      let buffer = context.createBuffer(2, pcm.left.length, pcm.sampleRate);
+      const buffer = context.createBuffer(2, pcm.left.length, pcm.sampleRate);
       buffer.copyToChannel(pcm.left, 0);
       buffer.copyToChannel(pcm.right, 1);
-      if (context.sampleRate !== pcm.sampleRate) {
-        const offline = new OfflineAudioContext(2, Math.ceil(buffer.duration * context.sampleRate), context.sampleRate);
-        const input = offline.createBufferSource();
-        input.buffer = buffer;
-        input.connect(offline.destination);
-        input.start();
-        buffer = await offline.startRendering();
-        if (id !== token) return false;
-      }
       const from = replace ? position2() : offset;
       if (from >= Math.min(end, buffer.duration)) {
         onEnd();
@@ -4643,6 +4706,7 @@
       play,
       stop,
       release,
+      prime,
       position: position2,
       prepareLive,
       remix: (pcm) => audition(pcm, 0, until, true),
@@ -4702,7 +4766,7 @@
         return;
       }
       const text = JSON.stringify({
-        version: "0.23.0-rc.1",
+        version: APP_VERSION,
         title: getTitle(),
         seed: String(song.seed),
         genreId,
@@ -4733,6 +4797,31 @@
     return refresh;
   }
 
+  // src/project/offline_render.ts
+  function aborted() {
+    return Object.assign(Error("Superseded offline insert"), { code: "RENDER_CANCELED" });
+  }
+  function renderInsert(ctx, source, nodes, signal) {
+    if (signal?.aborted) return Promise.reject(aborted());
+    return new Promise((resolve, reject) => {
+      const cleanup = () => {
+        signal?.removeEventListener("abort", cancel);
+        for (const node2 of [source, ...nodes]) node2.disconnect();
+      };
+      const cancel = () => {
+        try {
+          source.stop(0);
+        } catch {
+        }
+        cleanup();
+        reject(aborted());
+      };
+      signal?.addEventListener("abort", cancel, { once: true });
+      source.start();
+      ctx.startRendering().then(resolve, reject).finally(cleanup);
+    });
+  }
+
   // src/project/cabinet.ts
   function validateImpulse(ir) {
     if (!ir || typeof ir.name !== "string" || !Number.isInteger(ir.sampleRate) || ir.sampleRate < 8e3 || ir.sampleRate > 192e3 || !Number.isFinite(ir.gainDb) || ir.gainDb < -36 || ir.gainDb > 12 || !Array.isArray(ir.channels) || ![1, 2].includes(ir.channels.length)) throw Error("Invalid cabinet impulse.");
@@ -4747,7 +4836,8 @@
     validateImpulse(ir);
     return ir;
   }
-  async function applyCabinet(stem, sampleRate, ir) {
+  async function applyCabinet(stem, sampleRate, ir, signal) {
+    if (signal?.aborted) throw aborted();
     validateImpulse(ir);
     const render = new OfflineAudioContext(2, stem.left.length, sampleRate);
     const source = render.createBufferSource();
@@ -4769,8 +4859,7 @@
     const gain = render.createGain();
     gain.gain.value = 10 ** (ir.gainDb / 20);
     source.connect(cab).connect(gain).connect(render.destination);
-    source.start();
-    const buffer = await render.startRendering();
+    const buffer = await renderInsert(render, source, [cab, gain], signal);
     const left = buffer.getChannelData(0), right = buffer.getChannelData(1);
     let peak = 0;
     for (let i = 0; i < left.length; i++) peak = Math.max(peak, Math.abs(left[i]), Math.abs(right[i]));
@@ -4880,7 +4969,44 @@
       throw Error("Expected the unmodified nam-engine.wasm from neural-amp-modeler-wasm 4.1.0.");
     namRuntime = copy;
   }
+  function supportsSimd() {
+    try {
+      return WebAssembly.validate(Uint8Array.of(
+        0,
+        97,
+        115,
+        109,
+        1,
+        0,
+        0,
+        0,
+        1,
+        5,
+        1,
+        96,
+        0,
+        1,
+        123,
+        3,
+        2,
+        1,
+        0,
+        10,
+        22,
+        1,
+        20,
+        0,
+        253,
+        12,
+        ...Array(16).fill(0),
+        11
+      ));
+    } catch {
+      return false;
+    }
+  }
   async function getDeluxe(base, signal) {
+    if (!supportsSimd()) throw Error("Deluxe Reverb requires WebAssembly SIMD.");
     const response = await fetch(new URL("deluxe.nam", assetRoot(base)), { signal });
     if (!response.ok) throw Error("Deluxe model unavailable.");
     const bytes = await response.arrayBuffer();
@@ -5000,7 +5126,7 @@
     if (peak < 1e-8 && stem.peak > 1e-5) throw Error("The loaded amp model returned silence.");
     const cabinet = speaker(rig.cabinet, sampleRate);
     const wet = { left: samples, right: samples, peak };
-    const result = cabinet ? await applyCabinet(wet, sampleRate, cabinet) : wet;
+    const result = cabinet ? await applyCabinet(wet, sampleRate, cabinet, signal) : wet;
     guard();
     if (!Number.isFinite(result.peak)) throw Error("Invalid cabinet output.");
     if (result.peak > 0.88) {
@@ -5047,6 +5173,7 @@
       preset.querySelector('option[value="custom"]')?.remove();
       if (capture) preset.add(new Option(capture.name, "custom"));
     };
+    const bypassed = () => current?.preset === "deluxe" && !supportsSimd();
     function restore(rig) {
       if (rig) validateAmp(rig);
       ++revision;
@@ -5059,7 +5186,10 @@
       label();
       el("Off").disabled = !rig;
       el("Title").textContent = rig ? preset.selectedOptions[0].text : "Bypassed";
-      status.textContent = "";
+      if (bypassed()) {
+        el("Title").textContent = "Deluxe bypassed \xB7 SIMD unavailable";
+        status.textContent = "This device cannot run the Deluxe capture. Using the cabinet and spring controls instead.";
+      } else status.textContent = "";
     }
     function draft() {
       const rig = { preset: preset.value, driveDb: Number(drive.value), cabinet: cabinet.value };
@@ -5099,7 +5229,7 @@
     };
     async function apply(rig) {
       restore(rig);
-      if (rig) status.textContent = "Preparing the lead\u2026";
+      if (rig && !bypassed()) status.textContent = "Preparing the lead\u2026";
       await commit(rig);
     }
     el("Print").onclick = () => apply(draft());
@@ -5107,6 +5237,9 @@
     restore(null);
     return {
       restore,
+      get bypassed() {
+        return bypassed();
+      },
       get rig() {
         return current;
       },
@@ -5273,7 +5406,7 @@
     const [numerator, denominator] = song.meter.split("/").map(Number);
     const markers = performance2.sectionTimeline.map((s) => '<Marker name="' + xml(s.name ?? s.key) + '" time="' + s.startSec + '"/>').join("");
     const tempos = performance2.sectionTimeline.map((s) => '<RealPoint value="' + (s.bpm ?? song.bpm) + '" interpolation="hold" time="' + s.startSec + '"/>').join("");
-    const project = '<?xml version="1.0" encoding="UTF-8"?><Project version="1.0"><Application name="Rock N Rolla Song Workshop" version="0.22.0"/><Transport><Tempo id="tempo" value="' + song.bpm + '" unit="bpm"/><TimeSignature numerator="' + numerator + '" denominator="' + denominator + '"/></Transport><Structure>' + tracks.join("") + '</Structure><Arrangement name="' + xml(title) + '"><Lanes timeUnit="seconds">' + lanes2.join("") + '</Lanes><Markers timeUnit="seconds">' + markers + '</Markers><TempoAutomation timeUnit="seconds" unit="bpm"><Target parameter="tempo"/>' + tempos + "</TempoAutomation></Arrangement></Project>";
+    const project = '<?xml version="1.0" encoding="UTF-8"?><Project version="1.0"><Application name="Rock N Rolla Song Workshop" version="' + APP_VERSION + '"/><Transport><Tempo id="tempo" value="' + song.bpm + '" unit="bpm"/><TimeSignature numerator="' + numerator + '" denominator="' + denominator + '"/></Transport><Structure>' + tracks.join("") + '</Structure><Arrangement name="' + xml(title) + '"><Lanes timeUnit="seconds">' + lanes2.join("") + '</Lanes><Markers timeUnit="seconds">' + markers + '</Markers><TempoAutomation timeUnit="seconds" unit="bpm"><Target parameter="tempo"/>' + tempos + "</TempoAutomation></Arrangement></Project>";
     files.unshift(["project.xml", utf8.encode(project)], ["metadata.xml", utf8.encode('<?xml version="1.0" encoding="UTF-8"?><MetaData><Title>' + xml(title) + "</Title></MetaData>")]);
     return storedZip(files);
   }
@@ -7370,7 +7503,7 @@
       plans
     ));
     const song = performBand({
-      version: spec.tempoBand ? "0.23.0" : spec.soundMode === "auto" ? "0.22.0" : "0.21.0",
+      version: APP_VERSION,
       seed,
       sourceSeed: seedText,
       spec: structuredClone(spec),
@@ -8131,6 +8264,7 @@
   function saveProject(song, title, compose, history) {
     const project = {
       schema: "RockNRolla.Project",
+      appVersion: APP_VERSION,
       version: 2,
       title,
       seed: song.seed,
@@ -8165,7 +8299,7 @@
     if (native ? doc.version !== 1 && doc.version !== 2 : doc.schema !== void 0 || !Array.isArray(doc.sections)) throw Error("Unsupported project version or MusicSpec document.");
     const spec = doc.musicSpec;
     if (spec.meter !== void 0 && !["4/4", "2/4", "3/4", "5/4", "6/8", "7/8", "12/8"].includes(String(spec.meter))) throw Error("Unsupported meter.");
-    if (spec.rate17 !== void 0 && !["22050", "44100"].includes(String(spec.rate17))) throw Error("Unsupported sample rate.");
+    if (spec.rate17 !== void 0 && !["22050", "44100", "48000"].includes(String(spec.rate17))) throw Error("Unsupported sample rate.");
     if (native && doc.version === 1 && spec.genreDNA) spec.blueprintVersion = 20;
     validateRoutes(spec);
     if (spec.tempoFeel !== void 0 && !feels.includes(String(spec.tempoFeel))) throw Error("Unsupported tempo feel.");
@@ -8667,7 +8801,8 @@
       try {
         if (file.size > 8 * 1024 * 1024) throw Error("Project exceeds 8 MiB.");
         const project = openProject(await file.text(), compose, genres);
-        preflight?.(project.song);
+        const checked = preflight?.(project.song);
+        if (checked && checked !== project.song) project.song = project.history.replaceSound(checked.spec);
         history = project.history;
         await commit(project.song, "Project loaded.", project.title);
       } catch (err) {
@@ -8722,6 +8857,16 @@
     state2.song = editor.updateSound(spec);
     state2.candidates = [];
     return spec;
+  }
+  function preparePerformance(song, build) {
+    try {
+      return { song, performance: build(song) };
+    } catch (error) {
+      if (error.code !== "KIT_RANGE") throw error;
+      const spec = { ...normalizeRecording(song.spec), routeDrums: "auto" };
+      const fixed = { ...song, spec };
+      return { song: fixed, performance: build(fixed), notice: error.message + " Using Follow palette." };
+    }
   }
 
   // assets/captures/manifest.json
@@ -8829,25 +8974,29 @@
     mix.gain.value = wet / Math.sqrt(input.gain.value);
     returnEQ.connect(mix).connect(ctx.destination);
     source.connect(ctx.destination);
+    return [input, shaper, tank2, path, drip, mix];
   }
-  async function capturedStem(stem, rate, name, settings, base = globalThis.location?.href) {
+  async function capturedStem(stem, rate, name, settings, base = globalThis.location?.href, signal) {
+    if (signal?.aborted) throw aborted();
     if (!stem.peak) return stem;
     if (typeof OfflineAudioContext === "undefined") throw Error("Captured responses require OfflineAudioContext.");
     const ctx = new OfflineAudioContext(2, stem.left.length, rate);
     const ir = await impulse(name, ctx, base);
+    if (signal?.aborted) throw aborted();
     const source = ctx.createBufferSource();
     source.buffer = ctx.createBuffer(2, stem.left.length, rate);
     source.buffer.copyToChannel(stem.left, 0);
     source.buffer.copyToChannel(stem.right, 1);
-    if (name === "spring-akg.wav") springPath(ctx, source, ir, settings);
+    let nodes;
+    if (name === "spring-akg.wav") nodes = springPath(ctx, source, ir, settings);
     else {
       const cab = ctx.createConvolver();
       cab.normalize = false;
       cab.buffer = ir;
       source.connect(cab).connect(ctx.destination);
+      nodes = [cab];
     }
-    source.start();
-    const result = await ctx.startRendering();
+    const result = await renderInsert(ctx, source, nodes, signal);
     const left = result.getChannelData(0), right = result.getChannelData(1);
     let peak = 0;
     for (let i = 0; i < left.length; i++) peak = Math.max(peak, Math.abs(left[i]), Math.abs(right[i]));
@@ -8855,10 +9004,11 @@
     return { left, right, peak };
   }
   async function processRecordedRig(bundle, perf, base, guard = () => {
-  }) {
+  }, signal) {
+    guard();
     const settings = perf.studio || {};
     const insert = async (name) => {
-      bundle.stems.lead = await capturedStem(bundle.stems.lead, bundle.sampleRate, name, settings, base);
+      bundle.stems.lead = await capturedStem(bundle.stems.lead, bundle.sampleRate, name, settings, base, signal);
       guard();
     };
     if (settings.spring > 0) await insert("spring-akg.wav");
@@ -9157,6 +9307,7 @@
     }
     const effDNA = { ...song.effDNA };
     const studio = { style: gear.primaryStyleId, session18: song.study, legacyDrive: gear.session18 === "classic", eraMode: !!gear.eraMode, matchLevel: !!gear.matchLevel, surface: !!gear.surface, amp: gear.amp || "direct", cab: gear.cab || "auto", recording: gear.recording === "auto" ? medium(gear.year || effDNA.primaryStyle?.year, !!gear.eraMode) : gear.recording || "digital" };
+    studio.legacyMeter = (!gear.soundMode || gear.soundMode === "base") && !gear.tempoFeel && !gear.genreDNA;
     setupParts(gear, effDNA, studio);
     if (gear.recording && effDNA.room === "parlor_1910_horn") effDNA.room = "none";
     if (gear.leadGear) {
@@ -9526,11 +9677,6 @@
     return assembleMidiFile(chunks, perf.ppq, 1);
   }
 
-  // src/constants.js
-  var RENDERER_VERSION = "0.12.0-spessasynth-core";
-  var DEFAULT_SAMPLE_RATE = 22050;
-  var DEFAULT_RELEASE_SEC = 2;
-
   // src/engine.js
   function createSpessaAudioEngine(config = {}) {
     const workerUrl = config.workerUrl || "dist/spessa_worker.bundle.js";
@@ -9667,6 +9813,7 @@
         activeRender = null;
         const err = new Error(reason);
         err.code = "RENDER_CANCELED";
+        ar.controller.abort();
         ar.cleanup();
         for (const w of workers) w.postMessage({ type: "cancel", jobId: ar.jobId });
         setStatus(bankInfo ? "ready" : "idle");
@@ -9698,13 +9845,15 @@
           for (const [w, listener] of listeners) w.removeEventListener("message", listener);
           listeners.clear();
         }
-        activeRender = { jobId, resolve, reject, cleanup };
+        const controller = new AbortController();
+        activeRender = { jobId, resolve, reject, cleanup, controller };
         const started = performance.now();
         const parts = [];
         const fail = (err) => {
           if (activeRender?.jobId !== jobId) return;
           cleanup();
           activeRender = null;
+          controller.abort();
           closeWorker(err);
           setStatus("failed", err.message);
           reject(err);
@@ -9732,7 +9881,7 @@
               const guard = () => {
                 if (activeRender?.jobId !== jobId) throw Object.assign(Error("Obsolete capture"), { code: "RENDER_CANCELED" });
               };
-              await processRecordedRig(bundle, perf, config.assetBaseUrl, guard);
+              await processRecordedRig(bundle, perf, config.assetBaseUrl, guard, controller.signal);
               guard();
               bundle.renderTimeMs = +(performance.now() - started).toFixed(1);
             } catch (error) {
@@ -9910,11 +10059,13 @@
     renderCandidateDrawer();
     return spec;
   }
-  var playerDefaults = { ...soundDefaults, bandChemistry: 75, morale: 100, fatigue: 0, stageEnergy: 50, creativeFlair: 50, chemicalStability: 75, garageCircuit: "starve", garagePart: "low", garageDepth: 100, session18: "auto", mode17: "era", wear17: "off", level17: "era", rate17: "44100", technique: "auto", arrangementFlavor: "auto", leadGear: "", rhythmGear: "", amp: "auto", cab: "auto", fingering: "fretted", interplay: "auto", recording: "auto", bandId: "", take: "studio", performanceSkill: 78, inspire: "", complexity: 50, songwriting: 70, takeSeed: 0 };
+  var playerDefaults = { ...soundDefaults, bandChemistry: 75, morale: 100, fatigue: 0, stageEnergy: 50, creativeFlair: 50, chemicalStability: 75, garageCircuit: "starve", garagePart: "low", garageDepth: 100, session18: "auto", mode17: "era", wear17: "off", level17: "era", rate17: "48000", technique: "auto", arrangementFlavor: "auto", leadGear: "", rhythmGear: "", amp: "auto", cab: "auto", fingering: "fretted", interplay: "auto", recording: "auto", bandId: "", take: "studio", performanceSkill: 78, inspire: "", complexity: 50, songwriting: 70, takeSeed: 0 };
   function loadBand(spec) {
     spec = normalizeRecording(spec);
-    state.tempoFeel = spec.tempoFeel ?? "manual";
-    state.fixedRecipe = spec.soundMode === "base" && spec.tempoFeel == null ? { seed: spec.seed, bpm: spec.bpm, style: spec.primaryStyleId ?? spec.style } : null;
+    state.tempoFeel = spec.tempoFeel ?? "auto";
+    state.lockBpm = spec.lockBpm ?? state.tempoFeel === "manual";
+    state.blueprintVersion = spec.blueprintVersion;
+    state.fixedRecipe = spec.tempoFeel == null && Number.isFinite(spec.bpm) ? { seed: spec.seed ?? state.seed, bpm: spec.bpm, style: spec.primaryStyleId ?? spec.style } : null;
     for (const [k, value] of Object.entries(playerDefaults)) {
       state[k] = (k === "performanceSkill" ? spec.performance : k === "inspire" ? spec.cards?.[0] : spec[k]) ?? value;
     }
@@ -9963,8 +10114,8 @@
   function composeScore(spec, seed) {
     return spec.genreDNA ? composeGenreSong(spec.genreId ?? spec.primaryStyleId, seed, spec) : composeFullSong(spec, seed);
   }
-  var genreMode = false;
-  var canonicalId = null;
+  var genreMode = true;
+  var canonicalId = "surf_rock";
   var cabinetImpulse = null;
   var cabinetImportRevision = 0;
   var neuralRack = bindNeuralRack($2("neuralRack"), async (rig) => {
@@ -9974,6 +10125,16 @@
     await renderCurrentSongAudio();
   });
   var renderSeq = 0;
+  var insertJob = new AbortController();
+  function supersede() {
+    ++renderSeq;
+    neuralRack.cancel();
+    insertJob.abort();
+    insertJob = new AbortController();
+    special?.cancelActiveRender();
+    engine.cancelActiveRender();
+    return renderSeq;
+  }
   var pendingSliderRender = null;
   var pilotEngine = null;
   function clearPendingSlider() {
@@ -9992,6 +10153,7 @@
       const value = Number(input.value);
       if (!Number.isFinite(value) || value === state[field]) return;
       if (field === "bpm") {
+        state.fixedRecipe = null;
         state.tempoFeel = "manual";
         $2("tempoFeel").value = "manual";
       }
@@ -9999,9 +10161,7 @@
       if (field === "bpm") syncTempo();
       setText(label, value);
       if (pendingSliderRender === null) {
-        neuralRack.cancel();
-        ++renderSeq;
-        engine.cancelActiveRender("SLIDER_EDIT");
+        supersede();
       }
       clearPendingSlider();
       pendingSliderRender = setTimeout(commitSliderEdit, 250);
@@ -10094,15 +10254,18 @@
     const s = Math.max(0, Math.floor(sec || 0));
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
   }
-  function updateTransportUI(curSec) {
-    const c = typeof curSec === "number" ? curSec : pausedAtSec;
+  function transportProgress(c) {
     const pct = totalDurSec > 0 ? clamp(c / totalDurSec * 100, 0, 100) : 0;
-    refreshEditor.tick(c, transportState === "playing");
+    if ($2("tab-editor").classList.contains("active")) refreshEditor.tick(c, transportState === "playing");
     setText("playbackPath", transportState === "playing" ? player.path === "live" ? "Live mix" : "WAV" : "");
     const bar = $2("progBar");
     if (bar) bar.style.width = `${pct.toFixed(1)}%`;
     setText("timeElapsedLbl", fmtTime(c));
     setText("timeTotalLbl", fmtTime(totalDurSec));
+  }
+  function updateTransportUI(curSec) {
+    const c = typeof curSec === "number" ? curSec : pausedAtSec;
+    transportProgress(c);
     const pill = $2("transportStatusPill");
     const playBtn = $2("playBtn");
     const stopBtn = $2("stopBtn");
@@ -10168,13 +10331,14 @@
       showToast(error.name === "NotAllowedError" ? "Tap Play to start audio on this device." : error.message, "info");
       return;
     }
+    updateTransportUI(off);
     progTimer = setInterval(() => {
       if (transportState !== "playing") return;
       pausedAtSec = player.position();
       if (document.hidden) return;
-      updateTransportUI(pausedAtSec);
-      if ($2("tab-studio").classList.contains("active")) drawVisualizer(pausedAtSec / Math.max(1, totalDurSec));
-    }, 80);
+      transportProgress(pausedAtSec);
+      if ($2("tab-studio").classList.contains("active")) tickViz(pausedAtSec / Math.max(1, totalDurSec));
+    }, lightDisplay.matches ? 250 : 125);
   }
   function applyCommittedMixChange() {
     if (!state.stemBundle) return;
@@ -10195,7 +10359,7 @@
         stopPlay();
         showToast(error.message, "error");
       });
-    } else player.release();
+    } else player.prime(state.mixedMaster);
   }
   function scheduleMixChange() {
     if (transportState === "playing") player.prepareLive().catch((error) => showToast(error.message, "info"));
@@ -10220,10 +10384,37 @@
     updateTransportUI(0);
     drawVisualizer(0);
   }
+  function releasePreset() {
+    if (!genreMode || state.blueprintVersion <= 23) {
+      const id = canonicalId || mappedStyle(state.subgenre);
+      const catalog = createGenreSpec(id, { seed: state.seed });
+      genreMode = true;
+      canonicalId = id;
+      state.subgenre = catalog.primaryStyleId;
+      state.blueprintVersion = void 0;
+      state.session18 = "auto";
+      if (state.fixedRecipe) state.soundMode = "auto";
+      $2("bandDynamics").hidden = false;
+    }
+    state.fixedRecipe = null;
+    if (!state.lockBpm && state.tempoFeel === "manual") state.tempoFeel = "auto";
+    syncControlsFromState();
+  }
+  function fixedTempo() {
+    return state.fixedRecipe?.seed === state.seed && state.fixedRecipe?.style === state.subgenre;
+  }
   function syncTempo() {
     const id = canonicalId || state.subgenre;
     const range = genreMode ? genreTempo(id, state) : workshopTempo(getStyleById(id));
-    const selection = tempoChoice(id, range, state.seed, state.tempoFeel, state.bpm);
+    const fixed = fixedTempo();
+    const selection = tempoChoice(
+      id,
+      range,
+      state.seed,
+      fixed ? "manual" : state.tempoFeel,
+      genreMode ? clamp(fixed ? state.fixedRecipe.bpm : state.bpm, range.min, range.max) : state.bpm
+    );
+    $2("lockBpm").checked = !!state.lockBpm;
     state.bpm = selection.bpm;
     $2("tempoFeel").value = state.tempoFeel;
     const value = $2("tempoRange");
@@ -10232,13 +10423,19 @@
     value.value = state.bpm;
     setText("tempoVal", state.bpm);
     const [lo, hi] = tempoBands(id, range)[selection.tempoBand];
-    const manual = state.tempoFeel === "manual";
+    const manual = fixed || state.tempoFeel === "manual";
     const label = document.createElement("strong");
-    label.textContent = manual ? "Fixed \xB7 " + state.bpm + " BPM" : { slow: "Slow", mid: "Mid", fast: "Fast" }[selection.tempoBand] + " \xB7 " + lo + "\u2013" + hi + " BPM";
-    $2("tempoHint").replaceChildren(label, manual ? "Stays fixed on Generate" : "Move the slider to lock BPM");
+    label.textContent = manual ? (state.lockBpm ? "Locked \xB7 " : "This take \xB7 ") + state.bpm + " BPM" : { slow: "Slow", mid: "Mid", fast: "Fast" }[selection.tempoBand] + " \xB7 " + lo + "\u2013" + hi + " BPM";
+    $2("tempoHint").replaceChildren(label, state.lockBpm ? "Stays fixed on Generate" : manual ? "Generate varies the tempo" : "Move the slider for this take");
   }
+  $2("lockBpm").onchange = () => {
+    $2("tempoFeel").value = $2("lockBpm").checked ? "manual" : "auto";
+    $2("tempoFeel").dispatchEvent(new Event("change"));
+  };
   $2("tempoFeel").addEventListener("change", (event) => {
+    state.fixedRecipe = null;
     state.tempoFeel = event.target.value;
+    state.lockBpm = state.tempoFeel === "manual";
     state.candidates = [];
     renderCandidateDrawer();
     syncTempo();
@@ -10246,8 +10443,7 @@
   });
   function buildCurrentSpec() {
     syncTempo();
-    const fixed = state.fixedRecipe;
-    const recall = fixed && state.soundMode === "base" && state.tempoFeel === "manual" && fixed.seed === state.seed && fixed.bpm === state.bpm && fixed.style === state.subgenre;
+    const recall = fixedTempo() && !genreMode && state.soundMode === "base";
     return {
       schema: "RockNRolla.MusicSpec.v1",
       ...cabinetImpulse ? { cabinetImpulse } : {},
@@ -10269,7 +10465,8 @@
       blendRole: state.blendRole,
       year: state.year,
       bpm: state.bpm,
-      ...recall ? {} : { tempoFeel: state.tempoFeel },
+      ...recall ? {} : { tempoFeel: fixedTempo() ? "manual" : state.tempoFeel, lockBpm: !!state.lockBpm },
+      ...state.blueprintVersion ? { blueprintVersion: state.blueprintVersion } : {},
       key: state.key,
       mode: state.mode,
       meter: state.meter,
@@ -10316,21 +10513,22 @@
     const h = hashStr(`${style.id}::${seed}`);
     return `${a[h % a.length]} ${b[(h >>> 5) % b.length]}`;
   }
+  function preflightSong(song) {
+    const result = preparePerformance(song, (s) => engine.buildPerformance(s));
+    if (result.notice) showToast(result.notice, "info");
+    return result;
+  }
   function buildCurrentPerformance() {
-    try {
-      return engine.buildPerformance(state.song);
-    } catch (error) {
-      if (error.code !== "KIT_RANGE") throw error;
-      showToast(error.message + " Using Follow palette.", "info");
+    const checked = preflightSong(state.song);
+    if (checked.notice) {
       state.routeDrums = $2("routeDrums").value = "auto";
       commitSound({ routeDrums: "auto" });
-      return engine.buildPerformance(state.song);
     }
+    return checked.performance;
   }
   async function renderCurrentSongAudio(opts = {}) {
     if (!state.song) return false;
-    neuralRack.cancel();
-    const seq = ++renderSeq;
+    const seq = supersede();
     clearTimeout(mixerDebounceTimer);
     mixerDebounceTimer = null;
     $2("jump17").disabled = true;
@@ -10355,7 +10553,7 @@
       });
       state.stemBundle = bundle;
       state.mixedMaster = mixed;
-      player.release();
+      player.prime(mixed);
       totalDurSec = bundle.durationSec;
       state.critics = evaluateCandidateCritics(state.song, state.mixedMaster, state.title);
       if (!opts.skipArchiveIndex) {
@@ -10381,6 +10579,8 @@
   async function generateAndRender(autoPlayAfter, sectionSeeds = null) {
     clearPendingSlider();
     const wasPlaying = transportState === "playing";
+    if (autoPlayAfter || wasPlaying) player.prepareLive().catch(() => {
+    });
     stopPlay();
     const spec = buildCurrentSpec();
     if (sectionSeeds) spec.sectionSeeds = sectionSeeds;
@@ -10398,9 +10598,11 @@
     }
   }
   async function runFourCandidateRerank() {
+    releasePreset();
+    player.prepareLive().catch(() => {
+    });
     clearPendingSlider();
-    neuralRack.cancel();
-    const seq = ++renderSeq;
+    const seq = supersede();
     stopPlay();
     const spec = buildCurrentSpec();
     const st = getStyleById(spec.primaryStyleId);
@@ -10411,8 +10613,7 @@
         if (seq !== renderSeq) return;
         const cSeed = state.seed + i * 7919 >>> 0;
         const cTitle = generateAutoTitle(st, cSeed);
-        const song = composeScore(spec, cSeed);
-        const perf = engine.buildPerformance(song);
+        const { song, performance: perf } = preflightSong(composeScore(spec, cSeed));
         let bundle = await renderWithLead(perf, { sampleRate: +state.rate17, releaseSec: 3.2 }, seq, true);
         if (seq !== renderSeq) return;
         let mixed = mixAndMasterStems(bundle, {
@@ -10498,8 +10699,8 @@
       refreshEditor();
     }
     syncDrumOptions($2("routeDrums"), state.performance?.tracks.drums);
-    const activeStyle = genreMode ? pickerName(gameStyles.get(canonicalId)) : getStyleById(state.subgenre).name.replace(/\s*\(\d{4}\)$/, "");
-    setText("genreProfileStatus", genreMode ? "Career catalog \xB7 361 styles with band dynamics" : "Workshop arrangement \xB7 original song forms and instrument controls");
+    const activeStyle = genreMode && gameStyles.has(canonicalId) ? pickerName(gameStyles.get(canonicalId)) : getStyleById(state.subgenre).name.replace(/\s*\(\d{4}\)$/, "");
+    setText("genreProfileStatus", genreMode ? "Career catalog \xB7 361 styles with band dynamics" : "Archived arrangement \xB7 Generate creates a new catalog song");
     const song = state.song;
     if (!song) return;
     const dna = song.effDNA;
@@ -10507,7 +10708,7 @@
     const m = state.mixedMaster ? state.mixedMaster.metrics : null;
     const blendLabel = dna.blendStyle ? ` + ${dna.blendStyle.name} (${dna.blendRole})` : "";
     setText("eraBadge", `${Math.floor(state.year / 10) * 10}s (${state.year})`);
-    setText("waveBadge", genreMode ? "Game style" : "Workshop");
+    setText("waveBadge", genreMode ? "Career style" : "Archive");
     setText("activeRigPill", `${(specialName() || state.performance?.resolvedPrograms?.lead?.presetName || dna.lead).replace(/_/g, " ").toUpperCase()} \xB7 ${song.meter}`);
     setText("songSubtitle", `${state.year} ${activeStyle}${blendLabel} \xB7 Key of ${PC_NAMES[song.tonic]} ${dna.surfChart === "interchange" && song.sections.some((s) => s.key === "bridge") ? "major \xB7 borrowed bridge" : scaleObj.name} \xB7 ${song.bpm} BPM \xB7 ${song.meter}`);
     setText("formSummaryPill", `${song.sections.length} Sections \xB7 ${song.totalBars} Bars (${fmtTime(song.durationSec)})`);
@@ -10686,10 +10887,16 @@
     });
     syncActionAvailability();
   }
+  var lightDisplay = matchMedia("(pointer:coarse), (max-width:760px), (prefers-reduced-motion:reduce)");
+  var rollCache;
   function drawVisualizer(playheadRatio) {
     const canvas = $2("vizCanvas");
     if (!canvas || !canvas.parentElement) return;
     const rect = canvas.parentElement.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const key = [Math.floor(rect.width), Math.floor(rect.height), vizMode].join("/");
+    if (rollCache?.song === state.song && rollCache?.key === key) return tickViz(playheadRatio, true);
+    rollCache = { key, song: state.song };
     if (canvas.width !== Math.floor(rect.width) || canvas.height !== Math.floor(rect.height)) {
       canvas.width = Math.max(300, Math.floor(rect.width));
       canvas.height = Math.max(120, Math.floor(rect.height));
@@ -10742,7 +10949,20 @@
         cur8 += sec.gridEighths;
       });
     }
-    if (transportState === "playing" && state.mixedMaster && (vizMode === "both" || vizMode === "scope")) {
+    $2("vizScope").width = W;
+    $2("vizScope").height = H;
+    tickViz(playheadRatio, true);
+  }
+  function tickViz(playheadRatio, reset = false) {
+    if (document.hidden) return;
+    const scope = $2("vizScope"), W = scope.width, H = scope.height;
+    const head = $2("vizHead");
+    head.hidden = playheadRatio <= 0;
+    head.style.transform = "translateX(" + Math.round(W * playheadRatio) + "px)";
+    if (lightDisplay.matches && !reset) return;
+    const ctx = scope.getContext("2d");
+    if (reset || vizMode !== "roll") ctx.clearRect(0, 0, W, H);
+    if ((!lightDisplay.matches || vizMode === "scope") && (transportState === "playing" || vizMode === "scope") && state.mixedMaster && (vizMode === "both" || vizMode === "scope")) {
       const { left, right, sampleRate } = state.mixedMaster;
       const at = Math.floor(Math.max(0, pausedAtSec) * sampleRate);
       ctx.strokeStyle = "#34d399";
@@ -10754,15 +10974,6 @@
         if (i === 0) ctx.moveTo(0, y);
         else ctx.lineTo(i * sw, y);
       }
-      ctx.stroke();
-    }
-    if (playheadRatio > 0) {
-      const px = playheadRatio * W;
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(px, 0);
-      ctx.lineTo(px, H);
       ctx.stroke();
     }
   }
@@ -10852,7 +11063,11 @@
     cabinetImpulse = r.cabinetImpulse ?? null;
     $2("cabinetFile").value = "";
     setText("cabinetName", cabinetImpulse?.name ?? "Built-in cabinet");
-    const target = r.genreId ?? (!STYLE_CATALOG.some((s) => s.id === r.style) ? aliasFor(r.style) ?? (gameStyles.has(slug(r.style)) ? slug(r.style) : null) : null);
+    const target = r.genreId ?? (r.soundMode === "base" || r.session18 && !r.genreDNA ? null : mappedStyle(r.style));
+    if (target && !r.genreId) {
+      const defaults2 = createGenreSpec(target, { seed: r.seed });
+      r = { ...defaults2, ...r, tempoFeel: r.tempoFeel, level17: "match" };
+    }
     if (target) r = { ...r, genreDNA: true, genreId: resolveGenreId(target), style: createGenreSpec(target).primaryStyleId };
     genreMode = !!r.genreDNA;
     canonicalId = r.genreId ?? null;
@@ -10877,8 +11092,11 @@
     state.titleEdited = false;
   }
   var gameStyles = new Map(GENRE_CATALOG.map((row) => [row.id, row]));
+  function mappedStyle(id) {
+    return id === "synthpop" ? "synthwave_retrowave_u_s_scene" : resolveGenreId(id);
+  }
   function populateDropdowns() {
-    const genres = /* @__PURE__ */ new Set([...MAJOR_GENRES, ...GENRE_CATALOG.map((s) => s.group)]);
+    const genres = new Set(GENRE_CATALOG.map((s) => s.group));
     $2("genreSelect").replaceChildren(new Option("All genres", ""), ...[...genres].sort().map((g) => new Option(g, g)));
     $2("canonicalGenre").replaceChildren(...GENRE_CATALOG.map((row) => new Option(pickerName(row), row.id)));
     for (const scale of new Set(GENRE_CATALOG.map((r) => r.profile.harmony.scale))) {
@@ -10900,20 +11118,15 @@
     const group = $2("genreSelect").value;
     const query = $2("findGenre").value.trim().toLowerCase();
     const sel = $2("subgenreSelect");
-    const current = genreMode ? "game:" + canonicalId : state.subgenre;
+    const current = "game:" + (canonicalId || mappedStyle(state.subgenre));
     sel.replaceChildren();
     let count = 0;
-    for (const [label, rows, prefix] of [["Game styles", GENRE_CATALOG, "game:"], ["Workshop arrangements", STYLE_CATALOG, ""]]) {
-      const list = document.createElement("optgroup");
-      list.label = label;
-      for (const r of rows) {
-        if (group && (r.group || r.major) !== group) continue;
-        const name = prefix ? pickerName(r) : r.name;
-        if (!slug(name + " " + r.name + " " + r.id).includes(slug(query)) && !(prefix && aliasFor(query) === r.id)) continue;
-        list.append(new Option(name, prefix + r.id));
-        count++;
-      }
-      if (list.children.length) sel.append(list);
+    for (const row of GENRE_CATALOG) {
+      if (group && row.group !== group) continue;
+      const name = pickerName(row);
+      if (!slug(name + " " + row.name + " " + row.id).includes(slug(query)) && aliasFor(query) !== row.id) continue;
+      sel.append(new Option(name, "game:" + row.id));
+      count++;
     }
     sel.value = current;
     if (sel.selectedIndex < 0) {
@@ -10935,10 +11148,10 @@
       const input = $2(k === "performanceSkill" ? "performance" : k);
       if (input) input.value = String(state[k]);
     }
-    const active = genreMode ? gameStyles.get(canonicalId) : null;
+    const active = gameStyles.get(canonicalId || mappedStyle(state.subgenre));
     $2("findGenre").value = "";
     $2("genreSelect").value = active?.group || state.genre;
-    $2("canonicalGenre").value = canonicalId || "";
+    $2("canonicalGenre").value = active?.id || "";
     renderStyles();
     for (const opt of $2("meterSelect").options) opt.hidden = !genreMode && !["4/4", "3/4", "6/8"].includes(opt.value);
     if ($2("blendSubgenreSelect")) $2("blendSubgenreSelect").value = state.blendSubgenre;
@@ -10971,8 +11184,7 @@
   });
   $2("retryEngineBtn")?.addEventListener("click", async () => {
     try {
-      neuralRack.cancel();
-      const seq = ++renderSeq;
+      const seq = supersede();
       await engine.initBank({ forceReload: true });
       if (seq !== renderSeq || pendingSliderRender !== null) return;
       if (state.song && !await renderCurrentSongAudio()) return;
@@ -10996,12 +11208,18 @@
     canonicalId = null;
     resetVoices();
     const spec = parsePromptToMusicSpec(txt, state);
-    state.tempoFeel = spec.tempoFeel;
+    state.fixedRecipe = null;
+    state.tempoFeel = spec.tempoFeel ?? "auto";
+    state.lockBpm = state.tempoFeel === "manual";
+    state.blueprintVersion = void 0;
+    const exact = GENRE_CATALOG.find((row) => slug(row.name) === slug(txt) || slug(txt) === row.id);
+    spec.genreId = exact?.id || spec.genreId || mappedStyle(spec.primaryStyleId);
     if (spec.genreId) {
       genreMode = true;
       canonicalId = resolveGenreId(spec.genreId);
       const limits = genreTempo(canonicalId, spec);
       spec.bpm = clamp(spec.bpm, limits.min, limits.max);
+      spec.primaryStyleId = createGenreSpec(canonicalId).primaryStyleId;
       state.recording = createGenreSpec(canonicalId).recording;
       state.amp = createGenreSpec(canonicalId).amp;
     }
@@ -11043,24 +11261,6 @@
       $2("canonicalGenre").value = e.target.value.slice(5);
       return $2("genreProfileBtn").click();
     }
-    if (genreMode) {
-      if (!["4/4", "3/4", "6/8"].includes(state.meter)) state.meter = "4/4";
-      state.mode = "auto";
-      state.recording = "auto";
-      state.amp = "auto";
-    }
-    genreMode = false;
-    canonicalId = null;
-    resetVoices();
-    state.subgenre = e.target.value;
-    state.tempoFeel = "auto";
-    state.titleEdited = false;
-    const st = getStyleById(state.subgenre);
-    state.session18 = "auto";
-    state.year = st.year;
-    state.bpm = st.bpm;
-    syncControlsFromState();
-    generateAndRender(false);
   });
   $2("blendSubgenreSelect")?.addEventListener("change", (e) => {
     state.blendSubgenre = e.target.value;
@@ -11132,7 +11332,7 @@
     const patches = state.stemBundle?.actualPresets;
     setText("signal16", patches && p ? ["lead", "chords", "bass", "drums"].map((role) => role + " \xB7 " + (p.tracks[role].silent ? "silent" : patches[role])).join("   /   ") : "Preparing instrument routing\u2026");
     const rig = p?.studio;
-    setText("captureStatus", rig ? [
+    setText("captureStatus", neuralRack.bypassed ? "SIMD unavailable \xB7 Deluxe bypassed \xB7 cabinet and spring controls active" : rig ? [
       rig.spring ? "AKG spring \xB7 " + Math.round(rig.spring * 100) + "%" : "Spring off",
       cabinetImpulse ? cabinetImpulse.name : rig.capture && rig.capture !== "off" ? "Vintage " + rig.capture.toUpperCase() : "Amp cabinet"
     ].join("  /  ") : "");
@@ -11279,6 +11479,11 @@
   };
   var previousRoom = "auto";
   function studioDisplay(song, rec) {
+    const mono = ["basement", "horn", "disc", "mono"].includes(rec);
+    const width = $2("stereoWidthRange");
+    width.disabled = mono;
+    width.title = mono ? "This recording chain sums both channels to mono." : "";
+    setText("stereoWidthVal", mono ? "Mono recording" : Math.round(state.stereoWidth * 100) + "%");
     const idx = song.sections.findIndex((s) => s.spotlight);
     const info = song.sections[idx]?.spotlight;
     const when = info ? (song.sections.slice(0, idx).reduce((n, s) => n + s.gridEighths, 0) + info.start8) * 30 / song.bpm : 0;
@@ -11329,7 +11534,16 @@
     return { style: "surf_rock", seed: 12345, year: 1963, bpm: 152, title: "Neon Summer \u2022 Drum break", meter: "4/4" };
   }
   async function renderWithLead(perf, opts, seq, scoring = false) {
-    const ir = cabinetImpulse;
+    const ir = cabinetImpulse, signal = insertJob.signal;
+    if (neuralRack.bypassed) {
+      const old = perf.studio;
+      perf = { ...perf, studio: {
+        ...old,
+        bypassLeadAmp: false,
+        capture: ir ? "off" : old.capture === "uk" ? "uk" : "us",
+        spring: state.springSend === "off" ? 0 : state.springSend === "manual" ? old.spring : old.spring || 0.22
+      } };
+    }
     const local = selected16();
     let bundle;
     if (local && special && !perf.tracks.lead.silent) {
@@ -11347,13 +11561,13 @@
     } else bundle = await engine.renderPerformance(perf, opts);
     const cabinet = perf.studio.capture;
     const external = cabinet && cabinet !== "off";
-    if (scoring && neuralRack.rig) return bundle;
-    if (neuralRack.rig && seq === renderSeq) {
+    if (scoring && neuralRack.rig && !neuralRack.bypassed) return bundle;
+    if (neuralRack.rig && !neuralRack.bypassed && seq === renderSeq) {
       bundle.stems.lead = await neuralRack.render(bundle.stems.lead, bundle.sampleRate, !!ir || external);
       if (!ir && external && seq === renderSeq)
-        bundle.stems.lead = await capturedStem(bundle.stems.lead, bundle.sampleRate, "vintage-" + cabinet + ".wav", perf.studio);
+        bundle.stems.lead = await capturedStem(bundle.stems.lead, bundle.sampleRate, "vintage-" + cabinet + ".wav", perf.studio, void 0, signal);
     }
-    if (ir && seq === renderSeq) bundle.stems.lead = await applyCabinet(bundle.stems.lead, bundle.sampleRate, ir);
+    if (ir && seq === renderSeq) bundle.stems.lead = await applyCabinet(bundle.stems.lead, bundle.sampleRate, ir, signal);
     return bundle;
   }
   for (const [id, row] of sides19.entries()) {
@@ -11382,7 +11596,7 @@
     $2("patch16").value = "";
     state.candidates = [];
     $2("candidateDrawer").classList.add("hidden");
-    loadRecipe({ ...r, soundMode: i < 29 ? "base" : "auto", rate17: state.rate17 }, true);
+    loadRecipe({ ...r, tempoFeel: void 0, lockBpm: false, soundMode: i < 29 ? "base" : "auto", rate17: state.rate17 }, true);
   };
   function changeTake() {
     state.candidates = [];
@@ -11457,6 +11671,8 @@
         }
         if (tempo[state.session18]) state.bpm = tempo[state.session18];
         state.tempoFeel = "manual";
+        state.fixedRecipe = null;
+        state.lockBpm = false;
         syncControlsFromState();
         return generateAndRender(false);
       }
@@ -11490,12 +11706,14 @@
   });
   $2("seedInput")?.addEventListener("input", (e) => {
     state.seed = +e.target.value || 1;
+    releasePreset();
     generateAndRender(false);
   });
   $2("nextSeedBtn")?.addEventListener("click", () => {
     state.seed = Math.floor(Math.random() * 899999 + 1e5);
     state.titleEdited = false;
     $2("seedInput").value = String(state.seed);
+    releasePreset();
     generateAndRender(false);
   });
   $2("songTitleInput")?.addEventListener("input", (e) => {
@@ -11511,6 +11729,7 @@
     state.seed = (state.seed + 1013904223) % 999999;
     state.titleEdited = false;
     $2("seedInput").value = String(state.seed);
+    releasePreset();
     generateAndRender(false);
   });
   $2("rerankBtn")?.addEventListener("click", () => {
@@ -11544,7 +11763,10 @@
   });
   var genrePicker = $2("canonicalGenre");
   $2("genreProfileBtn").onclick = () => {
-    const spec = createGenreSpec(genrePicker.value);
+    const id = genrePicker.value;
+    const range = genreTempo(id);
+    const lock = state.lockBpm && state.bpm >= range.min && state.bpm <= range.max;
+    const spec = createGenreSpec(id, { seed: state.seed, ...lock ? { bpm: state.bpm, tempoFeel: "manual" } : {} });
     const label = genrePicker.selectedOptions[0].text;
     return loadRecipe({
       ...spec,
@@ -11577,7 +11799,7 @@
       const spec = normalizeRecording(song.spec);
       if (spec.cabinetImpulse) validateImpulse(spec.cabinetImpulse);
       if (spec.neuralAmp) validateAmp(spec.neuralAmp);
-      engine.buildPerformance(song);
+      return preflightSong(song).song;
     },
     notify: (message) => showToast(message, "error"),
     save: (project) => {
@@ -11588,7 +11810,7 @@
       clearPendingSlider();
       if (title !== void 0) {
         const spec = song.spec;
-        if (spec.rate17 != null && !["22050", "44100"].includes(String(spec.rate17))) throw Error("Unsupported project sample rate.");
+        if (spec.rate17 != null && !["22050", "44100", "48000"].includes(String(spec.rate17))) throw Error("Unsupported project sample rate.");
         normalizeRecording(spec);
         if (spec.cabinetImpulse) validateImpulse(spec.cabinetImpulse);
         neuralRack.restore(spec.neuralAmp);
@@ -11622,19 +11844,15 @@
         syncControlsFromState();
       }
       state.song = song;
-      state.performance = buildPerformance(song, { availablePresets: engine.getAvailablePresets() });
+      state.performance = buildCurrentPerformance();
       refreshAllViews();
       await renderCurrentSongAudio();
     }
   });
   $2("exportWavBtn")?.addEventListener("click", () => {
     if (!state.stemBundle) return;
-    const mixed = mixAndMasterStems(state.stemBundle, {
-      masterVolume: state.masterVolume,
-      stereoWidth: state.stereoWidth,
-      normalizeLufs: state.normalizeLufs,
-      instruments: state.instruments
-    });
+    if (mixerDebounceTimer !== null) applyCommittedMixChange();
+    const mixed = state.mixedMaster;
     const wav = encodeStereoWAV(mixed.left, mixed.right, mixed.sampleRate);
     downloadBytes(wav, "audio/wav", `${safeSlug(state.title)}_${state.subgenre}_seed${state.seed}.wav`);
     showToast(`Exported ${mixed.metrics.lufs} LUFS Master WAV (${Math.round(wav.byteLength / 1024)} KB)`, "success");
@@ -11670,21 +11888,21 @@
   };
   $2("exportMidiBtn")?.addEventListener("click", () => {
     if (!state.song) return;
-    const perf = state.performance || buildPerformance(state.song, { availablePresets: engine.getAvailablePresets() });
+    const perf = state.performance || buildCurrentPerformance();
     const midi = encodeSongToMIDI(perf);
     downloadBytes(midi, "audio/midi", `${safeSlug(state.title)}_${state.subgenre}_seed${state.seed}.mid`);
     showToast(`Exported 4-Track Standard MIDI (${midi.byteLength} bytes)`, "success");
   });
   $2("exportJsonBtn")?.addEventListener("click", () => {
     if (!state.song) return;
-    const perf = state.performance || buildPerformance(state.song, { availablePresets: engine.getAvailablePresets() });
+    const perf = state.performance || buildCurrentPerformance();
     const rp = perf.resolvedPrograms;
     const payload = {
       specialistLead: specialistBanks[state.library17] || selected16() || null,
-      version: "0.23.0-rc.1",
+      version: APP_VERSION,
       rendererVersion: RENDERER_VERSION,
       mappingVersion: MAPPING_VERSION,
-      sampleRate: state.stemBundle?.sampleRate || +state.rate17 || 44100,
+      sampleRate: state.stemBundle?.sampleRate || +state.rate17 || 48e3,
       bank: state.bankInfo ? {
         id: state.bankInfo.id,
         name: state.bankInfo.name,
@@ -11822,7 +12040,7 @@
       lines.push(`
 Measured Mean Pairwise Distance across ${pairs} pairs: ${avgDist}%`);
       setText("qaConsoleBox", lines.join("\n"));
-      state.lastQaReport = { version: "0.23.0-rc.1", rendererVersion: RENDERER_VERSION, executionStatus: "CURRENT_RUN", pilotFingerprints: fps, avgDistancePct: avgDist };
+      state.lastQaReport = { version: APP_VERSION, rendererVersion: RENDERER_VERSION, executionStatus: "CURRENT_RUN", pilotFingerprints: fps, avgDistancePct: avgDist };
     } catch (err) {
       setQaBadge("qaPillar2Badge", "FAIL", false);
       setText("qaConsoleBox", `[FAILED] Distinctiveness pilot failed: ${err && err.message ? err.message : err}`);
@@ -11843,7 +12061,7 @@ Measured Mean Pairwise Distance across ${pairs} pairs: ${avgDist}%`);
   $2("runExportQaBtn")?.addEventListener("click", () => {
     if (!state.song || !state.mixedMaster) return;
     const wav = encodeStereoWAV(state.mixedMaster.left, state.mixedMaster.right, state.mixedMaster.sampleRate);
-    const perf = state.performance || buildPerformance(state.song, { availablePresets: engine.getAvailablePresets() });
+    const perf = state.performance || buildCurrentPerformance();
     const midi = encodeSongToMIDI(perf);
     const wavOk = String.fromCharCode(wav[0], wav[1], wav[2], wav[3]) === "RIFF" && String.fromCharCode(wav[8], wav[9], wav[10], wav[11]) === "WAVE";
     const midiOk = String.fromCharCode(midi[0], midi[1], midi[2], midi[3]) === "MThd" && midi.byteLength > 32;
@@ -11860,7 +12078,7 @@ Measured Mean Pairwise Distance across ${pairs} pairs: ${avgDist}%`);
 \u2022 Physical iOS Device: ${isIOS ? "CURRENT_RUN (iOS detected)" : "NOT_RUN (Desktop browser session)"}`);
   });
   $2("exportQaReportBtn")?.addEventListener("click", () => {
-    const rep = state.lastQaReport || { version: "0.23.0-rc.1", rendererVersion: RENDERER_VERSION, executionStatus: "NOT_RUN", note: "Run a QA pillar first to capture live measurements." };
+    const rep = state.lastQaReport || { version: APP_VERSION, rendererVersion: RENDERER_VERSION, executionStatus: "NOT_RUN", note: "Run a QA pillar first to capture live measurements." };
     downloadBytes(JSON.stringify(rep, null, 2), "application/json", `rock_n_rolla_qa_report.json`);
   });
   window.addEventListener("resize", () => drawVisualizer(pausedAtSec / Math.max(1, totalDurSec)));
@@ -11881,7 +12099,7 @@ Measured Mean Pairwise Distance across ${pairs} pairs: ${avgDist}%`);
     tempoChoice,
     createGenreSpec,
     composeGenreSong,
-    version: "0.23.0-rc.1",
+    version: APP_VERSION,
     rendererVersion: RENDERER_VERSION,
     mappingVersion: MAPPING_VERSION,
     createSpessaAudioEngine,
@@ -11916,6 +12134,6 @@ Measured Mean Pairwise Distance across ${pairs} pairs: ${avgDist}%`);
   populateDropdowns();
   renderRecipes();
   syncControlsFromState();
-  setText("qaConsoleBox", "[ROCK N ROLLA v0.23.0 \xB7 SPESSASYNTH / GENERALUSER GS \xB7 TRUSTWORTHY QA ENGINE READY]\nAll verification pillars start as NOT_RUN. Click any button above to run live FFT, distinctiveness, fault-injection, or export checks.");
+  setText("qaConsoleBox", "[ROCK N ROLLA v" + APP_VERSION + " \xB7 SPESSASYNTH / GENERALUSER GS \xB7 TRUSTWORTHY QA ENGINE READY]\nAll verification pillars start as NOT_RUN. Click any button above to run live FFT, distinctiveness, fault-injection, or export checks.");
   generateAndRender(false);
 })();

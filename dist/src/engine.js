@@ -1,3 +1,4 @@
+export {APP_VERSION} from './constants.js';
 import {processRecordedRig} from './project/captures.js';
 export {processRecordedRig};
 export {tempoChoice,tempoBands} from './tempo.js';
@@ -203,6 +204,7 @@ export function createSpessaAudioEngine(config = {}) {
       activeRender = null;
       const err = new Error(reason);
       err.code = "RENDER_CANCELED";
+      ar.controller.abort();
       ar.cleanup();
       for(const w of workers)w.postMessage({type:'cancel',jobId:ar.jobId});
       setStatus(bankInfo?'ready':'idle');
@@ -246,13 +248,15 @@ export function createSpessaAudioEngine(config = {}) {
         for(const [w,listener] of listeners)w.removeEventListener('message',listener);
         listeners.clear();
       }
-      activeRender = { jobId, resolve, reject, cleanup };
+      const controller=new AbortController();
+      activeRender = { jobId, resolve, reject, cleanup, controller };
       const started = performance.now();
       const parts = [];
       const fail = err => {
         if (activeRender?.jobId !== jobId) return;
         cleanup();
         activeRender = null;
+        controller.abort();
         closeWorker(err);
         setStatus("failed",err.message);
         reject(err);
@@ -280,7 +284,7 @@ export function createSpessaAudioEngine(config = {}) {
                !Object.values(bundle.stems).some(s=>s.peak>1e-5)) throw Error("Silent render");
             bundle.routes=entries;
             const guard=()=>{if(activeRender?.jobId!==jobId) throw Object.assign(Error('Obsolete capture'),{code:'RENDER_CANCELED'});};
-            await processRecordedRig(bundle,perf,config.assetBaseUrl,guard);
+            await processRecordedRig(bundle,perf,config.assetBaseUrl,guard,controller.signal);
             guard();
             bundle.renderTimeMs=+(performance.now()-started).toFixed(1);
           } catch (error) { fail(error); return; }

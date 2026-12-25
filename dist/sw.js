@@ -162,23 +162,23 @@ const ASSETS = [
   ],
   [
     "dist/app.bundle.js",
-    "sha256-OkYUpRCQP9807MAmu0oRUQpftv02kixsvYQz78tXQAA="
+    "sha256-iY1UTN52BK4aap+kfQe957jt4VGpCCRwAKyMvBiNMdw="
   ],
   [
     "dist/rnr_engine.esm.js",
-    "sha256-/hgs9graJNbQL3qS7QZXKiY6gfa2TXR7F18YjwmWS90="
+    "sha256-s1e8ZP8bs0O1siCXuEJSHuCmg85T6Z7633QJAqNRgf4="
   ],
   [
     "dist/spessa_worker.bundle.js",
-    "sha256-tLBhR0MydvSbFAqx4qAT16XgnZ3nHYz6HTDVPnTWpcs="
+    "sha256-/1JVEhJvoXI5tu/9Lf+W/uXYZq80wloalZsiJjd1DdI="
   ],
   [
     "dist/styles.css",
-    "sha256-eHS0OKCl2y92SAMKLKyLXgE/JYzePoLZ2qPMRW4iR5o="
+    "sha256-Mgs9oEsY+GEn1Ta4K3dAkFDCeGpP8Q+fRmy4tBcq1mI="
   ],
   [
     "index.html",
-    "sha256-AoOzw+znRMtA6DENfLEhNdgOP3WLz8puSh5yOYtBHQ8="
+    "sha256-xvEoY0mebi8K0rBa928m2Z9pzgiXEIAgc6AUD8GW0GA="
   ],
   [
     "licenses/GeneralUser-GS-LICENSE.txt",
@@ -279,7 +279,7 @@ const ASSETS = [
 ];
 const SCOPE = self.registration.scope;
 const PREFIX = 'rnr-workshop:' + encodeURIComponent(SCOPE) + ':';
-const CACHE = PREFIX + '86d6bcfe00af7bd69e00e0cff068e10e472df230039e8cbc30112088aad27117';
+const CACHE = PREFIX + '0.23.1:673dadf77d8a6060778a35f7e66604c1023e66a1cd4f978bd66be317df6f8efe';
 const URLS = new Set(ASSETS.map(([path]) => new URL(path, SCOPE).href));
 const INDEX = new URL('index.html', SCOPE).href;
 

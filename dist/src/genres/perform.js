@@ -1,3 +1,4 @@
+import {APP_VERSION} from '../constants.js';
 import {phraseByTempo} from '../tempo.js';
 import {fitSection,applyChart,sectionMode} from '../modal.js';
 import {playPocket,listenToBand} from './grooves.js';
@@ -210,7 +211,7 @@ export function performGenre(spec, masterSeed, profile, family) {
   const plans=sourcePlans(baseSpec,dna,profile,seed);
   const sections=plans.map((p,i)=>composeSymbolicSection(p.key,i,plans.length,baseSpec,dna,tonic,
     spec.sectionSeeds?.[i]??hashStr(seed+'::sec::'+i+'::'+p.key),seed,plans));
-  const song=performBand({version:spec.tempoBand?'0.23.0':spec.soundMode==='auto'?'0.22.0':'0.21.0',seed,sourceSeed:seedText,spec:structuredClone(spec),effDNA:dna,tonic,bpm:spec.bpm,meter:sourceMeter,
+  const song=performBand({version:APP_VERSION,seed,sourceSeed:seedText,spec:structuredClone(spec),effDNA:dna,tonic,bpm:spec.bpm,meter:sourceMeter,
     sections,totalBars:sections.reduce((s,x)=>s+x.bars,0)},SCALES);
   song.genreMix=Object.fromEntries(Object.entries(profile.instrumentation).filter(([,v])=>!v.silent).map(([role,v])=>
     [role==='comp'?'chords':role,{gainDb:v.gainDb,pan:v.pan,velocity:[...v.velocity]}]));

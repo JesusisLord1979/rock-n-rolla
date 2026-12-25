@@ -55,6 +55,8 @@ try{
   await change('rate17','22050');
   await ready();
   if(process.env.PULSE_CAPTURE)await page.screenshot({path:process.env.PULSE_CAPTURE+'desk.png'});
+  const prepared=await page.evaluate(()=>deviceChecks.mediaURLs.length);
+  assert(prepared>0);
   await page.click('#playBtn');
   await page.waitForFunction(()=>RNR_WORKSHOP.getTransportState().pausedAtSec>.12);
   assert.equal((await state()).path,'media');
@@ -66,7 +68,7 @@ try{
   assert(from>0.5);
   await page.click('#playBtn');
   await page.waitForFunction(t=>RNR_WORKSHOP.getTransportState().pausedAtSec>t+.05,from);
-  assert.equal(await page.evaluate(()=>deviceChecks.mediaURLs.length),1);
+  assert.equal(await page.evaluate(()=>deviceChecks.mediaURLs.length),prepared);
   await tab('mixer');
   await page.click('[data-stem-mute="drums"]');
   await page.waitForFunction(()=>RNR_WORKSHOP.getTransportState().path==='live');
@@ -85,6 +87,7 @@ try{
     el.value='115';el.dispatchEvent(new Event('input'));el.dispatchEvent(new Event('change'));
   });
   await ready();
+  await page.check('#lockBpm');await ready();
   await page.click('#genBtn');await ready();
   assert.equal(await page.inputValue('#tempoFeel'),'manual');
   assert.equal(await page.evaluate(()=>RNR_WORKSHOP.state.song.bpm),115);

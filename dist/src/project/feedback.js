@@ -1,3 +1,4 @@
+import {APP_VERSION} from '../constants.js';
 // Store only listener-entered notes and enough musical context to identify a take.
 export function bindFeedback({getSong,getTitle,getTime}) {
   const form=document.getElementById('listenerNotes'), status=document.getElementById('noteStatus');
@@ -38,7 +39,7 @@ export function bindFeedback({getSong,getTitle,getTime}) {
     if(![notes.works,notes.issue,notes.change].some(x=>x.trim())){
       status.textContent='Add at least one observation before sharing.';return;
     }
-    const text=JSON.stringify({version:'0.23.0-rc.1',title:getTitle(),seed:String(song.seed),
+    const text=JSON.stringify({version:APP_VERSION,title:getTitle(),seed:String(song.seed),
       genreId,primaryStyleId,recording,takeSeed,bpm,library17,notes,
       routing:Object.fromEntries(['mode','key','tempoFeel','tempoBand','soundMode','surfVoice','surfChart','routeChords','routeBass','routeDrums','springSend','dwell','tankTone','springMix','cabCapture'].map(k=>[k,song.spec[k]]))},null,2);
     if(event.submitter?.id==='copyNotes'){

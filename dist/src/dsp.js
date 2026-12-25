@@ -166,7 +166,7 @@ export function mixAndMasterStems(bundle, mixOpts) {
   const right = new Float32Array(len);
   const sL = bundle.stems.lead, sC = bundle.stems.chords, sB = bundle.stems.bass, sD = bundle.stems.drums;
 
-  // Keep the legacy musical-region RMS metric separate from full-file integrated LUFS.
+  // Measure the written duration. The limiter still protects the full release tail.
   const musicalLen = bundle.musicalDurationSec
     ? Math.min(len, Math.max(1, Math.round(bundle.musicalDurationSec * bundle.sampleRate)))
     : len;
@@ -202,7 +202,10 @@ export function mixAndMasterStems(bundle, mixOpts) {
   if(eraResult===null)printRecord(left,right,sr,opts.recording||bundle.recording,inputPeak);
   if((opts.recording||bundle.recording)){inputPeak=0;for(let i=0;i<len;i++)inputPeak=Math.max(inputPeak,Math.abs(left[i]),Math.abs(right[i]));}
   const ceiling = 10 ** (-1.25/20); // intersample margin
-  let loudness = integratedLoudness(left,right,sr);
+  const region=bundle.legacyMeter?len:musicalLen;
+  const musicL=left.subarray(0,region), musicR=right.subarray(0,region);
+  const measure=()=>integratedLoudness(musicL,musicR,sr);
+  let loudness = measure();
   const volume = Math.max(0,masterVol);
   const hot=mode&&(recording==="modern"||recording==="war");
   const calibrate = (normalizeLufs||mode&&match) && volume>0 && Number.isFinite(loudness);
@@ -211,7 +214,7 @@ export function mixAndMasterStems(bundle, mixOpts) {
     const gain = calibrate ? 10 ** ((goal-loudness)/20) : volume;
     masterGain(left,right,sr,gain,inputPeak,ceiling,hot);
     inputPeak = Math.min(ceiling,inputPeak*gain);
-    loudness = integratedLoudness(left,right,sr);
+    loudness = measure();
     if (!calibrate || !Number.isFinite(loudness) || Math.abs(goal-loudness)<.03) break;
   }
   // Match only after printing the hot master, retaining the crest factor.
@@ -219,7 +222,7 @@ export function mixAndMasterStems(bundle, mixOpts) {
     const trim=10**((-14+20*Math.log10(volume/.88)-loudness)/20);
     if(trim<1){
       for(let i=0;i<len;i++){left[i]*=trim;right[i]*=trim;}
-      loudness=integratedLoudness(left,right,sr);
+      loudness=measure();
     }
   }
   let finalSumSq = 0, sumDC = 0, peak = 0, clipCount = 0;
@@ -248,7 +251,7 @@ export function mixAndMasterStems(bundle, mixOpts) {
     left, right,
     metrics: {
       rms: Number(finalRms.toFixed(5)),
-      lufs: measuredLufs,
+      lufs: measuredLufs, measuredFrames:region,
       targetLufs: mode&&match?-14:targetLufs,
       crestDb: finalRms>0?Number((20*Math.log10(peak/finalRms)).toFixed(2)):0,
       peak: Number(peak.toFixed(4)),

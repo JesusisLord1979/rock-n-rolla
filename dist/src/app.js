@@ -1,3 +1,4 @@
+import {APP_VERSION} from './constants.js';
 import {createPlayback} from './project/playback.js';
 import {bindFeedback} from './project/feedback.js';
 import {readCabinetImpulse, applyCabinet, validateImpulse} from './project/cabinet.ts';
@@ -14,7 +15,7 @@ import {GENRE_CATALOG, resolveGenreId, genreTempo, createGenreSpec, composeGenre
 import {sides19,sideRecipe,rawRecipe,singleRecipe} from './set18.js';
 import {set18,sessionRecipe} from "./set18.js";
 import {eraTarget} from "./eras.js";
-import {soundDefaults,soundSpecOf,manualSpring,normalizeRecording,syncDrumOptions,commitSoundSpec} from './project/recording_state.js';
+import {preparePerformance,soundDefaults,soundSpecOf,manualSpring,normalizeRecording,syncDrumOptions,commitSoundSpec} from './project/recording_state.js';
 import {compatibleVoice,checkKit} from './routing.js';
 import {capturedStem} from './project/captures.js';
 import {specialistBanks,specialistPerformance} from "./banks.js";
@@ -185,13 +186,15 @@ function commitSound(patch){
  renderCandidateDrawer();
  return spec;
 }
-const playerDefaults={...soundDefaults,bandChemistry:75,morale:100,fatigue:0,stageEnergy:50,creativeFlair:50,chemicalStability:75,garageCircuit:"starve",garagePart:"low",garageDepth:100,session18:"auto",mode17:"era",wear17:"off",level17:"era",rate17:"44100",technique:"auto",arrangementFlavor:"auto",leadGear:"",rhythmGear:"",amp:"auto",cab:"auto",fingering:"fretted",interplay:"auto",recording:"auto",bandId:"",take:"studio",performanceSkill:78,inspire:"",complexity:50,songwriting:70,takeSeed:0};
+const playerDefaults={...soundDefaults,bandChemistry:75,morale:100,fatigue:0,stageEnergy:50,creativeFlair:50,chemicalStability:75,garageCircuit:"starve",garagePart:"low",garageDepth:100,session18:"auto",mode17:"era",wear17:"off",level17:"era",rate17:"48000",technique:"auto",arrangementFlavor:"auto",leadGear:"",rhythmGear:"",amp:"auto",cab:"auto",fingering:"fretted",interplay:"auto",recording:"auto",bandId:"",take:"studio",performanceSkill:78,inspire:"",complexity:50,songwriting:70,takeSeed:0};
 function loadBand(spec){
   spec=normalizeRecording(spec);
-  state.tempoFeel=spec.tempoFeel??'manual';
-  // Fixed pre-tempo recipes keep their written rhythms on recall.
-  state.fixedRecipe=spec.soundMode==='base' && spec.tempoFeel==null ?
-    {seed:spec.seed,bpm:spec.bpm,style:spec.primaryStyleId??spec.style}:null;
+  state.tempoFeel=spec.tempoFeel??'auto';
+  state.lockBpm=spec.lockBpm??state.tempoFeel==='manual';
+  state.blueprintVersion=spec.blueprintVersion;
+  // The written tempo belongs to this seed. It is not a user lock.
+  state.fixedRecipe=spec.tempoFeel==null && Number.isFinite(spec.bpm)?
+    {seed:spec.seed??state.seed,bpm:spec.bpm,style:spec.primaryStyleId??spec.style}:null;
   for(const [k,value] of Object.entries(playerDefaults)){
     state[k]=(k==="performanceSkill"?spec.performance:k==="inspire"?spec.cards?.[0]:spec[k])??value;
   }
@@ -238,8 +241,9 @@ const state = {
 function composeScore(spec, seed) {
   return spec.genreDNA ? composeGenreSong(spec.genreId ?? spec.primaryStyleId, seed, spec) : composeFullSong(spec, seed);
 }
-let genreMode = false;
-let canonicalId = null;
+// The original composer is only selected by an archived project or session.
+let genreMode=true;
+let canonicalId='surf_rock';
 let cabinetImpulse=null, cabinetImportRevision=0;
 const neuralRack=bindNeuralRack($('neuralRack'),async rig=>{
   if (!state.song) return;
@@ -247,7 +251,16 @@ const neuralRack=bindNeuralRack($('neuralRack'),async rig=>{
   commitSound({neuralAmp:rig||undefined});
   await renderCurrentSongAudio();
 });
-let renderSeq = 0;
+let renderSeq=0,insertJob=new AbortController();
+function supersede(){
+  ++renderSeq;
+  neuralRack.cancel();
+  insertJob.abort();
+  insertJob=new AbortController();
+  special?.cancelActiveRender();
+  engine.cancelActiveRender();
+  return renderSeq;
+}
 let pendingSliderRender = null;
 let pilotEngine = null;
 
@@ -271,6 +284,7 @@ function bindScoreSlider(id, field, label) {
     const value = Number(input.value);
     if (!Number.isFinite(value) || value === state[field]) return;
     if(field==='bpm'){
+      state.fixedRecipe=null;
       state.tempoFeel='manual';
       $('tempoFeel').value='manual';
     }
@@ -278,9 +292,7 @@ function bindScoreSlider(id, field, label) {
     if(field==='bpm')syncTempo();
     setText(label, value);
     if (pendingSliderRender === null) {
-      neuralRack.cancel();
-      ++renderSeq;
-      engine.cancelActiveRender("SLIDER_EDIT");
+      supersede();
     }
     clearPendingSlider();
     pendingSliderRender = setTimeout(commitSliderEdit, 250);
@@ -380,16 +392,19 @@ function fmtTime(sec) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
-function updateTransportUI(curSec) {
-  const c = typeof curSec === "number" ? curSec : pausedAtSec;
+function transportProgress(c){
   const pct = totalDurSec > 0 ? clamp((c / totalDurSec) * 100, 0, 100) : 0;
-  refreshEditor.tick(c, transportState === 'playing');
+  if($('tab-editor').classList.contains('active'))refreshEditor.tick(c, transportState === 'playing');
   setText('playbackPath',transportState==='playing'?(player.path==='live'?'Live mix':'WAV'):'');
   const bar = $("progBar");
   if (bar) bar.style.width = `${pct.toFixed(1)}%`;
   setText("timeElapsedLbl", fmtTime(c));
   setText("timeTotalLbl", fmtTime(totalDurSec));
 
+}
+function updateTransportUI(curSec) {
+  const c = typeof curSec === "number" ? curSec : pausedAtSec;
+  transportProgress(c);
   const pill = $("transportStatusPill");
   const playBtn = $("playBtn");
   const stopBtn = $("stopBtn");
@@ -461,13 +476,14 @@ async function startPlay(offsetSec,endSec=Infinity,mixer=false){
   }
   // The scope samples already-rendered PCM, so no analyser or audio
   // callback depends on the UI thread. Skip hidden tabs and panels.
+  updateTransportUI(off);
   progTimer=setInterval(()=>{
     if(transportState!=='playing')return;
     pausedAtSec=player.position();
     if(document.hidden)return;
-    updateTransportUI(pausedAtSec);
-    if($('tab-studio').classList.contains('active'))drawVisualizer(pausedAtSec/Math.max(1,totalDurSec));
-  },80);
+    transportProgress(pausedAtSec);
+    if($('tab-studio').classList.contains('active'))tickViz(pausedAtSec/Math.max(1,totalDurSec));
+  },lightDisplay.matches?250:125);
 }
 
 /**
@@ -491,7 +507,7 @@ function applyCommittedMixChange() {
 
   if(transportState==='playing'){
     player.remix(state.mixedMaster).catch(error=>{stopPlay();showToast(error.message,'error');});
-  }else player.release();
+  }else player.prime(state.mixedMaster);
 }
 
 function scheduleMixChange() {
@@ -523,10 +539,32 @@ function stopPlay() {
 // ==========================================================================
 // 4. ASYNC RENDER WORKFLOWS & LOW-MEMORY 4-CANDIDATE RERANKER
 // ==========================================================================
+function releasePreset(){
+  if(!genreMode || state.blueprintVersion<=23){
+    const id=canonicalId || mappedStyle(state.subgenre);
+    const catalog=createGenreSpec(id,{seed:state.seed});
+    genreMode=true;
+    canonicalId=id;
+    state.subgenre=catalog.primaryStyleId;
+    state.blueprintVersion=undefined;
+    state.session18='auto';
+    if(state.fixedRecipe)state.soundMode='auto';
+    $('bandDynamics').hidden=false;
+  }
+  state.fixedRecipe=null;
+  if(!state.lockBpm && state.tempoFeel==='manual')state.tempoFeel='auto';
+  syncControlsFromState();
+}
+function fixedTempo(){
+  return state.fixedRecipe?.seed===state.seed && state.fixedRecipe?.style===state.subgenre;
+}
 function syncTempo(){
   const id=canonicalId||state.subgenre;
   const range=genreMode?genreTempo(id,state):workshopTempo(getStyleById(id));
-  const selection=tempoChoice(id,range,state.seed,state.tempoFeel,state.bpm);
+  const fixed=fixedTempo();
+  const selection=tempoChoice(id,range,state.seed,fixed?'manual':state.tempoFeel,
+    genreMode?clamp(fixed?state.fixedRecipe.bpm:state.bpm,range.min,range.max):state.bpm);
+  $('lockBpm').checked=!!state.lockBpm;
   state.bpm=selection.bpm;
   $('tempoFeel').value=state.tempoFeel;
   const value=$('tempoRange');
@@ -535,22 +573,26 @@ function syncTempo(){
   value.value=state.bpm;
   setText('tempoVal',state.bpm);
   const [lo,hi]=tempoBands(id,range)[selection.tempoBand];
-  const manual=state.tempoFeel==='manual';
+  const manual=fixed||state.tempoFeel==='manual';
   const label=document.createElement('strong');
-  label.textContent=manual?'Fixed · '+state.bpm+' BPM':
+  label.textContent=manual?(state.lockBpm?'Locked · ':'This take · ')+state.bpm+' BPM':
     ({slow:'Slow',mid:'Mid',fast:'Fast'})[selection.tempoBand]+' · '+lo+'–'+hi+' BPM';
-  $('tempoHint').replaceChildren(label,manual?'Stays fixed on Generate':'Move the slider to lock BPM');
+  $('tempoHint').replaceChildren(label,state.lockBpm?'Stays fixed on Generate':manual?'Generate varies the tempo':'Move the slider for this take');
 }
+$('lockBpm').onchange=()=>{
+  $('tempoFeel').value=$('lockBpm').checked?'manual':'auto';
+  $('tempoFeel').dispatchEvent(new Event('change'));
+};
 $('tempoFeel').addEventListener('change',event=>{
+  state.fixedRecipe=null;
   state.tempoFeel=event.target.value;
+  state.lockBpm=state.tempoFeel==='manual';
   state.candidates=[];renderCandidateDrawer();
   syncTempo();generateAndRender(false);
 });
 function buildCurrentSpec() {
   syncTempo();
-  const fixed=state.fixedRecipe;
-  const recall=fixed && state.soundMode==='base' && state.tempoFeel==='manual' &&
-    fixed.seed===state.seed && fixed.bpm===state.bpm && fixed.style===state.subgenre;
+  const recall=fixedTempo() && !genreMode && state.soundMode==='base';
   return {
     schema: "RockNRolla.MusicSpec.v1",
     ...(cabinetImpulse ? {cabinetImpulse} : {}),
@@ -564,7 +606,8 @@ function buildCurrentSpec() {
     blendStyleId: state.blendSubgenre,
     blendRole: state.blendRole,
     year: state.year,
-    bpm: state.bpm,...(recall?{}:{tempoFeel:state.tempoFeel}),
+    bpm: state.bpm,...(recall?{}:{tempoFeel:fixedTempo()?'manual':state.tempoFeel,lockBpm:!!state.lockBpm}),
+    ...(state.blueprintVersion?{blueprintVersion:state.blueprintVersion}:{}),
     key: state.key,
     mode: state.mode,
     meter: state.meter,
@@ -586,21 +629,22 @@ function generateAutoTitle(style, seed) {
   return `${a[h % a.length]} ${b[(h >>> 5) % b.length]}`;
 }
 
+function preflightSong(song){
+  const result=preparePerformance(song,s=>engine.buildPerformance(s));
+  if(result.notice)showToast(result.notice,'info');
+  return result;
+}
 function buildCurrentPerformance(){
-  try{return engine.buildPerformance(state.song);}
-  catch(error){
-    if(error.code!=='KIT_RANGE')throw error;
-    // A change of arrangement may invalidate a previously playable kit.
-    showToast(error.message+' Using Follow palette.','info');
+  const checked=preflightSong(state.song);
+  if(checked.notice){
     state.routeDrums=$('routeDrums').value='auto';
     commitSound({routeDrums:'auto'});
-    return engine.buildPerformance(state.song);
   }
+  return checked.performance;
 }
 async function renderCurrentSongAudio(opts = {}) {
   if (!state.song) return false;
-  neuralRack.cancel();
-  const seq = ++renderSeq;
+  const seq=supersede();
   clearTimeout(mixerDebounceTimer);mixerDebounceTimer=null;
   $('jump17').disabled=true;
 
@@ -631,7 +675,7 @@ async function renderCurrentSongAudio(opts = {}) {
 
     state.stemBundle = bundle;
     state.mixedMaster = mixed;
-    player.release();
+    player.prime(mixed);
     totalDurSec = bundle.durationSec;
     state.critics = evaluateCandidateCritics(state.song, state.mixedMaster, state.title);
     if (!opts.skipArchiveIndex) {
@@ -658,6 +702,7 @@ async function renderCurrentSongAudio(opts = {}) {
 async function generateAndRender(autoPlayAfter,sectionSeeds=null) {
   clearPendingSlider();
   const wasPlaying = transportState === "playing";
+  if(autoPlayAfter||wasPlaying)player.prepareLive().catch(()=>{});
   stopPlay();
 
   const spec = buildCurrentSpec();
@@ -678,9 +723,10 @@ async function generateAndRender(autoPlayAfter,sectionSeeds=null) {
 }
 
 async function runFourCandidateRerank() {
+  releasePreset();
+  player.prepareLive().catch(()=>{});
   clearPendingSlider();
-  neuralRack.cancel();
-  const seq = ++renderSeq;
+  const seq=supersede();
   stopPlay();
   const spec = buildCurrentSpec();
   const st = getStyleById(spec.primaryStyleId);
@@ -692,8 +738,7 @@ async function runFourCandidateRerank() {
       if (seq !== renderSeq) return;
       const cSeed = (state.seed + i * 7919) >>> 0;
       const cTitle = generateAutoTitle(st, cSeed);
-      const song = composeScore(spec, cSeed);
-      const perf = engine.buildPerformance(song);
+      const {song,performance:perf}=preflightSong(composeScore(spec,cSeed));
       // Compare the four dry amp inputs. Only the selected take gets
       // an expensive neural bounce. Keep no candidate PCM in history.
       let bundle = await renderWithLead(perf, { sampleRate: +state.rate17, releaseSec: 3.2 },seq,true);
@@ -782,8 +827,8 @@ function refreshAllViews() {
   refreshFeedback();
   if(state.song) {displayCatalog(state.song); refreshEditor();}
   syncDrumOptions($('routeDrums'),state.performance?.tracks.drums);
-  const activeStyle=genreMode?pickerName(gameStyles.get(canonicalId)):getStyleById(state.subgenre).name.replace(/\s*\(\d{4}\)$/,'');
-  setText('genreProfileStatus',genreMode?'Career catalog · 361 styles with band dynamics':'Workshop arrangement · original song forms and instrument controls');
+  const activeStyle=genreMode&&gameStyles.has(canonicalId)?pickerName(gameStyles.get(canonicalId)):getStyleById(state.subgenre).name.replace(/\s*\(\d{4}\)$/,'');
+  setText('genreProfileStatus',genreMode?'Career catalog · 361 styles with band dynamics':'Archived arrangement · Generate creates a new catalog song');
   const song = state.song;
   if (!song) return;
   const dna = song.effDNA;
@@ -792,7 +837,7 @@ function refreshAllViews() {
   const blendLabel = dna.blendStyle ? ` + ${dna.blendStyle.name} (${dna.blendRole})` : "";
 
   setText("eraBadge", `${Math.floor(state.year / 10) * 10}s (${state.year})`);
-  setText("waveBadge", genreMode ? "Game style" : "Workshop");
+  setText("waveBadge", genreMode ? "Career style" : "Archive");
   setText("activeRigPill", `${(specialName()||state.performance?.resolvedPrograms?.lead?.presetName||dna.lead).replace(/_/g, " ").toUpperCase()} · ${song.meter}`);
   setText("songSubtitle", `${state.year} ${activeStyle}${blendLabel} · Key of ${PC_NAMES[song.tonic]} ${dna.surfChart==='interchange'&&song.sections.some(s=>s.key==='bridge')?'major · borrowed bridge':scaleObj.name} · ${song.bpm} BPM · ${song.meter}`);
   setText("formSummaryPill", `${song.sections.length} Sections · ${song.totalBars} Bars (${fmtTime(song.durationSec)})`);
@@ -984,10 +1029,16 @@ function renderMixerStrips() {
   syncActionAvailability();
 }
 
+const lightDisplay=matchMedia('(pointer:coarse), (max-width:760px), (prefers-reduced-motion:reduce)');
+let rollCache;
 function drawVisualizer(playheadRatio) {
   const canvas = $("vizCanvas");
   if (!canvas || !canvas.parentElement) return;
   const rect = canvas.parentElement.getBoundingClientRect();
+  if(!rect.width||!rect.height)return;
+  const key=[Math.floor(rect.width),Math.floor(rect.height),vizMode].join('/');
+  if(rollCache?.song===state.song && rollCache?.key===key)return tickViz(playheadRatio,true);
+  rollCache={key,song:state.song};
   if (canvas.width !== Math.floor(rect.width) || canvas.height !== Math.floor(rect.height)) {
     canvas.width = Math.max(300, Math.floor(rect.width));
     canvas.height = Math.max(120, Math.floor(rect.height));
@@ -1037,7 +1088,21 @@ function drawVisualizer(playheadRatio) {
     });
   }
 
-  if (transportState === "playing" && state.mixedMaster && (vizMode === "both" || vizMode === "scope")) {
+  // The roll is its own persistent raster layer. Transport ticks never repaint it.
+  $('vizScope').width=W;
+  $('vizScope').height=H;
+  tickViz(playheadRatio,true);
+}
+function tickViz(playheadRatio,reset=false){
+  if(document.hidden)return;
+  const scope=$('vizScope'),W=scope.width,H=scope.height;
+  const head=$('vizHead');
+  head.hidden=playheadRatio<=0;
+  head.style.transform='translateX('+Math.round(W*playheadRatio)+'px)';
+  if(lightDisplay.matches&&!reset)return;
+  const ctx=scope.getContext('2d');
+  if(reset||vizMode!=='roll')ctx.clearRect(0,0,W,H);
+  if ((!lightDisplay.matches||vizMode==='scope') && (transportState === "playing"||vizMode==='scope') && state.mixedMaster && (vizMode === "both" || vizMode === "scope")) {
     const {left,right,sampleRate}=state.mixedMaster;
     const at=Math.floor(Math.max(0,pausedAtSec)*sampleRate);
     ctx.strokeStyle = "#34d399";
@@ -1051,12 +1116,6 @@ function drawVisualizer(playheadRatio) {
     ctx.stroke();
   }
 
-  if (playheadRatio > 0) {
-    const px = playheadRatio * W;
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, H); ctx.stroke();
-  }
 }
 
 function safeSlug(s) {
@@ -1151,7 +1210,11 @@ async function loadRecipe(r, autoPlay) {
   neuralRack.restore(r.neuralAmp);
   cabinetImportRevision++; cabinetImpulse=r.cabinetImpulse??null;
   $('cabinetFile').value=''; setText('cabinetName',cabinetImpulse?.name??'Built-in cabinet');
-  const target=r.genreId??(!STYLE_CATALOG.some(s=>s.id===r.style)?aliasFor(r.style)??(gameStyles.has(slug(r.style))?slug(r.style):null):null);
+  const target=r.genreId??(r.soundMode==='base'||r.session18&&!r.genreDNA?null:mappedStyle(r.style));
+  if(target && !r.genreId){
+    const defaults=createGenreSpec(target,{seed:r.seed});
+    r={...defaults,...r,tempoFeel:r.tempoFeel,level17:'match'};
+  }
   if(target)r={...r,genreDNA:true,genreId:resolveGenreId(target),style:createGenreSpec(target).primaryStyleId};
   genreMode = !!r.genreDNA; canonicalId=r.genreId??null;
   const st = getStyleById(r.style);
@@ -1180,8 +1243,11 @@ async function loadRecipe(r, autoPlay) {
 // A single picker covers game blueprints and the original Workshop arrangements.
 // Filters never edit a song. Selecting a style commits the change.
 const gameStyles=new Map(GENRE_CATALOG.map(row=>[row.id,row]));
+function mappedStyle(id){
+  return id==='synthpop'?'synthwave_retrowave_u_s_scene':resolveGenreId(id);
+}
 function populateDropdowns() {
-  const genres = new Set([...MAJOR_GENRES,...GENRE_CATALOG.map(s=>s.group)]);
+  const genres = new Set(GENRE_CATALOG.map(s=>s.group));
   $('genreSelect').replaceChildren(new Option('All genres',''), ...[...genres].sort().map(g=>new Option(g,g)));
   $('canonicalGenre').replaceChildren(...GENRE_CATALOG.map(row=>new Option(pickerName(row),row.id)));
   for(const scale of new Set(GENRE_CATALOG.map(r=>r.profile.harmony.scale))){
@@ -1203,20 +1269,15 @@ function renderStyles() {
   const group=$('genreSelect').value;
   const query=$('findGenre').value.trim().toLowerCase();
   const sel=$('subgenreSelect');
-  const current=genreMode?'game:'+canonicalId:state.subgenre;
+  const current='game:'+(canonicalId||mappedStyle(state.subgenre));
   sel.replaceChildren();
   let count=0;
-  for(const [label,rows,prefix] of [['Game styles',GENRE_CATALOG,'game:'],['Workshop arrangements',STYLE_CATALOG,'']]){
-    const list=document.createElement('optgroup');
-    list.label=label;
-    for(const r of rows){
-      if(group && (r.group||r.major)!==group)continue;
-      const name=prefix?pickerName(r):r.name;
-      if(!slug(name+' '+r.name+' '+r.id).includes(slug(query)) && !(prefix&&aliasFor(query)===r.id))continue;
-      list.append(new Option(name,prefix+r.id));
-      count++;
-    }
-    if(list.children.length)sel.append(list);
+  for(const row of GENRE_CATALOG){
+    if(group && row.group!==group)continue;
+    const name=pickerName(row);
+    if(!slug(name+' '+row.name+' '+row.id).includes(slug(query)) && aliasFor(query)!==row.id)continue;
+    sel.append(new Option(name,'game:'+row.id));
+    count++;
   }
   sel.value=current;
   if(sel.selectedIndex<0){
@@ -1239,10 +1300,10 @@ function syncControlsFromState() {
     const input=$(k==="performanceSkill"?"performance":k);
     if(input)input.value=String(state[k]);
   }
-  const active=genreMode?gameStyles.get(canonicalId):null;
+  const active=gameStyles.get(canonicalId||mappedStyle(state.subgenre));
   $('findGenre').value='';
   $('genreSelect').value=active?.group||state.genre;
-  $('canonicalGenre').value=canonicalId||'';
+  $('canonicalGenre').value=active?.id||'';
   renderStyles();
   for(const opt of $('meterSelect').options)opt.hidden=!genreMode && !['4/4','3/4','6/8'].includes(opt.value);
   if ($("blendSubgenreSelect")) $("blendSubgenreSelect").value = state.blendSubgenre;
@@ -1277,8 +1338,7 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
 
 $("retryEngineBtn")?.addEventListener("click", async () => {
   try {
-    neuralRack.cancel();
-    const seq = ++renderSeq;
+    const seq=supersede();
     await engine.initBank({ forceReload: true });
     if (seq !== renderSeq || pendingSliderRender !== null) return;
     if (state.song && !await renderCurrentSongAudio()) return;
@@ -1295,11 +1355,17 @@ $("parsePromptBtn")?.addEventListener("click", () => {
   genreMode = false;canonicalId=null;
   resetVoices();
   const spec = parsePromptToMusicSpec(txt, state);
-  state.tempoFeel=spec.tempoFeel;
+  state.fixedRecipe=null;
+  state.tempoFeel=spec.tempoFeel??'auto';
+  state.lockBpm=state.tempoFeel==='manual';
+  state.blueprintVersion=undefined;
+  const exact=GENRE_CATALOG.find(row=>slug(row.name)===slug(txt)||slug(txt)===row.id);
+  spec.genreId=exact?.id||spec.genreId||mappedStyle(spec.primaryStyleId);
   if(spec.genreId){
     genreMode=true;canonicalId=resolveGenreId(spec.genreId);
     const limits=genreTempo(canonicalId,spec);
     spec.bpm=clamp(spec.bpm,limits.min,limits.max);
+    spec.primaryStyleId=createGenreSpec(canonicalId).primaryStyleId;
     state.recording=createGenreSpec(canonicalId).recording;
     state.amp=createGenreSpec(canonicalId).amp;
   }
@@ -1338,19 +1404,7 @@ $("subgenreSelect")?.addEventListener("change", e => {
     $('canonicalGenre').value=e.target.value.slice(5);
     return $('genreProfileBtn').click();
   }
-  if(genreMode){
-    if(!['4/4','3/4','6/8'].includes(state.meter))state.meter='4/4';
-    state.mode='auto';state.recording='auto';state.amp='auto';
-  }
-  genreMode=false;canonicalId=null;
-  resetVoices();
-  state.subgenre = e.target.value;
-  state.tempoFeel='auto';
-  state.titleEdited = false;
-  const st = getStyleById(state.subgenre);
-  state.session18="auto";state.year = st.year; state.bpm = st.bpm;
-  syncControlsFromState();
-  generateAndRender(false);
+
 });
 
 $("blendSubgenreSelect")?.addEventListener("change", e => { state.blendSubgenre = e.target.value; syncSurfScale(); generateAndRender(false); });
@@ -1403,7 +1457,7 @@ function displayCatalog(song){
  const patches=state.stemBundle?.actualPresets;
  setText('signal16',patches&&p?['lead','chords','bass','drums'].map(role=>role+' · '+(p.tracks[role].silent?'silent':patches[role])).join('   /   '):'Preparing instrument routing…');
  const rig=p?.studio;
- setText('captureStatus',rig?[
+ setText('captureStatus',neuralRack.bypassed?'SIMD unavailable · Deluxe bypassed · cabinet and spring controls active':rig?[
    rig.spring?'AKG spring · '+Math.round(rig.spring*100)+'%':'Spring off',
    cabinetImpulse?cabinetImpulse.name:rig.capture&&rig.capture!=='off'?'Vintage '+rig.capture.toUpperCase():'Amp cabinet'
  ].join('  /  '):'');
@@ -1508,6 +1562,11 @@ const roomNotes={
 };
 let previousRoom='auto';
 function studioDisplay(song,rec){
+ const mono=['basement','horn','disc','mono'].includes(rec);
+ const width=$('stereoWidthRange');
+ width.disabled=mono;
+ width.title=mono?'This recording chain sums both channels to mono.':'';
+ setText('stereoWidthVal',mono?'Mono recording':Math.round(state.stereoWidth*100)+'%');
  const idx=song.sections.findIndex(s=>s.spotlight);
  const info=song.sections[idx]?.spotlight;
  const when=info?(song.sections.slice(0,idx).reduce((n,s)=>n+s.gridEighths,0)+info.start8)*30/song.bpm:0;
@@ -1547,7 +1606,13 @@ $('surf17').onclick=()=>{
 function starter17(){return {style:'surf_rock',seed:12345,year:1963,bpm:152,title:'Neon Summer • Drum break',meter:'4/4'};}
 
 async function renderWithLead(perf,opts,seq,scoring=false){
- const ir=cabinetImpulse;
+ const ir=cabinetImpulse,signal=insertJob.signal;
+ if(neuralRack.bypassed){
+   const old=perf.studio;
+   perf={...perf,studio:{...old,bypassLeadAmp:false,
+     capture:ir?'off':old.capture==='uk'?'uk':'us',
+     spring:state.springSend==='off'?0:state.springSend==='manual'?old.spring:old.spring||.22}};
+ }
  const local=selected16();
  let bundle;
  if(local && special && !perf.tracks.lead.silent){
@@ -1563,13 +1628,13 @@ async function renderWithLead(perf,opts,seq,scoring=false){
  }else bundle=await engine.renderPerformance(perf,opts);
  const cabinet=perf.studio.capture;
  const external=cabinet && cabinet!=='off';
- if (scoring && neuralRack.rig)return bundle;
- if (neuralRack.rig && seq===renderSeq){
+ if (scoring && neuralRack.rig&&!neuralRack.bypassed)return bundle;
+ if (neuralRack.rig && !neuralRack.bypassed && seq===renderSeq){
    bundle.stems.lead=await neuralRack.render(bundle.stems.lead,bundle.sampleRate,!!ir||external);
    if(!ir && external && seq===renderSeq)
-     bundle.stems.lead=await capturedStem(bundle.stems.lead,bundle.sampleRate,'vintage-'+cabinet+'.wav',perf.studio);
+     bundle.stems.lead=await capturedStem(bundle.stems.lead,bundle.sampleRate,'vintage-'+cabinet+'.wav',perf.studio,undefined,signal);
  }
- if (ir && seq===renderSeq) bundle.stems.lead=await applyCabinet(bundle.stems.lead,bundle.sampleRate,ir);
+ if (ir && seq===renderSeq) bundle.stems.lead=await applyCabinet(bundle.stems.lead,bundle.sampleRate,ir,signal);
  return bundle;
 }
 
@@ -1591,7 +1656,7 @@ $('cue18').onclick=()=>{
  const i=Number($('song18').value)||0;
  const r=i>=29?studioSessionSpec(i+1):i>=19?sideRecipe(i-19):i>=15?rawRecipe(i-15):i>=12?singleRecipe(i-12):sessionRecipe(i,getStyleById(set18[i][1]));
  $('patch16').value='';state.candidates=[];$('candidateDrawer').classList.add('hidden');
- loadRecipe({...r,soundMode:i<29?'base':'auto',rate17:state.rate17},true);
+ loadRecipe({...r,tempoFeel:undefined,lockBpm:false,soundMode:i<29?'base':'auto',rate17:state.rate17},true);
 };
 function changeTake(){
   state.candidates=[];
@@ -1644,7 +1709,7 @@ for(const k of Object.keys(playerDefaults)){
        Object.assign(state,{bpm,amp,garageCircuit,garagePart,garageDepth,recording,cab});
      }
      if(tempo[state.session18])state.bpm=tempo[state.session18];
-     state.tempoFeel='manual';
+     state.tempoFeel='manual';state.fixedRecipe=null;state.lockBpm=false;
      syncControlsFromState();return generateAndRender(false);
    }
    if(k==='technique'&&state.technique==='travis'){
@@ -1665,12 +1730,12 @@ document.querySelectorAll("[data-vary]").forEach(button=>button.onclick=()=>{
   generateAndRender(false,state.song?.spec.sectionSeeds);
 });
 $("structureSelect")?.addEventListener("change", e => { state.structure = e.target.value; syncSurfScale(); generateAndRender(false); });
-$("seedInput")?.addEventListener("input", e => { state.seed = (+e.target.value) || 1; generateAndRender(false); });
+$("seedInput")?.addEventListener("input", e => { state.seed = (+e.target.value) || 1; releasePreset();generateAndRender(false); });
 $("nextSeedBtn")?.addEventListener("click", () => {
   state.seed = Math.floor(Math.random() * 899999 + 100000);
   state.titleEdited = false;
   $("seedInput").value = String(state.seed);
-  generateAndRender(false);
+  releasePreset();generateAndRender(false);
 });
 
 $("songTitleInput")?.addEventListener("input", e => { state.title = e.target.value || "Untitled"; state.titleEdited = true; });
@@ -1684,7 +1749,7 @@ $("genBtn")?.addEventListener("click", () => {
   state.seed = (state.seed + 1013904223) % 999999;
   state.titleEdited = false;
   $("seedInput").value = String(state.seed);
-  generateAndRender(false);
+  releasePreset();generateAndRender(false);
 });
 $("rerankBtn")?.addEventListener("click", () => { runFourCandidateRerank(); });
 $("closeCandidateDrawerBtn")?.addEventListener("click", () => $("candidateDrawer").classList.add("hidden"));
@@ -1721,7 +1786,10 @@ $("vizModeBtn")?.addEventListener("click", () => {
 
 const genrePicker=$('canonicalGenre');
 $('genreProfileBtn').onclick = () => {
- const spec=createGenreSpec(genrePicker.value);
+ const id=genrePicker.value;
+ const range=genreTempo(id);
+ const lock=state.lockBpm && state.bpm>=range.min && state.bpm<=range.max;
+ const spec=createGenreSpec(id,{seed:state.seed,...(lock?{bpm:state.bpm,tempoFeel:'manual'}:{})});
  const label=genrePicker.selectedOptions[0].text;
  return loadRecipe({...spec,genreDNA:true,style:spec.primaryStyleId,title:label,seed:state.seed,rate17:state.rate17,
    level17:'match',mode17:'era',wear17:spec.surface?'on':'off'},false);
@@ -1740,7 +1808,7 @@ const refreshEditor=bindScoreEditor({
    const spec=normalizeRecording(song.spec);
    if(spec.cabinetImpulse)validateImpulse(spec.cabinetImpulse);
    if(spec.neuralAmp)validateAmp(spec.neuralAmp);
-   engine.buildPerformance(song);
+   return preflightSong(song).song;
  },
  notify:message=>showToast(message,'error'),
  save:project=>{
@@ -1751,7 +1819,7 @@ const refreshEditor=bindScoreEditor({
    clearPendingSlider();
    if(title!==undefined) {
      const spec=song.spec;
-     if (spec.rate17!=null && !['22050','44100'].includes(String(spec.rate17))) throw Error('Unsupported project sample rate.');
+     if (spec.rate17!=null && !['22050','44100','48000'].includes(String(spec.rate17))) throw Error('Unsupported project sample rate.');
      normalizeRecording(spec);
      if (spec.cabinetImpulse) validateImpulse(spec.cabinetImpulse);
      neuralRack.restore(spec.neuralAmp);
@@ -1767,7 +1835,7 @@ const refreshEditor=bindScoreEditor({
      state.candidates=[]; renderCandidateDrawer(); syncControlsFromState();
    }
    state.song=song;
-   state.performance=buildPerformance(song,{availablePresets:engine.getAvailablePresets()});
+   state.performance=buildCurrentPerformance();
    refreshAllViews(); await renderCurrentSongAudio();
  }
 });
@@ -1775,9 +1843,8 @@ const refreshEditor=bindScoreEditor({
 // Exports (do NOT recompose on export; use current stems & performance)
 $("exportWavBtn")?.addEventListener("click", () => {
   if (!state.stemBundle) return;
-  const mixed = mixAndMasterStems(state.stemBundle, {
-    masterVolume: state.masterVolume, stereoWidth: state.stereoWidth, normalizeLufs: state.normalizeLufs, instruments: state.instruments
-  });
+  if(mixerDebounceTimer!==null)applyCommittedMixChange();
+  const mixed=state.mixedMaster;
   const wav = encodeStereoWAV(mixed.left, mixed.right, mixed.sampleRate);
   downloadBytes(wav, "audio/wav", `${safeSlug(state.title)}_${state.subgenre}_seed${state.seed}.wav`);
   showToast(`Exported ${mixed.metrics.lufs} LUFS Master WAV (${Math.round(wav.byteLength / 1024)} KB)`, "success");
@@ -1803,7 +1870,7 @@ $("exportDawBtn").onclick=()=>{
 };
 $("exportMidiBtn")?.addEventListener("click", () => {
   if (!state.song) return;
-  const perf = state.performance || buildPerformance(state.song, { availablePresets: engine.getAvailablePresets() });
+  const perf = state.performance || buildCurrentPerformance();
   const midi = encodeSongToMIDI(perf);
   downloadBytes(midi, "audio/midi", `${safeSlug(state.title)}_${state.subgenre}_seed${state.seed}.mid`);
   showToast(`Exported 4-Track Standard MIDI (${midi.byteLength} bytes)`, "success");
@@ -1811,14 +1878,14 @@ $("exportMidiBtn")?.addEventListener("click", () => {
 
 $("exportJsonBtn")?.addEventListener("click", () => {
   if (!state.song) return;
-  const perf = state.performance || buildPerformance(state.song, { availablePresets: engine.getAvailablePresets() });
+  const perf = state.performance || buildCurrentPerformance();
   const rp = perf.resolvedPrograms;
   const payload = {
     specialistLead: specialistBanks[state.library17]||selected16()||null,
-    version: '0.23.0-rc.1',
+    version: APP_VERSION,
     rendererVersion: RENDERER_VERSION,
     mappingVersion: MAPPING_VERSION,
-    sampleRate: state.stemBundle?.sampleRate || +state.rate17 || 44100,
+    sampleRate: state.stemBundle?.sampleRate || +state.rate17 || 48000,
     bank: state.bankInfo ? {
       id: state.bankInfo.id,
       name: state.bankInfo.name,
@@ -1957,7 +2024,7 @@ $("runDistinctivenessBtn")?.addEventListener("click", async () => {
     `;
     lines.push(`\nMeasured Mean Pairwise Distance across ${pairs} pairs: ${avgDist}%`);
     setText("qaConsoleBox", lines.join("\n"));
-    state.lastQaReport = { version: '0.23.0-rc.1', rendererVersion: RENDERER_VERSION, executionStatus: "CURRENT_RUN", pilotFingerprints: fps, avgDistancePct: avgDist };
+    state.lastQaReport = { version: APP_VERSION, rendererVersion: RENDERER_VERSION, executionStatus: "CURRENT_RUN", pilotFingerprints: fps, avgDistancePct: avgDist };
   } catch (err) {
     setQaBadge("qaPillar2Badge", "FAIL", false);
     setText("qaConsoleBox", `[FAILED] Distinctiveness pilot failed: ${err && err.message ? err.message : err}`);
@@ -1980,7 +2047,7 @@ $("runFaultBtn")?.addEventListener("click", () => {
 $("runExportQaBtn")?.addEventListener("click", () => {
   if (!state.song || !state.mixedMaster) return;
   const wav = encodeStereoWAV(state.mixedMaster.left, state.mixedMaster.right, state.mixedMaster.sampleRate);
-  const perf = state.performance || buildPerformance(state.song, { availablePresets: engine.getAvailablePresets() });
+  const perf = state.performance || buildCurrentPerformance();
   const midi = encodeSongToMIDI(perf);
   const wavOk = String.fromCharCode(wav[0], wav[1], wav[2], wav[3]) === "RIFF" && String.fromCharCode(wav[8], wav[9], wav[10], wav[11]) === "WAVE";
   const midiOk = String.fromCharCode(midi[0], midi[1], midi[2], midi[3]) === "MThd" && midi.byteLength > 32;
@@ -1995,7 +2062,7 @@ $("runExportQaBtn")?.addEventListener("click", () => {
 });
 
 $("exportQaReportBtn")?.addEventListener("click", () => {
-  const rep = state.lastQaReport || { version: '0.23.0-rc.1', rendererVersion: RENDERER_VERSION, executionStatus: "NOT_RUN", note: "Run a QA pillar first to capture live measurements." };
+  const rep = state.lastQaReport || { version: APP_VERSION, rendererVersion: RENDERER_VERSION, executionStatus: "NOT_RUN", note: "Run a QA pillar first to capture live measurements." };
   downloadBytes(JSON.stringify(rep, null, 2), "application/json", `rock_n_rolla_qa_report.json`);
 });
 
@@ -2005,7 +2072,7 @@ window.addEventListener("beforeunload", () => { clearPendingSlider(); special?.d
 // Expose clean runtime API for game integration & automated acceptance testing
 window.RockNRollaEngine = {
   fingerprint,nearest,medium,resolveGenreId,genreTempo,tempoBands,tempoChoice,createGenreSpec,composeGenreSong,
-  version: '0.23.0-rc.1',
+  version: APP_VERSION,
   rendererVersion: RENDERER_VERSION,
   mappingVersion: MAPPING_VERSION,
   createSpessaAudioEngine,
@@ -2041,5 +2108,5 @@ $('rollTitleBtn').addEventListener('click',refreshFeedback);
 populateDropdowns();
 renderRecipes();
 syncControlsFromState();
-setText("qaConsoleBox", "[ROCK N ROLLA v0.23.0 · SPESSASYNTH / GENERALUSER GS · TRUSTWORTHY QA ENGINE READY]\nAll verification pillars start as NOT_RUN. Click any button above to run live FFT, distinctiveness, fault-injection, or export checks.");
+setText("qaConsoleBox", "[ROCK N ROLLA v"+APP_VERSION+" · SPESSASYNTH / GENERALUSER GS · TRUSTWORTHY QA ENGINE READY]\nAll verification pillars start as NOT_RUN. Click any button above to run live FFT, distinctiveness, fault-injection, or export checks.");
 generateAndRender(false);

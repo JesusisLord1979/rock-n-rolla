@@ -86,7 +86,15 @@ export async function setNAMRuntime(bytes:ArrayBuffer) {
     throw Error('Expected the unmodified nam-engine.wasm from neural-amp-modeler-wasm 4.1.0.')
   namRuntime=copy
 }
+// Minimal v128.const module. Validate the actual instruction set, not a UA name.
+export function supportsSimd():boolean {
+  try{
+    return WebAssembly.validate(Uint8Array.of(0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,
+      3,2,1,0,10,22,1,20,0,253,12,...Array(16).fill(0),11))
+  }catch{return false}
+}
 async function getDeluxe(base?:string,signal?:AbortSignal) {
+  if(!supportsSimd())throw Error('Deluxe Reverb requires WebAssembly SIMD.')
   const response=await fetch(new URL('deluxe.nam',assetRoot(base)),{signal})
   if (!response.ok) throw Error('Deluxe model unavailable.')
   const bytes=await response.arrayBuffer()
@@ -198,7 +206,7 @@ export async function applyNeuralAmp(stem:StereoStem,sampleRate:number,rig:Neura
   if (peak<1e-8&&stem.peak>1e-5) throw Error('The loaded amp model returned silence.')
   const cabinet=speaker(rig.cabinet,sampleRate)
   const wet={left:samples,right:samples,peak}
-  const result=cabinet?await applyCabinet(wet,sampleRate,cabinet):wet
+  const result=cabinet?await applyCabinet(wet,sampleRate,cabinet,signal):wet
   guard()
   if (!Number.isFinite(result.peak)) throw Error('Invalid cabinet output.')
   if (result.peak>.88){

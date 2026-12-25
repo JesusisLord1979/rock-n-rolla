@@ -54802,6 +54802,54 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     chicago_blues: { chords: { cc7: 94 } }
   });
 
+  // package.json
+  var package_default = {
+    name: "rock-n-rolla-song-workshop",
+    version: "0.23.1",
+    description: "Rock N Rolla Song Workshop \u2014 Pacific Pulse",
+    main: "dist/rnr_engine.esm.js",
+    directories: {
+      test: "tests"
+    },
+    scripts: {
+      "build:css": "tailwindcss -i src/styles.css -o dist/styles.css --minify",
+      "build:worker": "esbuild src/spessa_worker.js --bundle --format=iife --outfile=dist/spessa_worker.bundle.js",
+      "build:app": "esbuild src/app.js --bundle --format=iife --outfile=dist/app.bundle.js",
+      "build:engine": "esbuild src/engine.js --bundle --format=esm --outfile=dist/rnr_engine.esm.js",
+      prebuild: "tsc --noEmit && node src/genres/audit_banks.mjs",
+      build: "npm run build:css && npm run build:worker && npm run build:app && npm run build:engine && node scripts/build_offline.mjs",
+      "build:pages": "npm run build && node scripts/build_pages.mjs",
+      "test:catalog": "node --test tests/unit/*.test.js tests/unit/*.test.mjs tests/acoustics/features.test.mjs",
+      "test:pages": "node tests/workshop20_browser.mjs ../docs && node tests/offline_install.mjs ../docs",
+      "test:studio": "node tests/editor21_browser.mjs ../docs && node tests/specialists_browser.mjs ../docs && node tests/amp_browser.mjs ../docs",
+      "test:worker": "node tests/worker_cancel.mjs",
+      "audit:genres": "node scripts/audit_genres.mjs",
+      "test:23": "node --test tests/unit/pulse23.test.js && node tests/ui_shell22.mjs ../docs && CHECK_RANK=1 node tests/pulse23_browser.mjs ../docs",
+      "test:22": "node --test tests/unit/routing22.test.js tests/unit/recorded_banks.test.js tests/unit/specialists.test.js tests/unit/*lstm* && node tests/ui_shell22.mjs ../docs && node tests/routing22_browser.mjs ../docs",
+      "test:unit": "node tests/run_acceptance_node.mjs",
+      "test:browser": "node tests/run_acceptance_browser.mjs"
+    },
+    keywords: [],
+    author: "",
+    license: "ISC",
+    dependencies: {
+      spessasynth_core: "4.4.16"
+    },
+    devDependencies: {
+      esbuild: "0.28.2",
+      "playwright-core": "1.48.2",
+      tailwindcss: "3.4.17",
+      typescript: "5.9.3"
+    },
+    type: "module"
+  };
+
+  // src/constants.js
+  var APP_VERSION = package_default.version;
+  var RENDERER_VERSION = APP_VERSION + "-spessasynth-core";
+  var DEFAULT_SAMPLE_RATE = 48e3;
+  var DEFAULT_RELEASE_SEC = 2;
+
   // src/genres/aliases.js
   var GENRE_ALIASES = Object.freeze({
     classic_arena_rock: "arena_rock",
@@ -54837,7 +54885,7 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
 
   // src/composer.js
   var PMG = {};
-  PMG.VERSION = "0.19.0";
+  PMG.VERSION = APP_VERSION;
 
   // src/performance.js
   var PERFORMANCE_PPQ = 960;
@@ -54992,9 +55040,6 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
   });
 
   // src/spessa_core_renderer.js
-  var RENDERER_VERSION = "0.12.0-spessasynth-core";
-  var DEFAULT_SAMPLE_RATE = 22050;
-  var DEFAULT_RELEASE_SEC = 2;
   var BLOCK_SIZE = 128;
   function parseSoundBankFromBuffer(arrayBuffer) {
     if (!arrayBuffer || arrayBuffer.byteLength < 64) {
@@ -55150,7 +55195,8 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
       sampleRate: sr,
       length: totalSamples,
       durationSec: totalSamples / sr,
-      musicalDurationSec,
+      musicalDurationSec: performance.musicalDurationSec ?? musicalDurationSec,
+      legacyMeter: !!performance.studio?.legacyMeter,
       releaseSec,
       renderTimeMs: Number(elapsed.toFixed(1)),
       sectionTimeline: performance.sectionTimeline,
@@ -55187,7 +55233,20 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     if (hex !== key) throw Error("SoundFont checksum mismatch: " + route.bankId);
     return parseSoundBankFromBuffer(bytes);
   }
-  self.onmessage = async (event) => {
+  var queue = Promise.resolve();
+  var latest;
+  self.onmessage = (event) => {
+    const msg = event.data;
+    if (msg.type !== "render") {
+      if (msg.type === "dispose" || msg.type === "cancel" && (!msg.jobId || msg.jobId === latest)) latest = null;
+      return handle(event);
+    }
+    latest = msg.jobId;
+    activeJobId = null;
+    queue = queue.then(() => latest === msg.jobId ? handle(event) : self.postMessage({ type: "render_canceled", jobId: msg.jobId, progress: {} }));
+    return queue;
+  };
+  async function handle(event) {
     const msg = event.data || {};
     const { type, jobId } = msg;
     try {
@@ -55271,7 +55330,7 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
         error: err2 && err2.message ? err2.message : String(err2)
       });
     }
-  };
+  }
 })();
 /*! Bundled license information:
 
