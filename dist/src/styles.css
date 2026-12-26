@@ -144,7 +144,8 @@ button:disabled{opacity:.48;cursor:default}
 }
 @media(max-width:570px){#surfPair{grid-template-columns:1fr}}
 #vizCanvas{position:absolute;inset:0}
-#vizModeBtn{font:11px ui-monospace,monospace;padding:5px 8px;background:#132138dd}
+#vizModeBtn{font:11px ui-monospace,monospace;padding:5px 8px;background:#132138dd;min-height:32px;margin-left:auto}
+@media(max-width:360px){.player .eyebrow{font-size:10px}.player>.row:first-child{gap:5px}}
 #progBar{background:var(--accent)}
 #scrubberTrack{height:10px}
 #nowPlayingLbl{max-width:70%;overflow-wrap:anywhere}

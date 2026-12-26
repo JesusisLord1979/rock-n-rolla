@@ -103,6 +103,10 @@ test('Specialist parts have idiomatic voicings, beat positions and patch routes'
    assert(s.sections[0].drumEvents.every(e=>!e.type.startsWith('guiro')));
    assert.notEqual(s.effDNA.drums,'washboard_roots_kit');
  }
+ const acid=take('acid_jazz_u_s_revival'),electronic=take('jazztronica_u_s_acts');
+ assert.equal(buildPerformance(acid).routes.drums,'acousticKit');
+ assert.equal(buildPerformance(electronic).routes.drums,'choppedKit');
+ assert(acid.sections[0].compEvents.some(e=>e.muted&&e.ghost));
  assert(take('funk').sections[0].compEvents.some(e=>e.muted&&e.ghost));
  assert(take('bebop').sections[0].bassEvents.every(e=>e.unswung));
  assert(buildPerformance(take('deep_soul')).tracks.chords.events.some(e=>e.controller===11&&e.value===64));

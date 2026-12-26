@@ -1,3 +1,4 @@
+import {createTitlePicker} from './project/titles.js';
 import {APP_VERSION} from './constants.js';
 import {createPlayback} from './project/playback.js';
 import {bindFeedback} from './project/feedback.js';
@@ -26,7 +27,6 @@ import {media,medium} from "./studio.js";
 
 import {
   PMG,
-  hashStr,
   clamp,
   PC_NAMES,
   SCALES,
@@ -201,7 +201,8 @@ function loadBand(spec){
 }
 const state = {
   ...playerDefaults,
-  title: "Neon Summer",
+  level17:'match',
+  title: "",
   titleEdited: false,
   seed: 12345,
   genre: "Rock",
@@ -623,11 +624,16 @@ function buildCurrentSpec() {
   };
 }
 
-function generateAutoTitle(style, seed) {
-  const a = ["Neon", "Velvet", "Midnight", "Golden", "Pacific", "Crimson", "Cedar", "Electric", "Harlem", "Bakersfield"];
-  const b = ["Summer", "Groove", "Reverb", "Nocturne", "Breakdown", "Highway", "Revival", "Mirage", "Pocket", "Waltz"];
-  const h = hashStr(`${style.id}::${seed}`);
-  return `${a[h % a.length]} ${b[(h >>> 5) % b.length]}`;
+const pickTitle=createTitlePicker();
+function generateAutoTitle(spec) {
+  const id=spec.genreId||mappedStyle(spec.primaryStyleId);
+  return pickTitle(gameStyles.get(id)?.family,spec.year,state.title);
+}
+function nameCurrentTake(spec){
+  state.title=generateAutoTitle(spec);
+  state.suggestedIn=spec.year;
+  state.titleEdited=true;
+  $('songTitleInput').value=state.title;
 }
 
 function preflightSong(song){
@@ -675,6 +681,7 @@ async function renderCurrentSongAudio(opts = {}) {
     });
 
     state.stemBundle = bundle;
+    if(neuralRack.bypassed)state.performance={...perf,studio:bundle.performance.studio};
     state.mixedMaster = mixed;
     player.prime(mixed);
     totalDurSec = bundle.durationSec;
@@ -708,11 +715,8 @@ async function generateAndRender(autoPlayAfter,sectionSeeds=null) {
 
   const spec = buildCurrentSpec();
   if(sectionSeeds)spec.sectionSeeds=sectionSeeds;
-  const st = getStyleById(spec.primaryStyleId);
-  if (!state.titleEdited) {
-    state.title = (spec.primaryStyleId === "surf_rock" && state.seed === 12345) ? "Neon Summer" : generateAutoTitle(st, state.seed);
-    if ($("songTitleInput")) $("songTitleInput").value = state.title;
-  }
+  if(!state.titleEdited || (state.suggestedIn!=null && state.suggestedIn!==spec.year))
+    nameCurrentTake(spec);
   state.song = composeScore(spec, state.seed);
   state.performance = buildCurrentPerformance();
   refreshAllViews();
@@ -730,7 +734,6 @@ async function runFourCandidateRerank() {
   const seq=supersede();
   stopPlay();
   const spec = buildCurrentSpec();
-  const st = getStyleById(spec.primaryStyleId);
   const cands = [];
 
   try {
@@ -738,7 +741,7 @@ async function runFourCandidateRerank() {
     for (let i = 0; i < 4; i++) {
       if (seq !== renderSeq) return;
       const cSeed = (state.seed + i * 7919) >>> 0;
-      const cTitle = generateAutoTitle(st, cSeed);
+      const cTitle = generateAutoTitle(spec);
       const {song,performance:perf}=preflightSong(composeScore(spec,cSeed));
       // Compare the four dry amp inputs. Only the selected take gets
       // an expensive neural bounce. Keep no candidate PCM in history.
@@ -781,6 +784,7 @@ async function selectCandidate(idx, autoPlay = false) {
   stopPlay();
   state.seed = c.seed;
   state.title = c.title;
+  state.titleEdited=true;state.suggestedIn=c.song.spec.year;
   state.song = c.song;
   const spec=c.song.spec; genreMode=!!spec.genreDNA; canonicalId=spec.genreId??null; loadBand(spec);
   Object.assign(state,{subgenre:spec.primaryStyleId,genre:getStyleById(spec.primaryStyleId).major, blendSubgenre:spec.blendStyleId||""});
@@ -828,6 +832,7 @@ function renderCandidateDrawer() {
 function refreshAllViews() {
   refreshFeedback();
   if(state.song) {displayCatalog(state.song); refreshEditor();}
+  syncSpring(state.performance?.studio);
   syncDrumOptions($('routeDrums'),state.performance?.tracks.drums);
   const activeStyle=genreMode&&gameStyles.has(canonicalId)?pickerName(gameStyles.get(canonicalId)):getStyleById(state.subgenre).name.replace(/\s*\(\d{4}\)$/,'');
   setText('genreProfileStatus',genreMode?'Career catalog · 361 styles with band dynamics':'Archived arrangement · Generate creates a new catalog song');
@@ -1036,13 +1041,13 @@ let rollCache;
 function drawVisualizer(playheadRatio) {
   const canvas = $("vizCanvas");
   if (!canvas || !canvas.parentElement) return;
-  const rect = canvas.parentElement.getBoundingClientRect();
+  const rect = canvas.getBoundingClientRect();
   if(!rect.width||!rect.height)return;
   const key=[Math.floor(rect.width),Math.floor(rect.height),vizMode].join('/');
   if(rollCache?.song===state.song && rollCache?.key===key)return tickViz(playheadRatio,true);
   rollCache={key,song:state.song};
   if (canvas.width !== Math.floor(rect.width) || canvas.height !== Math.floor(rect.height)) {
-    canvas.width = Math.max(300, Math.floor(rect.width));
+    canvas.width = Math.max(1, Math.floor(rect.width));
     canvas.height = Math.max(120, Math.floor(rect.height));
   }
   const ctx = canvas.getContext("2d");
@@ -1067,7 +1072,11 @@ function drawVisualizer(playheadRatio) {
       ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, H); ctx.stroke();
       ctx.fillStyle = "#94a3b8";
       ctx.font = "bold 10px ui-monospace, monospace";
-      ctx.fillText(sec.name.toUpperCase(), sx + 4, 13);
+      // A two-bar pickup can be narrower than even its abbreviated name.
+      const room=sec.gridEighths*pxPer8-7;
+      const title=sec.name.toUpperCase();
+      const label=[title,title.slice(0,3),title[0]].find(s=>s&&ctx.measureText(s).width<=room);
+      if(label)ctx.fillText(label,sx+4,13);
 
       sec.drumEvents.forEach(d => {
         const x = (cur8 + d.step8) * pxPer8;
@@ -1101,7 +1110,7 @@ function tickViz(playheadRatio,reset=false){
   const head=$('vizHead');
   head.hidden=playheadRatio<=0;
   head.style.transform='translateX('+Math.round(W*playheadRatio)+'px)';
-  if(lightDisplay.matches&&!reset)return;
+  if(lightDisplay.matches&&!reset&&vizMode!=='scope')return;
   const ctx=scope.getContext('2d');
   if(reset||vizMode!=='roll')ctx.clearRect(0,0,W,H);
   if ((!lightDisplay.matches||vizMode==='scope') && (transportState === "playing"||vizMode==='scope') && state.mixedMaster && (vizMode === "both" || vizMode === "scope")) {
@@ -1230,19 +1239,19 @@ async function loadRecipe(r, autoPlay) {
   state.seed = r.seed; loadBand(r);
   Object.assign(state,{structure:r.structure||"auto",mode:r.mode||"auto",key:r.key??"auto",energyCurve:r.energyCurve||"arc"});
   for(const k of ["melodyVariation","harmonyVariation","grooveVariation"])state[k]=r[k]||0;
-  state.title = r.title;
-  state.titleEdited = true;
+  state.title=r.title??'';
+  state.titleEdited=!!r.title;
+  state.suggestedIn=null;
   syncControlsFromState();
   const studioTab = document.querySelector('.tab-btn[data-tab="tab-studio"]');
   if (studioTab) studioTab.click();
   await generateAndRender(autoPlay,r.sectionSeeds);
-  state.titleEdited = false;
 }
 
 // ==========================================================================
 // 7. UI WIRING & INITIALIZATION
 // ==========================================================================
-// A single picker covers game blueprints and the original Workshop arrangements.
+// Archived arrangements stay available through project and session recall.
 // Filters never edit a song. Selecting a style commits the change.
 const gameStyles=new Map(GENRE_CATALOG.map(row=>[row.id,row]));
 function mappedStyle(id){
@@ -1462,7 +1471,8 @@ function displayCatalog(song){
  const patches=state.stemBundle?.actualPresets;
  setText('signal16',patches&&p?['lead','chords','bass','drums'].map(role=>role+' · '+(p.tracks[role].silent?'silent':patches[role])).join('   /   '):'Preparing instrument routing…');
  const rig=p?.studio;
- setText('captureStatus',neuralRack.bypassed?'SIMD unavailable · Deluxe bypassed · cabinet and spring controls active':rig?[
+ const fallbackNote=neuralRack.bypassed?'SIMD unavailable · Deluxe bypassed / ':'';
+ setText('captureStatus',rig?fallbackNote+[
    rig.spring?'AKG spring · '+Math.round(rig.spring*100)+'%':'Spring off',
    cabinetImpulse?cabinetImpulse.name:rig.capture&&rig.capture!=='off'?'Vintage '+rig.capture.toUpperCase():'Amp cabinet'
  ].join('  /  '):'');
@@ -1480,6 +1490,7 @@ $('save16').onclick=()=>{
  displayCatalog(s);
 };
 $('find16').onclick=()=>{
+ releasePreset();
  const spec=buildCurrentSpec(),list=readCatalog(state.song).concat({fp:fingerprint(state.song),title:state.title});
  let best=101,seed=state.seed;
  for(let i=1;i<=24;i++){
@@ -1511,9 +1522,13 @@ function resetVoices(){
  Object.assign(state,soundDefaults,{leadGear:'',rhythmGear:'',technique:'auto',amp:'auto'});
  $('patch16').value='';
 }
-function syncSpring(){
+function syncSpring(rig){
+ const surf=(canonicalId||state.subgenre)==='surf_rock';
+ const automatic=rig ? Math.round((rig.spring||0)*100) :
+   !surf||state.surfVoice==='keys'?0:state.surfVoice==='acoustic'?7:36;
+ const amount=state.springSend==='manual'?state.springMix:state.springSend==='off'?0:automatic;
  for(const k of ['dwell','tankTone','springMix']){
-   const value=k==='springMix'&&state.springSend!=='manual'?state.springSend==='off'||(canonicalId||state.subgenre)!=='surf_rock'?0:state.surfVoice==='acoustic'?7:36:state[k];
+   const value=k==='springMix'?amount:state[k];
    $(k+'Value').textContent=value+'%';
    $(k).value=value;
  }
@@ -1615,7 +1630,7 @@ async function renderWithLead(perf,opts,seq,scoring=false){
  if(neuralRack.bypassed){
    const old=perf.studio;
    perf={...perf,studio:{...old,bypassLeadAmp:false,
-     capture:ir?'off':old.capture==='uk'?'uk':'us',
+     capture:ir||state.cabCapture==='off'?'off':old.capture==='uk'?'uk':'us',
      spring:state.springSend==='off'?0:state.springSend==='manual'?old.spring:old.spring||.22}};
  }
  const local=selected16();
@@ -1735,7 +1750,7 @@ document.querySelectorAll("[data-vary]").forEach(button=>button.onclick=()=>{
   generateAndRender(false,state.song?.spec.sectionSeeds);
 });
 $("structureSelect")?.addEventListener("change", e => { state.structure = e.target.value; syncSurfScale(); generateAndRender(false); });
-$("seedInput")?.addEventListener("input", e => { state.seed = (+e.target.value) || 1; releasePreset();generateAndRender(false); });
+$("seedInput")?.addEventListener("input", e => { state.seed = (+e.target.value) || 1; state.titleEdited=false; releasePreset();generateAndRender(false); });
 $("nextSeedBtn")?.addEventListener("click", () => {
   state.seed = Math.floor(Math.random() * 899999 + 100000);
   state.titleEdited = false;
@@ -1743,11 +1758,10 @@ $("nextSeedBtn")?.addEventListener("click", () => {
   releasePreset();generateAndRender(false);
 });
 
-$("songTitleInput")?.addEventListener("input", e => { state.title = e.target.value || "Untitled"; state.titleEdited = true; });
+$("songTitleInput")?.addEventListener("input", e => { state.title = e.target.value || "Untitled"; state.titleEdited = true; state.suggestedIn=null; });
 $("rollTitleBtn")?.addEventListener("click", () => {
-  state.title = generateAutoTitle(getStyleById(state.subgenre), Date.now());
-  $("songTitleInput").value = state.title;
-  state.titleEdited = true;
+  nameCurrentTake({genreId:canonicalId,primaryStyleId:state.subgenre,year:state.year});
+  updateTransportUI(transportState==='playing'?player.position():pausedAtSec);
 });
 
 $("genBtn")?.addEventListener("click", () => {
@@ -1783,10 +1797,18 @@ $("scrubberTrack")?.addEventListener("click", e => {
   }
 });
 
-$("vizModeBtn")?.addEventListener("click", () => {
-  vizMode = vizMode === "both" ? "roll" : (vizMode === "roll" ? "scope" : "both");
-  setText("vizModeBtn", `View: ${vizMode === "both" ? "Roll + Scope" : (vizMode === "roll" ? "Roll Only" : "Scope Only")}`);
-  drawVisualizer(pausedAtSec / Math.max(1, totalDurSec));
+function displayMode(){
+  if(lightDisplay.matches&&vizMode==='both')vizMode='roll';
+  const label={roll:'Roll',scope:'Scope',both:'Roll + scope'}[vizMode];
+  setText('vizModeBtn',label);
+  $('vizModeBtn').setAttribute('aria-label','Player display, '+label+'. Change display');
+}
+displayMode();
+lightDisplay.addEventListener?.('change',displayMode);
+$('vizModeBtn').addEventListener('click',()=>{
+  vizMode=vizMode==='both'?'roll':vizMode==='roll'?'scope':'both';
+  displayMode();
+  drawVisualizer(pausedAtSec/Math.max(1,totalDurSec));
 });
 
 const genrePicker=$('canonicalGenre');
@@ -1795,8 +1817,8 @@ $('genreProfileBtn').onclick = () => {
  const range=genreTempo(id);
  const lock=state.lockBpm && state.bpm>=range.min && state.bpm<=range.max;
  const spec=createGenreSpec(id,{seed:state.seed,...(lock?{bpm:state.bpm,tempoFeel:'manual'}:{})});
- const label=genrePicker.selectedOptions[0].text;
- return loadRecipe({...spec,genreDNA:true,style:spec.primaryStyleId,title:label,seed:state.seed,rate17:state.rate17,
+
+ return loadRecipe({...spec,genreDNA:true,style:spec.primaryStyleId,seed:state.seed,rate17:state.rate17,
    level17:'match',mode17:'era',wear17:spec.surface?'on':'off'},false);
 };
 const refreshEditor=bindScoreEditor({
@@ -1831,7 +1853,7 @@ const refreshEditor=bindScoreEditor({
      cabinetImportRevision++; cabinetImpulse=spec.cabinetImpulse??null;setText('cabinetName',cabinetImpulse?.name??'Built-in cabinet');
      loadBand(spec);
      genreMode=!!spec.genreDNA; canonicalId=spec.genreId??null;
-     Object.assign(state,{subgenre:spec.primaryStyleId,genre:getStyleById(spec.primaryStyleId).major,seed:song.seed,title,titleEdited:true,
+     Object.assign(state,{subgenre:spec.primaryStyleId,genre:getStyleById(spec.primaryStyleId).major,seed:song.seed,title,titleEdited:true,suggestedIn:null,
        bpm:song.bpm,year:spec.year??getStyleById(spec.primaryStyleId).year,meter:song.meter,key:spec.key??'auto',mode:spec.mode??'auto',
        structure:spec.structure,energyCurve:spec.energyCurve??'arc',blendSubgenre:spec.blendStyleId??'',blendRole:spec.blendRole??'rhythm'});
      for (const k of ['melodyVariation','grooveVariation','harmonyVariation']) state[k]=spec[k]??0;
@@ -2104,7 +2126,8 @@ window.RNR_WORKSHOP = {
 
 const refreshFeedback=bindFeedback({
   getSong:()=>state.song, getTitle:()=>state.title,
-  getTime:()=>transportState==='playing'?player.position():pausedAtSec
+  getTime:()=>transportState==='playing'?player.position():pausedAtSec,
+  getPlayback:()=>({path:player.path,rate:state.mixedMaster?.sampleRate})
 });
 $('feedbackPlay').onclick=togglePlay;
 $('songTitleInput').addEventListener('input',refreshFeedback);

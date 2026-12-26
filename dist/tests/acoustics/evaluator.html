@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Session review · Rock N Rolla</title>
+<style>/*PANEL_STYLE*/</style>
+<main>
+<div class="eyebrow">Rock N Rolla · Facilitator only</div>
+<h1>Session review</h1>
+<p>Give each listener a different session number. Select all five returned JSON files together. Scoring runs on this device and requires at least 85% correct across the five sessions.</p>
+<section class="card">
+<label>Response files<input id="responses" type="file" multiple accept=".json,application/json"></label>
+<p id="status" role="status"></p>
+<a class="button" id="save" hidden download="panel-review.json">Download scores and notes</a>
+</section>
+<section id="notes"></section>
+</main>
+<script>
+const key=/*PANEL_KEY*/null;
+/*SCORER*/
+const responses=document.getElementById('responses');
+const save=document.getElementById('save');
+const statusLine=document.getElementById('status');
+const notes=document.getElementById('notes');
+let revision=0;
+responses.onchange=async()=>{
+  const job=++revision;
+  notes.replaceChildren();
+  if(!save.hidden)URL.revokeObjectURL(save.href);
+  save.hidden=true;
+  try{
+    const files=[...responses.files];
+    if(files.length!==key.sessions.length)throw Error('Choose all five response files at once.');
+    if(files.some(f=>f.size>1024*1024))throw Error('A file is larger than a session response.');
+    const submitted=await Promise.all(files.map(async f=>JSON.parse(await f.text())));
+    if(job!==revision)return;
+    const result=scorePanel(key,submitted);
+    statusLine.textContent=result.correct+' of '+result.total+' correct · '+(100*result.accuracy).toFixed(1)+'% · '+(result.passed?'Target reached':'Needs another pass');
+    const report={panel:key.id,matrixSha256:key.matrixSha256,...result};
+    save.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
+    save.hidden=false;
+    for(const session of key.sessions){
+      const index=key.sessions.indexOf(session)+1;
+      const score=result.scores.find(row=>row.session===session.id);
+      const heading=document.createElement('h2');
+      heading.textContent='Session '+index+' · '+score.correct+'/'+score.total;
+      notes.append(heading);
+      for(const item of result.feedback||[]){
+        if(item.session!==session.id)continue;
+        const block=document.createElement('pre');
+        block.className='card';
+        block.textContent=['A · '+item.clipA,'B · '+item.clipB,
+          'Chose '+item.answer+(item.confidence?' · '+item.confidence:''),
+          item.moment && 'Marked '+item.clip+' at '+item.moment+' s',
+          item.works && 'Worked — '+item.works,
+          item.issue && 'Issue — '+item.issue,
+          item.change && 'Suggestion — '+item.change].filter(Boolean).join('\n');
+        notes.append(block);
+      }
+    }
+  }catch(error){if(job===revision)statusLine.textContent=error.message;}
+};
+</script></html>

@@ -1,3 +1,60 @@
+# Song Workshop 0.25.0 RC1 · Current Lines
+
+Current Lines follows [Pacific Pulse](https://github.com/JesusisLord1979/rock-n-rolla/commit/94844d22a12da13d5540aba33f50a1f25d1e818b) on the v0.19 Basement Circuit lineage. [Open Studio](https://jesusislord1979.github.io/rock-n-rolla/) or [join a listening session](https://jesusislord1979.github.io/rock-n-rolla/listen/).
+
+## What to try
+
+1. Choose **Surf rock → Auto** and press **Generate** a few times. The seed selects a tempo band, concert key, entrance and chart. A tempo slider edit lasts for that take. Use **Lock BPM on Generate** or **Manual BPM** for a fixed tempo. Selecting a specific key keeps it for new takes in that style.
+2. Compare the slow, mid-tempo and fast versions below. **Surf sound** changes the ensemble. **Surf harmony** lets you keep the same voice while trying another chart.
+3. Try a 7/8 meter with a featured drum or bass break. Compare Folk punk with third-wave Ska punk. Try the same seed for Norteño and Tejano.
+4. Open **Feedback**, pick the part or playback system, then **Mark current time**. Notes stay on this device until you copy or download them. The listening room uses eight pairs, with five randomized sessions and an offline score sheet for the facilitator.
+
+| Surf setting | Automatic tempo | Playing and harmony |
+| --- | --- | --- |
+| Slow | 88–112 BPM | Minor or Dorian melody in the 57–76 register. Sustained guitar, half-note bass and softer tom strokes. |
+| Mid · noir | 115–140 BPM | Phrygian, harmonic minor or Phrygian dominant over a repeated bass root. |
+| Mid · stomp | 118–138 BPM | Major or Mixolydian hooks over root and fifth quarter notes. |
+| Fast | 145–168 BPM | Tom drive, ride lifts, rapid picking, simple bass eighths and a 12-bar or borrowed-bridge chart. |
+
+The acoustic option defaults to I–♭VII–IV–I. The major pedal option uses a borrowed ♭III–♭VII–♭VI bridge. Walks occur selectively before phrase-ending chord changes. The old bass patterns remain available for archived project reconstruction. All new music comes from the seeded score engine. These presets use the existing recordings, models and original generated parts.
+
+## Song titles
+
+The dice beside the title suggest another name without changing the seed, score or audio. Suggestions use 11 periods beginning in 1877 and style vocabulary from 35 families. A rag, a surf instrumental and a modern electronic track have different naming conventions. The picker avoids the last 48 suggestions during the session. A change of year updates a suggested name. A typed title or one recalled from a saved project stays put. **Generate** starts a new song with a fresh name.
+
+## Changes in order
+
+- **0.23.1** mounts one native player and preloads the WAV. The playhead moves over a cached score. The mobile scope sleeps during playback. Live auditions request playback latency and use the device's native context rate. The default render rate is 48 kHz with 44.1 and 22.05 kHz options. Unsupported SIMD triggers a visible Deluxe bypass. Canceling an insert detaches its graph and discards obsolete results. Browser-native offline processing can take time to finish internally.
+- **0.23.2** adds seed-driven key pools and entrances. Full-band starts, guitar or lead pickups, drum pickups and intentional bass hooks respect the parts available. Non-4/4 pockets follow the selected meter. Spotlight windows survive the genre writers and velocities are shaped once. Older recipes, project revisions and sessions retain their written arrangements.
+- **0.24.0** changes Surf chart selection, lead register and phrasing. It separates bright rhythm, tom-driven, melodic and dark settings. **0.24.1** extends the family rules for voicing, texture changes, timing and recorded speaker and tank selection.
+- **0.25.0 RC1** retunes acid jazz with clipped muted guitar, fingered bass and an acoustic funk kit. Jazztronica uses a chopped break, electric keys and extended voicings. Both share the same timing and scoring pipeline as the other styles.
+
+The Workshop retains all 361 IDs in a single catalog and uses 35 parent families. Original Workshop arrangements are available through import and recall. The bundled renderer remains SpessaSynth Core 4.4.16 with 18 local SoundFont banks and 325 checked presets. The 89 studio sessions remain selectable.
+
+## Measured results
+
+| Check | Result |
+| --- | --- |
+| Automatic catalog | 1,011 complete takes over 44,550 bars, at least 100 bars per style |
+| Master health | No non-finite or clipped samples. All takes measured −14.00 LUFS at the meter’s reported precision and calibrated fader |
+| Acoustic checks | 64,980 pairs passed at 0.28 before and after the recorded responses. Chromium printed 105 styles through automatic cabinet or spring inserts |
+| Closest printed pair | Mixtape-era street rap and Trap (Southern trap) at 0.3150 |
+| Retuned jazz pair | 2.1241 after the browser pass |
+| Meter and tempo | 2,527 arrangements tested across 6 meters and 3 tempo bands |
+| Saved scores | 722 earlier catalog takes retained tonic, tempo, section and mix data. Sessions 01–29 matched v0.19 score, preset, Float32 PCM and WAV fixtures |
+| Offline and mobile | Chromium verified preloaded player and WAV byte parity, kit recovery, mobile playhead, simulated no-SIMD bypass, isolated offline installation, cache rollback, upgrade, real neural amp and stem exports |
+| Three-minute benchmark | 4.54 s end to end at 22.05 kHz. Sampled main-context JS heap peaked at 164.3 MB over 4.9 s of four-stem playback |
+
+The matrix compares measured audio and performed notes. It does not measure whether people recognize a style. The tests use a fixed set of seeds with automatic rigs at 22.05 kHz. Custom imports, optional neural amps and manual mixes are outside that matrix. The native WAV and WAV export were also compared separately at 48 kHz.
+
+## Remaining release gates
+
+- **Human listening** is pending. The goal is 34 correct out of 40 blind comparisons across five sessions. Synthetic browser tests are excluded.
+- **Device testing** is pending for physical iOS Safari and Bluetooth A2DP. Device packet delivery and long-session total memory have not been measured.
+- **Performance** missed the 1.5-second render target on the 2-CPU runner. The sampled main heap was below 180 MB. This excludes worker heaps and native audio allocations. See the [benchmark](tests/reports/v025-render-budget.json) and [verification guide](tests/acoustics/README.md).
+
+---
+
 # Song Workshop 0.23.0 RC1 · Pacific Pulse
 
 Pacific Pulse builds on Spring Coast, commit 34e39df8. It keeps the v0.19 lineage, the local SpessaSynth 4.4.16 renderer, the existing recording library and 89 sessions.

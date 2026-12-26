@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blind A/B · Rock N Rolla</title>
+<style>:root{color-scheme:dark;--ink:#e9f1f8;--quiet:#b3c6d6;--line:#344d62;--mint:#77e4cb;accent-color:var(--mint)}
+*{box-sizing:border-box}
+body{background:radial-gradient(ellipse at 70% 0%,#132942,#091321 72%);color:var(--ink);font:1rem/1.5 system-ui,sans-serif;margin:0;min-height:100vh}
+main{width:min(100%,40rem);margin:auto;padding:clamp(1rem,5vw,3rem) 1rem 3rem}
+h1,h2,p{margin:.5rem 0 1rem}h1{font-size:clamp(1.64rem,5.8vw,2.3rem);letter-spacing:-.03em;line-height:1.15}
+h2{font-size:1.15rem}
+p,label{color:var(--quiet)}
+.eyebrow,#counter{color:var(--mint);font:650 .78rem/1.6 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}
+fieldset,.track,.card,#sessions a{background:#112137;border:1px solid var(--line);border-radius:12px;min-width:0;margin:0 0 .85rem;padding:.9rem}
+.track header,nav,#sessions a{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.track header strong{font-size:1.17rem}audio{display:block;width:100%;height:46px;margin:.45rem 0 0}
+label{display:block;margin:.65rem 0 0}
+legend{font-weight:700;font-size:1.03rem;padding:.1rem .4rem}
+textarea,input[type=number],select,button,.button,#options label{display:block;font:inherit;color:var(--ink);background:#091523;max-width:100%;padding:.54rem .67rem;border:1px solid var(--line);border-radius:.53rem;min-height:44px}
+input[type=file]{display:block;width:100%;padding:.85rem 0}
+textarea,select,input[type=number]{width:100%;margin-top:.35rem}
+input[type=radio]{width:1.1rem;height:1.1rem;vertical-align:middle;margin:0 .4rem .18rem 0}
+#options label{margin:.4rem 0 0;cursor:pointer}
+#options label:has(:checked){color:var(--mint);border-color:var(--mint);background:#12303a}
+button,.button,#sessions a{font-weight:650;cursor:pointer;text-decoration:none}
+.track button{font-size:.88rem;color:var(--mint);min-height:40px;padding:.4rem .7rem}
+button:disabled{cursor:default;opacity:.4}
+#next,#save{background:var(--mint);color:#0a202b;border-color:transparent}
+a{color:var(--mint)}a:hover,button:enabled:hover{filter:brightness(1.13)}
+:focus-visible{outline:3px solid #f9c780;outline-offset:3px}
+progress{display:block;width:100%;height:.48rem;margin:.7rem 0 1rem}
+#draft,small{color:var(--quiet);font-size:.86rem}
+#counter{margin:0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:.68rem}
+[hidden]{display:none!important}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;color:var(--quiet)}
+</style>
+<main>
+<div class="eyebrow">Rock N Rolla · Listening room</div>
+<h1>Compare two takes</h1>
+<div id="counter" aria-live="polite"></div>
+<progress aria-label="Session progress" id="progress"></progress>
+<p id="instructions">Play both 30-second clips. Each represents one of the two styles below. Identify A, then tell us what you heard.</p>
+<form id="test">
+<section class="track">
+  <header><strong>Clip A</strong><button type="button" id="markA">Mark time</button></header>
+  <audio aria-label="Clip A" id="clipA" preload="metadata" controls playsinline></audio>
+</section>
+<section class="track">
+  <header><strong>Clip B</strong><button type="button" id="markB">Mark time</button></header>
+  <audio aria-label="Clip B" id="clipB" preload="metadata" controls playsinline></audio>
+</section>
+<fieldset id="options"><legend>Which style is clip A?</legend></fieldset>
+<fieldset>
+<legend>Listening notes · optional</legend>
+<div class="split">
+<label>About<select name="clip"><option>Both</option><option>A</option><option>B</option></select></label>
+<label>Seconds<input name="moment" type="number" min="0" max="30" step="0.1" placeholder="0–30"></label>
+</div>
+<label>How sure are you?<select name="confidence"><option value="">Skip</option><option>Guess</option><option>Somewhat sure</option><option>Very sure</option></select></label>
+<label>What helped you tell them apart?<textarea name="works" rows="2" maxlength="1500" placeholder="A rhythm, instrument or phrase…"></textarea></label>
+<label>What felt off or too similar?<textarea name="issue" rows="2" maxlength="1500" placeholder="Which part confused you?"></textarea></label>
+<label>What would you change?<textarea name="change" rows="2" maxlength="1500" placeholder="Suggest one specific improvement."></textarea></label>
+</fieldset>
+<p id="draft" role="status">Your notes stay on this device until you share your response file.</p>
+<nav><button type="button" id="back">Back</button> <button id="next">Next pair</button></nav>
+</form>
+<nav><a class="button" id="save" hidden download="listening-response.json">Download response</a>
+<button id="share" type="button" hidden>Share file</button></nav>
+<p role="status" id="message"></p>
+</main>
+<script>
+const data = {"panel":"239b0edd-b1a1-4307-b0d1-4fb92616a645","session":"60c6eb53-96b8-4b95-b53f-35d567a8e058","number":4,"trials":[{"id":"d42278ca-c95b-495c-914d-faa947849f50","files":["c1914a4e-a758-4476-8551-6c929f8ea2ea.wav","09d5795f-2d29-4bf7-98c7-d1d738ac6a17.wav"],"options":["Brooklyn drill / NY drill","Drill (Chicago)"]},{"id":"74785f2d-69c2-46a2-9725-5a4de799c78a","files":["bd998724-97e0-451d-a33e-85d8b267a53b.wav","e428fde9-a32d-4c6a-8ac1-25293514d8cf.wav"],"options":["Alternative R&B (early)","Neo-soul"]},{"id":"b60afd9e-e002-4309-9a96-432add88cd7b","files":["af2f9d79-715d-4c16-982c-fa0927f923c6.wav","9858392d-0095-46f0-ba81-32d7c0057a8d.wav"],"options":["Folk","Country folk"]},{"id":"e8da0c0e-4ae5-4c08-8b7f-b4864c559a83","files":["145f348b-fc3e-4c61-bde4-b91386605e40.wav","e178d726-61f4-4990-861f-c307302cef2b.wav"],"options":["Surf rock","Garage punk (’60s)"]},{"id":"cafb0d29-22bc-455f-a2e1-38c3dd5981a4","files":["804a801e-7512-475d-b548-17ef8e69bd6e.wav","d1c4b6ee-562c-4a77-bb39-fd580ee3b184.wav"],"options":["Thrash metal","Speed metal (U.S. wave)"]},{"id":"731a2189-d8d9-45a9-ad1b-b3cfe0f4b6a6","files":["c69a9edc-320c-4d8d-840b-2579f82f0320.wav","540796d2-9d3a-4efe-bdef-4e282885f0bd.wav"],"options":["Baroque pop (U.S. wave)","Psychedelic pop (U.S.)"]},{"id":"6d0cbfe2-f3fc-4478-bfcc-e4363dea8dc8","files":["e5745b8f-7638-492b-af23-65c45a03a5d0.wav","565a2338-95c7-4a6e-a618-e27cf053d36f.wav"],"options":["Acid jazz (U.S. revival)","Jazztronica (U.S. acts)"]},{"id":"e48a83a2-41db-4703-a5bd-3bbf187240b5","files":["80d4031b-d793-4aed-9f9d-9175a86986e9.wav","08698e82-870b-446f-9e4f-eedfaff4b5af.wav"],"options":["Norteño (U.S. crossover)","Tejano / Tex-Mex pop"]}]};
+const answers = {}, feedback = {};
+const key = 'rnr/listening/' + data?.session;
+const fields = ['clip','moment','confidence','works','issue','change'];
+const get = id => document.getElementById(id);
+const test = get('test');
+let index = 0;
+function storeNotes(){
+  const id=data.trials[index].id, form=new FormData(test);
+  answers[id]=form.get('genre');
+  feedback[id]=Object.fromEntries(fields.map(k=>[k,form.get(k)]));
+  try{
+    localStorage.setItem(key,JSON.stringify({answers,feedback,index}));
+    get('draft').textContent='Saved on this device. You choose when to share the file.';
+  }catch{get('draft').textContent='Storage unavailable. Finish and download before closing this tab.';}
+}
+function show() {
+  const pair = data.trials[index];
+  test.reset();
+  get('back').disabled=index===0;
+  for(const k of fields)if(feedback[pair.id])test.elements.namedItem(k).value=feedback[pair.id][k];
+  get('counter').textContent = 'Session '+data.number+' · Pair ' + (index + 1) + ' of ' + data.trials.length;
+  get('progress').value=(index+1)/data.trials.length;
+  get('clipA').src = 'audio/' + pair.files[0];
+  get('clipB').src = 'audio/' + pair.files[1];
+  get('options').querySelectorAll('label').forEach(label => label.remove());
+  pair.options.forEach(name => {
+    const label = document.createElement('label'), radio = document.createElement('input');
+    radio.type='radio';radio.name='genre';radio.required=true;
+    radio.value=name;radio.checked=answers[pair.id]===name;
+    label.append(radio,document.createTextNode(name));
+    get('options').append(label);
+  });
+  get('next').textContent = index+1===data.trials.length ? 'Finish session' : 'Next pair';
+}
+for(const side of ['A','B']){
+  const media=get('clip'+side);
+  media.onplay=()=>get(side==='A'?'clipB':'clipA').pause();
+  media.onerror=()=>{get('message').textContent='Could not play clip '+side+'. Check your connection or open the unzipped listeners folder with audio included.';};
+  get('mark'+side).onclick=()=>{
+    const time=media.currentTime.toFixed(1);
+    test.elements.clip.value=side;
+    test.elements.moment.value=time;
+    storeNotes();
+    get('draft').textContent='Marked '+side+' at '+time+' seconds. Describe what you heard.';
+    test.elements.issue.focus();
+  };
+}
+test.onsubmit = event => {
+  event.preventDefault();
+  storeNotes();
+  get('clipA').pause();get('clipB').pause();
+  if(index+1<data.trials.length){index++;show();window.scrollTo(0,0);return;}
+  test.hidden = true;
+  get('counter').textContent = 'Session '+data.number+' complete';
+  get('instructions').textContent='Send this file to the person who invited you. Your answers and notes are inside. Nothing has been uploaded.';
+  const payload=JSON.stringify({panel:data.panel,session:data.session,answers,feedback});
+  const file=new File([payload],'listening-response-'+data.number+'-'+data.session+'.json',{type:'application/json'});
+  const link=get('save');
+  link.download=file.name;
+  link.href=URL.createObjectURL(file);
+  link.hidden=false;
+  if(navigator.canShare?.({files:[file]})){
+    get('share').hidden=false;
+    get('share').onclick=async()=>{
+      try{await navigator.share({files:[file]});}
+      catch(err){if(err.name!=='AbortError')get('message').textContent='Download the file and attach it manually.';}
+    };
+  }
+  window.scrollTo(0,0);
+};
+test.oninput=storeNotes;
+get('back').onclick=()=>{if(index>0){storeNotes();index--;show();window.scrollTo(0,0);}};
+if(data){
+  try{
+    const old=JSON.parse(localStorage.getItem(key));
+    if(old && data.trials[old.index]){Object.assign(answers,old.answers);Object.assign(feedback,old.feedback);index=old.index;}
+  }catch{}
+  show();
+}
+</script></html>

@@ -1,9 +1,211 @@
 "use strict";
 (() => {
+  // src/project/titles.js
+  var words = (s) => s.split("|");
+  var scene = (families2, motifs, places) => ({ families: families2.split(" "), motifs: words(motifs), places: words(places) });
+  var scenes = [
+    scene(
+      "surf",
+      "Riptide|Jetty|Backwash|Breaker|Sandbar|Whitewater|Undertow|Sea Mist|Shoreline|Swell|Rip Current|Foam Trail",
+      "Salt Point|Pelican Cove|Needle Rock|Mermaid Pier|Moonstone Beach|Shark Alley|Beacon Bay|Seal Harbor|Coral Pass|Twin Fins"
+    ),
+    scene(
+      "piano_rag jazz_combo jazz_modal",
+      "Hat Check|Side Street|Silhouette|Night Train|Brass Button|Raincoat|Blue Note|Taxi Fare|Half Step|Parasol",
+      "West Forty-Third|Maple Square|Lantern Hall|Belleview|Canal Street|The Savoy Room|Chestnut Hill|Ashland Avenue"
+    ),
+    scene(
+      "blues_acoustic blues_electric",
+      "Freight Train|Dust Bowl|Payday|Coal Smoke|Levee|Loose Change|Lonesome Whistle|Tin Cup|Back Door|Empty Pocket",
+      "Hollow Bend|Beale Street|East Memphis|River Road|Clarksdale|Union Depot|Blackwater|Lowell County"
+    ),
+    scene(
+      "bluegrass folk country twang",
+      "Wagon Wheel|Fence Post|Honeysuckle|Tin Roof|Pine Needle|Blackbird|County Line|Haywire|Horseshoe|Wedding Ring",
+      "Laurel Fork|Copper Ridge|Stone Creek|Dry Gulch|Mercer County|Sweetwater|Possum Run|Cottonwood|Cedar Hollow|Denton"
+    ),
+    scene(
+      "gospel gospel_modern",
+      "Morning Star|Mercy|Promise|Benediction|Glory|Pilgrim|Dawn Chorus|River Crossing",
+      "Jordan|Zion Hill|Providence|The Chapel Door|Shiloh|Canaan|The River Gate|Mercy Street"
+    ),
+    scene(
+      "garage rockabilly rock punk",
+      "Tailpipe|Loose Screw|Doorbell|Dead End|Firecracker|Chrome Wheel|Double Dare|Bad Habit|Kick Drum|Knockout",
+      "Switchblade Alley|Union Street|The Doghouse|Red Rock|Ramble Hill|The South End|Motor City|Exit Nine|Lucky Lane"
+    ),
+    scene(
+      "psych post_punk indie",
+      "Glass House|Mirror Maze|Paper Crown|Dandelion|Hollow Tree|Porcelain Bird|Quiet Parade|Daydream|Wallpaper|Fire Escape",
+      "Cinder Park|Willow Court|Juniper Hill|The Glass Arcade|Rosewater|Mercury Square|Orchard Lane|Room Seven"
+    ),
+    scene(
+      "metal",
+      "Iron Crown|Ash Cloud|Wraith|War Drum|Serpent|Thunderhead|Pyre|Stone Giant|Blood Moon|Broken Oath|Furnace|Obsidian Gate",
+      "The Iron Keep|Wolf Mountain|The Black Quarry|Raven Hill|The Seventh Gate|Ghost Valley|The Furnace Door|Titan Ridge"
+    ),
+    scene(
+      "soul rnb",
+      "Second Chance|Slow Dance|Sweet Talk|First Kiss|Love Letter|Heartache|Velvet Glove|Tender Touch|Lover\u2019s Knot|Teardrop",
+      "Clover Street|The Blue Room|Magnolia Place|The Terrace|Starlight Square|The Corner Booth|Honey Hill|My Front Door"
+    ),
+    scene(
+      "funk disco",
+      "Hip Pocket|Heel Tap|Strut|Night Shift|Gold Chain|Floor Show|Fancy Footwork|Hot Step|Backbeat|Two-Step",
+      "The Peacock Room|The Uptown Club|Brass Alley|The Gold Coast|Sixth Street|Club Delia|The Floor|Market Square"
+    ),
+    scene(
+      "boom_bap g_funk trap drill",
+      "Night Shift|Corner Store|Loose Change|Front Step|Day Rate|Paper Trail|Pressure|Rain Check|Double Shift|Side Door",
+      "The East Side|The Heights|Fifth and Pine|The West End|South Park|Station Road|The Yard|The Crossroads|The Last Stop"
+    ),
+    scene(
+      "electro breaks house techno",
+      "Phase Shift|Motion|Undercurrent|Signal|Afterimage|Gravity|Frequency|Circuit|Refraction|Daybreak|Orbit|Cascade",
+      "The Outer Ring|Sector Nine|North Pier|The Exchange|The Loop|The Warehouse|The Meridian|The Lower Deck"
+    ),
+    scene(
+      "world",
+      "Courtyard|Garden Dance|Sunflower|Riverboat|Accordion|Sunrise|Sea Breeze|Carnival|Moonflower|Rhythm",
+      "The Plaza|The Old Mill|The Port|The Islands|The Market|The Back Steps|The Courtyard|The Garden Gate"
+    ),
+    scene(
+      "synth_pop pop",
+      "Photograph|Lullaby|First Love|Lucky Penny|Paper Heart|Firefly|Window Seat|Summer Rain|Secret|Goodbye",
+      "The Balcony|Marble Arch|The Seaside|The Old Bridge|Primrose Hill|The Fairground|The Fountain|Sunset Park"
+    )
+  ];
+  var early = scene(
+    "early",
+    "Wedding Bell|Garden Gate|Songbird|Railway|Butterfly|Ribbon|Parasol|Carriage|Sparrow|Sweetheart",
+    "Lantern Hill|Clover Creek|Maple Square|Belmont|Cedar Hollow|Rosewood|Briar Lane|Old Elm Park"
+  );
+  var era = (start, colors2, artifacts, patterns2) => ({ start, colors: words(colors2), artifacts: words(artifacts), patterns: words(patterns2) });
+  var eras = [
+    era(
+      1877,
+      "Golden|Merry|Dear Old|Little|Jolly|Silver|Sweet|Rosy|Bonny",
+      "Parlor Waltz|Carriage Ride|Promenade|Garden Polka|Lantern Song|Sunday Stroll|Bandstand March|Penny Post",
+      "The {a} {m}|{o} for Nell|The {p} Waltz|The {p} Two-Step|A Letter from {p}|The {a} {o}|A Stroll Through {p}|A Sunday at {p}|The {m} Polka|The {a} {m} March"
+    ),
+    era(
+      1910,
+      "Merry|Blue|Wayward|Dapper|Lucky|Crooked|Silver|Dandy|Jolly|Little",
+      "Hatpin|Trolley Bell|Dance Card|Ragtime Doll|Tin Parade|Pocket Watch|Straw Hat|Steam Whistle|Piano Roll|Newsboy",
+      "{p} Rag|The {m} Stomp|The {a} {o}|{a} {m} Blues|The {p} Strut|Down by {p}|{a} {m} Rag|Whistle Me Back to {p}|The {m} Two-Step|{a} {o} Shuffle"
+    ),
+    era(
+      1930,
+      "Blue|Silken|Sleepy|Midnight|Rambling|Wistful|Lonesome|Sweet|Saturday|Swinging",
+      "Radio Hour|Telegram|Postcard|Dance Band|Victory Garden|Penny Arcade|Streetcar|Satin Slipper|Little Ballroom|Night Express",
+      "Moonlight over {p}|{m} for Two|{a} {m}|{p} Serenade|The {o} Swing|Save Me a Dance at {p}|{m} in the Rain|{o} for Two|{a} {o}|When We Met at {p}"
+    ),
+    era(
+      1950,
+      "Cherry Red|Double|Wild|Little|Blue|Golden|Rocking|Lonesome|Lucky|Crazy",
+      "Drive-In|Soda Fountain|Jukebox|Diner|Pay Phone|Hot Rod|Record Hop|Bowling Alley|Rocket Ship|Motor Lodge",
+      "{m} Hop|Meet Me at the {o}|{a} {m}|{p} Shuffle|One Dime for the {o}|{a} {o}|{m} Boogie|Saturday at {p}|{a} {m} Blues|Last Bus to {p}"
+    ),
+    era(
+      1960,
+      "Wild|Blue|Twilight|Cherry|Midnight|Golden|Flying|Secret|Lucky|Savage|Tangerine|Royal",
+      "Transistor|Go-Go Boots|Moonshot|Drive-In|Motor Scooter|Station Wagon|Beach Buggy|Picture Sleeve|Discoth\xE8que|Rocket Ride",
+      "{m} a Go-Go|{p} Stomp|{a} {m}|The {m}|{p} Twist|Out past {p}|{a} {o}|{m} Shake|{p} after Dark|{a} {m} Ride|Runaway {m}|{p} Special"
+    ),
+    era(
+      1970,
+      "Slow|Super|Electric|Free|Stone Cold|Sunday|Big|Heavy|Dusty|Velvet|Golden|Silver",
+      "Eight-Track|Mirror Ball|High-Rise|Van|Turntable|Roller Rink|Midnight Special|Platform Shoes|Pinball|City Bus",
+      "{a} {m}|{m} (Take Me Home)|On the Way to {p}|{a} {o}|Do the {m}|{p} Jam|{a} {m} Revue|{p} on My Mind|The {m} Part II|The Long Way from {p}"
+    ),
+    era(
+      1980,
+      "Electric|Midnight|Chrome|Automatic|Diamond|Hot|Crystal|Wild|Double|Laser|Silver|After-Hours",
+      "Video Club|Arcade|Cassette|Answering Machine|Pager|Satellite|Synthesizer|Night Flight|Taxi Radio|Videotape",
+      "{a} {m}|{m} Tonight|{p} Express|The Last {o}|{p} at Midnight|{a} {o}|{m} on the Line|Escape from {p}|{m} (After Hours)|One Night in {p}"
+    ),
+    era(
+      1990,
+      "Broken|Plastic|Cheap|Faded|Liquid|Sunday|Blind|Secondhand|Concrete|Static|Crushed|Velvet",
+      "Mixtape|Video Store|Dial Tone|Payphone|Camcorder|Photocopy|Basement Show|Cable Box|Record Shop|Lost Tape",
+      "{a} {m}|{o} Blues|{m} Again|Somewhere Near {p}|{m} (Side B)|{a} {o}|Back to {p}|No Sleep in {p}|{m} Weather|{p}, 3 AM"
+    ),
+    era(
+      2e3,
+      "Slow Motion|Last|Cheap|Satellite|Faded|Digital|Summer|Paper|Broken|Lucky|Restless|Distant",
+      "Flip Phone|Burned CD|Screen Name|Missed Call|Disposable Camera|Chat Room|Photo Booth|Voicemail|Demo Disc|Ringtone",
+      "{a} {m}|{m} Season|Postcards from {p}|Your {o}|I Left My {m} in {p}|{a} {o}|Lost Outside {p}|{m} on Repeat|All the Way to {p}|{m} and Other Stories"
+    ),
+    era(
+      2010,
+      "Soft|Faded|Late|Low|Glass|Hollow|Afterglow|Midnight|Daylight|Quiet|Slow|Distant",
+      "Voice Note|Read Receipt|Last Text|Night Mode|Missed Call|Screenshot|Airplane Mode|Playlist|Group Chat|Lost Signal",
+      "{m} Theory|{a} {m}|{p} at 2 AM|Your {o}|Stuck in {p}|{a} {o}|{m} in Reverse|Meet Me Outside {p}|{p} Interlude|{m} on Mute"
+    ),
+    era(
+      2020,
+      "Quiet|Soft|Distant|Blurry|Offline|Half-Speed|Frosted|Late|Slow|Silver|Small|Low",
+      "Voice Memo|Night Mode|Screen Time|Draft Folder|Muted Chat|Deleted Text|Video Call|Camera Roll|Shared Location|Private Story",
+      "{m} Energy|{a} {m}|{p} at 4 AM|Your {o}|Still in {p}|{a} {o}|{m} in Slow Motion|{p} Looks Different|{m} on Read|{m} (Reprise)"
+    )
+  ];
+  var special = [
+    ["piano_rag", 1896, 1935, "{p} Rag|{a} {m} Rag|The {m} Cakewalk|{a} {m} Two-Step|{p} Ragtime|{p} Frolic|The {o} Rag"],
+    ["jazz_combo jazz_modal", 1930, 1975, "{m} for Two|{p} Nocturne|{m} in Blue|{a} {m}|{p} Sessions|{m} by Moonlight|{p} at Four"],
+    ["rockabilly", 1950, 1969, "{p} Bop|{m} Boogie|{a} {m} Baby|Hey, {p}|{a} {m} Rock|The {m} Hop"],
+    ["funk disco", 1965, 1987, "{p} Hustle|Get the {m}|{a} {m} Strut|{m} Fever|{m} All Night|Do the {m}|Down at {p}"],
+    ["boom_bap g_funk trap drill", 1980, 2035, "{p} Freestyle|From {p} with Love|{m} Business|{m} Money|{p} Tapes|{m} Talk|Straight out of {p}|{m} (No Hook)"],
+    ["psych", 1964, 1975, "The {a} {m}|{m} in Bloom|Dreams of {p}|{m} Kaleidoscope|Floating over {p}|{a} {m} Garden"],
+    ["surf", 1958, 1970, "The {a} {m}|{p} Run|Shoot the Curl at {p}|{p} Rumble|The {m} Patrol|{a} {m} Stomp|Last Wave at {p}|{p} Break|{m} Express|{a} {m}"],
+    ["metal", 1968, 2035, "Beneath {p}|{m} of the Fallen|The Siege of {p}|Forged in {p}|{m} Unbound|Ashes of {p}|{m} Ascending|{m} of the Void|Beyond {p}|{m} Eternal"],
+    ["folk bluegrass country twang blues_acoustic blues_electric", 1920, 2035, "A Mile from {p}|My {a} {m}|Long Road to {p}|Six Miles from {p}|When I Left {p}|One More Train to {p}|{m} Blues|If I Get Back to {p}|Two Days in {p}|{a} {m} Waltz"],
+    ["gospel gospel_modern", 1880, 2035, "Lead Me to {p}|{m} on Sunday|The Road to {p}|{m} of Grace|I Heard the Bells at {p}|Gather at {p}|{m} at Dawn"],
+    ["house techno electro breaks", 1980, 2035, "{m} Sequence|{p} Dub|{a} {m}|{p} Transmission|{m} in Motion|{m} Shift|{p} Afterhours|{m} / {o}"],
+    ["soul rnb", 1950, 2035, "Let Me Keep Your {m}|{m} for Sale|{p} on a Sunday|Just One {m}|I Waited at {p}|{m} in the Morning|That {a} {m}"],
+    ["garage punk", 1960, 2035, "Get Out of {p}|No More {m}|{m} Riot|{a} {m}|No Rules at {p}|{p} Rejects|{m} for Breakfast"]
+  ];
+  function titlePeriod(year) {
+    return eras.findLast((e) => Number(year) >= e.start) ?? eras[0];
+  }
+  var byFamily = new Map(scenes.flatMap((row) => row.families.map((f) => [f, row])));
+  function createTitlePicker(random = Math.random) {
+    const recent = [];
+    let lastPattern = "";
+    const pick = (items) => items[Math.floor(random() * items.length)];
+    return (family, year, current = "") => {
+      const period = titlePeriod(year);
+      const validBefore1950 = ["gospel", "gospel_modern", "piano_rag", "jazz_combo", "jazz_modal", "country", "folk", "bluegrass", "twang", "world"];
+      const vintage = year < 1950 && !validBefore1950.includes(family);
+      const theme = vintage ? family?.startsWith("blues") ? "blues_acoustic" : "jazz_combo" : family;
+      const palette = year < 1910 ? early : byFamily.get(theme) ?? byFamily.get("pop");
+      const forms4 = special.find(([names3, start, end]) => year >= start && year <= end && names3.split(" ").includes(family));
+      const variants = forms4 && words(forms4[3]);
+      for (let attempt = 0; attempt < 128; attempt++) {
+        const custom = forms4 && random() < (family === "metal" ? 0.92 : 0.55);
+        const pattern = pick(custom ? variants : period.patterns);
+        const parts = { a: pick(period.colors), o: pick(period.artifacts), m: pick(palette.motifs), p: pick(palette.places) };
+        const title = pattern.replace(/\{(.)\}/g, (_, k) => parts[k]).replace(/ The /g, " the ");
+        if (title === current || recent.includes(title) || pattern === lastPattern || /\b(\w+)\s+\1\b/i.test(title) || title.length > 37) continue;
+        recent.push(title);
+        if (recent.length > 48) recent.shift();
+        lastPattern = pattern;
+        return title;
+      }
+      for (const adj of period.colors) for (const noun of palette.motifs) {
+        const title = adj + " " + noun;
+        if (title !== current && !recent.includes(title)) {
+          recent.push(title);
+          if (recent.length > 48) recent.shift();
+          return title;
+        }
+      }
+    };
+  }
+
   // package.json
   var package_default = {
     name: "rock-n-rolla-song-workshop",
-    version: "0.24.1",
+    version: "0.25.0-rc.1",
     description: "Rock N Rolla Song Workshop \u2014 Current Lines",
     main: "dist/rnr_engine.esm.js",
     directories: {
@@ -25,7 +227,9 @@
       "test:23": "node --test tests/unit/pulse23.test.js && node tests/ui_shell22.mjs ../docs && CHECK_RANK=1 node tests/pulse23_browser.mjs ../docs",
       "test:22": "node --test tests/unit/routing22.test.js tests/unit/recorded_banks.test.js tests/unit/specialists.test.js tests/unit/*lstm* && node tests/ui_shell22.mjs ../docs && node tests/routing22_browser.mjs ../docs",
       "test:unit": "node tests/run_acceptance_node.mjs",
-      "test:browser": "node tests/run_acceptance_browser.mjs"
+      "test:browser": "node tests/run_acceptance_browser.mjs",
+      "test:25": "node tests/unit/coast.test.js && node tests/coast_browser.mjs ../docs",
+      "audit:audio": "node tests/run_distinctiveness_matrix.mjs --bars 100 --expect src/genres/canonical.json"
     },
     keywords: [],
     author: "",
@@ -215,7 +419,7 @@
     const sr = bundle.sampleRate, { lead: a, chords: b, bass: c, drums: d } = bundle.stems;
     const [ga, gb, gc, gd] = gains;
     const mono = id === "basement" || id === "horn" || id === "disc" || id === "mono";
-    const early = id === "early", tape = id === "tape", glass = id === "glass", war = id === "war", modern = id === "modern";
+    const early2 = id === "early", tape = id === "tape", glass = id === "glass", war = id === "war", modern = id === "modern";
     let energy = 0;
     for (let i = 0; i < L.length; i += 16) {
       const v = a.left[i] ** 2 + b.left[i] ** 2 + c.left[i] ** 2 + d.left[i] ** 2;
@@ -255,9 +459,9 @@
       }
       kick += kickHz * (drum - kick);
       const attack = Math.abs(drum - kick);
-      if (early || glass) {
+      if (early2 || glass) {
         drum *= rhythm(Math.abs(drum));
-        if (early) lead *= channel(Math.abs(lead));
+        if (early2) lead *= channel(Math.abs(lead));
         else bass2 *= channel(Math.abs(bass2));
       }
       if (modern || war) {
@@ -280,7 +484,7 @@
       } else if (mono) {
         const mix = lead + chord2 + bass2 + drum;
         l = r = mix + p[4] * sendL(mix);
-      } else if (early) {
+      } else if (early2) {
         l = 1.41 * chord2 + bass2 + drum + p[4] * sendL(lead);
         r = 1.41 * lead + bass2 + drum + p[4] * sendR(chord2);
       } else {
@@ -1301,11 +1505,11 @@
     return Object.hasOwn(GENRE_ALIASES, key) ? GENRE_ALIASES[key] : void 0;
   }
   function promptGenre(text) {
-    const words = " " + slug(text).replaceAll("_", " ") + " ";
-    if (words.includes(" garage rock revival ")) return "garage_rock_revival";
-    if (words.includes(" garage rock ")) return "garage_rock";
-    if (words.includes(" instrumental surf rock ")) return "surf_rock";
-    if (words.includes(" garage fuzz punk ")) return "garage_punk_60s";
+    const words2 = " " + slug(text).replaceAll("_", " ") + " ";
+    if (words2.includes(" garage rock revival ")) return "garage_rock_revival";
+    if (words2.includes(" garage rock ")) return "garage_rock";
+    if (words2.includes(" instrumental surf rock ")) return "surf_rock";
+    if (words2.includes(" garage fuzz punk ")) return "garage_punk_60s";
   }
   var labels = {
     garage_rock: "60s Garage Rock",
@@ -4399,9 +4603,9 @@
     masterSeed = masterSeed >>> 0;
     const effDNA = resolveEffectiveDNA(spec);
     const tonic = spec.key != null && spec.key !== "auto" ? pc4(parseInt(spec.key, 10)) : spec.blueprintVersion >= 24 ? autoKey(spec, spec.seed64 ?? masterSeed) : effDNA.defaultKey ?? effDNA.primaryStyle.tonic;
-    const special2 = study(spec, masterSeed, effDNA, tonic, hashStr, mulberry32);
-    if (special2) {
-      const { sections: sections3, key, kind } = special2;
+    const special3 = study(spec, masterSeed, effDNA, tonic, hashStr, mulberry32);
+    if (special3) {
+      const { sections: sections3, key, kind } = special3;
       const totalBars = sections3.reduce((n, s) => n + s.bars, 0);
       return finalizeBand({ version: scoreVersion(spec), seed: masterSeed, spec: JSON.parse(JSON.stringify(spec)), effDNA, tonic: key, bpm: spec.bpm, meter: spec.meter, study: kind, totalBars, totalEighths: totalBars * 8, durationSec: sections3[0].tempo19 ? sections3.reduce((sum, s) => sum + s.bars * 240 / s.tempo19, 0) : totalBars * 240 / spec.bpm, sections: sections3 });
     }
@@ -4999,11 +5203,11 @@
   }
 
   // src/project/feedback.js
-  function bindFeedback({ getSong, getTitle, getTime }) {
+  function bindFeedback({ getSong, getTitle, getTime, getPlayback }) {
     const form = document.getElementById("listenerNotes"), status = document.getElementById("noteStatus");
     const memory = /* @__PURE__ */ new Map();
     let key;
-    const fields2 = ["seconds", "rating", "part", "works", "issue", "change"];
+    const fields2 = ["seconds", "rating", "part", "output", "source", "markedRate", "works", "issue", "change"];
     const read = () => Object.fromEntries(fields2.map((k) => [k, form.elements.namedItem(k).value]));
     function save() {
       if (!key) return;
@@ -5032,9 +5236,18 @@
       for (const k of fields2) if (typeof data?.[k] === "string") form.elements.namedItem(k).value = data[k];
       status.textContent = data ? "Draft restored." : "";
     }
-    form.oninput = save;
+    form.oninput = (event) => {
+      if (event.target.name === "seconds") {
+        form.elements.source.value = "";
+        form.elements.markedRate.value = "";
+      }
+      save();
+    };
     document.getElementById("markMoment").onclick = () => {
+      const { path, rate } = getPlayback();
       form.elements.namedItem("seconds").value = Math.max(0, getTime()).toFixed(1);
+      form.elements.source.value = path === "media" ? "Native WAV" : path === "live" ? "Live mixer / section" : "";
+      form.elements.markedRate.value = rate ?? "";
       save();
     };
     form.onsubmit = async (event) => {
@@ -5778,6 +5991,8 @@
     outlaw_country: { rule: "strum", comp: "string", grid: "train" },
     post_bop: { rule: "extensions", comp: "piano", riff: "0359be" },
     avant_garde_jazz: { comp: "piano", rule: "quartal", riff: "16b" },
+    acid_jazz_u_s_revival: { grid: "go", rule: "scratch", comp: "muted", bass: "finger_electric_bass", drums: "funk_pocket_kit", swing: 0.55, riff: "26bde" },
+    jazztronica_u_s_acts: { grid: "breaks", rule: "extensions", comp: "rhodes", drums: "hiphop_sp1200_kit", swing: 0.52, riff: "037ae" },
     jazz_fusion: { rule: "extensions", comp: "rhodes", mode: "dorian" },
     jazz_funk: { rule: "scratch", comp: "clav", grid: "go" },
     boogie_blues: { rule: "barrelhouse", comp: "tack" },
@@ -8265,7 +8480,7 @@
     }));
   }
   function blueprint(style, tradition, delta = {}) {
-    const era = delta.era ?? tradition.era;
+    const era2 = delta.era ?? tradition.era;
     const [form, bars] = forms3[tradition.form];
     const matrix = style.chords.map((_, i, all) => all.map((__, j) => j === (i + 1) % all.length ? 0.85 : j === i ? 0.15 : 0));
     return {
@@ -8292,11 +8507,11 @@
       gestures: { lead: style.dna.gesture, comp: tradition.comp, bass: tradition.bass, drums: tradition.drums, accentPattern: "048c", gate: 0.78 },
       arrangement: { form, bars, energy: form.map((s) => sectionEnergy[s]), rare: [{ type: tradition.rare, probability: 0.15 }], forbidden: tradition.forbidden },
       dsp: {
-        era,
-        highPassHz: bands[era][0],
-        lowPassHz: bands[era][1],
-        bus: ["basement", "horn", "disc", "mono"].includes(era) ? "mono" : "stereo",
-        surface: ["horn", "disc"].includes(era),
+        era: era2,
+        highPassHz: bands[era2][0],
+        lowPassHz: bands[era2][1],
+        bus: ["basement", "horn", "disc", "mono"].includes(era2) ? "mono" : "stereo",
+        surface: ["horn", "disc"].includes(era2),
         targetLufs: -14,
         room: style.dna.room,
         amp: delta.amp ?? tradition.amp
@@ -8331,7 +8546,7 @@
     };
     return { id: "family_" + id, delta };
   });
-  var byFamily = new Map(familyRecords.map((record) => [record.id, record.delta]));
+  var byFamily2 = new Map(familyRecords.map((record) => [record.id, record.delta]));
   var keyData = {
     garage: "blues_hex",
     hip_hop: "dorian",
@@ -8350,9 +8565,9 @@
   };
   var details = /* @__PURE__ */ new Map();
   var archivedMix = /* @__PURE__ */ new Map();
-  var canonicalRecords = canonical_default.map(([id, name, familyId, tempo, color2, riff, era]) => {
+  var canonicalRecords = canonical_default.map(([id, name, familyId, tempo, color2, riff, era2]) => {
     const [source2, , wave, group] = families[familyId];
-    const parent = "family_" + familyId, p = byFamily.get(parent);
+    const parent = "family_" + familyId, p = byFamily2.get(parent);
     const style = styles2.get(source2), overrides = heavy_default[id] ?? {};
     const bpm = overrides.bpm ?? tempo;
     const scale = overrides.mode ?? keyData[familyId] ?? style.scale;
@@ -8360,7 +8575,7 @@
     if (!lead || !SCALES[scale]) throw new Error(id + ": unknown timbre or mode");
     const patchDNA = { ...style.dna, lead, comp: overrides.comp ?? style.dna.comp, bass: overrides.bass ?? style.dna.bass };
     if (source2 === "garage_punk_60s" && patchDNA.lead === "germanium_fuzz_guitar") patchDNA.lead = "clean_twang_guitar";
-    const recording = overrides.era ?? era;
+    const recording = overrides.era ?? era2;
     const [low, high] = bands[recording];
     const width = ["jazz_combo", "metal", "folk"].includes(familyId) ? 26 : 16;
     const min = Math.max(40, bpm - width), max = Math.min(260, bpm + width);
@@ -10854,7 +11069,8 @@
   }
   var state = {
     ...playerDefaults,
-    title: "Neon Summer",
+    level17: "match",
+    title: "",
     titleEdited: false,
     seed: 12345,
     genre: "Rock",
@@ -10913,7 +11129,7 @@
     neuralRack.cancel();
     insertJob.abort();
     insertJob = new AbortController();
-    special?.cancelActiveRender();
+    special2?.cancelActiveRender();
     engine.cancelActiveRender();
     return renderSeq;
   }
@@ -11290,11 +11506,16 @@
       targetLufs: state.mode17 === "legacy" ? -14 : eraTarget(state.recording === "auto" ? medium(state.year) : state.recording)
     };
   }
-  function generateAutoTitle(style, seed) {
-    const a = ["Neon", "Velvet", "Midnight", "Golden", "Pacific", "Crimson", "Cedar", "Electric", "Harlem", "Bakersfield"];
-    const b = ["Summer", "Groove", "Reverb", "Nocturne", "Breakdown", "Highway", "Revival", "Mirage", "Pocket", "Waltz"];
-    const h = hashStr(`${style.id}::${seed}`);
-    return `${a[h % a.length]} ${b[(h >>> 5) % b.length]}`;
+  var pickTitle = createTitlePicker();
+  function generateAutoTitle(spec) {
+    const id = spec.genreId || mappedStyle(spec.primaryStyleId);
+    return pickTitle(gameStyles.get(id)?.family, spec.year, state.title);
+  }
+  function nameCurrentTake(spec) {
+    state.title = generateAutoTitle(spec);
+    state.suggestedIn = spec.year;
+    state.titleEdited = true;
+    $2("songTitleInput").value = state.title;
   }
   function preflightSong(song) {
     const result = preparePerformance(song, (s) => engine.buildPerformance(s));
@@ -11335,6 +11556,7 @@
         instruments: state.instruments
       });
       state.stemBundle = bundle;
+      if (neuralRack.bypassed) state.performance = { ...perf, studio: bundle.performance.studio };
       state.mixedMaster = mixed;
       player.prime(mixed);
       totalDurSec = bundle.durationSec;
@@ -11367,11 +11589,8 @@
     stopPlay();
     const spec = buildCurrentSpec();
     if (sectionSeeds) spec.sectionSeeds = sectionSeeds;
-    const st = getStyleById(spec.primaryStyleId);
-    if (!state.titleEdited) {
-      state.title = spec.primaryStyleId === "surf_rock" && state.seed === 12345 ? "Neon Summer" : generateAutoTitle(st, state.seed);
-      if ($2("songTitleInput")) $2("songTitleInput").value = state.title;
-    }
+    if (!state.titleEdited || state.suggestedIn != null && state.suggestedIn !== spec.year)
+      nameCurrentTake(spec);
     state.song = composeScore(spec, state.seed);
     state.performance = buildCurrentPerformance();
     refreshAllViews();
@@ -11388,14 +11607,13 @@
     const seq = supersede();
     stopPlay();
     const spec = buildCurrentSpec();
-    const st = getStyleById(spec.primaryStyleId);
     const cands = [];
     try {
       await engine.initBank();
       for (let i = 0; i < 4; i++) {
         if (seq !== renderSeq) return;
         const cSeed = state.seed + i * 7919 >>> 0;
-        const cTitle = generateAutoTitle(st, cSeed);
+        const cTitle = generateAutoTitle(spec);
         const { song, performance: perf } = preflightSong(composeScore(spec, cSeed));
         let bundle = await renderWithLead(perf, { sampleRate: +state.rate17, releaseSec: 3.2 }, seq, true);
         if (seq !== renderSeq) return;
@@ -11432,6 +11650,8 @@
     stopPlay();
     state.seed = c.seed;
     state.title = c.title;
+    state.titleEdited = true;
+    state.suggestedIn = c.song.spec.year;
     state.song = c.song;
     const spec = c.song.spec;
     genreMode = !!spec.genreDNA;
@@ -11483,6 +11703,7 @@
       displayCatalog(state.song);
       refreshEditor();
     }
+    syncSpring(state.performance?.studio);
     syncDrumOptions($2("routeDrums"), state.performance?.tracks.drums);
     const activeStyle = genreMode && gameStyles.has(canonicalId) ? pickerName(gameStyles.get(canonicalId)) : getStyleById(state.subgenre).name.replace(/\s*\(\d{4}\)$/, "");
     setText("genreProfileStatus", genreMode ? "Career catalog \xB7 361 styles with band dynamics" : "Archived arrangement \xB7 Generate creates a new catalog song");
@@ -11677,13 +11898,13 @@
   function drawVisualizer(playheadRatio) {
     const canvas = $2("vizCanvas");
     if (!canvas || !canvas.parentElement) return;
-    const rect = canvas.parentElement.getBoundingClientRect();
+    const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const key = [Math.floor(rect.width), Math.floor(rect.height), vizMode].join("/");
     if (rollCache?.song === state.song && rollCache?.key === key) return tickViz(playheadRatio, true);
     rollCache = { key, song: state.song };
     if (canvas.width !== Math.floor(rect.width) || canvas.height !== Math.floor(rect.height)) {
-      canvas.width = Math.max(300, Math.floor(rect.width));
+      canvas.width = Math.max(1, Math.floor(rect.width));
       canvas.height = Math.max(120, Math.floor(rect.height));
     }
     const ctx = canvas.getContext("2d");
@@ -11713,7 +11934,10 @@
         ctx.stroke();
         ctx.fillStyle = "#94a3b8";
         ctx.font = "bold 10px ui-monospace, monospace";
-        ctx.fillText(sec.name.toUpperCase(), sx + 4, 13);
+        const room2 = sec.gridEighths * pxPer8 - 7;
+        const title = sec.name.toUpperCase();
+        const label = [title, title.slice(0, 3), title[0]].find((s) => s && ctx.measureText(s).width <= room2);
+        if (label) ctx.fillText(label, sx + 4, 13);
         sec.drumEvents.forEach((d) => {
           const x = (cur8 + d.step8) * pxPer8;
           ctx.fillStyle = d.type === "kick" ? "#f59e0b" : d.type === "snare" ? "#fde047" : "rgba(148,163,184,0.35)";
@@ -11744,7 +11968,7 @@
     const head = $2("vizHead");
     head.hidden = playheadRatio <= 0;
     head.style.transform = "translateX(" + Math.round(W * playheadRatio) + "px)";
-    if (lightDisplay.matches && !reset) return;
+    if (lightDisplay.matches && !reset && vizMode !== "scope") return;
     const ctx = scope.getContext("2d");
     if (reset || vizMode !== "roll") ctx.clearRect(0, 0, W, H);
     if ((!lightDisplay.matches || vizMode === "scope") && (transportState === "playing" || vizMode === "scope") && state.mixedMaster && (vizMode === "both" || vizMode === "scope")) {
@@ -11868,13 +12092,13 @@
     loadBand(r);
     Object.assign(state, { structure: r.structure || "auto", mode: r.mode || "auto", key: r.key ?? "auto", energyCurve: r.energyCurve || "arc" });
     for (const k of ["melodyVariation", "harmonyVariation", "grooveVariation"]) state[k] = r[k] || 0;
-    state.title = r.title;
-    state.titleEdited = true;
+    state.title = r.title ?? "";
+    state.titleEdited = !!r.title;
+    state.suggestedIn = null;
     syncControlsFromState();
     const studioTab = document.querySelector('.tab-btn[data-tab="tab-studio"]');
     if (studioTab) studioTab.click();
     await generateAndRender(autoPlay, r.sectionSeeds);
-    state.titleEdited = false;
   }
   var gameStyles = new Map(GENRE_CATALOG.map((row) => [row.id, row]));
   function mappedStyle(id) {
@@ -12125,7 +12349,8 @@
     const patches = state.stemBundle?.actualPresets;
     setText("signal16", patches && p ? ["lead", "chords", "bass", "drums"].map((role) => role + " \xB7 " + (p.tracks[role].silent ? "silent" : patches[role])).join("   /   ") : "Preparing instrument routing\u2026");
     const rig = p?.studio;
-    setText("captureStatus", neuralRack.bypassed ? "SIMD unavailable \xB7 Deluxe bypassed \xB7 cabinet and spring controls active" : rig ? [
+    const fallbackNote = neuralRack.bypassed ? "SIMD unavailable \xB7 Deluxe bypassed / " : "";
+    setText("captureStatus", rig ? fallbackNote + [
       rig.spring ? "AKG spring \xB7 " + Math.round(rig.spring * 100) + "%" : "Spring off",
       cabinetImpulse ? cabinetImpulse.name : rig.capture && rig.capture !== "off" ? "Vintage " + rig.capture.toUpperCase() : "Amp cabinet"
     ].join("  /  ") : "");
@@ -12149,6 +12374,7 @@
     displayCatalog(s);
   };
   $2("find16").onclick = () => {
+    releasePreset();
     const spec = buildCurrentSpec(), list = readCatalog(state.song).concat({ fp: fingerprint(state.song), title: state.title });
     let best = 101, seed = state.seed;
     for (let i = 1; i <= 24; i++) {
@@ -12165,7 +12391,7 @@
     $2("candidateDrawer").classList.add("hidden");
     generateAndRender(false);
   };
-  var special = null;
+  var special2 = null;
   var specialUrl = null;
   var presets16 = [];
   var bankEpoch = 0;
@@ -12194,9 +12420,12 @@
     Object.assign(state, soundDefaults, { leadGear: "", rhythmGear: "", technique: "auto", amp: "auto" });
     $2("patch16").value = "";
   }
-  function syncSpring() {
+  function syncSpring(rig) {
+    const surf = (canonicalId || state.subgenre) === "surf_rock";
+    const automatic = rig ? Math.round((rig.spring || 0) * 100) : !surf || state.surfVoice === "keys" ? 0 : state.surfVoice === "acoustic" ? 7 : 36;
+    const amount = state.springSend === "manual" ? state.springMix : state.springSend === "off" ? 0 : automatic;
     for (const k of ["dwell", "tankTone", "springMix"]) {
-      const value = k === "springMix" && state.springSend !== "manual" ? state.springSend === "off" || (canonicalId || state.subgenre) !== "surf_rock" ? 0 : state.surfVoice === "acoustic" ? 7 : 36 : state[k];
+      const value = k === "springMix" ? amount : state[k];
       $2(k + "Value").textContent = value + "%";
       $2(k).value = value;
     }
@@ -12236,9 +12465,9 @@
       }
       const choices = presets.filter((p) => !p.isGMGSDrum);
       if (!choices.length) throw Error("No melodic presets.");
-      special?.cancelActiveRender();
-      special?.dispose();
-      special = next;
+      special2?.cancelActiveRender();
+      special2?.dispose();
+      special2 = next;
       if (specialUrl) URL.revokeObjectURL(specialUrl);
       specialUrl = url;
       state.library17 = $2("library17").value = "base";
@@ -12333,19 +12562,19 @@
       perf = { ...perf, studio: {
         ...old,
         bypassLeadAmp: false,
-        capture: ir ? "off" : old.capture === "uk" ? "uk" : "us",
+        capture: ir || state.cabCapture === "off" ? "off" : old.capture === "uk" ? "uk" : "us",
         spring: state.springSend === "off" ? 0 : state.springSend === "manual" ? old.spring : old.spring || 0.22
       } };
     }
     const local = selected16();
     let bundle;
-    if (local && special && !perf.tracks.lead.silent) {
+    if (local && special2 && !perf.tracks.lead.silent) {
       const routes = { ...perf.routes };
       delete routes.lead;
       const backing = { ...perf, tracks: { ...perf.tracks, lead: { ...perf.tracks.lead, silent: true } } };
       const [base, extra] = await Promise.all([
         engine.renderPerformance(backing, { ...opts, routes }),
-        special.renderPerformance(specialistPerformance(perf, local), { ...opts, routes: {} })
+        special2.renderPerformance(specialistPerformance(perf, local), { ...opts, routes: {} })
       ]);
       if (extra.actualPresets.lead !== local.name || !extra.stems.lead.peak) throw Error("Local lead preset unavailable.");
       base.stems.lead = extra.stems.lead;
@@ -12499,6 +12728,7 @@
   });
   $2("seedInput")?.addEventListener("input", (e) => {
     state.seed = +e.target.value || 1;
+    state.titleEdited = false;
     releasePreset();
     generateAndRender(false);
   });
@@ -12512,11 +12742,11 @@
   $2("songTitleInput")?.addEventListener("input", (e) => {
     state.title = e.target.value || "Untitled";
     state.titleEdited = true;
+    state.suggestedIn = null;
   });
   $2("rollTitleBtn")?.addEventListener("click", () => {
-    state.title = generateAutoTitle(getStyleById(state.subgenre), Date.now());
-    $2("songTitleInput").value = state.title;
-    state.titleEdited = true;
+    nameCurrentTake({ genreId: canonicalId, primaryStyleId: state.subgenre, year: state.year });
+    updateTransportUI(transportState === "playing" ? player.position() : pausedAtSec);
   });
   $2("genBtn")?.addEventListener("click", () => {
     state.seed = (state.seed + 1013904223) % 999999;
@@ -12549,9 +12779,17 @@
       drawVisualizer(t / Math.max(1, totalDurSec));
     }
   });
-  $2("vizModeBtn")?.addEventListener("click", () => {
+  function displayMode() {
+    if (lightDisplay.matches && vizMode === "both") vizMode = "roll";
+    const label = { roll: "Roll", scope: "Scope", both: "Roll + scope" }[vizMode];
+    setText("vizModeBtn", label);
+    $2("vizModeBtn").setAttribute("aria-label", "Player display, " + label + ". Change display");
+  }
+  displayMode();
+  lightDisplay.addEventListener?.("change", displayMode);
+  $2("vizModeBtn").addEventListener("click", () => {
     vizMode = vizMode === "both" ? "roll" : vizMode === "roll" ? "scope" : "both";
-    setText("vizModeBtn", `View: ${vizMode === "both" ? "Roll + Scope" : vizMode === "roll" ? "Roll Only" : "Scope Only"}`);
+    displayMode();
     drawVisualizer(pausedAtSec / Math.max(1, totalDurSec));
   });
   var genrePicker = $2("canonicalGenre");
@@ -12560,12 +12798,10 @@
     const range = genreTempo(id);
     const lock = state.lockBpm && state.bpm >= range.min && state.bpm <= range.max;
     const spec = createGenreSpec(id, { seed: state.seed, ...lock ? { bpm: state.bpm, tempoFeel: "manual" } : {} });
-    const label = genrePicker.selectedOptions[0].text;
     return loadRecipe({
       ...spec,
       genreDNA: true,
       style: spec.primaryStyleId,
-      title: label,
       seed: state.seed,
       rate17: state.rate17,
       level17: "match",
@@ -12619,6 +12855,7 @@
           seed: song.seed,
           title,
           titleEdited: true,
+          suggestedIn: null,
           bpm: song.bpm,
           year: spec.year ?? getStyleById(spec.primaryStyleId).year,
           meter: song.meter,
@@ -12877,7 +13114,7 @@ Measured Mean Pairwise Distance across ${pairs} pairs: ${avgDist}%`);
   window.addEventListener("resize", () => drawVisualizer(pausedAtSec / Math.max(1, totalDurSec)));
   window.addEventListener("beforeunload", () => {
     clearPendingSlider();
-    special?.dispose();
+    special2?.dispose();
     pilotEngine?.dispose();
     stopPlay();
     engine.dispose();
@@ -12919,7 +13156,8 @@ Measured Mean Pairwise Distance across ${pairs} pairs: ${avgDist}%`);
   var refreshFeedback = bindFeedback({
     getSong: () => state.song,
     getTitle: () => state.title,
-    getTime: () => transportState === "playing" ? player.position() : pausedAtSec
+    getTime: () => transportState === "playing" ? player.position() : pausedAtSec,
+    getPlayback: () => ({ path: player.path, rate: state.mixedMaster?.sampleRate })
   });
   $2("feedbackPlay").onclick = togglePlay;
   $2("songTitleInput").addEventListener("input", refreshFeedback);

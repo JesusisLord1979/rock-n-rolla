@@ -1,31 +1,38 @@
 # Rock N Rolla Song Workshop
 
-**v0.23.0 RC1 · Pacific Pulse** builds on Spring Coast and the original v0.19 Basement Circuit codebase. [Open the Workshop](https://jesusislord1979.github.io/rock-n-rolla/).
+[Open the Workshop](https://jesusislord1979.github.io/rock-n-rolla/) · [Blind listening room](https://jesusislord1979.github.io/rock-n-rolla/listen/)
 
-Choose **Studio → Surf Rock** and try Slow, Mid-Tempo and Fast. The bass and drums change with the tempo. **Auto** varies the tempo with the seed across all 361 game styles and 28 Workshop arrangements. Drag the BPM slider to keep a fixed tempo on Generate.
+**v0.25.0 RC1 · Current Lines** continues the v0.19 Basement Circuit codebase. Studio has one picker for the 361 game styles. Session recall and project import still understand older arrangements.
 
-Finished mixes play through the browser's native media player. The Mixer and section auditions use Web Audio. Use **Feedback** to mark a time and save listening notes locally. Bluetooth hardware and full-catalog listening checks are still open.
+Choose **Surf rock**, leave key and tempo on **Auto**, then press **Generate** for another take. Switch between Slow, Mid-tempo and Fast to hear the lead register, rhythm section and harmony change together. Moving the slider sets the current take. **Lock BPM on Generate** carries that tempo forward. In Recording, compare the spring tank, cabinet and era controls. A finished mix uses the native media player at 48 kHz by default.
 
-See the [genre review](dist/GENRE_AUDIT.md) for the retained IDs, year aliases and instrument labels.
+Tap the dice beside the song title for a new suggestion based on the year and style. Titles vary independently of the music seed. You can rename the current song without changing the audio.
 
-## GitHub Pages
+## Listening
 
-In **Settings → Pages**, use **Deploy from a branch**, select **main** and **/docs**, then save. The static directory includes local SoundFonts, the playback worker, the standalone engine, licenses and the opt-in offline installer. The app resolves assets relative to the project URL.
+**Feedback** saves timestamped notes for the active song. The listening room has five randomized sessions. Assign a different one to each tester. Each compares eight pairs of unlabeled 30-second clips. Listeners can mark a moment and download or share their JSON response. The site collects no responses. The [facilitator guide](dist/tests/acoustics/README.md) covers scoring.
 
-## Rebuild and verify
+## Build and verify
 
-Use Node.js 24 and Chromium. Set `CHROME17` to the Chromium executable if it is installed outside `/usr/bin/chromium`.
+The editable project is in [dist/](dist/). GitHub Pages serves [docs/](docs/) from main. The app uses relative paths, local SpessaSynth workers, SoundFonts and recorded impulse responses. The optional listening clips load separately from the offline Workshop cache.
+
+Use Node 24 and Chromium. Set CHROME17 if Chromium is installed outside /usr/bin/chromium.
 
 ```sh
 cd dist
 npm ci
 npm run build:pages
 npm run test:catalog
+node tests/catalog_sweep.mjs
 npm run test:worker
+npm run test:studio
+npm run test:22
 npm run test:23
+npm run test:25
 npm run test:pages
+node tests/v019_game_regression.mjs
+cd ../docs
+sha256sum -c CHECKSUMS.sha256
 ```
 
-To check the deployed files locally, run `sha256sum -c CHECKSUMS.sha256` from the repository's `docs` folder. Serve that folder over HTTP or HTTPS for playback.
-
-See [the Workshop release notes](dist/RELEASE_NOTES.md) for the release candidate's test coverage and remaining release gates.
+See the [release notes](dist/RELEASE_NOTES.md), [catalog review](dist/GENRE_AUDIT.md) and [game integration example](dist/README.md). The two acoustic matrices cover all 64,980 style pairs. Listening results, device performance and the browser benchmark have separate acceptance criteria.

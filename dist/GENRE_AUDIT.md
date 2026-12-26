@@ -1,4 +1,4 @@
-# Proposed merge vs. keep review · v0.23
+# Proposed merge vs. keep review · v0.25.0-rc.1
 
 Compared all 361 game IDs across 64,980 pairs. The pass flags case and punctuation matches, era or parenthetical qualifiers, two-thirds token overlap, and close Garage, Chicago house and Go-go labels. The table gives the first difference found. No catalog row is modified by the audit.
 
@@ -49,11 +49,11 @@ The aliases accept older song and game references. All 361 canonical IDs remain 
 | Same label | g_funk | g_funk_2 | Keep | Lead · gfunk_whistle_sine / clavinet_autowah |
 | Garage | garage_punk_60s | garage_revival_2nd_wave | Keep | Lead · clean_twang_guitar / electric_guitar_lead |
 | Garage | garage_punk_60s | garage_rock | Keep | Lead · clean_twang_guitar / vox_combo_organ |
-| Garage | garage_punk_60s | garage_rock_revival | Keep | Accents · 0368c / 0268ae |
+| Garage | garage_punk_60s | garage_rock_revival | Keep | Comp · vox_combo_organ / electric_guitar_lead |
 | Garage | garage_revival_2nd_wave | garage_rock | Keep | Lead · electric_guitar_lead / vox_combo_organ |
 | Similar names | garage_revival_2nd_wave | garage_rock_revival | Keep | Lead · electric_guitar_lead / clean_twang_guitar |
 | Similar names | garage_rock | garage_rock_revival | Keep | Lead · vox_combo_organ / clean_twang_guitar |
-| Similar names | garage_rock_revival | indie_rock_revival | Keep | Comp · vox_combo_organ / electric_guitar_lead |
+| Similar names | garage_rock_revival | indie_rock_revival | Keep | Comp · electric_guitar_lead / chorus_guitar |
 | Short name | go_go | go_go_funk | Keep | Lead · clavinet_autowah / brass_section |
 | Similar names | hip_hop_rap | midwest_hip_hop_classic | Keep | Lead · warm_analog_lead / grand |
 | Similar names | hip_hop_rap | southern_hip_hop_early_form | Keep | Lead · warm_analog_lead / hammond_b3_organ |
@@ -68,7 +68,7 @@ The aliases accept older song and game references. All 361 canonical IDs remain 
 | Similar names | post_punk | post_punk_revival_u_s | Keep | Lead · chorus_guitar / muted |
 | Qualifier | post_rock_u_s | post_rock_u_s_wave | Keep | Lead · clean_twang_guitar / chorus_guitar |
 | Similar names | power_pop | power_pop_revival | Keep | Lead · twelve_guitar / electric_guitar_lead |
-| Similar names | singer_songwriter_folk | singer_songwriter_rock | Keep | Comp · acoustic_plucked_string / electric_guitar_lead |
+| Similar names | singer_songwriter_folk | singer_songwriter_rock | Keep | Lead · acoustic_plucked_string / grand |
 | Same label | soul_blues | soul_blues_2 | Keep | Lead · hammond_b3_organ / brass_sax_lead |
 | Same label | soul_jazz | soul_jazz_2 | Keep | Lead · hammond_b3_organ / brass_sax_lead |
 | Similar names | swing_revival_u_s | western_swing_revival | Keep | Lead · brass_section / hollow_guitar |
@@ -79,7 +79,7 @@ The aliases accept older song and game references. All 361 canonical IDs remain 
 
 ## Workshop overlap
 
-21 Workshop arrangements share an ID or normalized name with the game list. They are saved arrangement formats. Keep their internal IDs and show them in a separate labeled group within the style picker.
+21 Workshop arrangements share an ID or normalized name with the game list. They are saved arrangement formats. Their IDs are kept for project import and session recall. Only the canonical entries appear in Studio.
 
 - Surf Rock (1963) (surf_rock)
 - Garage Fuzz Punk (1966) (garage_punk_60s)

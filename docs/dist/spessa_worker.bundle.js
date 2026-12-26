@@ -54891,7 +54891,7 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
   // package.json
   var package_default = {
     name: "rock-n-rolla-song-workshop",
-    version: "0.24.1",
+    version: "0.25.0-rc.1",
     description: "Rock N Rolla Song Workshop \u2014 Current Lines",
     main: "dist/rnr_engine.esm.js",
     directories: {
@@ -54913,7 +54913,9 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
       "test:23": "node --test tests/unit/pulse23.test.js && node tests/ui_shell22.mjs ../docs && CHECK_RANK=1 node tests/pulse23_browser.mjs ../docs",
       "test:22": "node --test tests/unit/routing22.test.js tests/unit/recorded_banks.test.js tests/unit/specialists.test.js tests/unit/*lstm* && node tests/ui_shell22.mjs ../docs && node tests/routing22_browser.mjs ../docs",
       "test:unit": "node tests/run_acceptance_node.mjs",
-      "test:browser": "node tests/run_acceptance_browser.mjs"
+      "test:browser": "node tests/run_acceptance_browser.mjs",
+      "test:25": "node tests/unit/coast.test.js && node tests/coast_browser.mjs ../docs",
+      "audit:audio": "node tests/run_distinctiveness_matrix.mjs --bars 100 --expect src/genres/canonical.json"
     },
     keywords: [],
     author: "",

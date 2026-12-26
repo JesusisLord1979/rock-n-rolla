@@ -1,10 +1,10 @@
 import {APP_VERSION} from '../constants.js';
 // Store only listener-entered notes and enough musical context to identify a take.
-export function bindFeedback({getSong,getTitle,getTime}) {
+export function bindFeedback({getSong,getTitle,getTime,getPlayback}) {
   const form=document.getElementById('listenerNotes'), status=document.getElementById('noteStatus');
   const memory=new Map();
   let key;
-  const fields=['seconds','rating','part','works','issue','change'];
+  const fields=['seconds','rating','part','output','source','markedRate','works','issue','change'];
   const read=()=>Object.fromEntries(fields.map(k=>[k,form.elements.namedItem(k).value]));
   function save(){
     if(!key)return;
@@ -26,9 +26,19 @@ export function bindFeedback({getSong,getTitle,getTime}) {
     for(const k of fields)if(typeof data?.[k]==='string')form.elements.namedItem(k).value=data[k];
     status.textContent=data?'Draft restored.':'';
   }
-  form.oninput=save;
+  form.oninput=event=>{
+    if(event.target.name==='seconds'){
+      form.elements.source.value='';
+      form.elements.markedRate.value='';
+    }
+    save();
+  };
   document.getElementById('markMoment').onclick=()=>{
-    form.elements.namedItem('seconds').value=Math.max(0,getTime()).toFixed(1);save();
+    const {path,rate}=getPlayback();
+    form.elements.namedItem('seconds').value=Math.max(0,getTime()).toFixed(1);
+    form.elements.source.value=path==='media'?'Native WAV':path==='live'?'Live mixer / section':'';
+    form.elements.markedRate.value=rate??'';
+    save();
   };
   form.onsubmit=async event=>{
     event.preventDefault();

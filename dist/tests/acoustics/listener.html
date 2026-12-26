@@ -1,84 +1,115 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Workshop listening panel</title>
-<style>
-body{max-width:42rem;margin:3rem auto;padding:0 1.2rem;font:1.1rem/1.5 system-ui,sans-serif;color:#201d1b;background:#fbfaf7}
-h1{font-size:1.85rem}audio{width:100%;margin:.4rem 0 1.2rem}button{font:inherit;padding:.5rem .85rem;cursor:pointer}
-fieldset{margin:1rem 0}label{display:block;padding:.55rem 0}#counter{color:#57534e}
-textarea,select,input[type=number]{font:inherit;max-width:100%;box-sizing:border-box}
-textarea{display:block;width:100%;padding:.4rem}fieldset{border:1px solid #c4cbd3;border-radius:8px}
-legend{font-weight:bold}#draft{font-size:.86rem}
-</style>
+<title>Blind A/B · Rock N Rolla</title>
+<style>/*PANEL_STYLE*/</style>
 <main>
-<h1>Workshop listening panel</h1>
-<p id="counter" aria-live="polite"></p>
-<p id="instructions">Listen to both clips, then identify the genre in clip A. Each pair contains one example of each genre shown.</p>
+<div class="eyebrow">Rock N Rolla · Listening room</div>
+<h1>Compare two takes</h1>
+<div id="counter" aria-live="polite"></div>
+<progress aria-label="Session progress" id="progress"></progress>
+<p id="instructions">Play both 30-second clips. Each represents one of the two styles below. Identify A, then tell us what you heard.</p>
 <form id="test">
-<label>Clip A <audio id="clipA" controls></audio></label>
-<label>Clip B <audio id="clipB" controls></audio></label>
-<fieldset id="options"><legend>Which genre is clip A?</legend></fieldset>
+<section class="track">
+  <header><strong>Clip A</strong><button type="button" id="markA">Mark time</button></header>
+  <audio aria-label="Clip A" id="clipA" preload="metadata" controls playsinline></audio>
+</section>
+<section class="track">
+  <header><strong>Clip B</strong><button type="button" id="markB">Mark time</button></header>
+  <audio aria-label="Clip B" id="clipB" preload="metadata" controls playsinline></audio>
+</section>
+<fieldset id="options"><legend>Which style is clip A?</legend></fieldset>
 <fieldset>
 <legend>Listening notes · optional</legend>
-<label>About <select name="clip"><option>Both</option><option>A</option><option>B</option></select></label>
-<label>Moment in seconds <input name="moment" type="number" min="0" max="30" step="0.1"></label>
-<label>How sure are you? <select name="confidence"><option value="">Skip</option><option>Guess</option><option>Somewhat sure</option><option>Very sure</option></select></label>
+<div class="split">
+<label>About<select name="clip"><option>Both</option><option>A</option><option>B</option></select></label>
+<label>Seconds<input name="moment" type="number" min="0" max="30" step="0.1" placeholder="0–30"></label>
+</div>
+<label>How sure are you?<select name="confidence"><option value="">Skip</option><option>Guess</option><option>Somewhat sure</option><option>Very sure</option></select></label>
 <label>What helped you tell them apart?<textarea name="works" rows="2" maxlength="1500" placeholder="A rhythm, instrument or phrase…"></textarea></label>
 <label>What felt off or too similar?<textarea name="issue" rows="2" maxlength="1500" placeholder="Which part confused you?"></textarea></label>
 <label>What would you change?<textarea name="change" rows="2" maxlength="1500" placeholder="Suggest one specific improvement."></textarea></label>
 </fieldset>
-<p id="draft" role="status"></p>
-<button type="button" id="back">Back</button> <button id="next">Next pair</button>
+<p id="draft" role="status">Your notes stay on this device until you share your response file.</p>
+<nav><button type="button" id="back">Back</button> <button id="next">Next pair</button></nav>
 </form>
-<a id="save" hidden download="listening-response.json">Download responses</a>
+<nav><a class="button" id="save" hidden download="listening-response.json">Download response</a>
+<button id="share" type="button" hidden>Share file</button></nav>
+<p role="status" id="message"></p>
 </main>
 <script>
 const data = /*PANEL_DATA*/null;
 const answers = {}, feedback = {};
 const key = 'rnr/listening/' + data?.session;
 const fields = ['clip','moment','confidence','works','issue','change'];
+const get = id => document.getElementById(id);
+const test = get('test');
+let index = 0;
 function storeNotes(){
-  const id=data.trials[index].id, form=new FormData(get('test'));
+  const id=data.trials[index].id, form=new FormData(test);
   answers[id]=form.get('genre');
   feedback[id]=Object.fromEntries(fields.map(k=>[k,form.get(k)]));
   try{
     localStorage.setItem(key,JSON.stringify({answers,feedback,index}));
-    get('draft').textContent='Saved on this device. Only the downloaded file contains your responses for sharing.';
+    get('draft').textContent='Saved on this device. You choose when to share the file.';
   }catch{get('draft').textContent='Storage unavailable. Finish and download before closing this tab.';}
 }
-let index = 0;
-const get = id => document.getElementById(id);
 function show() {
   const pair = data.trials[index];
-  get('test').reset();
+  test.reset();
   get('back').disabled=index===0;
-  for(const k of fields)if(feedback[pair.id])get('test').elements.namedItem(k).value=feedback[pair.id][k];
-  get('counter').textContent = 'Pair ' + (index + 1) + ' of ' + data.trials.length;
+  for(const k of fields)if(feedback[pair.id])test.elements.namedItem(k).value=feedback[pair.id][k];
+  get('counter').textContent = 'Session '+data.number+' · Pair ' + (index + 1) + ' of ' + data.trials.length;
+  get('progress').value=(index+1)/data.trials.length;
   get('clipA').src = 'audio/' + pair.files[0];
   get('clipB').src = 'audio/' + pair.files[1];
   get('options').querySelectorAll('label').forEach(label => label.remove());
   pair.options.forEach(name => {
     const label = document.createElement('label'), radio = document.createElement('input');
-    radio.type = 'radio'; radio.name = 'genre'; radio.required = true; radio.value = name; radio.checked=answers[pair.id]===name;
-    label.append(radio, document.createTextNode(' ' + name)); get('options').append(label);
+    radio.type='radio';radio.name='genre';radio.required=true;
+    radio.value=name;radio.checked=answers[pair.id]===name;
+    label.append(radio,document.createTextNode(name));
+    get('options').append(label);
   });
-  get('next').textContent = index + 1 === data.trials.length ? 'Finish session' : 'Next pair';
+  get('next').textContent = index+1===data.trials.length ? 'Finish session' : 'Next pair';
 }
-get('clipA').onplay = () => get('clipB').pause();
-get('clipB').onplay = () => get('clipA').pause();
-get('test').onsubmit = event => {
+for(const side of ['A','B']){
+  const media=get('clip'+side);
+  media.onplay=()=>get(side==='A'?'clipB':'clipA').pause();
+  media.onerror=()=>{get('message').textContent='Could not play clip '+side+'. Check your connection or open the unzipped listeners folder with audio included.';};
+  get('mark'+side).onclick=()=>{
+    const time=media.currentTime.toFixed(1);
+    test.elements.clip.value=side;
+    test.elements.moment.value=time;
+    storeNotes();
+    get('draft').textContent='Marked '+side+' at '+time+' seconds. Describe what you heard.';
+    test.elements.issue.focus();
+  };
+}
+test.onsubmit = event => {
   event.preventDefault();
   storeNotes();
-  get('clipA').pause(); get('clipB').pause();
-  if (++index < data.trials.length) { show(); window.scrollTo(0,0); return; }
-  get('test').hidden = true; get('counter').textContent = 'Session complete';
-  get('instructions').textContent = 'Download your response file and return it to the panel facilitator.';
-  const link = get('save');
-  link.download = 'listening-response-' + data.session + '.json';
-  link.href = URL.createObjectURL(new Blob([JSON.stringify({panel:data.panel,session:data.session,answers,feedback})], {type:'application/json'}));
-  link.hidden = false;
+  get('clipA').pause();get('clipB').pause();
+  if(index+1<data.trials.length){index++;show();window.scrollTo(0,0);return;}
+  test.hidden = true;
+  get('counter').textContent = 'Session '+data.number+' complete';
+  get('instructions').textContent='Send this file to the person who invited you. Your answers and notes are inside. Nothing has been uploaded.';
+  const payload=JSON.stringify({panel:data.panel,session:data.session,answers,feedback});
+  const file=new File([payload],'listening-response-'+data.number+'-'+data.session+'.json',{type:'application/json'});
+  const link=get('save');
+  link.download=file.name;
+  link.href=URL.createObjectURL(file);
+  link.hidden=false;
+  if(navigator.canShare?.({files:[file]})){
+    get('share').hidden=false;
+    get('share').onclick=async()=>{
+      try{await navigator.share({files:[file]});}
+      catch(err){if(err.name!=='AbortError')get('message').textContent='Download the file and attach it manually.';}
+    };
+  }
+  window.scrollTo(0,0);
 };
-get('test').oninput=storeNotes;
-get('back').onclick=()=>{if(index>0){storeNotes(); index--; show();window.scrollTo(0,0);}};
+test.oninput=storeNotes;
+get('back').onclick=()=>{if(index>0){storeNotes();index--;show();window.scrollTo(0,0);}};
 if(data){
   try{
     const old=JSON.parse(localStorage.getItem(key));

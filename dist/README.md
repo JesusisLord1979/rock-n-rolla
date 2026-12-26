@@ -1,11 +1,14 @@
-# Rock N Rolla — Song Workshop v0.23 Pacific Pulse RC1
+# Rock N Rolla — Song Workshop v0.25.0 RC1 · Current Lines
 
-In Studio, choose Surf Rock and compare the three Tempo feel settings with a single seed. Generate with Auto for a different tempo, or drag the slider to lock BPM. Finished WAV mixes use the platform media player. Section cues and active mixing use Web Audio.
+Select a style, then press **Generate** and **Play**. Automatic key and tempo follow the song seed. The slider changes this take. To keep an exact BPM on subsequent songs, check **Lock BPM on Generate** or choose **Manual BPM**. An explicit key stays fixed. Archived projects reopen with the arrangement generation they were saved with.
 
-See the [release notes](RELEASE_NOTES.md) for the new rhythms, recording fixes, tests and remaining listening checks. The [genre audit](GENRE_AUDIT.md) covers all 361 game IDs.
+Tap the dice beside the song title for a new suggestion based on the year and style. Titles vary independently of the music seed. You can rename the current song without changing the audio.
 
-For GitHub Pages, run `npm run build:pages` and publish the repository's `docs/` directory from `main`. Run `npm run test:pages` to check the resulting project URL and offline installation.
-See RELEASE_NOTES.md for the new controls, test results and game integration notes.
+Try **Surf rock** with the three tempo bands. Slow takes use a singing register and longer releases. A mid-tempo take can use minor harmony or a bright stomp. A fast take brings in tom accents and tighter guitar picking. The **Surf harmony** selector also has the major-pedal chart with a borrowed bridge and the Mixolydian chart with a plagal return.
+
+The native player preloads the rendered master at 48 kHz by default. Choose 44.1 or 22.05 kHz in Recording to lower memory and processing requirements. Live mixing and section cues use the device audio context. All exports use the current score and its performed timing.
+
+See the [release notes](RELEASE_NOTES.md), [genre audit](GENRE_AUDIT.md) and [listening guide](tests/acoustics/README.md). For Pages, run `npm run build:pages` and use the repository's `docs/` folder from main.
 
 Offline-capable procedural music workstation powered by **SpessaSynth** (`spessasynth_core@4.4.16`) and the local **GeneralUser GS v2.0.3** SoundFont bank by S. Christian Collins, plus specialist banks described in SOUNDFONTS.md.
 
@@ -28,8 +31,8 @@ Then open `http://localhost:8080/index.html` in a modern desktop or mobile brows
 ## Editable Source & Rebuild Instructions
 
 ```bash
-npm install
-npm run build
+npm ci
+npm run build:pages
 ```
 
 Build outputs in `dist/`:
@@ -41,21 +44,25 @@ Build outputs in `dist/`:
 ## Running Verification Tests
 
 ```bash
-# Node acceptance suite (parity, all 28 styles + blend + 3/4 & 6/8, independent MIDI parser, WAV remix parity, residual synth scan)
-npm run test:unit
-
-# Real headless Chromium offline acceptance suite (requires Chromium at /usr/bin/chromium)
-npm run test:browser
+npm run test:catalog
+node tests/catalog_sweep.mjs
+npm run test:worker
+npm run test:studio
+npm run test:22
+npm run test:23
+npm run test:25
+npm run test:pages
+node tests/v019_game_regression.mjs
 ```
 
 ## Standalone Game Integration API (No DOM Required)
 
-Future Rock N Rolla game code can import `dist/rnr_engine.esm.js` (or `src/engine.js`) directly without mounting Workshop UI controls:
+Rock N Rolla game code can import `dist/rnr_engine.esm.js` (or `src/engine.js`) directly without mounting Workshop UI controls:
 
 ```js
 import {
   createSpessaAudioEngine,
-  composeFullSong,
+  composeGenreSong,
   mixAndMasterStems,
   encodeStereoWAV
 } from "./dist/rnr_engine.esm.js";
@@ -65,16 +72,22 @@ const engine = createSpessaAudioEngine({
   manifestUrl: "assets/soundfonts/manifest.json"
 });
 
-const song = composeFullSong(musicSpec, seed);
+await engine.initBank();
+const song = composeGenreSong('surf_rock', 12345, {
+  tempoFeel: 'auto', key: 'auto', bandChemistry: 82, performance: 86
+});
 const perf = engine.buildPerformance(song);
-const stemBundle = await engine.renderPerformance(perf, { sampleRate: 22050, releaseSec: 2.0 });
-const master = mixAndMasterStems(stemBundle, { normalizeLufs: true });
+const stemBundle = await engine.renderPerformance(perf, { sampleRate: 48000, releaseSec: 3.2 });
+const master = mixAndMasterStems(stemBundle, { normalizeLufs: true, matchLevel: true });
+const wav = encodeStereoWAV(master.left, master.right, master.sampleRate);
 engine.dispose();
 ```
 
+The compositional API runs without a DOM. The worker renderer needs a browser origin with the asset paths shown above. Keep the engine instance alive for retakes and dispose of it on teardown. Map the musician's Technical Ability to `performance` and pass `creativeFlair`, `stageEnergy`, `chemicalStability`, `fatigue` and `morale` as 0–100 values.
+
 ## Replacing the SoundFont Bank
 
-Update `assets/soundfonts/manifest.json` with a new bank entry (`id`, `path`, `sha256`) and set `activeBankId`. No engine code changes are required.
+Keep the registered bank and preset addresses intact for existing projects. A replacement needs a local licensed asset, matching preset map, provenance and SHA-256 in `assets/soundfonts/manifest.json`. Run `node src/genres/audit_banks.mjs` and regenerate the audio reports after changes.
 
 ## Credits & Licenses
 

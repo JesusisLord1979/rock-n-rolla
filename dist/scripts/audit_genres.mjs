@@ -1,4 +1,5 @@
 // Read only. Review before changing any ID, label, or default in the picker.
+import {APP_VERSION} from '../src/constants.js';
 import {GENRE_CATALOG as rows} from '../src/genres/catalog_361.js';
 import {STYLE_CATALOG} from '../src/composer.js';
 import {writeFileSync} from 'node:fs';
@@ -27,7 +28,7 @@ for(let i=0;i<rows.length;i++)for(const b of rows.slice(i+1)){
  list.push('| '+[reason,a.id,b.id,j===-1?'Review':'Keep',why].join(' | ')+' |');
 }
 const arrangements=STYLE_CATALOG.filter(s=>rows.some(r=>r.id===s.id||key(r.name)===key(s.name)));
-const body=`# Proposed merge vs. keep review · v0.23
+const body=`# Proposed merge vs. keep review · v${APP_VERSION}
 
 Compared all ${rows.length} game IDs across ${(rows.length*(rows.length-1)/2).toLocaleString("en-US")} pairs. The pass flags case and punctuation matches, era or parenthetical qualifiers, two-thirds token overlap, and close Garage, Chicago house and Go-go labels. The table gives the first difference found. No catalog row is modified by the audit.
 
@@ -50,7 +51,7 @@ ${list.join('\n')}
 
 ## Workshop overlap
 
-${arrangements.length} Workshop arrangements share an ID or normalized name with the game list. They are saved arrangement formats. Keep their internal IDs and show them in a separate labeled group within the style picker.
+${arrangements.length} Workshop arrangements share an ID or normalized name with the game list. They are saved arrangement formats. Their IDs are kept for project import and session recall. Only the canonical entries appear in Studio.
 
 ${arrangements.map(s=>'- '+s.name+' ('+s.id+')').join('\n')}
 `;

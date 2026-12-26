@@ -1,14 +1,24 @@
-# Acoustic release checks
+# Current Lines acoustic checks
 
-Run from the Workshop root after building the two runtime bundles. The runner uses the game-callable engine, the bundled SpessaSynth worker, actual local SF3 presets, four isolated stems, the playing rig and the era master. The same initial seed applies to all genres. Each subsequent take advances the seed by the same fixed increment. Complete takes accumulate until each style has at least 100 performed bars. Only one performance and its stems are needed at a time.
+Run from the Workshop project root with Node 24 and Chromium. The command sequence below writes new data outside the source directory. The full pass renders many hours of music and needs roughly 1.5 GB of temporary space. Keep the cache and clips together so an interrupted run can resume.
 
 ```sh
+npm run build:pages
+node tests/catalog_sweep.mjs
 node --test tests/acoustics/features.test.mjs
-node tests/run_distinctiveness_matrix.mjs --expect src/genres/canonical.json --cache ../matrix-cache --output tests/reports/catalog-matrix.json --clips ../audition-clips
-node tests/acoustics/render_budget.mjs tests/reports/render-budget.json
+mkdir -p ../qa
+npm run audit:audio -- --cache ../qa/cache --clips ../qa/clips --output ../qa/console.json
+node tests/acoustics/captured.mjs --source ../qa/console.json --cache ../qa/captures --output ../qa/printed.json
+node tests/acoustics/render_budget.mjs ../qa/render-budget.json
 ```
 
-The expected roster can contain IDs, catalog entries with an ID, or the game's [ID, name] rows. Comparison uses IDs, including for styles with identical display names. A development run can select a shorter sample, for example `--styles bebop,delta_blues --bars 1`. Each selected genre still renders at least one entire performance. `--legacy` selects the original 28 v0.19 composer styles. Release roster verification requires the compiled genre DNA engine. A cache key includes the bank manifest, bundled code, analysis code, sample rate, seed and bar minimum. Delete the optional cache to repeat synthesis from scratch.
+The first pass uses the game engine, SpessaSynth worker, actual local SF3 presets, isolated stems, playing rig and era master. It checks every canonical ID. Seed 12345 starts each style. Subsequent takes advance the seed by the same fixed increment. Complete performances accumulate until the style reaches at least 100 bars.
+
+The second pass reconstructs every take in headless Chromium. It compares the serialized performance SHA-256 against the first pass before accepting a row. Whenever a recorded spring or cabinet is active it prints the stems again through the actual browser path, checks the presets and PCM again, and replaces the features and 30-second clip. Unaffected scores keep their first-pass measurements. Optional neural models, personal SoundFonts and custom IRs stay off for both passes. Both reports use 22,050 Hz, the same musical window and a two-second tail. The reports in `tests/reports/v025-*.json.gz` retain independent normalization and pair distances.
+
+A matrix failure exits nonzero and still writes the measured evidence. Resolve flagged pairs musically and repeat the run. The cache fingerprints include executable code, manifests, analysis, scores, and the current browser for the impulse stage. Declarative style rows can reuse a recording only when the corresponding performance is unchanged. Pass a fresh cache path to repeat every render. The optional `--warm --cache DIR` mode on captured.mjs pre-renders browser effects. It issues no pass or fail decision until run with a source report.
+
+The expected roster can contain IDs, catalog entries with an ID, or the game's [ID, name] rows. Comparison uses IDs, including for styles with identical display names. A development run can select a shorter sample, for example `--styles bebop,delta_blues --bars 1`. Each selected genre still renders at least one entire performance. `--legacy` selects the original 28 v0.19 composer styles. Release roster verification requires the compiled genre DNA engine.
 
 Each active track must resolve to its exact address and report its expected preset after rendering. The WAV analysis uses the musical region of the stereo master, omitting release tails from song character metrics. Finite-value and clipping checks scan the entire master and every stem, including tails. Every mastered take must measure within ±0.5 LU of −14 integrated LUFS using the Workshop's BS.1770 meter.
 
@@ -21,12 +31,28 @@ Each feature is standardized across the selected cohort using its population mea
 
 ## Listening panel
 
+The public [listening room](https://jesusislord1979.github.io/rock-n-rolla/listen/) serves eight pairs, including the retuned jazz pair, Surf, two metal styles and a regional Latin comparison. Each listener receives one of five different session numbers. Give them only the listener page or folder. Keep the score sheet with the facilitator.
+
+1. Ask testers to use a comfortable volume and play both clips before identifying A. The two options each appear once in the pair.
+2. **Mark time** records the clip and position. Listeners can describe what worked, what sounded off, and a specific change. Notes are stored locally. At the end each listener sends their downloaded JSON file to the facilitator.
+3. In the facilitator package, open **evaluate.html**, select all five files together and download the scores and notes. It checks panel IDs, duplicate sessions, missing answers and invalid labels. The required score is 34 of 40 choices across five complete sessions. The tool cannot verify that five different people participated.
+4. If a phone cannot open a local page, use the public session URL in Safari and share the response with the facilitator. There are no uploads to the Workshop.
+
+To recover the private score sheet for the exact published sessions from a checkout, use a new output directory.
+
 ```sh
-node tests/acoustics/audition.mjs prepare tests/reports/catalog-matrix.json ../audition-clips ../listening-panel
-node tests/acoustics/audition.mjs score ../listening-panel/evaluator-key.json response-1.json response-2.json response-3.json response-4.json response-5.json
+node tests/acoustics/audition.mjs restore tests/reports/v025-acoustic-matrix.json.gz listen ../facilitator
 ```
 
-Give each of five listeners a different session HTML file and the accompanying audio folder. They can open it directly from disk, listen to two unlabeled 30-second excerpts, choose the genre heard in A and download their responses. The facilitator keeps the separate answer key. Trial order, clip order and option order are randomized independently for each session. The scorer requires a valid complete response from every session and a pooled accuracy of at least 85%. Session IDs prevent duplicate submissions from being counted twice. The facilitator records who performed each session. To run a designated set of sibling pairs, give `prepare` a fourth argument naming a JSON array of [firstGenreId, secondGenreId] pairs.
+The pairing is blinded for normal listening. Public source and measurement data make it possible to reconstruct answers, so keep the evaluation tools away from participants. For a fresh listening round, generate new randomized file names, pair order, A/B assignments and answer order. Keep the corresponding score sheet with this round.
+
+```sh
+node tests/acoustics/audition.mjs prepare ../qa/printed.json ../qa/clips ../new-panel tests/acoustics/v025-pairs.json ../qa/captures
+node tests/acoustics/panel_browser.mjs ../new-panel
+node tests/acoustics/audition.mjs score ../new-panel/evaluator-key.json response-1.json response-2.json response-3.json response-4.json response-5.json
+```
+
+The browser smoke test submits synthetic files in an isolated context to exercise the handoff. It does not create listening evidence. For the physical-device check, play the same song through the Workshop and a downloaded WAV on the same Bluetooth output. Record the phone, OS, browser, output device, sample rate and any dropout time. Repeat with the screen locked, while seeking and after switching to the live mixer. Keep these results separate from genre identification.
 
 ## Render budget
 
