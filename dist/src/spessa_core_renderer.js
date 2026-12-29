@@ -9,6 +9,8 @@ import {
   BasicMIDI
 } from "spessasynth_core";
 import {patchTrack,selectSpecialist} from './banks.js';
+import {rotaryCabinet} from './project/rotary.js';
+import {renderLanes} from './routing.js';
 import { encodeSingleTrackMIDI } from "./midi.js";
 import { applyRoomDSP } from "./dsp.js";
 import { MAPPING_VERSION } from "./instrument_map.js";
@@ -49,7 +51,7 @@ export function parseSoundBankFromBuffer(arrayBuffer) {
 /**
  * Render a single isolated track through a fresh SpessaSynthProcessor + SpessaSynthSequencer.
  */
-async function renderSingleTrack(bank, midiBytes, channel, totalSamples, sampleRate, isCanceled, progress) {
+async function renderSingleTrack(bank, midiBytes, channel, totalSamples, sampleRate, isCanceled, progress, mixInto) {
   const synth = new SpessaSynthProcessor(sampleRate, {
     effectsEnabled: false,
     eventsEnabled: false
@@ -66,8 +68,11 @@ async function renderSingleTrack(bank, midiBytes, channel, totalSamples, sampleR
   seq.loadNewSongList([parsedMidi]);
   seq.play();
 
-  const left = new Float32Array(totalSamples);
-  const right = new Float32Array(totalSamples);
+  // Extra lanes use one scratch block rather than allocating another
+  // full-length stereo song per response or hand-percussion layer.
+  const left = new Float32Array(mixInto ? BLOCK_SIZE : totalSamples);
+  const right = new Float32Array(left.length);
+  let layerPeak=0;
 
   let filled = 0;
   let blocks = 0;
@@ -88,7 +93,15 @@ async function renderSingleTrack(bank, midiBytes, channel, totalSamples, sampleR
     }
     seq.processTick();
     const blockSize = Math.min(BLOCK_SIZE, totalSamples - filled);
-    synth.process(left, right, filled, blockSize);
+    if(mixInto){
+      left.fill(0);right.fill(0);
+      synth.process(left,right,0,blockSize);
+      for(let j=0;j<blockSize;j++){
+        layerPeak=Math.max(layerPeak,Math.abs(left[j]),Math.abs(right[j]));
+        mixInto.left[filled+j]+=left[j];
+        mixInto.right[filled+j]+=right[j];
+      }
+    }else synth.process(left, right, filled, blockSize);
     filled += blockSize;
     blocks++;
   }
@@ -96,6 +109,7 @@ async function renderSingleTrack(bank, midiBytes, channel, totalSamples, sampleR
   const ch = synth.midiChannels[channel];
   const actualPresetName = ch?.preset?.name || null;
 
+  if(mixInto)return {peak:layerPeak,actualPresetName};
   let peak = 0;
   for (let i = 0; i < totalSamples; i++) {
     const l = left[i], r = right[i];
@@ -145,30 +159,47 @@ export async function renderPerformanceCore(bank, performance, options = {}) {
       continue;
     }
 
-    const route=options.routes?.[key];
-    let current=bank, source=performance, expected;
-    if(route){
-      const loaded=await options.loadSpecialist(route);
+    const lanes=renderLanes(key,tr,options.routes?.[key]);
+    let stem=null;
+    for(const lane of lanes){
+      if(!lane.track.events.some(e=>e.type==='noteOn'&&e.velocity>0))continue;
+      const part=lane.key;
+      const route=options.routes?.[part];
       if(isCanceled && isCanceled())return null;
-      const choice=selectSpecialist(loaded.presets,route.id);
-      expected=choice.name;
-      current=loaded.bank;
-      const updated=patchTrack(tr,choice,route.id,key);
-      source={...performance,tracks:{...performance.tracks,[key]:updated}};
+      let current=bank, track=lane.track, expected;
+      if(route){
+        const loaded=await options.loadSpecialist(route);
+        if(isCanceled && isCanceled())return null;
+        const choice=selectSpecialist(loaded.presets,route.id);
+        expected=choice.name;
+        current=loaded.bank;
+        track=patchTrack(track,choice,route.id,key);
+      }else if(part==='percussion'){
+        track=patchTrack(track,track.patch,null,key);
+        expected=track.patch.presetName;
+      }else if(performance.studio?.genreId&&performance.routes?.[part]&&!tr.localOverride){
+        throw Error('Missing specialist routing for '+part);
+      }
+      const source={...performance,tracks:{[key]:track}};
+      const singleMidi=encodeSingleTrackMIDI(source,key);
+      const rendered=await renderSingleTrack(current,singleMidi,track.channel,totalSamples,sr,isCanceled,options.progress,stem);
+      if(!rendered)return null;
+      if(expected&&(rendered.actualPresetName!==expected||!rendered.peak))
+        throw Error('Invalid or silent '+part+' preset in '+(route?.bankId||'GM')+': expected '+expected+', received '+rendered.actualPresetName);
+      // Process the drawbar keyboard before mixing in any answering horns.
+      if(route?.id==='b3')rotaryCabinet(rendered,sr,part==='lead');
+      if(!stem)stem={left:rendered.left,right:rendered.right,peak:rendered.peak};
+      actualPresets[part]=rendered.actualPresetName||track.patch.presetName;
     }
-    const singleMidi = encodeSingleTrackMIDI(source, key);
-    const rendered = await renderSingleTrack(current, singleMidi, tr.channel, totalSamples, sr, isCanceled, options.progress);
-    if(!rendered)return null;
-    if(route && (rendered.actualPresetName!==expected || !rendered.peak))
-      throw Error('Invalid or silent '+key+' preset in '+route.bankId+': expected '+expected+', received '+rendered.actualPresetName);
-
-
-    stems[key] = {
-      left: rendered.left,
-      right: rendered.right,
-      peak: rendered.peak
-    };
-    actualPresets[key] = rendered.actualPresetName || tr.patch.presetName;
+    if(!stem)throw Error('Active '+key+' stem contains no notes.');
+    if(lanes.length>1){
+      let peak=0;
+      for(let i=0;i<totalSamples;i++)peak=Math.max(peak,Math.abs(stem.left[i]),Math.abs(stem.right[i]));
+      if(!Number.isFinite(peak))throw Error('Non-finite samples in layered '+key+' stem.');
+      stem.peak=Number(peak.toFixed(4));
+      actualPresets[key]??=actualPresets[lanes.find(l=>actualPresets[l.key]).key];
+    }
+    stems[key]=stem;
   }
 
   if (isCanceled && isCanceled()) return null;

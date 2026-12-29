@@ -56,7 +56,7 @@ try {
   await page.goto(base);
   assert.deepEqual(errors,[]);
   assert.equal(await page.locator('#canonicalGenre option').count(),361);
-  assert.equal(await page.locator('#song18 option').count(),89);
+  assert.equal(await page.locator('#song18 option').count(),105);
   assert.equal(await page.locator('#tab-studio details[open]').count(),0);
   assert.match(await page.locator('#deskInfo').innerText(),/1 bar/);
   const tab=async name=>{

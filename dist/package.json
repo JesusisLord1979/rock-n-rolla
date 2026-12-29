@@ -1,7 +1,7 @@
 {
   "name": "rock-n-rolla-song-workshop",
-  "version": "0.25.0-rc.1",
-  "description": "Rock N Rolla Song Workshop — Current Lines",
+  "version": "0.26.0-rc.1",
+  "description": "Rock N Rolla Song Workshop — Cluster 1A",
   "main": "dist/rnr_engine.esm.js",
   "directories": {
     "test": "tests"
@@ -11,10 +11,11 @@
     "build:worker": "esbuild src/spessa_worker.js --bundle --format=iife --outfile=dist/spessa_worker.bundle.js",
     "build:app": "esbuild src/app.js --bundle --format=iife --outfile=dist/app.bundle.js",
     "build:engine": "esbuild src/engine.js --bundle --format=esm --outfile=dist/rnr_engine.esm.js",
-    "prebuild": "tsc --noEmit && node src/genres/audit_banks.mjs",
+    "prebuild": "tsc --noEmit && node scripts/audit_banks.mjs",
     "build": "npm run build:css && npm run build:worker && npm run build:app && npm run build:engine && node scripts/build_offline.mjs",
     "build:pages": "npm run build && node scripts/build_pages.mjs",
     "test:catalog": "node --test tests/unit/*.test.js tests/unit/*.test.mjs tests/acoustics/features.test.mjs",
+    "test:26": "node tests/cluster1a_browser.mjs ../docs && node tests/guitar26_browser.mjs ../docs && node tests/panel26_browser.mjs ../docs",
     "test:pages": "node tests/workshop20_browser.mjs ../docs && node tests/offline_install.mjs ../docs",
     "test:studio": "node tests/editor21_browser.mjs ../docs && node tests/specialists_browser.mjs ../docs && node tests/amp_browser.mjs ../docs",
     "test:worker": "node tests/worker_cancel.mjs",

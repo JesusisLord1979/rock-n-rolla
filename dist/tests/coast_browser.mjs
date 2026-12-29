@@ -150,7 +150,7 @@ try{
   await tab('editor');
   const project=JSON.parse(await save('saveProject'));
   assert.equal(project.appVersion,APP_VERSION);
-  const z=composeGenreSong('zydeco',1234,{structure:'simple',rate17:'22050',routeDrums:'acousticKit'});
+  const z=composeGenreSong('zydeco',1234,{blueprintVersion:25,structure:'simple',rate17:'22050',routeDrums:'acousticKit'});
   project.seed=z.seed;project.musicSpec=z.spec;project.title='Hand percussion';
   project.edits=[];delete project.history;delete project.sectionTakes;
   await page.locator('#openProject').setInputFiles({name:'legacy.rnrproj',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(project))});

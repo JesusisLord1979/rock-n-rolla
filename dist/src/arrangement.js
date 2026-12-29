@@ -31,8 +31,10 @@ const profiles={
 const intervals={sus:[0,5,7],add9:[0,4,7,14],':6':[0,4,7,9],m6:[0,3,7,9],dim:[0,3,6,9],m9:[0,3,10,14],':9':[0,4,10,14],'':[0,4,7],m:[0,3,7],p:[0,7],':7':[0,4,7,10],m7:[0,3,7,10],M7:[0,4,7,11]};
 const names='C C# D Eb E F F# G Ab A Bb B'.split(' ');
 function chord(token,tonic){
- const [,flat,d,q]=/^(b?)([1-7])(.*)$/.exec(token);
- const root=(tonic+[0,2,4,5,7,9,11][d-1]-Number(!!flat)+12)%12;
+ const [,alteration,d,q,under]=/^([b#]?)([1-7])([^/]*)(?:\/([1-7]))?$/.exec(token);
+ const degree=n=>[0,2,4,5,7,9,11][n-1];
+ const root=(tonic+degree(d)+({'#':1,'b':-1}[alteration]??0)+12)%12;
+ if(under)return {notes:intervals[q].map(i=>(root+i)%12),name:names[root]+'/'+names[(tonic+degree(under))%12]};
  return {notes:intervals[q].map(i=>(root+i)%12),name:names[root]+(q==='p'?'5':q==='M7'?'maj7':q==='dim'?'dim7':q.replace(':',''))};
 }
 // Additional idioms, especially for styles sharing a parent family.

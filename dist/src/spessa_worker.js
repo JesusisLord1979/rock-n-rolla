@@ -2,6 +2,8 @@
 
 import { parseSoundBankFromBuffer, renderPerformanceCore } from "./spessa_core_renderer.js";
 
+import {routedKeys} from './routing.js';
+
 let cachedBank = null;
 let cachedPresets = null;
 let cachedBankMeta = null;
@@ -95,7 +97,7 @@ async function handle(event) {
       activeJobId = jobId;
       const progress = {};
       const routes=msg.options?.routes||{};
-      const used=new Set((msg.options?.roles||Object.keys(routes)).map(k=>routes[k]?.sha256));
+      const used=new Set(routedKeys(routes,msg.options?.roles).map(k=>routes[k]?.sha256));
       for(const key of activeBanks.keys())if(!used.has(key))activeBanks.delete(key);
       const bundle = await renderPerformanceCore(cachedBank, msg.performance, {
         progress,

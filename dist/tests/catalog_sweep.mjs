@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {GENRE_CATALOG,composeGenreSong,buildPerformance} from '../dist/rnr_engine.esm.js';
 
-const meters=['4/4','4/4','5/4','3/4','7/8','6/8','12/8'];
+const meters=['4/4','4/4','5/4','3/4','7/8','6/8','12/8','2/4'];
 const starts={};
 let count=0;
 for(const {id} of GENRE_CATALOG){
@@ -37,4 +37,4 @@ for(const {id} of GENRE_CATALOG){
   }
   assert(tonics.size>1,id+' did not change key');
 }
-console.log('PASS',count,'arrangements with six meters and three tempo bands',starts);
+console.log('PASS',count,'arrangements with seven meters and three tempo bands',starts);

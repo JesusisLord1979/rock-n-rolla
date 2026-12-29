@@ -13,10 +13,17 @@ const expected = [
   ['spanish',     65,24,40,84, 39,[127]],
   ['fingerYR',    65,33,28,60, 12,[127]],
   ['pickYR',      65,34,28,60, 13,[127]],
+  ['uprightBass',66,32,28,67,30,[58,93,127],44100],
+  ['brushKit',128,40,35,59,84,[40,68,96,127],44100],
+  ['honk',66,66,44,88,40,[91,127],48000],
+  ['alto',66,65,49,81,66,[78,127],48000],
+  ['bari',66,67,36,69,102,[54,94,127],48000],
+  ['harp',66,22,55,96,29,[65,96,127],44100],
+  ['b3',67,16,33,98,16,[127],44100],
   ['acousticKit',128, 0,35,59,125,[32,55,79,104,127]]
 ];
 
-for(const [id,msb,program,lo,hi,count,velocityLimits] of expected){
+for(const [id,msb,program,lo,hi,count,velocityLimits,rate=24000] of expected){
   test(id+' instrument has complete, non-overlapping recorded layers',async ()=>{
     const file=await readFile(new URL('../../'+bankPath(id),import.meta.url));
     const {bank,presets}=parseSoundBankFromBuffer(file.buffer.slice(file.byteOffset,file.byteOffset+file.length));
@@ -28,7 +35,7 @@ for(const [id,msb,program,lo,hi,count,velocityLimits] of expected){
     assert.equal(zones.length,count);
     const hashes=new Map();
     for(const z of zones){
-      assert.equal(z.sample.sampleRate,24000);
+      assert.equal(z.sample.sampleRate,rate);
       const raw=z.sample.rawData;
       assert.equal(Buffer.from(raw.subarray(0,4)).toString('ascii'),'OggS');
       hashes.set(z,createHash('sha256').update(raw).digest('hex'));
@@ -36,6 +43,9 @@ for(const [id,msb,program,lo,hi,count,velocityLimits] of expected){
     for(let key=lo;key<=hi;key++){
       const layers=zones.filter(z=>z.keyRange.min<=key && z.keyRange.max>=key)
         .sort((a,b)=>a.velRange.min-b.velRange.min);
+      if(id==='brushKit'&&[39,54,56,58].includes(key)){
+        assert.equal(layers.length,0);continue;
+      }
       assert.deepEqual(layers.map(z=>[z.velRange.min,z.velRange.max]),
         velocityLimits.map((max,i)=>[i?velocityLimits[i-1]+1:1,max]),'velocity gaps or overlaps at key '+key);
       assert.equal(new Set(layers.map(z=>hashes.get(z))).size,layers.length,'duplicate layers at key '+key);

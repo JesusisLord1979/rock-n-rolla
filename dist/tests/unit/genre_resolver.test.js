@@ -56,7 +56,7 @@ test('compiled catalog matches all user-supplied CSV records in order',()=>{
     });
   assert.deepEqual(GENRE_CATALOG.map(({id,name})=>[id,name]),rows);
   assert.equal(new Set(rows.map(r=>r[0])).size,361);
-  assert.equal(Object.keys(ARCHETYPE_PROFILES).length,35);
+  assert.equal(Object.keys(ARCHETYPE_PROFILES).length,38);
   for(const e of GENRE_CATALOG) {
     assert.ok(e.wave>=1&&e.wave<=6&&e.tags.length>0&&e.group);
     assert.ok(ARCHETYPE_PROFILES[e.parent]);
@@ -67,7 +67,7 @@ test('compiled catalog matches all user-supplied CSV records in order',()=>{
   assert.throws(()=>createGenreSpec('bebop',{bpm:500}),/tempo range/);
 });
 test('verify SF3 byte sizes, SHA-256, provenance documents and extracted presets',async()=>{
-  assert.deepEqual(await auditBanks(),{banks:18,presets:325,genres:361});
+  assert.deepEqual(await auditBanks(),{banks:24,presets:332,genres:361});
   const file=readFileSync(new URL('../../assets/soundfonts/Workshop.sf3',import.meta.url));
   assert.deepEqual(inspectPresets(file).map(p=>p.patch),[25,27,66,73]);
   assert.throws(()=>inspectPresets(file.subarray(7)),/RIFF header/);

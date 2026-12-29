@@ -11,6 +11,13 @@ export const specialistBanks={
  spanish:['classical_acoustic',24,'nylon','Spanish Acoustic',40,84,'lead',65],
  fingerYR:['electric_yr',33,null,'Finger Electric',28,60,'bass',65],
  pickYR:['electric_yr',34,null,'Pick Electric',28,60,'bass',65],
+ honk:['tenor_honk',66,'brass_sax_lead','Tenor Honk',44,88,'lead',66],
+ alto:['solo_saxes',65,'alto_sax','MTG Alto Sax',49,81,'lead',66],
+ bari:['solo_saxes',67,'bari_sax','MTG Baritone Sax',36,69,'lead',66],
+ harp:['chicago_harp',22,'harmonica_chicago_amp','Hohner Special 20',55,96,'lead',66],
+ b3:['b3_drawbar',16,'hammond_b3_organ','B3 Drawbar',33,98,'lead',67],
+ uprightBass:['upright_bass',32,null,'Upright Bass',28,67,'bass',66],
+ brushKit:['brush_kit',40,null,'Brush Kit',35,59,'drums',128],
  acousticKit:['muldjord_kit',0,null,'Muldjord Acoustic',35,59,'drums',128],
  direct:['direct',0,'clean_twang_guitar','Direct electric',35,86],
  clean:['clean',0,'clean_twang_guitar','Clean electric',35,86],
@@ -59,7 +66,7 @@ export function selectSpecialist(presets,id){
 export function patchTrack(source,choice,id,stem){
  const track=structuredClone(source);
  const limits=specialistBanks[id];
- Object.assign(track.patch,choice,{presetName:choice.name});
+ Object.assign(track.patch,choice,{presetName:choice.name??choice.presetName});
  for(const e of track.events){
    if(e.type==='program')e.program=choice.program;
    if(e.type==='cc'&&e.controller===0)e.value=choice.bankMSB;
@@ -69,6 +76,8 @@ export function patchTrack(source,choice,id,stem){
        if(e.pitch<limits[4]||e.pitch>limits[5])throw Error('Kit does not cover drum key '+e.pitch);
        continue;
      }
+     // A four-string bass cannot wrap sub-E1 breakdowns into the next octave.
+     if(stem==='bass' && source.boundedBass)e.pitch=Math.max(limits[4],e.pitch);
      while(e.pitch<limits[4])e.pitch+=12;
      while(e.pitch>limits[5])e.pitch-=12;
    }
@@ -81,5 +90,8 @@ export function specialistPerformance(perf,choice,id){
  const tracks=structuredClone(perf.tracks);
  for(const role of Object.keys(tracks))if(role!==stem)tracks[role].silent=true;
  tracks[stem]=patchTrack(perf.tracks[stem],choice,id,stem);
+ // A custom bank is an explicit override of the whole selected stem.
+ delete tracks[stem].voices;
+ tracks[stem].localOverride=true;
  return {...perf,tracks};
 }

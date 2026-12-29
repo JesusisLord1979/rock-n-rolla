@@ -54639,6 +54639,13 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     spanish: ["classical_acoustic", 24, "nylon", "Spanish Acoustic", 40, 84, "lead", 65],
     fingerYR: ["electric_yr", 33, null, "Finger Electric", 28, 60, "bass", 65],
     pickYR: ["electric_yr", 34, null, "Pick Electric", 28, 60, "bass", 65],
+    honk: ["tenor_honk", 66, "brass_sax_lead", "Tenor Honk", 44, 88, "lead", 66],
+    alto: ["solo_saxes", 65, "alto_sax", "MTG Alto Sax", 49, 81, "lead", 66],
+    bari: ["solo_saxes", 67, "bari_sax", "MTG Baritone Sax", 36, 69, "lead", 66],
+    harp: ["chicago_harp", 22, "harmonica_chicago_amp", "Hohner Special 20", 55, 96, "lead", 66],
+    b3: ["b3_drawbar", 16, "hammond_b3_organ", "B3 Drawbar", 33, 98, "lead", 67],
+    uprightBass: ["upright_bass", 32, null, "Upright Bass", 28, 67, "bass", 66],
+    brushKit: ["brush_kit", 40, null, "Brush Kit", 35, 59, "drums", 128],
     acousticKit: ["muldjord_kit", 0, null, "Muldjord Acoustic", 35, 59, "drums", 128],
     direct: ["direct", 0, "clean_twang_guitar", "Direct electric", 35, 86],
     clean: ["clean", 0, "clean_twang_guitar", "Clean electric", 35, 86],
@@ -54679,7 +54686,7 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
   function patchTrack(source2, choice, id, stem) {
     const track = structuredClone(source2);
     const limits = specialistBanks[id];
-    Object.assign(track.patch, choice, { presetName: choice.name });
+    Object.assign(track.patch, choice, { presetName: choice.name ?? choice.presetName });
     for (const e of track.events) {
       if (e.type === "program") e.program = choice.program;
       if (e.type === "cc" && e.controller === 0) e.value = choice.bankMSB;
@@ -54689,11 +54696,88 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
           if (e.pitch < limits[4] || e.pitch > limits[5]) throw Error("Kit does not cover drum key " + e.pitch);
           continue;
         }
+        if (stem === "bass" && source2.boundedBass) e.pitch = Math.max(limits[4], e.pitch);
         while (e.pitch < limits[4]) e.pitch += 12;
         while (e.pitch > limits[5]) e.pitch -= 12;
       }
     }
     return track;
+  }
+
+  // src/project/rotary.js
+  function rotaryCabinet(stem, rate, fast = false) {
+    const size = 1 << Math.ceil(Math.log2(rate * 4e-3)), mask = size - 1;
+    const low = new Float32Array(size), high = new Float32Array(size);
+    const pole = 1 - Math.exp(-2 * Math.PI * 800 / rate);
+    const slowWheel = 2 * Math.PI * (fast ? 5.68 : 0.66) / rate;
+    const horn = 2 * Math.PI * (fast ? 6.66 : 0.82) / rate;
+    function tap(buf, t) {
+      const idx = Math.floor(t), v = buf[idx & mask];
+      return v + (buf[idx + 1 & mask] - v) * (t - idx);
+    }
+    let bass = 0, peak = 0;
+    for (let i2 = 0; i2 < stem.left.length; i2++) {
+      const x2 = (stem.left[i2] + stem.right[i2]) * 0.5;
+      bass += pole * (x2 - bass);
+      low[i2 & mask] = bass;
+      high[i2 & mask] = x2 - bass;
+      const woofer = Math.sin(slowWheel * i2), treble = Math.sin(horn * i2 + 0.86);
+      const t = i2 - rate * 16e-4;
+      const rotor = (dir) => {
+        const lo = tap(low, t + dir * woofer * rate * 43e-5);
+        const hi = tap(high, t + dir * treble * rate * 71e-5);
+        return 0.8 * (lo * (1 + dir * woofer * 0.18) + hi * (1 + dir * treble * 0.44)) + 0.11 * x2;
+      };
+      const l = rotor(1), r = rotor(-1);
+      stem.left[i2] = l;
+      stem.right[i2] = r;
+      peak = Math.max(peak, Math.abs(l), Math.abs(r));
+    }
+    stem.peak = peak;
+  }
+
+  // src/routing.js
+  var responses = Object.freeze({
+    jazz: { owner: "lead", channel: 3 },
+    honk: { owner: "lead", channel: 4 },
+    harp: { owner: "lead", channel: 7, instrument: "harmonica_chicago_amp" },
+    tenor: { owner: "lead", channel: 8 },
+    brassStab: { owner: "chords", channel: 5 },
+    brassSwell: { owner: "chords", channel: 6 }
+  });
+  var clusterRooms = Object.freeze({
+    chicago_blues: "chess_mono_54",
+    jump_blues: "jump_club_52",
+    rhythm_and_blues_original: "atlantic_king_52",
+    doo_wop: "doowop_hall_53"
+  });
+  function auxiliaryHit(id, pitch) {
+    return (id === "acousticKit" || id === "brushKit") && (pitch === 39 || pitch === 54 || pitch === 56 || pitch === 58 || pitch > 59);
+  }
+  function usesPercussionLane(id, track) {
+    return Boolean((id === "brushKit" || track?.separatePercussion !== false) && track?.events.some((e) => auxiliaryHit(id, e.pitch)));
+  }
+  function renderLanes(role, track, route) {
+    const primary = { key: role, track };
+    if (role === "drums" && usesPercussionLane(route?.id, track)) {
+      if (!track.auxPatch?.resolved) throw Error("Missing independent hand percussion lane");
+      const aux = (e) => auxiliaryHit(route.id, e.pitch);
+      primary.track = { ...track, events: track.events.filter((e) => !aux(e)) };
+      const events = track.events.filter((e) => !Number.isFinite(e.pitch) || aux(e));
+      return [primary, { key: "percussion", track: { ...track, events, patch: track.auxPatch } }];
+    }
+    if (!track.voices?.length) return [primary];
+    const lanes = [primary];
+    const channels = new Set(track.voices.map((v) => v.channel));
+    primary.track = { ...track, events: track.events.filter((e) => !channels.has(e.channel)) };
+    for (const { id, channel, patch } of track.voices) {
+      const events = track.events.filter((e) => e.channel === channel);
+      lanes.push({ key: id, track: { name: id, channel, events, patch } });
+    }
+    return lanes;
+  }
+  function routedKeys(entries, selectedRoles) {
+    return Object.keys(entries).filter((k2) => !selectedRoles || selectedRoles.includes(responses[k2]?.owner ?? k2));
   }
 
   // src/instrument_map.js
@@ -54784,6 +54868,10 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     cabasa: 69,
     maracas: 70,
     clack: 76,
+    brush_swish: 40,
+    cowbell: 56,
+    conga_mute: 62,
+    hihat_open: 46,
     kick: 36,
     snare: 38,
     hihat_closed: 42,
@@ -54841,11 +54929,17 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     techno: ["chicago_house", "house", 5, "Dance/Electronic", "straight_16th", "03478acf", "warm_analog_lead", "pedal", 0.52],
     synth_pop: ["synthpop", "synth_pop", 6, "Pop", "straight_16th", "02468ace", "warm_analog_lead", "octave", 0.74],
     pop: ["yacht_rock", "soul", 6, "Pop", "straight_8th", "048c", "grand", "triad", 0.88],
+    jump_blues: ["bebop", "jump_blues", 1, "Blues", "shuffle", "46ce", "brass_sax_lead", "barrelhouse", 0.67],
+    early_rnb_club: ["sanctified_gospel", "early_rnb_club", 1, "Soul/R&B", "swung_8th", "2468ce", "clean_twang_guitar", "gospel_sway", 0.69],
+    paleo_doowop: ["motown_sound", "paleo_doowop", 1, "Soul/R&B", "swung_8th", "048c", "clarinet", "triplets", 0.87],
     world: ["zydeco", "louisiana", 6, "Other Notable Genres", "swung_8th", "26ae", "accordion_reed_zydeco", "chop", 0.55]
   };
 
   // src/genres/feel.js
   var groups = {
+    jump_blues: ["horn", "combo"],
+    early_rnb_club: ["soul", "band"],
+    paleo_doowop: ["soul", "ballad"],
     piano_rag: ["piano", "recital"],
     jazz_combo: ["horn", "combo"],
     jazz_modal: ["horn", "combo"],
@@ -54891,8 +54985,8 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
   // package.json
   var package_default = {
     name: "rock-n-rolla-song-workshop",
-    version: "0.25.0-rc.1",
-    description: "Rock N Rolla Song Workshop \u2014 Current Lines",
+    version: "0.26.0-rc.1",
+    description: "Rock N Rolla Song Workshop \u2014 Cluster 1A",
     main: "dist/rnr_engine.esm.js",
     directories: {
       test: "tests"
@@ -54902,10 +54996,11 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
       "build:worker": "esbuild src/spessa_worker.js --bundle --format=iife --outfile=dist/spessa_worker.bundle.js",
       "build:app": "esbuild src/app.js --bundle --format=iife --outfile=dist/app.bundle.js",
       "build:engine": "esbuild src/engine.js --bundle --format=esm --outfile=dist/rnr_engine.esm.js",
-      prebuild: "tsc --noEmit && node src/genres/audit_banks.mjs",
+      prebuild: "tsc --noEmit && node scripts/audit_banks.mjs",
       build: "npm run build:css && npm run build:worker && npm run build:app && npm run build:engine && node scripts/build_offline.mjs",
       "build:pages": "npm run build && node scripts/build_pages.mjs",
       "test:catalog": "node --test tests/unit/*.test.js tests/unit/*.test.mjs tests/acoustics/features.test.mjs",
+      "test:26": "node tests/cluster1a_browser.mjs ../docs && node tests/guitar26_browser.mjs ../docs && node tests/panel26_browser.mjs ../docs",
       "test:pages": "node tests/workshop20_browser.mjs ../docs && node tests/offline_install.mjs ../docs",
       "test:studio": "node tests/editor21_browser.mjs ../docs && node tests/specialists_browser.mjs ../docs && node tests/amp_browser.mjs ../docs",
       "test:worker": "node tests/worker_cancel.mjs",
@@ -54936,7 +55031,7 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
   var APP_VERSION = package_default.version;
   var RENDERER_VERSION = APP_VERSION + "-spessasynth-core";
   var DEFAULT_SAMPLE_RATE = 48e3;
-  var DEFAULT_RELEASE_SEC = 2;
+  var DEFAULT_RELEASE_SEC = 3.2;
 
   // src/genres/aliases.js
   var GENRE_ALIASES = Object.freeze({
@@ -55023,7 +55118,7 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
         tick: 0,
         order: 1,
         type: "meta",
-        bytes: [255, 88, 4, perf.meterNum & 255, perf.meterDenPow & 255, 24, 8]
+        bytes: [255, 88, 4, perf.meterNum & 255, perf.meterDenPow & 255, perf.beatUnit === 3 ? 36 : 24, 8]
       }
     ];
   }
@@ -55157,7 +55252,7 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
       }
     };
   }
-  async function renderSingleTrack(bank, midiBytes, channel, totalSamples, sampleRate, isCanceled, progress) {
+  async function renderSingleTrack(bank, midiBytes, channel, totalSamples, sampleRate, isCanceled, progress, mixInto) {
     const synth2 = new SpessaSynthProcessor(sampleRate, {
       effectsEnabled: false,
       eventsEnabled: false
@@ -55172,8 +55267,9 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     seq.skipToFirstNoteOn = false;
     seq.loadNewSongList([parsedMidi]);
     seq.play();
-    const left = new Float32Array(totalSamples);
-    const right = new Float32Array(totalSamples);
+    const left = new Float32Array(mixInto ? BLOCK_SIZE : totalSamples);
+    const right = new Float32Array(left.length);
+    let layerPeak = 0;
     let filled = 0;
     let blocks = 0;
     let deadline = globalThis.performance.now() + 10;
@@ -55191,12 +55287,22 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
       }
       seq.processTick();
       const blockSize = Math.min(BLOCK_SIZE, totalSamples - filled);
-      synth2.process(left, right, filled, blockSize);
+      if (mixInto) {
+        left.fill(0);
+        right.fill(0);
+        synth2.process(left, right, 0, blockSize);
+        for (let j = 0; j < blockSize; j++) {
+          layerPeak = Math.max(layerPeak, Math.abs(left[j]), Math.abs(right[j]));
+          mixInto.left[filled + j] += left[j];
+          mixInto.right[filled + j] += right[j];
+        }
+      } else synth2.process(left, right, filled, blockSize);
       filled += blockSize;
       blocks++;
     }
     const ch = synth2.midiChannels[channel];
     const actualPresetName = ch?.preset?.name || null;
+    if (mixInto) return { peak: layerPeak, actualPresetName };
     let peak = 0;
     for (let i2 = 0; i2 < totalSamples; i2++) {
       const l = left[i2], r = right[i2];
@@ -55233,28 +55339,46 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
         actualPresets[key] = tr?.patch?.presetName || "SILENT";
         continue;
       }
-      const route = options.routes?.[key];
-      let current = bank, source2 = performance, expected;
-      if (route) {
-        const loaded = await options.loadSpecialist(route);
+      const lanes = renderLanes(key, tr, options.routes?.[key]);
+      let stem = null;
+      for (const lane of lanes) {
+        if (!lane.track.events.some((e) => e.type === "noteOn" && e.velocity > 0)) continue;
+        const part = lane.key;
+        const route = options.routes?.[part];
         if (isCanceled && isCanceled()) return null;
-        const choice = selectSpecialist(loaded.presets, route.id);
-        expected = choice.name;
-        current = loaded.bank;
-        const updated = patchTrack(tr, choice, route.id, key);
-        source2 = { ...performance, tracks: { ...performance.tracks, [key]: updated } };
+        let current = bank, track = lane.track, expected;
+        if (route) {
+          const loaded = await options.loadSpecialist(route);
+          if (isCanceled && isCanceled()) return null;
+          const choice = selectSpecialist(loaded.presets, route.id);
+          expected = choice.name;
+          current = loaded.bank;
+          track = patchTrack(track, choice, route.id, key);
+        } else if (part === "percussion") {
+          track = patchTrack(track, track.patch, null, key);
+          expected = track.patch.presetName;
+        } else if (performance.studio?.genreId && performance.routes?.[part] && !tr.localOverride) {
+          throw Error("Missing specialist routing for " + part);
+        }
+        const source2 = { ...performance, tracks: { [key]: track } };
+        const singleMidi = encodeSingleTrackMIDI(source2, key);
+        const rendered = await renderSingleTrack(current, singleMidi, track.channel, totalSamples, sr, isCanceled, options.progress, stem);
+        if (!rendered) return null;
+        if (expected && (rendered.actualPresetName !== expected || !rendered.peak))
+          throw Error("Invalid or silent " + part + " preset in " + (route?.bankId || "GM") + ": expected " + expected + ", received " + rendered.actualPresetName);
+        if (route?.id === "b3") rotaryCabinet(rendered, sr, part === "lead");
+        if (!stem) stem = { left: rendered.left, right: rendered.right, peak: rendered.peak };
+        actualPresets[part] = rendered.actualPresetName || track.patch.presetName;
       }
-      const singleMidi = encodeSingleTrackMIDI(source2, key);
-      const rendered = await renderSingleTrack(current, singleMidi, tr.channel, totalSamples, sr, isCanceled, options.progress);
-      if (!rendered) return null;
-      if (route && (rendered.actualPresetName !== expected || !rendered.peak))
-        throw Error("Invalid or silent " + key + " preset in " + route.bankId + ": expected " + expected + ", received " + rendered.actualPresetName);
-      stems[key] = {
-        left: rendered.left,
-        right: rendered.right,
-        peak: rendered.peak
-      };
-      actualPresets[key] = rendered.actualPresetName || tr.patch.presetName;
+      if (!stem) throw Error("Active " + key + " stem contains no notes.");
+      if (lanes.length > 1) {
+        let peak = 0;
+        for (let i2 = 0; i2 < totalSamples; i2++) peak = Math.max(peak, Math.abs(stem.left[i2]), Math.abs(stem.right[i2]));
+        if (!Number.isFinite(peak)) throw Error("Non-finite samples in layered " + key + " stem.");
+        stem.peak = Number(peak.toFixed(4));
+        actualPresets[key] ??= actualPresets[lanes.find((l) => actualPresets[l.key]).key];
+      }
+      stems[key] = stem;
     }
     if (isCanceled && isCanceled()) return null;
     if (performance.room && performance.room !== "none") {
@@ -55383,7 +55507,7 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
         activeJobId = jobId;
         const progress = {};
         const routes = msg.options?.routes || {};
-        const used = new Set((msg.options?.roles || Object.keys(routes)).map((k2) => routes[k2]?.sha256));
+        const used = new Set(routedKeys(routes, msg.options?.roles).map((k2) => routes[k2]?.sha256));
         for (const key of activeBanks.keys()) if (!used.has(key)) activeBanks.delete(key);
         const bundle = await renderPerformanceCore(cachedBank, msg.performance, {
           progress,

@@ -1,0 +1,737 @@
+{
+  "dsmolken.double-bass": {
+    "commit": "c2985eb647109d2a8f30a70071e3e163339d7396",
+    "notes": [
+      [
+        27,
+        [
+          {
+            "file": "pizz/pizz_eb1_ma.wav",
+            "size": 723390,
+            "sha256": "bc63b964626ed1bb3070b701d54d9db2466a521ef9664db75ebcada77fe8ea0e"
+          },
+          {
+            "file": "pizz/pizz_eb1_fb.wav",
+            "size": 751662,
+            "sha256": "1552c53a767d6af9f8dbd9227fb0df7fc23b25cc710e68458800873ea24b1623"
+          },
+          {
+            "file": "pizz/pizz_eb1_fa.wav",
+            "size": 775166,
+            "sha256": "df4c832f099381d22d758ada759a56dd43cafeb18e65b763e781d9ed3e3ab607"
+          }
+        ]
+      ],
+      [
+        31,
+        [
+          {
+            "file": "pizz/pizz_g1_pa.wav",
+            "size": 1703658,
+            "sha256": "07dd817bd3face5773d05bf8c9081bd61558d262a533a0da1943eff13ae4dce0"
+          },
+          {
+            "file": "pizz/pizz_g1_ma.wav",
+            "size": 1635258,
+            "sha256": "de29829839835ec59e6e8c05d6e31c61867abd16723f93eef12aa08417d288a7"
+          },
+          {
+            "file": "pizz/pizz_g1_fa.wav",
+            "size": 1479978,
+            "sha256": "d60635342017c8700f7ad731ae521190e363b350941431dc1a06e0443ddd20be"
+          }
+        ]
+      ],
+      [
+        34,
+        [
+          {
+            "file": "pizz/pizz_bb1_pa.wav",
+            "size": 811772,
+            "sha256": "56a258afffd1b954f2c3af62ddcdc3a5872aac9472f1cc6fee1fa8a0e772a535"
+          },
+          {
+            "file": "pizz/pizz_bb1_fb.wav",
+            "size": 736204,
+            "sha256": "5f2ccebc93fd75b6079ae128da0356e4bfce9bb487b6c8ecd5465db93a1c9359"
+          },
+          {
+            "file": "pizz/pizz_bb1_fa.wav",
+            "size": 785756,
+            "sha256": "c7d83d7d44ff7a73cbb4a5f446510428098dcb53ca44af197da9318e2ee15041"
+          }
+        ]
+      ],
+      [
+        38,
+        [
+          {
+            "file": "pizz/pizz_d2_pa.wav",
+            "size": 1766090,
+            "sha256": "dfac00003a71835f6794795a6fd09a71c5470ac597b35365009c5d9272458adb"
+          },
+          {
+            "file": "pizz/pizz_d2_ma.wav",
+            "size": 1954248,
+            "sha256": "8a0d9e9f0aaef5c5d71606634a893aaaa0f8f9a9cf662466fb9d328b694beabb"
+          },
+          {
+            "file": "pizz/pizz_d2_fa.wav",
+            "size": 2016600,
+            "sha256": "02404501bb3d561b6c67e4f3d993573729fbf0f6db40c8970c8cb0f8ce434704"
+          }
+        ]
+      ],
+      [
+        41,
+        [
+          {
+            "file": "pizz/pizz_f2_pa.wav",
+            "size": 612554,
+            "sha256": "7e3d799b53fd97a3536f3fc4e642f910c0181b075531c7ab7bde67b46e7ca9a2"
+          },
+          {
+            "file": "pizz/pizz_f2_ma.wav",
+            "size": 744500,
+            "sha256": "0e1d996c2d4fd6889ba5fae5b9a8ee4c8d83050665b38e68cf439e1cb9edeb05"
+          },
+          {
+            "file": "pizz/pizz_f2_fa.wav",
+            "size": 788600,
+            "sha256": "62836f03273799a6698a3cdd50fd36bfac2d618ee2153e911617244ea637dfbe"
+          }
+        ]
+      ],
+      [
+        45,
+        [
+          {
+            "file": "pizz/pizz_a2_pa.wav",
+            "size": 818378,
+            "sha256": "42ed6ec531b48cd1475fb6d010f0a78915832358c2c38b66bf02fb1c411ae234"
+          },
+          {
+            "file": "pizz/pizz_a2_ma.wav",
+            "size": 1132638,
+            "sha256": "91f3f82d1e4f3f763b0b600b4fe8f8c04363d698ec4f53382991a1c0b1688bdf"
+          },
+          {
+            "file": "pizz/pizz_a2_fa.wav",
+            "size": 1135154,
+            "sha256": "5ebd55859f7829d7d948fe8907bc48d3fb70b7af7fe9ba62870c51cf9e51e29f"
+          }
+        ]
+      ],
+      [
+        48,
+        [
+          {
+            "file": "pizz/pizz_c3_pa.wav",
+            "size": 719282,
+            "sha256": "d2d0d21e746ddebb84e1a83945e83dbe3952e664ba6c06bd38fc9c498899cb0f"
+          },
+          {
+            "file": "pizz/pizz_c3_ma.wav",
+            "size": 808554,
+            "sha256": "db94ddc047093d13e1568412e03aff3458f42ce08e2c7f3dcb15f2a0a68611b0"
+          },
+          {
+            "file": "pizz/pizz_c3_fa.wav",
+            "size": 727094,
+            "sha256": "904f0ea1d0f1cb1650f03badac00013cbbc3003a6a0a7adb920742a81eb67566"
+          }
+        ]
+      ],
+      [
+        52,
+        [
+          {
+            "file": "pizz/pizz_e3_pa.wav",
+            "size": 478626,
+            "sha256": "d97f12bb89e4d249b70a1df496081454190b5d9cbd550b4ed1571aa48568f5dd"
+          },
+          {
+            "file": "pizz/pizz_e3_ma.wav",
+            "size": 634888,
+            "sha256": "b44f388b373f5bbcedec063cf3a4de9388248708840ccbb23e1aad0db8e5aeff"
+          },
+          {
+            "file": "pizz/pizz_e3_fa.wav",
+            "size": 612476,
+            "sha256": "79020f59136a991a5d092d5161f9e493fa416735834a4d565a26a7cba525948b"
+          }
+        ]
+      ],
+      [
+        55,
+        [
+          {
+            "file": "pizz/pizz_g3_pa.wav",
+            "size": 439070,
+            "sha256": "1944b82302c8350005b6bac56fd78d1c2326622897fbb812eae6273312f86ddd"
+          },
+          {
+            "file": "pizz/pizz_g3_ma.wav",
+            "size": 608822,
+            "sha256": "59047ddeb62fed10a439ed3bddf7804f3e5b65b84570bffba595992c6c0e8dbb"
+          },
+          {
+            "file": "pizz/pizz_g3_fa.wav",
+            "size": 494354,
+            "sha256": "613eed33ad6d478710b4db56bf7e795a6cb9c705f7e8f3ba96fd8f64fa322b1a"
+          }
+        ]
+      ],
+      [
+        57,
+        [
+          {
+            "file": "pizz/pizz_a3_pa.wav",
+            "size": 359962,
+            "sha256": "a877ab0aa666e7d8f587896576e5a6bf88e57571f337eb6c750dcee1034d8baa"
+          },
+          {
+            "file": "pizz/pizz_a3_ma.wav",
+            "size": 325580,
+            "sha256": "210d09eed72d91f725222593b6eca055bffd8be2f53c8a7e9d59a4396c2f6d97"
+          },
+          {
+            "file": "pizz/pizz_a3_fa.wav",
+            "size": 348088,
+            "sha256": "ea484259c8b4fbb1fe35e5c2883dbbeb49e7261720029220eec165f1c5bb1ec7"
+          }
+        ]
+      ]
+    ]
+  },
+  "karoryfer.big-rusty-drums": {
+    "commit": "f07ce00df34a46b6b08375be56fe116cf15782bc",
+    "notes": [
+      [
+        35,
+        [
+          {
+            "file": "Samples/kick_24_nodamp/kick/kick/k_nodamp_vl1_rr1.flac",
+            "size": 76756,
+            "sha256": "105e3237e369745c6a79b96ba45128c7769ea3f39504ca8e2f44886c98add005"
+          },
+          {
+            "file": "Samples/kick_24_nodamp/kick/kick/k_nodamp_vl2_rr1.flac",
+            "size": 77362,
+            "sha256": "4f6b6f61ca09320cce72bcb03ec1c83fcb31fedd3134c11bd71b3d7ecac441b9"
+          },
+          {
+            "file": "Samples/kick_24_nodamp/kick/kick/k_nodamp_vl3_rr1.flac",
+            "size": 79455,
+            "sha256": "f916311f7b025b4f91f0eb5441a33fa7c9aa71bcef9f7a654a71cafefde13416"
+          },
+          {
+            "file": "Samples/kick_24_nodamp/kick/kick/k_nodamp_vl4_rr1.flac",
+            "size": 79757,
+            "sha256": "8c2b81a358e0d44b966485ea07536d57cf81f4d9e2084fd07b1bceb1bc272a70"
+          }
+        ]
+      ],
+      [
+        36,
+        [
+          {
+            "file": "Samples/kick_24/kick/kick/k_vl1_rr1.flac",
+            "size": 38235,
+            "sha256": "4b1460b964f2741479eaa5654089c959442b3e73704de4ea3f820a35b9baeb4f"
+          },
+          {
+            "file": "Samples/kick_24/kick/kick/k_vl3_rr1.flac",
+            "size": 38476,
+            "sha256": "19a4099fe35758cdc22479975c6cd9f619ed8ee2cc72601c728badaf93712a21"
+          },
+          {
+            "file": "Samples/kick_24/kick/kick/k_vl5_rr1.flac",
+            "size": 38627,
+            "sha256": "416ced9765bf3587d26996814b72e78ad337520b9c684eb41552757477c65211"
+          },
+          {
+            "file": "Samples/kick_24/kick/kick/k_vl7_rr1.flac",
+            "size": 39003,
+            "sha256": "a2ec22a813e71a53660438fdafa83c649886ffaaccb6bbff4f49853b0146c115"
+          }
+        ]
+      ],
+      [
+        37,
+        [
+          {
+            "file": "Samples/snare_14/sidestick/top/sn_ss_vl1_rr1.flac",
+            "size": 38908,
+            "sha256": "a2e0fba7faf3ceeec2b45953010ad0aaf237780088ba490e58cea707d312fe76"
+          },
+          {
+            "file": "Samples/snare_14/sidestick/top/sn_ss_vl2_rr1.flac",
+            "size": 41163,
+            "sha256": "a46c6344cad79946f12a248af8ae6e005d21a3101c47d1efb6d8fde5625d506a"
+          },
+          {
+            "file": "Samples/snare_14/sidestick/top/sn_ss_vl3_rr1.flac",
+            "size": 42503,
+            "sha256": "c968109e92644a97445ebbefe179f76c87c892fe3c4581adca6240ccb26967d9"
+          },
+          {
+            "file": "Samples/snare_14/sidestick/top/sn_ss_vl4_rr1.flac",
+            "size": 43056,
+            "sha256": "b81e2102701952ed73eb8fcdb08d9e3ad5c055b822bd360e8b345f181436ad73"
+          }
+        ]
+      ],
+      [
+        38,
+        [
+          {
+            "file": "Samples/snare_14/brush/top/sn_b_vl1_rr1.flac",
+            "size": 31402,
+            "sha256": "935e59cc60cd71d64aadbc3210bb806ae8f5647ec6e8f8714b34e922dacd1792"
+          },
+          {
+            "file": "Samples/snare_14/brush/top/sn_b_vl2_rr1.flac",
+            "size": 31470,
+            "sha256": "5c1c6453986944f5f0c9d8773c6882ffc37e4be91f17213a066c34ea4cd0fc48"
+          },
+          {
+            "file": "Samples/snare_14/brush/top/sn_b_vl4_rr1.flac",
+            "size": 32935,
+            "sha256": "805e32fb454e15c8e309823bc307831e84864793203a6fc5ae409ffa5be1b633"
+          },
+          {
+            "file": "Samples/snare_14/brush/top/sn_b_vl6_rr1.flac",
+            "size": 34619,
+            "sha256": "f219c0bf187f1074c97097a69357610b9cedaf377781ca789cab9d0e5849dd58"
+          }
+        ]
+      ],
+      [
+        40,
+        [
+          {
+            "file": "Samples/snare_14/bstir/top/sn_stir_dl1_rr1.wav",
+            "size": 1146862,
+            "sha256": "8491c17f2798a8672cb1df29d896dcf62dff37ae9fd68f99778a06121b66d0f3"
+          },
+          {
+            "file": "Samples/snare_14/bstir/top/sn_stir_dl2_rr1.wav",
+            "size": 793988,
+            "sha256": "74e8642f9e9c61c0cc989f31f9aa03762121b49385db2c6b3159bb1783e9db4b"
+          },
+          {
+            "file": "Samples/snare_14/bstir/top/sn_stir_dl3_rr1.wav",
+            "size": 793988,
+            "sha256": "7d20ada2dc28fb1826ae6a6f590fc5aa023b4993e375a4d3c74871679b4ac9f6"
+          },
+          {
+            "file": "Samples/snare_14/bstir/top/sn_stir_dl4_rr1.wav",
+            "size": 529388,
+            "sha256": "62c4b199afc075998054f14517647b8d6021434946495c2a181ef5bf28c47d4d"
+          }
+        ]
+      ],
+      [
+        41,
+        [
+          {
+            "file": "Samples/tom_22/brush/cl/t22_b_vl1_rr1.flac",
+            "size": 44683,
+            "sha256": "2358bc1f3e57fdff240db272ca3dcc9b655e72a4bc3244bd8220d8c63bddd016"
+          },
+          {
+            "file": "Samples/tom_22/brush/cl/t22_b_vl2_rr1.flac",
+            "size": 46053,
+            "sha256": "18f23b3e733b4cb6cf29b2d1a2bcfd0e7e6256c4a144a22177fdfab82c64d9b2"
+          },
+          {
+            "file": "Samples/tom_22/brush/cl/t22_b_vl3_rr1.flac",
+            "size": 47668,
+            "sha256": "a8f8bb2e2b10b1957975d177b13377caf08d043e2eba83d3288e052aaeafa796"
+          },
+          {
+            "file": "Samples/tom_22/brush/cl/t22_b_vl4_rr1.flac",
+            "size": 48270,
+            "sha256": "d9d6c9ec3f24f4aebc423786d4d7b66739f03b9440424c72a3c8ac72a77f62af"
+          }
+        ]
+      ],
+      [
+        42,
+        [
+          {
+            "file": "Samples/hihat_14/cl_brush/cl/ht_cl_b_vl1_rr1.flac",
+            "size": 35716,
+            "sha256": "cb821d35d175d19c10920a101f1590ea00f5d0973107da7bffbbe9d3e784bb05"
+          },
+          {
+            "file": "Samples/hihat_14/cl_brush/cl/ht_cl_b_vl2_rr1.flac",
+            "size": 37301,
+            "sha256": "aa02499cd870a4f84c07ee3fcb13a324344003c5fea38d753084d76253fdf0c8"
+          },
+          {
+            "file": "Samples/hihat_14/cl_brush/cl/ht_cl_b_vl3_rr1.flac",
+            "size": 40092,
+            "sha256": "a984fcb904bf6a77bfe2b9eff5759ccab096031b56ea01a350303f2178811be9"
+          },
+          {
+            "file": "Samples/hihat_14/cl_brush/cl/ht_cl_b_vl4_rr1.flac",
+            "size": 41135,
+            "sha256": "8d818b62401e127eab66fbd736bc51468ff5d26a173607d0724c2c4fea07bbaa"
+          }
+        ]
+      ],
+      [
+        43,
+        [
+          {
+            "file": "Samples/tom_18/brush/cl/t18_b_vl1_rr1.flac",
+            "size": 42358,
+            "sha256": "330ddcfe3bfc9a949f3b48a028dd66753c5eaa08bb1d1cf15401a95e62250d49"
+          },
+          {
+            "file": "Samples/tom_18/brush/cl/t18_b_vl2_rr1.flac",
+            "size": 42522,
+            "sha256": "b906568c91cc726176eb190fe95f7583627452c3e584c6875a1405900d9a2641"
+          },
+          {
+            "file": "Samples/tom_18/brush/cl/t18_b_vl3_rr1.flac",
+            "size": 43645,
+            "sha256": "13cf8ed62d2f64860a14ff6bb0d9fb0256b7fe21b71a070770c35873c5963f62"
+          },
+          {
+            "file": "Samples/tom_18/brush/cl/t18_b_vl4_rr1.flac",
+            "size": 45735,
+            "sha256": "4a39efc37874641986e036db1cb860e4751496794d6bcf1cc175a0bb8503aea0"
+          }
+        ]
+      ],
+      [
+        44,
+        [
+          {
+            "file": "Samples/hihat_14/chik/cl/ht_chik_vl1_rr1.flac",
+            "size": 42282,
+            "sha256": "a69c756e2954719a9122cea8e91b2def6d9dac6e07e8c99e047c51b3e74b289e"
+          },
+          {
+            "file": "Samples/hihat_14/chik/cl/ht_chik_vl2_rr1.flac",
+            "size": 44316,
+            "sha256": "b9fd36504bac335580efe080e056656bb252e1cbf68a5638734c5fcd6b99d058"
+          },
+          {
+            "file": "Samples/hihat_14/chik/cl/ht_chik_vl3_rr1.flac",
+            "size": 45029,
+            "sha256": "4b9d338991e950e36d6f8de26a345e6ec34c76f2e308db7daed8f60609cdddd0"
+          },
+          {
+            "file": "Samples/hihat_14/chik/cl/ht_chik_vl4_rr1.flac",
+            "size": 45690,
+            "sha256": "50440e053ba88861191803578ee6c0c26c71ba640d59e6b22b5e2e54861dd4fa"
+          }
+        ]
+      ],
+      [
+        45,
+        [
+          {
+            "file": "Samples/tom_15/brush/cl/t15_b_vl1_rr1.flac",
+            "size": 37686,
+            "sha256": "28a8e7f6d9b35dee18ad2888d3f83a51f3257e927dd5352578328f2871c2f5c3"
+          },
+          {
+            "file": "Samples/tom_15/brush/cl/t15_b_vl2_rr1.flac",
+            "size": 39253,
+            "sha256": "4a19d9b3a704cc3edbb8c1ec8a3502f572d778f664da0c9c391b2771c967b0b6"
+          },
+          {
+            "file": "Samples/tom_15/brush/cl/t15_b_vl3_rr1.flac",
+            "size": 40179,
+            "sha256": "a9bb37a9823f533dad88f8aab8a989faad4ca5df947750e67f88f5df68b8b282"
+          },
+          {
+            "file": "Samples/tom_15/brush/cl/t15_b_vl4_rr1.flac",
+            "size": 40746,
+            "sha256": "33c0e9c8bae3e4799c3989b34a690c3b4b52e07c99df0a300b66a5558741484e"
+          }
+        ]
+      ],
+      [
+        46,
+        [
+          {
+            "file": "Samples/hihat_14/open_brush/cl/ht_open_b_vl1_rr1.flac",
+            "size": 186094,
+            "sha256": "5f6294eb83f482c29b07ba52a3d51d96aca1ae2368513c673b88473c05d51639"
+          },
+          {
+            "file": "Samples/hihat_14/open_brush/cl/ht_open_b_vl2_rr1.flac",
+            "size": 194505,
+            "sha256": "9f95c7acb5be0f1980487f62a9940e5c214de810c85d4a8dd522458e48220a15"
+          },
+          {
+            "file": "Samples/hihat_14/open_brush/cl/ht_open_b_vl3_rr1.flac",
+            "size": 198044,
+            "sha256": "494176cdf8aaf3c60c05661e07ece0a8320854218fa28c245d380af7ed48df53"
+          },
+          {
+            "file": "Samples/hihat_14/open_brush/cl/ht_open_b_vl4_rr1.flac",
+            "size": 212515,
+            "sha256": "1cf78cfabf7ace4cf96fe6c84956f61c323040f3c84a7ae811bc522d15a4ea60"
+          }
+        ]
+      ],
+      [
+        47,
+        [
+          {
+            "file": "Samples/tom_15/brush/cl/t15_b_vl1_rr2.flac",
+            "size": 37092,
+            "sha256": "5a481cee3e6f1f1c830fe86a04cb438fa7b4252828049363763f09ec9fe11931"
+          },
+          {
+            "file": "Samples/tom_15/brush/cl/t15_b_vl2_rr2.flac",
+            "size": 38240,
+            "sha256": "6d19a4039eab3ae3552a705b20608314a554db74ed019c04478d434c34214e8f"
+          },
+          {
+            "file": "Samples/tom_15/brush/cl/t15_b_vl3_rr2.flac",
+            "size": 39742,
+            "sha256": "dd112a1b3d6bf077371136994f7babc295ca717729c9d0a2c5b4795ce27a0bae"
+          },
+          {
+            "file": "Samples/tom_15/brush/cl/t15_b_vl4_rr2.flac",
+            "size": 40695,
+            "sha256": "4396e37804012fce3e1233f9504c76171501840f2d234038e9868570b78d051c"
+          }
+        ]
+      ],
+      [
+        48,
+        [
+          {
+            "file": "Samples/tom_14/brush/cl/t14_b_vl1_rr1.flac",
+            "size": 37043,
+            "sha256": "a54feecde23345c4351b6ea4d2c523c3e3193683632000cfd4493e2a621be799"
+          },
+          {
+            "file": "Samples/tom_14/brush/cl/t14_b_vl2_rr1.flac",
+            "size": 38677,
+            "sha256": "5084047b2149e95be8b7153d545f9ffa5c3bd4c0a3988ed46d99d1aa1e752db5"
+          },
+          {
+            "file": "Samples/tom_14/brush/cl/t14_b_vl3_rr1.flac",
+            "size": 39300,
+            "sha256": "cf05c084ee6e81c19095a9407b9dfe1ec1eef6ba556d0d2c0ebede45afdb416a"
+          },
+          {
+            "file": "Samples/tom_14/brush/cl/t14_b_vl4_rr1.flac",
+            "size": 40661,
+            "sha256": "32bc881f8de1de2628e0ca5dbe21f5edbf045504f2fd9027e2b01bf48a941aad"
+          }
+        ]
+      ],
+      [
+        49,
+        [
+          {
+            "file": "Samples/crash_17/brush/cl/cr_b_vl1_rr1.flac",
+            "size": 181662,
+            "sha256": "c225617498dfef8b5ae3fcf63228a33faebd12f2142967c43fc65406332efd19"
+          },
+          {
+            "file": "Samples/crash_17/brush/cl/cr_b_vl2_rr1.flac",
+            "size": 188109,
+            "sha256": "4ba66408aa86a3601adba8b6b93011a86f22772d0161fca4a2d13f46f8bb2fa3"
+          },
+          {
+            "file": "Samples/crash_17/brush/cl/cr_b_vl3_rr1.flac",
+            "size": 195237,
+            "sha256": "9435030ef8c87e86358e96694ec0138ad0f9f9fc97f4c32378a4d03a820da1c3"
+          },
+          {
+            "file": "Samples/crash_17/brush/cl/cr_b_vl4_rr1.flac",
+            "size": 198034,
+            "sha256": "92354ade7f27a7a2e36e961ef7df58d36341cab3d62d139bf3ce3ae6da75b888"
+          }
+        ]
+      ],
+      [
+        50,
+        [
+          {
+            "file": "Samples/tom_14/brush/cl/t14_b_vl1_rr2.flac",
+            "size": 37303,
+            "sha256": "a261de62bac9656d5617a71fca239a07cd586cb81d97dd4f0f78d2cf38e49612"
+          },
+          {
+            "file": "Samples/tom_14/brush/cl/t14_b_vl2_rr2.flac",
+            "size": 39122,
+            "sha256": "45e070e15de52543bf69925c24c43fb3fc9a2efc5108c86614da13abf8319267"
+          },
+          {
+            "file": "Samples/tom_14/brush/cl/t14_b_vl3_rr2.flac",
+            "size": 39563,
+            "sha256": "a39db416524f4f4fe742db129dbd2b87624201b8d23ff81f326ad3570b87071a"
+          },
+          {
+            "file": "Samples/tom_14/brush/cl/t14_b_vl4_rr2.flac",
+            "size": 40867,
+            "sha256": "e48846731688259a79a3720837b1fdd72821ab71f45dce3bcf6554d6b912bb04"
+          }
+        ]
+      ],
+      [
+        51,
+        [
+          {
+            "file": "Samples/ride_22/brush/cl/rd_b_vl1_rr1.flac",
+            "size": 186448,
+            "sha256": "d37af732d24151a53998a4a1fa9718b2df6d339cb47bb3f1956ff2db16d1e103"
+          },
+          {
+            "file": "Samples/ride_22/brush/cl/rd_b_vl2_rr1.flac",
+            "size": 191639,
+            "sha256": "bff263fbf8163af0a867067e20803b280f1d7028a3f88c33a2f1bf4d054ee699"
+          },
+          {
+            "file": "Samples/ride_22/brush/cl/rd_b_vl3_rr1.flac",
+            "size": 197894,
+            "sha256": "30bc02c59019e218bff823e0019055cfdf7ef224bb8ea1dcd288635b10b7893c"
+          },
+          {
+            "file": "Samples/ride_22/brush/cl/rd_b_vl4_rr1.flac",
+            "size": 202054,
+            "sha256": "98f4bfae35878a355de630aa026e3872ea5765bfb77f8fef0a18f1ec45d6835f"
+          }
+        ]
+      ],
+      [
+        52,
+        [
+          {
+            "file": "Samples/china_18/brush/cl/cn_b_vl1_rr1.flac",
+            "size": 161837,
+            "sha256": "16cf23a07b4a7a0db605116c839c2a9a6a11800288523fed01f62ebf6df7aed6"
+          },
+          {
+            "file": "Samples/china_18/brush/cl/cn_b_vl2_rr1.flac",
+            "size": 173923,
+            "sha256": "1f78d94faf81bc6c29e1f86ce84d721dbd6f7ff7df47634ebb301788298005f8"
+          },
+          {
+            "file": "Samples/china_18/brush/cl/cn_b_vl3_rr1.flac",
+            "size": 181077,
+            "sha256": "64d8211cd8a897e3658d425885ba757b667ae7428e8430df552051987d012777"
+          },
+          {
+            "file": "Samples/china_18/brush/cl/cn_b_vl4_rr1.flac",
+            "size": 194079,
+            "sha256": "091c5843803c80fcb95ebd7f1f1e73c1ac91939bf54aa63972cfc67b35326f83"
+          }
+        ]
+      ],
+      [
+        53,
+        [
+          {
+            "file": "Samples/ride_22/bl/cl/rd_bl_vl1_rr1.flac",
+            "size": 197040,
+            "sha256": "7f78938a448a4a6150faeb85a793035d8fd0a3b070b424e151cda6a9f5bca10f"
+          },
+          {
+            "file": "Samples/ride_22/bl/cl/rd_bl_vl2_rr1.flac",
+            "size": 206986,
+            "sha256": "53ecee1d14df1ff9f3abaf383d743308194fa6a0bab45acdf088a48d89cee06a"
+          },
+          {
+            "file": "Samples/ride_22/bl/cl/rd_bl_vl3_rr1.flac",
+            "size": 214090,
+            "sha256": "1866d2922a8c588435d83ab9e0abf8ebafc1abc0c7355aa0c60845413ce96085"
+          },
+          {
+            "file": "Samples/ride_22/bl/cl/rd_bl_vl4_rr1.flac",
+            "size": 213528,
+            "sha256": "db0f09bb4272c3533ca5e3235b80f5577d787aa8cd6ef23f5142d0e2f7467ff6"
+          }
+        ]
+      ],
+      [
+        55,
+        [
+          {
+            "file": "Samples/crash_17/brush/cl/cr_b_vl1_rr2.flac",
+            "size": 190667,
+            "sha256": "8bef08bfcd00f02f60d4e332c15f572386d0ab66edce0c4c62157f738b8cd419"
+          },
+          {
+            "file": "Samples/crash_17/brush/cl/cr_b_vl2_rr2.flac",
+            "size": 191848,
+            "sha256": "87844965842e206f28d13815ef9f2e127d599f1781db5ebf436ee0cf7c5c734c"
+          },
+          {
+            "file": "Samples/crash_17/brush/cl/cr_b_vl3_rr2.flac",
+            "size": 194271,
+            "sha256": "7363a56911d61d701b6b880c161c50212d3192ab10f0327cc7572ecfd1aac805"
+          },
+          {
+            "file": "Samples/crash_17/brush/cl/cr_b_vl4_rr2.flac",
+            "size": 198323,
+            "sha256": "42d71392c56f0972b96c367eaee4874411b763895f8fdfa4154634b4d55520c9"
+          }
+        ]
+      ],
+      [
+        57,
+        [
+          {
+            "file": "Samples/crash_sizzle_17/brush/cl/crs_b_vl1_rr1.flac",
+            "size": 123364,
+            "sha256": "4860fb40c887b212811da9e6060a59cf360ef663de2a129a837f0fcb5f6bf02d"
+          },
+          {
+            "file": "Samples/crash_sizzle_17/brush/cl/crs_b_vl2_rr1.flac",
+            "size": 130031,
+            "sha256": "392a81e82fdb9d702d2ff61abda93ce50b487a07ac587e892aae68bc69c0cdc1"
+          },
+          {
+            "file": "Samples/crash_sizzle_17/brush/cl/crs_b_vl3_rr1.flac",
+            "size": 224196,
+            "sha256": "dd5f756db22b2b07c3e52231fc10652ebfca420e602b4e76e05c64c6843459e1"
+          },
+          {
+            "file": "Samples/crash_sizzle_17/brush/cl/crs_b_vl4_rr1.flac",
+            "size": 261509,
+            "sha256": "afcd638108b1263bc51ef2d88605b42bd1ae40b30c1b7deaa87fb544c4415ab1"
+          }
+        ]
+      ],
+      [
+        59,
+        [
+          {
+            "file": "Samples/ride_sizzle_19/brush/cl/rds_b_vl1_rr1.flac",
+            "size": 168041,
+            "sha256": "5dbf188ee6ad6b029f71c3006f61a9c20b5f7fb128300d40b50a38b41cd0bc6b"
+          },
+          {
+            "file": "Samples/ride_sizzle_19/brush/cl/rds_b_vl2_rr1.flac",
+            "size": 172637,
+            "sha256": "c603c77e25f1e6d0afbfb67f1cb8159ff9867f04af1c5a8b4b08e677289edb95"
+          },
+          {
+            "file": "Samples/ride_sizzle_19/brush/cl/rds_b_vl3_rr1.flac",
+            "size": 243737,
+            "sha256": "c2a413a4b9f2ad7d342b705f270f3085b2dd9b91f4f9e2a82afbe263bbf17d3e"
+          },
+          {
+            "file": "Samples/ride_sizzle_19/brush/cl/rds_b_vl4_rr1.flac",
+            "size": 294306,
+            "sha256": "d2acdaf7af0d3eefb437f35d6b6892553a1891e7fc2804c8896970683816b82f"
+          }
+        ]
+      ]
+    ]
+  }
+}

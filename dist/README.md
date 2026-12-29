@@ -1,4 +1,8 @@
-# Rock N Rolla — Song Workshop v0.25.0 RC1 · Current Lines
+# Rock N Rolla — Song Workshop v0.26.0 RC1 · Cluster 1A
+
+Choose **Launch Core** to focus on five styles. In **Sessions**, try 90 for bullet-mic harp and guitar, 95 for a honking tenor, 99 for an electric guitar through the Deluxe, and 102 for a brushed ballad. See the [one-page band sheet](blueprints/cluster_1a.md).
+
+In **Recording**, use the lead or chord SoundFont menu to select Hohner Special 20, B3 Drawbar, MTG Alto Sax, Tenor sax, Tenor Honk or MTG Baritone Sax. The B3 is a modeled bank with a rotary speaker. The original guitar recordings are unchanged.
 
 Select a style, then press **Generate** and **Play**. Automatic key and tempo follow the song seed. The slider changes this take. To keep an exact BPM on subsequent songs, check **Lock BPM on Generate** or choose **Manual BPM**. An explicit key stays fixed. Archived projects reopen with the arrangement generation they were saved with.
 
@@ -11,6 +15,10 @@ The native player preloads the rendered master at 48 kHz by default. Choose 44.1
 See the [release notes](RELEASE_NOTES.md), [genre audit](GENRE_AUDIT.md) and [listening guide](tests/acoustics/README.md). For Pages, run `npm run build:pages` and use the repository's `docs/` folder from main.
 
 Offline-capable procedural music workstation powered by **SpessaSynth** (`spessasynth_core@4.4.16`) and the local **GeneralUser GS v2.0.3** SoundFont bank by S. Christian Collins, plus specialist banks described in SOUNDFONTS.md.
+
+## iPhone downloads
+
+The main ZIP includes the source, runtime, all 24 SoundFonts and the new short listening test. The second ZIP contains the older 30-second listening sessions. To use that older panel, move its `listen` folder into the main Workshop folder next to `listen26`. Both archives open independently. Each ZIP has a checksum list for its own contents. The 29 historical FLAC comparisons remain in Git and are needed only for the original bitwise regression tests.
 
 ## Quick Launch (Local Origin)
 
@@ -51,11 +59,21 @@ npm run test:studio
 npm run test:22
 npm run test:23
 npm run test:25
+npm run test:26
 npm run test:pages
 node tests/v019_game_regression.mjs
 ```
 
-## Standalone Game Integration API (No DOM Required)
+## Game integration
+
+Pass `library17` for lead and `routeChords` for harmony. The new sound IDs are `harp`, `b3`, `alto`, `honk`, `bari`, `brushKit` and `uprightBass`. `tenor` retains the original sustained tenor. For automatic Jump Blues articulation, leave the lead in Auto and select `flavor: 'honk'`. Chicago uses `south_side`, `swamp` or `west_side`. Pass `tightness: 'raw'`, `'working'` or `'tight'`. A saved song from a previous catalog retains its original blueprint version.
+
+```js
+const jump = composeGenreSong('jump_blues', 9512, {flavor:'honk', tightness:'working'});
+const organ = composeGenreSong('soul_jazz', 4262, {library17:'b3', routeChords:'livingPiano'});
+```
+
+## Standalone game API
 
 Rock N Rolla game code can import `dist/rnr_engine.esm.js` (or `src/engine.js`) directly without mounting Workshop UI controls:
 

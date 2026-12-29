@@ -1,6 +1,19 @@
+# Cluster 1A instrument library
+
+The 24 SF3 banks contain 332 preset addresses in 60,252,482 bytes. The build checks a 100,000,000-byte limit. The v0.25 Direct electric guitar file has the same SHA-256 and full sample lengths. See the [new instrument credits](licenses/soundfonts/recorded/CLUSTER_1A.md) and the [manifest](assets/soundfonts/manifest.json).
+
+| Selection | Bank and program | Sound |
+| --- | --- | --- |
+| Hohner Special 20 | 66 / 22 | Recorded diatonic harmonica. Soft, normal and vibrato. |
+| Tenor Honk | 66 / 66 | Two attack layers complement the sustained FreePats tenor. |
+| MTG Alto Sax, MTG Baritone Sax | 66 / 65, 66 / 67 | Two layers for alto and three for baritone. |
+| B3 Drawbar | 67 / 16 | FreePats Hammond emulation with independently moving horn and drum. |
+| Upright Bass | 66 / 32 | Pizzicato bass, three velocity layers. |
+| Brush Kit | 128 / 40 | Four layers per key. Hand percussion uses its own lane. |
+
 # Spring Coast recorded instruments
 
-See [recorded instruments](licenses/soundfonts/recorded/RECORDED.md) and [electric pianos](licenses/soundfonts/recorded/ELECTRIC_PIANOS.md) for the six new SF3 banks. The [manifest](assets/soundfonts/manifest.json) is authoritative for all 18 banks.
+See [recorded instruments](licenses/soundfonts/recorded/RECORDED.md) and [electric pianos](licenses/soundfonts/recorded/ELECTRIC_PIANOS.md) for the six new SF3 banks. The [manifest](assets/soundfonts/manifest.json) is authoritative for all installed banks.
 
 # Guitar and wind SoundFonts
 

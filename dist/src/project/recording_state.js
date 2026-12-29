@@ -1,5 +1,5 @@
 import {specialistBanks} from '../banks.js';
-import {kitCovers,validateRoutes} from '../routing.js';
+import {kitCovers,usesPercussionLane,validateRoutes} from '../routing.js';
 
 export const soundDefaults=Object.freeze({
   soundMode:'auto',library17:'auto',routeChords:'auto',routeBass:'auto',routeDrums:'auto',
@@ -24,7 +24,7 @@ export function syncDrumOptions(select,track){
     const name=specialistBanks[option.value]?.[3];
     if(!name)continue;
     option.disabled=!kitCovers(option.value,track);
-    option.text=option.disabled?name+' · missing percussion':name;
+    option.text=option.disabled?name+' · missing percussion':usesPercussionLane(option.value,track)?name+' + GS percussion':name;
   }
 }
 // Rebase the journal so later undo/redo actions only affect the score.

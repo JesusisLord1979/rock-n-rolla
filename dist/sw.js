@@ -114,11 +114,23 @@ const ASSETS = [
   ],
   [
     "assets/soundfonts/manifest.json",
-    "sha256-QFC1+HR08Viz4YlIocq4c+8BRJRI6Cc0Lwz1xfuHRO0="
+    "sha256-mQYZSRlCz9F0m+1ZkyPPTd9/AXqku+lTbVlJ6aG2NKU="
   ],
   [
     "assets/soundfonts/specialist/archtop_mic.sf3",
     "sha256-VT5Yr3fmXLIGGPoiiaJVSrRhjd3KrVagLXWviUTH7hU="
+  ],
+  [
+    "assets/soundfonts/specialist/b3_drawbar.sf3",
+    "sha256-4UrTVqQzQZmg5SKvU03BhEgXZfg/uV6J6+Dg//hIxCU="
+  ],
+  [
+    "assets/soundfonts/specialist/brush_kit.sf3",
+    "sha256-hDWeJuSGIpA/kvqNv5/2900Fnb9O4U3NHsieyOCNOvM="
+  ],
+  [
+    "assets/soundfonts/specialist/chicago_harp.sf3",
+    "sha256-jF0bqfU5+9QS++XC1zeRQv71M4yDLZlwOCErCTDa5JI="
   ],
   [
     "assets/soundfonts/specialist/classical_acoustic.sf3",
@@ -149,6 +161,18 @@ const ASSETS = [
     "sha256-bBMqLW/0qmkwt+dXGDtiP1P3d2IREXomLq0P0EbN5kQ="
   ],
   [
+    "assets/soundfonts/specialist/solo_saxes.sf3",
+    "sha256-WD5j42xtJzU1bI1W7l0ePNZGkg9vHWHy3nRGL5P0CmI="
+  ],
+  [
+    "assets/soundfonts/specialist/tenor_honk.sf3",
+    "sha256-xZqmQlCsR/XqIGKxitRYQxTusvxynlK6M8dVhkAQgvQ="
+  ],
+  [
+    "assets/soundfonts/specialist/upright_bass.sf3",
+    "sha256-aue96g6eX/MazoEsxeaJCzNXgHpjWylXnPd1CHfYvEw="
+  ],
+  [
     "assets/soundfonts/specialist/upright_kw.sf3",
     "sha256-bcmQkVX0jIKarkPR9fIW1VqIKwLpB8Yzw85kydP5EZI="
   ],
@@ -162,23 +186,23 @@ const ASSETS = [
   ],
   [
     "dist/app.bundle.js",
-    "sha256-jzue+8EYQHd6T9QzhzMCJTz4XBQTnhhaHTOot+qJfBo="
+    "sha256-PTRxGDzvh2A+vCLO2eTbwYdVKGnB5C8xOzDbf6NYs4I="
   ],
   [
     "dist/rnr_engine.esm.js",
-    "sha256-+1OIQ0zL8QRxd91uD6LcumRk/1mvsHJrCX0/yXB//xo="
+    "sha256-ZIHor7TkO3G9SlTr16OY5Z/gl82yCRFaoH2O0tjwrxw="
   ],
   [
     "dist/spessa_worker.bundle.js",
-    "sha256-D+HneSGmI9TRSgQkNcJzYyLm15yPtz7F20InQptCNCY="
+    "sha256-2GryTSvn2UQYpn7IgN13IyX3oaSF41KhaGjStoF8AzE="
   ],
   [
     "dist/styles.css",
-    "sha256-rHvzECUOocZ3o+MGUyQnDXdQ/mgndxqEJfC99gJK88s="
+    "sha256-Xj2pK8Mb9SriAIdJXmlyULbaqoSXEFe1eWlG25QuRBY="
   ],
   [
     "index.html",
-    "sha256-xC/jT8uMd+gzf35QvJ8W8K7FTiqobN1lmhbbv9drNes="
+    "sha256-yVctBwdaCmRn58FQfC8ngSmzrgXQGKn+R4ovaWDE+Z0="
   ],
   [
     "licenses/GeneralUser-GS-LICENSE.txt",
@@ -249,6 +273,10 @@ const ASSETS = [
     "sha256-ogEPNDSH0/dhiv/lT3ifVIdgIzHAqNA/SemnxUfPBJk="
   ],
   [
+    "licenses/soundfonts/recorded/CLUSTER_1A.md",
+    "sha256-cZzd2wcYg1Ztc6Qtw0innUGal3adniT3QgpbCWqbfFE="
+  ],
+  [
     "licenses/soundfonts/recorded/ELECTRIC_PIANOS.md",
     "sha256-DeQ5cFq25K2j/iOSYQj9lVndBQVl3p6Xk2gQF5PJ6No="
   ],
@@ -279,7 +307,7 @@ const ASSETS = [
 ];
 const SCOPE = self.registration.scope;
 const PREFIX = 'rnr-workshop:' + encodeURIComponent(SCOPE) + ':';
-const CACHE = PREFIX + '0.25.0-rc.1:f6b9297caea1571c6bc630a713c8a1db6bb5d0f0bf95e5d558f580f4bee75c30';
+const CACHE = PREFIX + '0.26.0-rc.1:6a94e6e4e7aabf383ccfd7bf222e0eea456b2ab8058d9d36d0378a4f4933b056';
 const URLS = new Set(ASSETS.map(([path]) => new URL(path, SCOPE).href));
 const INDEX = new URL('index.html', SCOPE).href;
 

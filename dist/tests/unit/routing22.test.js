@@ -30,7 +30,9 @@ test('Automatic, shared, manual, silent and legacy routes',()=>{
   assert.equal(planBanks({...acoustic,surfVoice:'keys'},t).lead,'direct');
   assert.equal(planBanks({...acoustic,library17:'base'},t).lead,undefined);
   t.drums.events=[{pitch:70}];
-  assert.equal(planBanks(acoustic,t).drums,undefined);
+  assert.equal(planBanks(acoustic,t).drums,'acousticKit');
+  t.drums.separatePercussion=false;
+  assert.equal(planBanks({...acoustic,blueprintVersion:22},t).drums,undefined);
   t.bass.silent=true;
   assert.equal(planBanks(acoustic,t).bass,undefined);
   assert.deepEqual(planBanks({...acoustic,soundMode:'base'},t),{});

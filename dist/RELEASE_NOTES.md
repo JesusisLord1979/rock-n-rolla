@@ -1,3 +1,30 @@
+# Song Workshop 0.26.0 RC1 · Cluster 1A
+
+This candidate follows [Current Lines at afcd21a](https://github.com/JesusisLord1979/rock-n-rolla/commit/afcd21ac39c69e8e02a6421bbbc5d76b24c5892e). Human recognition is still pending. The 361-style acoustic reports farther down this file are historical results for v0.25.
+
+## First listen
+
+Try **Launch Core** and use **Sessions 90–105** to compare nine variations. Try 90 for the Hohner through a small tweed-style drive and speaker, 95 for the low honking tenor, 99 for the Deluxe guitar and 102 for brushes and a tenor bridge. The [session sheet](blueprints/cluster_1a.md) covers the four arrangements. Surf rock stays in Launch Core. The four Cluster 1B writers remain outside this release.
+
+Choose **Raw Beginner**, **Working Band** or **Tight Studio** to change timing, velocity spread and intonation. The game can also supply per-player attributes. Use **Recording** to switch the lead or comping SoundFont. The modeled B3 Drawbar has a rotating speaker. Its horn and drum turn at different speeds. Alto and baritone use the recorded MTG bank. The two tenor articulations come from separate recordings. Jazz electric and bullet harp answer each other on independent MIDI channels. The [instrument credits](licenses/soundfonts/recorded/CLUSTER_1A.md) distinguish recorded and modeled sources.
+
+## Engine changes
+
+* The 24 local SoundFonts total 60,252,482 bytes against a 100 MB budget. All 332 exact preset addresses are checked. The Direct electric guitar matches its v0.25 SHA-256, including the complete decay of each note. The automatic Deluxe speaker chain keeps extra headroom for the cabinet response.
+* 6/8 and 12/8 use dotted beats. MIDI tempo, performance time and DAWproject exports agree. Catalog and editor accept 2/4. Standard bass respects the E1 floor. Low metal breakdowns can use a sub range.
+* The recorded stick and brush kits retain their core hits. An independent percussion lane carries claps, tambourines, cowbells, vibraslap and higher hand percussion. The exported drum sequence keeps the original pitches.
+* Four new mono rooms, 48 kHz playback, a 3.2-second release tail and specialist voice routing work through the same SpessaSynth 4.4.16 path in Studio and the game module. The spring impulse is recorded and the added hall is modeled.
+
+## Release evidence
+
+[The four-style matrix](tests/reports/v026-cluster1a.json) covers 40 eight-bar masters, ten seeded takes per style. All measured −14 LUFS to the meter's reported precision. The closest of the 60 within-round comparisons measured 2.195 against a 0.28 minimum. Mean fingerprints gave a closest distance of 2.628. These are objective measurements of the sampled passages. They cannot establish genre recognition or mobile-device performance.
+
+Run `npm run build:pages`, `npm run test:catalog`, `npm run test:26`, `npm run test:pages` and `node tests/catalog_sweep.mjs` from the Workshop source folder. See the [browser matrix](tests/reports/v026-pillar2.json) and [guitar probe](tests/reports/v026-guitar.json). To generate a first-section preview use `node scripts/session_clip.mjs 95 tenor.wav`.
+
+Open **Feedback → Cluster 1A sound check** to label twelve 4.8-second excerpts. Copy the report for review. The recognition target is all four styles in under five seconds apiece. Keep this release marked RC until a human listener has completed the test. The five longer listening sessions below concern the older catalog.
+
+---
+
 # Song Workshop 0.25.0 RC1 · Current Lines
 
 Current Lines follows [Pacific Pulse](https://github.com/JesusisLord1979/rock-n-rolla/commit/94844d22a12da13d5540aba33f50a1f25d1e818b) on the v0.19 Basement Circuit lineage. [Open Studio](https://jesusislord1979.github.io/rock-n-rolla/) or [join a listening session](https://jesusislord1979.github.io/rock-n-rolla/listen/).

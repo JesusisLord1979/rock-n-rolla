@@ -1,7 +1,17 @@
 // Recording-chain simulations. Controls describe production choices, not archival noise.
 // hp, lp, reverb RT60, reverb bandwidth, return, wow rate deviation,
 // optional surface texture, then EQ bells/shelves (frequency, dB, Q, kind).
+export const rootsRooms={
+ chess_mono_54:'Chess · warm mono, chest resonance and tape grit.',
+ jump_club_52:'Jump club · bright piano and sax presence, short live room.',
+ atlantic_king_52:'Atlantic / King · tight bass, forward guitar and mono punch.',
+ doowop_hall_53:'Church hall · long, warm reflections and gentle dynamics.'
+};
 const models={
+ chess_mono_54:[55,9600,.74,3650,.21,.00084,.00092,[[180,2.8,.96],[1170,1.8,1],[3900,-1,.8]]],
+ jump_club_52:[60,11600,.91,5300,.24,.00061,.0007,[[245,-1,.8],[2500,2,.9],[4330,1.5,1.3]]],
+ atlantic_king_52:[85,11900,.61,4700,.19,.00053,.0006,[[120,3,.8],[520,-1,.9],[1970,1.9,1]]],
+ doowop_hall_53:[55,12900,2.28,4100,.29,.00036,.00036,[[270,1.4,.75],[4300,-1,.6]]],
  basement:[62,9200,.39,3700,.205,.00085,.0003,[[290,-2,1],[1550,2.5,1.15],[3200,1,.9]]],
  horn:[200,2750,.23,2400,.35,.010,.052,[[1180,5.4,2.8]]],
  disc:[90,5500,.78,3500,.32,.003,.015,[[215,4,.78],[3600,-3,.7,'shelf']]],
@@ -91,8 +101,8 @@ function color(x,sr,id,p,level,surface,seed){
  filter(x,sr,hp,0,id==='horn'?.541:.707,'hp');
  if(id==='horn')filter(x,sr,hp,0,1.306,'hp');
  for(const b of bells)filter(x,sr,...b);
- const drive={basement:1.68,horn:1.75,disc:1.05,mono:.85,early:.57,tape:.97}[id];
- const asym={basement:.27,disc:.44,mono:.35,early:.19,tape:.11}[id]||0;
+ const drive={chess_mono_54:1.29,jump_club_52:.91,atlantic_king_52:.83,doowop_hall_53:.22,basement:1.68,horn:1.75,disc:1.05,mono:.85,early:.57,tape:.97}[id];
+ const asym={chess_mono_54:.36,jump_club_52:.24,atlantic_king_52:.3,doowop_hall_53:.07,basement:.27,disc:.44,mono:.35,early:.19,tape:.11}[id]||0;
  if(drive){
    const gain=drive/level;
    for(let i=0;i<x.length;i++){
@@ -144,7 +154,7 @@ export function eraMix(bundle,L,R,gains,width,id,surface){
  if(!p)return null;
  const sr=bundle.sampleRate,{lead:a,chords:b,bass:c,drums:d}=bundle.stems;
  const [ga,gb,gc,gd]=gains;
- const mono=id==='basement'||id==='horn'||id==='disc'||id==='mono';
+ const mono=Object.hasOwn(rootsRooms,id)||id==='basement'||id==='horn'||id==='disc'||id==='mono';
  const early=id==='early',tape=id==='tape',glass=id==='glass',war=id==='war',modern=id==='modern';
  // Calibrate the analog headroom to the source session, independent of solo/mute.
  let energy=0;
@@ -153,13 +163,15 @@ export function eraMix(bundle,L,R,gains,width,id,surface){
    if(Number.isFinite(v))energy+=v;
  }
  const level=limit(Math.sqrt(16*energy/Math.max(1,L.length))*2,.008,.75);
- const sendL=room(sr,p[2],id==='mono'?250:150,p[3],id==='horn'?.3:mono?.76:1);
+ const sendL=room(sr,p[2],id==='mono'?250:150,p[3],id==='doowop_hall_53'?1.52:id==='horn'?.3:mono?.76:1);
  const sendR=room(sr,p[2],170,p[3],1.12);
  const drumRoom=room(sr,glass?2.5:.31,180,glass?8500:4100,glass?.93:.43);
  const chorusL=echo(sr),chorusR=echo(sr);
  const channel=compressor(sr,level*.51,3.8,.003,.072);
  const rhythm=compressor(sr,level*.39,4,.004,.064);
  const [threshold,ratio,atk,rel]=({
+   chess_mono_54:[.47,2.4,.013,.13],jump_club_52:[.39,4,.005,.086],
+   atlantic_king_52:[.44,3.1,.01,.105],doowop_hall_53:[.95,1.38,.034,.22],
    basement:[.62,2.3,.012,.095],horn:[.21,6,.003,.11],disc:[.42,2.6,.03,.15],mono:[.37,3,.021,.18],
    early:[.8,1.7,.012,.12],tape:[.56,2.5,.009,.116],glass:[1,1.25,.018,.11],
    war:[.34,5,.002,.1],modern:[.5,4,.002,.056]

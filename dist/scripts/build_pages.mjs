@@ -8,12 +8,16 @@ const output = fileURLToPath(new URL('../../docs/', import.meta.url));
 
 // GitHub Pages supports main /docs. Publish only the static runtime and notices.
 await mkdir(output, {recursive:true});
-for (const name of ['index.html', 'sw.js', 'dist', 'assets', 'licenses', 'package.json', 'listen']) {
-  if(name==='listen'){
+for (const name of ['index.html', 'sw.js', 'dist', 'assets', 'licenses', 'package.json', 'listen', 'listen26', 'blueprints']) {
+  // The iOS download distributes the older 30-second panel separately.
+  if(name==='listen'&&!(await readdir(project)).includes('listen'))continue;
+  if(name==='listen'||name==='listen26'){
     // Opaque WAV names change with each panel. Never publish evaluation
     // keys or leave old samples in circulation across listening rounds.
     const source=join(project,name);
     const targets=new Set(await readdir(source,{recursive:true}));
+    if(name==='listen26'&&(!targets.has('index.html')||[...targets].filter(s=>s.endsWith('.wav')).length!==12))
+      throw Error('Cluster 1A needs exactly 12 blind trials');
     for(const file of targets){
       if(!/^(?:index\.html|session-[1-5]\.html|audio(?:\/[0-9a-f-]+\.wav)?)$/.test(file))
         throw Error('Unexpected listening panel file '+file);

@@ -24,12 +24,34 @@ function chordShape(chord,rule){
   return [root,root+third,root+fifth,root+12];
 }
 function compFigure(sec,rule,bar){
-  const chord=sec.chords[bar],c=chordShape(chord,rule);
+  const chord=sec.chords[bar],c=chordShape(chord,rule),w=sec.eighthsPerBar;
   const send=(t,notes,len,v,mute=false,up=false)=>{
-    sec.compEvents.push({step8:bar*8+t,chordMidis:notes,duration8:Math.min(8-t,len),velocity:v,
+    sec.compEvents.push({step8:bar*w+t,chordMidis:notes,duration8:Math.min(w-t,len),velocity:v,
       strumMs:rule==='strum'?17:3,muted:mute,upstroke:up});
   };
   const treble=c.slice(1).map(n=>n+12);
+  // Dotted beats have three native eighths. 3/4 shares a width with
+  // 6/8, so enter this writer only after checking the time signature.
+  if(w===12||w===6){
+    const third=c[1]-c[0];
+    for(let beat=0;beat<w/3;beat++){
+      const t=beat*3;
+      if(rule==='barrelhouse'){
+        const n=c[0]+[0,third,7,9][beat];
+        send(t,[n,n+12],1.6,.196);
+        send(t+2,treble.slice(0,2),.76,.158);
+      }else if(rule==='slow_blues_12_8'||rule==='boogie'){
+        send(t,[c[0],c[2]],1.8,.197,true);
+        send(t+2,[c[0],c[0]+(beat%2?10:9)],.69,.161,true);
+      }else if(rule==='gospel_sway'){
+        send(t,c.slice(1),1.72,.16);
+        send(t+2,treble.slice(0,2),.71,.135);
+      }else{
+        for(let i=0;i<3;i++)send(t+i,c.slice(1),.81,i?.11:.167);
+      }
+    }
+    return;
+  }
   switch(rule){
     case 'skank':
       for(const t of [1,3,5,7])send(t,treble,.46,.22,true,true);
@@ -67,10 +89,23 @@ export function phraseParts(sec,spec,profile,family){
   const breakdown=rule==='breakdown'&&(bridge||sec.key==='solo'||sec.texture==='breakdown');
   if(rule==='breakdown'&&!breakdown)rule='chug';
   if(rule==='contrast')rule=verse?'jangle':'power';
-  if(w===8&&(fixed.has(rule)||breakdown)){
+  const current=!(spec.blueprintVersion<=25);
+  const compound=current && (spec.meter==='6/8'||spec.meter==='12/8')
+    && ['triplets','gospel_sway','slow_blues_12_8','boogie','barrelhouse'].includes(rule);
+  if(compound||w===8&&(fixed.has(rule)||breakdown)){
     sec.preserveComp=true;
     sec.compEvents=[];
     for(let b=0;b<sec.bars;b++)compFigure(sec,rule,b);
+  }
+  if(compound){
+    sec.bassEvents=[];
+    const beats=Array.from({length:w/3},(_,i)=>i*3);
+    for(let b=0;b<sec.bars;b++){
+      const [root,third]=chordShape(sec.chords[b],rule);
+      const walk=rule==='barrelhouse'||rule==='boogie'||rule==='slow_blues_12_8';
+      bassNotes(sec,b,beats,walk?[0,third-root,7,9]:[0,7],.85);
+    }
+    for(const e of [...sec.bassEvents,...sec.compEvents])e.unswung=true;
   }
   if(w===8&&(rule==='skank'||rule==='polka'||rule==='tejano'||breakdown)){
     sec.bassEvents=[];
@@ -123,6 +158,13 @@ export function phraseParts(sec,spec,profile,family){
       return Array.from({length:n},(_,j)=>({...e,step8:e.step8+j*e.duration8/n,
         duration8:e.duration8*.84/n,velocity:e.velocity*(j%2?.79:1),pick:false}));
     });
+  }
+  if(current){
+    const floor=family==='metal'&&breakdown?24:28;
+    for(const e of sec.bassEvents){
+      e.midi=Math.max(floor,e.midi);
+      if(e.prevMidi!=null)e.prevMidi=Math.max(floor,e.prevMidi);
+    }
   }
   if(config.straightBass)for(const e of sec.bassEvents)e.unswung=true;
   if(rule==='triplets')for(const e of sec.compEvents)e.unswung=true;

@@ -1,12 +1,14 @@
 // Events are expressed in eighths. These are native accents, never a
 // stretched 4/4 backbeat. Odd bars group 5/4 as 3+2 and 7/8 as 2+2+3.
 const pulses={
+  '2/4': {beats:[0,2],kicks:[0],snare:[2]},
   '3/4': {beats:[0,2,4],kicks:[0],snare:[2,4]},
   '6/8': {beats:[0,3],kicks:[0],snare:[3]},
   '5/4': {beats:[0,2,4,6,8],kicks:[0,4,6],snare:[2,8]},
   '7/8': {beats:[0,2,4],kicks:[0,4],snare:[2,6]},
   '12/8':{beats:[0,3,6,9],kicks:[0,6],snare:[3,9]}
 };
+export const meters = Object.freeze(['4/4',...Object.keys(pulses)]);
 export function compGrid(pattern,meter,rule,width){
   const pulse=pulses[meter];
   if(!pulse)return [...pattern].map(c=>parseInt(c,16)*width/16);

@@ -5,7 +5,7 @@ const scene=(families,motifs,places)=>({families:families.split(' '),motifs:word
 const scenes=[
   scene('surf','Riptide|Jetty|Backwash|Breaker|Sandbar|Whitewater|Undertow|Sea Mist|Shoreline|Swell|Rip Current|Foam Trail',
     'Salt Point|Pelican Cove|Needle Rock|Mermaid Pier|Moonstone Beach|Shark Alley|Beacon Bay|Seal Harbor|Coral Pass|Twin Fins'),
-  scene('piano_rag jazz_combo jazz_modal','Hat Check|Side Street|Silhouette|Night Train|Brass Button|Raincoat|Blue Note|Taxi Fare|Half Step|Parasol',
+  scene('piano_rag jazz_combo jazz_modal jump_blues','Hat Check|Side Street|Silhouette|Night Train|Brass Button|Raincoat|Blue Note|Taxi Fare|Half Step|Parasol',
     'West Forty-Third|Maple Square|Lantern Hall|Belleview|Canal Street|The Savoy Room|Chestnut Hill|Ashland Avenue'),
   scene('blues_acoustic blues_electric','Freight Train|Dust Bowl|Payday|Coal Smoke|Levee|Loose Change|Lonesome Whistle|Tin Cup|Back Door|Empty Pocket',
     'Hollow Bend|Beale Street|East Memphis|River Road|Clarksdale|Union Depot|Blackwater|Lowell County'),
@@ -19,7 +19,7 @@ const scenes=[
     'Cinder Park|Willow Court|Juniper Hill|The Glass Arcade|Rosewater|Mercury Square|Orchard Lane|Room Seven'),
   scene('metal','Iron Crown|Ash Cloud|Wraith|War Drum|Serpent|Thunderhead|Pyre|Stone Giant|Blood Moon|Broken Oath|Furnace|Obsidian Gate',
     'The Iron Keep|Wolf Mountain|The Black Quarry|Raven Hill|The Seventh Gate|Ghost Valley|The Furnace Door|Titan Ridge'),
-  scene('soul rnb','Second Chance|Slow Dance|Sweet Talk|First Kiss|Love Letter|Heartache|Velvet Glove|Tender Touch|Lover’s Knot|Teardrop',
+  scene('soul rnb early_rnb_club paleo_doowop','Second Chance|Slow Dance|Sweet Talk|First Kiss|Love Letter|Heartache|Velvet Glove|Tender Touch|Lover’s Knot|Teardrop',
     'Clover Street|The Blue Room|Magnolia Place|The Terrace|Starlight Square|The Corner Booth|Honey Hill|My Front Door'),
   scene('funk disco','Hip Pocket|Heel Tap|Strut|Night Shift|Gold Chain|Floor Show|Fancy Footwork|Hot Step|Backbeat|Two-Step',
     'The Peacock Room|The Uptown Club|Brass Alley|The Gold Coast|Sixth Street|Club Delia|The Floor|Market Square'),

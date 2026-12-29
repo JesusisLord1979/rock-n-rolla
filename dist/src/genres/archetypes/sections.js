@@ -1,6 +1,7 @@
 // A missing grid preserves the acoustic player's specialized writer.
 // Snare offsets are additional milliseconds relative to the drummer's pocket.
 export const sections={
+ jump_blues:{},early_rnb_club:{cab:'us'},paleo_doowop:{},
  piano_rag:{},jazz_combo:{straightBass:true},jazz_modal:{straightBass:true},
  blues_acoustic:{},blues_electric:{snare:6,cab:'us',spring:.12},
  bluegrass:{},folk:{},country:{cab:'us',spring:.08},twang:{cab:'us',spring:.15},

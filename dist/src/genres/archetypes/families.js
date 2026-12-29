@@ -35,6 +35,9 @@ export const families = {
   techno: ['chicago_house','house',5,'Dance/Electronic','straight_16th','03478acf','warm_analog_lead','pedal',.52],
   synth_pop: ['synthpop','synth_pop',6,'Pop','straight_16th','02468ace','warm_analog_lead','octave',.74],
   pop: ['yacht_rock','soul',6,'Pop','straight_8th','048c','grand','triad',.88],
+  jump_blues: ['bebop','jump_blues',1,'Blues','shuffle','46ce','brass_sax_lead','barrelhouse',.67],
+  early_rnb_club: ['sanctified_gospel','early_rnb_club',1,'Soul/R&B','swung_8th','2468ce','clean_twang_guitar','gospel_sway',.69],
+  paleo_doowop: ['motown_sound','paleo_doowop',1,'Soul/R&B','swung_8th','048c','clarinet','triplets',.87],
   world: ['zydeco','louisiana',6,'Other Notable Genres','swung_8th','26ae','accordion_reed_zydeco','chop',.55]
 };
 // Shorthand is confined to the editorial grid; expanded profiles contain the

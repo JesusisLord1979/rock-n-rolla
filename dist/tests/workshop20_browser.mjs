@@ -22,7 +22,7 @@ try {
  await page.goto(base.href);
  const ready=()=>page.waitForFunction(()=>window.RNR_WORKSHOP?.state.mixedMaster && RNR_WORKSHOP.state.engineStatus==='ready');
  await ready();
- assert.equal(await page.locator('#song18 option').count(),89);
+ assert.equal(await page.locator('#song18 option').count(),105);
  assert.equal(await page.locator('#canonicalGenre option').count(),361);
  for(const width of [1366,390,320,400]){
    await page.setViewportSize({width,height:720});
@@ -69,5 +69,5 @@ try {
  });
  assert(Math.abs(ir[0]-.25)<.0001 && Math.abs(ir[1]-.125)<.0001,JSON.stringify(ir));
  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
- console.log('PASS 361 selectable game IDs, 89 sessions, real doom-metal playback, note editing, undo/redo, project download/import, unnormalized cabinet impulse and zero external calls.');
+ console.log('PASS 361 selectable game IDs, 105 sessions, real doom-metal playback, note editing, undo/redo, project download/import, unnormalized cabinet impulse and zero external calls.');
 } finally {await browser.close();}

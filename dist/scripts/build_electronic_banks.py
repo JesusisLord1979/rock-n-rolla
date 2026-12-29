@@ -29,6 +29,8 @@ class Zone:
     loop: tuple = (0, 0)
     choke: int = 0
     release_tc: int | None = None
+    sample_rate: int = RATE
+    quality: int = 4
 
 
 def bass(kind, root, hard):
@@ -124,8 +126,8 @@ def encode(zone):
         raise ValueError('Silent or invalid model: '+zone.name)
     pcm=np.rint(zone.wave/peak*23500).astype('<i2').tobytes()
     # FFmpeg bitexact disables per-process random Ogg serial numbers and encoder timestamps.
-    args=['ffmpeg','-hide_banner','-loglevel','error','-f','s16le','-ar',str(RATE),'-ac','1','-i','pipe:0',
-          '-c:a','libvorbis','-q:a','4','-threads','1','-fflags','+bitexact','-flags:a','+bitexact','-f','ogg','pipe:1']
+    args=['ffmpeg','-hide_banner','-loglevel','error','-f','s16le','-ar',str(zone.sample_rate),'-ac','1','-i','pipe:0',
+          '-c:a','libvorbis','-q:a',str(zone.quality),'-threads','1','-fflags','+bitexact','-flags:a','+bitexact','-f','ogg','pipe:1']
     return subprocess.run(args,input=pcm,stdout=subprocess.PIPE,check=True).stdout
 
 
@@ -147,7 +149,7 @@ def build(name,presets,dest, comment='Original procedural Workshop instruments. 
                 start=len(payload)
                 payload.extend(ogg)
                 idx=len(pd['shdr'])//46
-                pd['shdr']+=pack('<20sIIIIIBbHH',z.name.encode(),start,len(payload),*z.loop,RATE,z.root,0,0,17)
+                pd['shdr']+=pack('<20sIIIIIBbHH',z.name.encode(),start,len(payload),*z.loop,z.sample_rate,z.root,0,0,17)
                 pd['ibag']+=pack('<HH',len(pd['igen'])//4,0)
                 pd['igen']+=pack('<HBBHBB',43,*z.keys,44,*z.velocities)
                 pd['igen']+=pack('<Hh',38,z.release_tc if z.release_tc is not None else (-3000 if z.loop[1] else -1500))

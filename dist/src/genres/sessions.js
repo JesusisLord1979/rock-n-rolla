@@ -40,13 +40,36 @@ const waves = [
     ['zydeco','Bayou Crossing',7],['power_pop','Letters From Summer',9]
   ]
 ];
+// Each study fixes a performance, while Generate goes back to seeded variants.
+const studies=[
+  ['chicago_blues','South Side · Bullet Mic',9,100,'south_side',1954],
+  ['chicago_blues','Cypress Road · Swamp Shuffle',4,105,'swamp',1955],
+  ['chicago_blues','West Side · Minor Blues',2,82,'west_side',1955],
+  ['chicago_blues','After Hours · Slow Slide',7,88,'south_side',1954],
+  ['jump_blues','Boogie at the Regent',5,150,'boogie',1953],
+  ['jump_blues','Tenor on the Bandstand',10,166,'honk',1951],
+  ['jump_blues','Piano at Closing Time',0,136,'boogie',1954],
+  ['jump_blues','Last Call · Horn Shout',3,157,'honk',1952],
+  ['rhythm_and_blues_original','King Street · Gospel Shout',5,97,'gospel_club',1952],
+  ['rhythm_and_blues_original','Atlantic Avenue · Guitar Sting',9,127,'guitar_sting',1953],
+  ['rhythm_and_blues_original','Meet Me Downstairs · Club Sway',3,111,'gospel_club',1951],
+  ['rhythm_and_blues_original','Answer the Bell · Stop Time',7,116,'guitar_sting',1952],
+  ['doo_wop','Church Basement · Clarinet Ballad',10,67,'ballad',1953,'clarinet'],
+  ['doo_wop','Corner Store · Bass Break',0,133,'bounce',1954,'jazz'],
+  ['doo_wop','One Porch Light · Guitar Ballad',5,78,'ballad',1951,'jazz'],
+  ['doo_wop','Sidewalk Serenade · Street Bounce',7,120,'bounce',1952,'clarinet']
+].map(([genreId,title,key,bpm,flavor,year,topVoice],i)=>Object.freeze({
+  number:90+i,wave:7,genreId,title,key:String(key),bpm,flavor,year,topVoice,seed:260783+(i+1)*421
+}));
 export const STUDIO_SESSIONS = Object.freeze(waves.flatMap((rows,wave)=>rows.map(([genreId,title,key],i)=>{
   const number=30+wave*10+i;
   return Object.freeze({number,wave:wave+1,genreId,title,key:String(key),seed:2000003+number*1009});
-})));
+})).concat(studies));
 export function studioSessionSpec(number) {
   const row=STUDIO_SESSIONS.find(s=>s.number===number);
   if (!row) throw new RangeError('Unknown workshop session '+number);
-  const spec=createGenreSpec(row.genreId,{key:row.key,tempoFeel:'manual'});
+  const {flavor,bpm,year,topVoice}=row;
+  const spec=createGenreSpec(row.genreId,{key:row.key,tempoFeel:'manual',
+    ...(flavor?{seed:row.seed,flavor,bpm,year,topVoice,tightness:'working'}:{})});
   return {...spec,title:row.title,seed:row.seed,style:spec.primaryStyleId,mode17:'era',level17:'match',wear17:spec.surface?'on':'off'};
 }

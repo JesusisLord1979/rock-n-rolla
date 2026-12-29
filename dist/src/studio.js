@@ -4,6 +4,10 @@ import {driveCab,room18,seatPlayers} from "./amp18.js";
 import {processGuitar} from "./guitar.js";
 // These are creative starting points, not measurements of specific hardware.
 export const media={
+ chess_mono_54:['Chess · South Side 1954',62,9600,0,6,.00028,.48],
+ jump_club_52:['Jump club · 1952',65,11900,0,5,.00019,.4],
+ atlantic_king_52:['Atlantic / King · 1952',85,11100,0,5,.00017,.36],
+ doowop_hall_53:['Church hall · 1953',48,12300,0,2,.00012,.32],
  basement:['Basement tape · mono',65,9200,0,8,.00085,.3],
  horn:['Acoustic horn · mono',330,2380,0,9,.0016,1.6],
  disc:['Electric 78 · mono',155,4550,0,6,.001,1],
@@ -51,7 +55,13 @@ export function printRecord(L,R,sr,id,peak){
    L[i]=m+s;R[i]=m-s;
  }
 }
-export const amps={clean:[2,65,6100,.26],combo:[10,104,4070,.05],stack:[35,90,3450,-.15],fuzz:[80,165,2800,.38]};
+export function bulletHarp(perf){
+ const s=perf.studio;
+ return !s.bypassLeadAmp && s.amp!=='direct' && !s.legacyDrive &&
+   (['harp_tweed','bullet_harp','tweed_harp'].includes(s.amp) ||
+    (perf.resolvedPrograms.lead?.program===22 && s.genreId==='chicago_blues'));
+}
+export const amps={harp_tweed:[13,140,4850,.17],clean:[2,65,6100,.26],combo:[10,104,4070,.05],stack:[35,90,3450,-.15],fuzz:[80,165,2800,.38]};
 export function processRig(bundle,perf){
  if(!perf.studio||bundle.rigApplied)return bundle;
  bundle.rigApplied=true;
@@ -80,14 +90,16 @@ export function processRig(bundle,perf){
    const p=perf.resolvedPrograms[role].program;
    if(role==='lead' && perf.studio.bypassLeadAmp)continue;
    if(role==='chords' && (perf.studio.ensemble||perf.routes?.chords==='dampedGain'))continue;
-   if(p<24||p>31||amp==='direct'||(amp==='auto'&&p<26))continue;
+   const harp=role==='lead' && bulletHarp(perf);
+   if(harp)bundle.harpTweed=true;
+   if(!harp && (p<24||p>31||amp==='direct'||(amp==='auto'&&p<26)))continue;
    if(perf.studio.splitFuzz&&role==='lead'&&p>=26){
      splitFuzz(bundle.stems.lead,bundle.sampleRate,perf.studio.garageDepth,cab,perf.studio.garageCircuit);
      bundle.garagePedal=true;
      continue;
    }
    if(perf.studio.splitFuzz&&role==='chords')continue;
-   const model=perf.studio.session18&&amp==="auto"&&perf.studio.style==="garage_punk_60s"?"fuzz":amp==='auto'?(p===30?'stack':p===29?'combo':'clean'):amp;
+   const model=harp?'harp_tweed':perf.studio.session18&&amp==="auto"&&perf.studio.style==="garage_punk_60s"?"fuzz":amp==='auto'?(p===30?'stack':p===29?'combo':'clean'):amp;
    const [gain,hp,lp,bite]=amps[model]||amps.clean;
    const stem=bundle.stems[role], sr=bundle.sampleRate;
    const [cut,body,depth]=({small:[4900,190,.12],open:[6200,140,.2],closed:[3150,95,.45]})[cab]||[lp,125,.24];
@@ -95,7 +107,7 @@ export function processRig(bundle,perf){
    const a=pole(hp),b=pole(cut),c=pole(body),d=pole(1550);
    let peak=0;
    for(const data of [stem.left,stem.right]){
-     if(!perf.studio.legacyDrive){
+     if(harp||!perf.studio.legacyDrive){
        const garage=model==='fuzz'&&perf.studio.style==='garage_punk_60s';
        peak=Math.max(peak,driveCab(data,sr,model,gain,hp,cut,body,depth,bite,garage,role==='lead'&&perf.studio.capture && perf.studio.capture!=='off'));continue;
      }
@@ -112,6 +124,30 @@ export function processRig(bundle,perf){
      }
    }
    stem.peak=peak;
+ }
+ // Sax honks only hit the tube's knee at high velocities.
+ if(perf.studio.genreId==='jump_blues'&&perf.resolvedPrograms.lead.program===66){
+   const stem=bundle.stems.lead;
+   if(stem?.peak){
+     const k=2.15/stem.peak;
+     let peak=0;
+     // Keep the low body. Push the reed band into a soft, asymmetric knee.
+     const pole=hz=>1-Math.exp(-2*Math.PI*hz/bundle.sampleRate);
+     const a=pole(810),b=pole(2850),c=pole(45);
+     for(const samples of [stem.left,stem.right]){
+       let lo=0,hi=0,dc=0;
+       for(let i=0;i<samples.length;i++){
+         const x=samples[i];
+         lo+=a*(x-lo);hi+=b*(x-hi);
+         const q=(x+.63*(hi-lo))*k;
+         const wet=(q+.19*q*q/(1+q*q))/(k*Math.sqrt(1+.47*q*q));
+         dc+=c*(wet-dc);
+         samples[i]=.27*x+1.03*(wet-dc);
+         peak=Math.max(peak,Math.abs(samples[i]));
+       }
+     }
+     stem.peak=peak;
+   }
  }
  processGuitar(bundle,perf);
  room18(bundle,perf);

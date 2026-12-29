@@ -2287,6 +2287,162 @@
       "license": "CC-BY-3.0",
       "licenseFile": "licenses/soundfonts/recorded/CC-BY-3.0.txt",
       "provenanceFile": "licenses/soundfonts/recorded/ELECTRIC_PIANOS.md"
+    },
+    {
+      "bank_id": "upright_bass",
+      "filename": "upright_bass.sf3",
+      "size_compressed_bytes": 1386198,
+      "sha256": "6ae7bdea0e9e5ff31ace812cc5e6890b3357807a635b29579cf7750877d8bc4c",
+      "instruments": [
+        {
+          "name": "Upright Bass",
+          "msb": 66,
+          "lsb": 0,
+          "patch": 32
+        }
+      ],
+      "id": "upright_bass",
+      "path": "assets/soundfonts/specialist/upright_bass.sf3",
+      "name": "Upright Bass",
+      "author": "D. Smolken",
+      "source_upstream": "https://github.com/sfzinstruments/dsmolken.double-bass",
+      "commit_or_version": "c2985eb647109d2a8f30a70071e3e163339d7396",
+      "version": "0.26.0",
+      "sizeBytes": 1386198,
+      "license": "CC0-1.0",
+      "licenseFile": "licenses/soundfonts/recorded/CC0-1.0.txt",
+      "provenanceFile": "licenses/soundfonts/recorded/CLUSTER_1A.md"
+    },
+    {
+      "bank_id": "brush_kit",
+      "filename": "brush_kit.sf3",
+      "size_compressed_bytes": 5015358,
+      "sha256": "84359e26e48622903f92fa8dbf9ff6f74d059dbf4ee14dcd1ec89ec8e08d3af3",
+      "instruments": [
+        {
+          "name": "Brush Kit",
+          "msb": 128,
+          "lsb": 0,
+          "patch": 40
+        }
+      ],
+      "id": "brush_kit",
+      "path": "assets/soundfonts/specialist/brush_kit.sf3",
+      "name": "Brush Kit",
+      "author": "Karoryfer / Big Rusty Drums",
+      "source_upstream": "https://github.com/sfzinstruments/karoryfer.big-rusty-drums",
+      "commit_or_version": "f07ce00df34a46b6b08375be56fe116cf15782bc",
+      "version": "0.26.0",
+      "sizeBytes": 5015358,
+      "license": "CC0-1.0",
+      "licenseFile": "licenses/soundfonts/recorded/CC0-1.0.txt",
+      "provenanceFile": "licenses/soundfonts/recorded/CLUSTER_1A.md"
+    },
+    {
+      "bank_id": "chicago_harp",
+      "filename": "chicago_harp.sf3",
+      "size_compressed_bytes": 2383456,
+      "sha256": "8c5d1ba9f539fbd412fbe5c2d7379142fef5338c832d997038212b0930dae492",
+      "instruments": [
+        {
+          "name": "Hohner Special 20",
+          "msb": 66,
+          "lsb": 0,
+          "patch": 22
+        }
+      ],
+      "id": "chicago_harp",
+      "path": "assets/soundfonts/specialist/chicago_harp.sf3",
+      "name": "Hohner Special 20",
+      "author": "Versilian Studios / VCSL",
+      "source_upstream": "https://github.com/sgossner/VCSL",
+      "commit_or_version": "7f9e4b50cf48d03092cbcb8091c77bc67cd81409",
+      "version": "0.26.0",
+      "sizeBytes": 2383456,
+      "license": "CC0-1.0",
+      "licenseFile": "licenses/soundfonts/recorded/CC0-1.0.txt",
+      "provenanceFile": "licenses/soundfonts/recorded/CLUSTER_1A.md"
+    },
+    {
+      "bank_id": "b3_drawbar",
+      "filename": "b3_drawbar.sf3",
+      "size_compressed_bytes": 490138,
+      "sha256": "e14ad356a4334199a0e522af534dc184481765f83fb95e89ebe0e0fff848c425",
+      "instruments": [
+        {
+          "name": "B3 Drawbar",
+          "msb": 67,
+          "lsb": 0,
+          "patch": 16
+        }
+      ],
+      "id": "b3_drawbar",
+      "path": "assets/soundfonts/specialist/b3_drawbar.sf3",
+      "name": "B3 Drawbar",
+      "author": "Roberto / FreePats",
+      "source_upstream": "https://freepats.zenvoid.org/Organ/DrawbarOrganEmulation/DrawbarOrganEmulation-SFZ-20190712.tar.xz",
+      "commit_or_version": "2019-07-12",
+      "version": "0.26.0",
+      "sizeBytes": 490138,
+      "license": "CC0-1.0",
+      "licenseFile": "licenses/soundfonts/recorded/CC0-1.0.txt",
+      "provenanceFile": "licenses/soundfonts/recorded/CLUSTER_1A.md"
+    },
+    {
+      "bank_id": "tenor_honk",
+      "filename": "tenor_honk.sf3",
+      "size_compressed_bytes": 435144,
+      "sha256": "c59aa64250ac47f5ea2062b18ad4584314eeb2fc729e52ba33c75586401082f4",
+      "instruments": [
+        {
+          "name": "Tenor Honk",
+          "msb": 66,
+          "lsb": 0,
+          "patch": 66
+        }
+      ],
+      "id": "tenor_honk",
+      "path": "assets/soundfonts/specialist/tenor_honk.sf3",
+      "name": "Tenor Honk",
+      "author": "Versilian Studios / VCSL",
+      "source_upstream": "https://github.com/sgossner/VCSL",
+      "commit_or_version": "7f9e4b50cf48d03092cbcb8091c77bc67cd81409",
+      "version": "0.26.0",
+      "sizeBytes": 435144,
+      "license": "CC0-1.0",
+      "licenseFile": "licenses/soundfonts/recorded/CC0-1.0.txt",
+      "provenanceFile": "licenses/soundfonts/recorded/CLUSTER_1A.md"
+    },
+    {
+      "bank_id": "solo_saxes",
+      "filename": "solo_saxes.sf3",
+      "size_compressed_bytes": 7906314,
+      "sha256": "583e63e36c6d2735356c8d56ee5d1e3cd646920f6f1d61f2de74462f93f40a62",
+      "instruments": [
+        {
+          "name": "MTG Alto Sax",
+          "msb": 66,
+          "lsb": 0,
+          "patch": 65
+        },
+        {
+          "name": "MTG Baritone Sax",
+          "msb": 66,
+          "lsb": 0,
+          "patch": 67
+        }
+      ],
+      "id": "solo_saxes",
+      "path": "assets/soundfonts/specialist/solo_saxes.sf3",
+      "name": "MTG Alto Sax / MTG Baritone Sax",
+      "author": "MTG / kinwie",
+      "source_upstream": "https://github.com/sfzinstruments/MTG.SoloSax",
+      "commit_or_version": "b494d256549b3d088fdec176ce82867f8a1f58b2",
+      "version": "0.26.0",
+      "sizeBytes": 7906314,
+      "license": "CC-BY-4.0",
+      "licenseFile": "licenses/soundfonts/recorded/CC-BY-4.0.txt",
+      "provenanceFile": "licenses/soundfonts/recorded/CLUSTER_1A.md"
     }
   ]
 }

@@ -1,3 +1,5 @@
+import {roots,previous,launchProfile,launchSettings} from './idioms/profiles.js';
+import {meters} from './meter.js';
 import parts from './archetypes/parts.json' with {type:'json'};
 import {sections} from './archetypes/sections.js';
 import {hasGrid} from './grooves.js';
@@ -102,7 +104,8 @@ const keyData = {
 };
 const details = new Map();
 const archivedMix = new Map();
-const canonicalRecords = canonical.map(([id,name,familyId,tempo,color,riff,era]) => {
+const previousDetails=new Map();
+function canonicalRecord([id,name,familyId,tempo,color,riff,era,tier='expansion'],index) {
   const [source,,wave,group] = families[familyId];
   const parent = 'family_'+familyId, p = byFamily.get(parent);
   const style = styles.get(source), overrides = heavy[id] ?? {};
@@ -133,16 +136,20 @@ const canonicalRecords = canonical.map(([id,name,familyId,tempo,color,riff,era])
     if (part) delta.instrumentation.comp=instrumentation({...style,dna:{...patchDNA,comp:colors[part]}}).comp;
     if (drumDb!=null) delta.instrumentation.drums.gainDb=drumDb;
   }
-  details.set(id,{id,name,wave,parent,group,family:familyId,source,year:{horn:1918,disc:1940,mono:1955,basement:1966,early:1965,tape:1975,glass:1986,war:1998,modern:2016}[recording]});
+  index.set(id,{id,name,wave,parent,group,family:familyId,source,releaseTier:tier,year:{horn:1918,disc:1940,mono:1955,basement:1966,early:1965,tape:1975,glass:1986,war:1998,modern:2016}[recording]});
   return {id,parent,delta};
-});
+}
+const canonicalRecords=canonical.map(row=>canonicalRecord(row,details));
+const oldRecords=canonical.filter(([id])=>previous[id]).map(([id,name])=>
+  canonicalRecord([id,name,...previous[id].row],previousDetails));
+const prior=compileRegistry([...familyRecords,...oldRecords]);
 for(const id of Object.keys(pockets))if(!details.has(id))throw Error("Unknown rhythm profile "+id);
 if (new Set(details.keys()).size!==CATALOG_TARGET_COUNT) throw new Error('Canonical catalog must contain exactly 361 unique IDs');
 const archive = compileRegistry([...familyRecords,...canonicalRecords]);
 for(const id of Object.keys(parts))if(!details.has(id))throw Error('Unknown section style '+id);
 const registry={...archive};
-for(const {id,family} of details.values()){
-  const base=archive[id],config=sections[family],part=parts[id]??{};
+function applyPart({id,family,source},base,part={},launch=false){
+  const config=sections[family];
   if(!config)throw Error('Missing section settings for '+family);
   const grid=part.grid??pockets[id]?.[0]??config.grid;
   if(grid&&!hasGrid(grid))throw Error('Missing grid '+grid+' for '+id);
@@ -151,9 +158,9 @@ for(const {id,family} of details.values()){
     throw Error(id+': unknown part override '+field);
   if(!['stride','shell','boogie','thumb','chop','roll','response','power','drone','dyad','chug','scratch','octave',
     'slice','stab','pedal','triad','strum','skank','swells','contrast','jangle','montuno','twoHands','fingerstyle',
-    'polka','tejano','breakdown','tremolo','extensions','quartal','barrelhouse','triplets'].includes(rule))
+    'polka','tejano','breakdown','tremolo','extensions','quartal','barrelhouse','triplets','gospel_sway','slow_blues_12_8'].includes(rule))
     throw Error(id+': unknown comping rule '+rule);
-  const style=styles.get(details.get(id).source);
+  const style=styles.get(source);
   const voices={...base.instrumentation};
   for(const role of roles){
     if(!part[role])continue;
@@ -168,8 +175,15 @@ for(const {id,family} of details.values()){
       accentPattern:part.riff??base.gestures.accentPattern,gate:part.gate??base.gestures.gate},
     groove:{...base.groove,swing:part.swing??base.groove.swing},
     harmony:{...base.harmony,scale,pitchClasses:SCALES[scale].degrees,voicing:part.rule??base.harmony.voicing}};
-  registry[id]=freezeDeep(validateGenre(profile,null,id));
+  const resolved=launch?launchProfile(id,profile,base.groove.bpm.default,part,voices):profile;
+  return freezeDeep(validateGenre(resolved,null,id));
 }
+for(const info of details.values()){
+  const {id}=info;
+  registry[id]=applyPart(info,archive[id],parts[id],!!roots[id]);
+  if(roots[id])info.year=roots[id].year;
+}
+const prior25=Object.fromEntries([...previousDetails].map(([id,info])=>[id,applyPart(info,prior[id],previous[id].part)]));
 Object.freeze(registry);
 export const ARCHETYPE_PROFILES = freezeDeep(Object.fromEntries(familyRecords.map(r=>[r.id,registry[r.id]])));
 export const GENRE_CATALOG = freezeDeep(canonicalRecords.map(({id})=>{
@@ -194,6 +208,7 @@ export function getGenreProfile(id) {
 }
 export function genreTempo(id,options={}){
   id=resolveGenreId(id);
+  if(options.blueprintVersion<=25&&prior25[id])return prior25[id].groove.bpm;
   const range=getGenreProfile(id).groove.bpm;
   if(id==='surf_rock'&&options.blueprintVersion<=23 && options.tempoFeel)
     return {...range,min:72,archived:true};
@@ -203,31 +218,42 @@ export function genreTempo(id,options={}){
   const settings=surfSettings({...options,genreId:id,soundMode:options.soundMode??(options.blueprintVersion===20?'base':'auto')});
   return settings?{...range,min:72,default:settings.tempo}:range;
 }
+function versionedProfile(id,version){
+  if(version<=24)return prior[id]??archive[id]??getGenreProfile(id);
+  if(version===25&&prior25[id])return prior25[id];
+  return getGenreProfile(id);
+}
 export function createGenreSpec(id, overrides = {}) {
-  const info=genreInfo(id);
-  const legacy=overrides.blueprintVersion<=22;
-  const p=legacy||overrides.blueprintVersion<=24?archive[info.id]??getGenreProfile(id):getGenreProfile(id);
+  return specForSeed(id,overrides,overrides.seed64??overrides.seed);
+}
+function specForSeed(id,overrides,seed) {
+  const current=genreInfo(id);
+  const version=overrides.blueprintVersion??26;
+  const info=version<=25&&previousDetails.get(current.id)||current;
+  const legacy=version<=22;
+  const p=versionedProfile(info.id,version);
+  if(overrides.tightness!=null&&!['raw','working','tight'].includes(overrides.tightness))throw new RangeError('Unknown band tightness');
+
   const tempoFeel=legacy?undefined:overrides.tempoFeel??(overrides.bpm==null?'auto':'manual');
   const range=genreTempo(id,{...overrides,tempoFeel});
   const bpm=overrides.bpm??range.default;
   if (!Number.isFinite(bpm) || bpm < range.min || bpm > range.max) throw new RangeError(info.name+' tempo range is '+range.min+'–'+range.max+' BPM');
   const meter=overrides.meter??p.groove.meter;
-  if (!['4/4','3/4','6/8','5/4','7/8','12/8'].includes(meter)) throw new RangeError('Unsupported meter '+meter);
+  if (!meters.includes(meter)) throw new RangeError('Unsupported meter '+meter);
   const soundMode=overrides.soundMode??(overrides.blueprintVersion===20?'base':'auto');
   const mode=soundMode==='auto' && info.id==='surf_rock'?'auto':p.harmony.scale;
-  const seed=overrides.seed64??overrides.seed;
   const tempo=tempoFeel&&seed!=null?tempoChoice(info.id,range,seed,tempoFeel,bpm):{bpm,...(tempoFeel?{tempoFeel}:{})};
+  const settings=version>=26&&roots[info.id]?launchSettings(info.id,seed,tempo,overrides):{};
   const year=legacy?info.year:({surf_rock:1963,garage_rock_revival:2003}[info.id]??info.year);
   return {year,key:'auto',mode,meter,structure:'auto',soundMode,
     recording:p.dsp.era,amp:p.dsp.amp,eraMode:true,matchLevel:true,surface:p.dsp.surface,targetLufs:p.dsp.targetLufs,
-    ...overrides,...(legacy?{}:{blueprintVersion:overrides.blueprintVersion??25}),primaryStyleId:info.source,genreId:info.id,genreDNA:true,...tempo};
+    ...overrides,...(legacy?{}:{blueprintVersion:version}),primaryStyleId:info.source,genreId:info.id,genreDNA:true,...tempo,...settings};
 }
 
 export function composeGenreSong(id, seed, options = {}) {
-  const spec=createGenreSpec(id,options);
-  if(spec.tempoFeel)Object.assign(spec,tempoChoice(spec.genreId,genreTempo(spec.genreId,spec),
-    seed??spec.seed64??0,spec.tempoFeel,spec.bpm));
-  const profile=spec.blueprintVersion>=25?getGenreProfile(id):archive[spec.genreId]??getGenreProfile(id);
+  const spec=specForSeed(id,options,seed??options.seed64??0);
+  const profile=versionedProfile(spec.genreId,spec.blueprintVersion);
   const archived=spec.blueprintVersion===20 && archivedMix.get(spec.genreId);
-  return performGenre(spec,seed,archived?{...profile,instrumentation:archived}:profile,genreInfo(id).family);
+  const info=spec.blueprintVersion<=25&&previousDetails.get(spec.genreId)||genreInfo(id);
+  return performGenre(spec,seed,archived?{...profile,instrumentation:archived}:profile,info.family);
 }

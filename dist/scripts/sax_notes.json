@@ -1,0 +1,1049 @@
+{
+  "tenor": {
+    "commit": "7f9e4b50cf48d03092cbcb8091c77bc67cd81409",
+    "files": [
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_A#1_vl2_rr5.wav",
+        "size": 147608,
+        "sha256": "94a016cf7208beb553b639548e579634156164fa73817dbf2817c8a6bea7549e"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_A#3_vl1_rr3.wav",
+        "size": 187688,
+        "sha256": "5154c3dd155b22523a4805b601274256191440eeaeece60c282062773fcd9cc4"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_A#3_vl2_rr4.wav",
+        "size": 162350,
+        "sha256": "d52e25ea5f16667eef2690397c2ce64bfe81686e0d26172729221fcb974dce5d"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_A2_vl1_rr1.wav",
+        "size": 156398,
+        "sha256": "9ff36ac4494020451b7f9ec592d694e25f30fde7842e9d3a4f94ff85d89f46bf"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_A2_vl2_rr4.wav",
+        "size": 155468,
+        "sha256": "151b88e5ab879378ebdfddaad5a066ada348c3f9e0ee409cba67db40491187dd"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_A4_vl1_rr5.wav",
+        "size": 185768,
+        "sha256": "233858c45f2e2ba33707cbf6e312d232c4651e25ecfb53978a811a5099ce5c5f"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_A4_vl2_rr3.wav",
+        "size": 155036,
+        "sha256": "f3081266f2cd09af67a798e57429ff00727357c56c4eaf89e957191920591d04"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_C2_vl2_rr1.wav",
+        "size": 159206,
+        "sha256": "40b8e77a074fc9ea524837da05e554d01b27f739f1af565f7a81d26d153bc57b"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_C3_vl1_rr4.wav",
+        "size": 143492,
+        "sha256": "e13e2a8575231caba175e31ca61cb824c20b2e948ae1ef5e337228d47a1a2ea6"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_C3_vl2_rr4.wav",
+        "size": 152162,
+        "sha256": "0984039ad9542a4feee2ae34cf817042e7e2aa17330b1e7d595a513535e4d62d"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_C4_vl1_rr7.wav",
+        "size": 168116,
+        "sha256": "fcd685570733bbfe469d4e8e6b3ac19bf162170c69896a14e78737b4b18034a3"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_C4_vl2_rr3.wav",
+        "size": 157160,
+        "sha256": "ac031056028134f678e82661dc25f09df6287c537f74e2f43e7a36051fb7bd35"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_C5_vl1_rr4.wav",
+        "size": 191894,
+        "sha256": "b4bfe0b790e3c841f9de38c0448096f444be758a6313383f0f8046430d21f2f6"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_C5_vl2_rr1.wav",
+        "size": 145028,
+        "sha256": "78a0150b71e93260e25e3a849f6746e252b268d3e342c1e31c86e08e97a13b63"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_D2_vl1_rr5.wav",
+        "size": 161018,
+        "sha256": "36af6ff7716b693243f78b617eead92aa5f0999208a7e833aa0bda3122b1fb80"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_D2_vl2_rr4.wav",
+        "size": 158618,
+        "sha256": "ebbe34d68808c36f55e1bf8b1df5303a898e76602c204812326b0fbd419818b1"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_D3_vl1_rr1.wav",
+        "size": 181652,
+        "sha256": "de97118ea5b7c20d06358b18bdc735b7ecb3a64c943b447600fce4160e18af0b"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_D3_vl2_rr5.wav",
+        "size": 165950,
+        "sha256": "7afa9afdec980242a61c164878ee09bcf363f960fdee9b4a870780be3a917f64"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_D4_vl1_rr4.wav",
+        "size": 158996,
+        "sha256": "b6e70367a3c12f9bae3fbc627840e4cb5c060b1da1e4ab8b07baef8c3c6c2e10"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_D4_vl2_rr2.wav",
+        "size": 154466,
+        "sha256": "2660e8e272e1182e8b6a40b97358fbcf08c71c34bb577492fdca75f07a2b54b5"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_D5_vl2_rr3.wav",
+        "size": 145334,
+        "sha256": "aff00bb1b2fd11846e4bda5f475ad8b38681cdd9402994c7b3d8a9e99e5999c5"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_E2_vl1_rr2.wav",
+        "size": 136472,
+        "sha256": "cd57f51bf5b9b2012e25b00b8ac9d32de7f440f54ac62aeb0c4d87b92b4af4fe"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_E2_vl2_rr1.wav",
+        "size": 157922,
+        "sha256": "c976a5d09149484a3d6daafeeaf1f7864c9b83c75bec0f8a068f152e365a003a"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_E3_vl1_rr4.wav",
+        "size": 154844,
+        "sha256": "17e78655324db2dd70f63f092b69338a1b3b49195fdac19a076d07388715c63f"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_E3_vl2_rr3.wav",
+        "size": 152822,
+        "sha256": "202f64cdbbc48b48f4e9943bd9fec240d111540533f19450d008050ca5dbf2c0"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_E4_vl1_rr1.wav",
+        "size": 177674,
+        "sha256": "9f6003b0756e3979db86939643b4c60fc5dfaf2882760a5fa24b033d0203d401"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_E4_vl2_rr4.wav",
+        "size": 166844,
+        "sha256": "ab49a2ba0515fdbe1f27112a25d19298e2e5743c33e020a79bd8c159b769cadd"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_E5_vl2_rr1.wav",
+        "size": 135110,
+        "sha256": "79215d0e4ff8a748a2fbc0bffd39c657130acd3bafd3b195c6862d727920305f"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_F#2_vl1_rr4.wav",
+        "size": 144080,
+        "sha256": "026c91f59819b278b7327e7b4f11544c353e4274591289a1d83328c3c83e2a6e"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_F#2_vl2_rr7.wav",
+        "size": 146450,
+        "sha256": "02c63d6648a782c8e4ea44efde4e4ba1a104d98005ed8bf24dd726230026840f"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_F#3_vl1_rr3.wav",
+        "size": 165374,
+        "sha256": "6d406a69188dfae8d6412f94e8e29817fca907b65c01928b6f9983c364ebeffa"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_F#3_vl2_rr6.wav",
+        "size": 167876,
+        "sha256": "f73dcc3e8f828ddf8e846a44b71a2380b8cea0d29d40c5de86ba77948f3d703b"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_F4_vl1_rr1.wav",
+        "size": 174446,
+        "sha256": "96c5b3f8d46e60fde610bbfe9e6a5e6b7fd22ed42dc05ca5d377a74b252828fa"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_F4_vl2_rr1.wav",
+        "size": 156758,
+        "sha256": "def812f886ce4620bec67f0c743776c1dc660589da34b78a07830ad4e4d10e3c"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_G#1_vl2_rr1.wav",
+        "size": 203936,
+        "sha256": "3dd61445533661b0b1d550417aa54826b1c1edb6cdc25ee47019710c05e0b98c"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_G#2_vl1_rr1.wav",
+        "size": 150650,
+        "sha256": "6e4b29a13f8b4c3943efd482c11d46331aebe726e0cd75bbf1cdebff15415fb0"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_G#2_vl2_rr1.wav",
+        "size": 158108,
+        "sha256": "0791a220c01b5ce5b5daa90dd8c4e50efa49ddf783ad60eaea27a58cafb4402e"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_G#3_vl1_rr1.wav",
+        "size": 180644,
+        "sha256": "4e4520539e8da69d0f991851f8285825cdcd29a8ff41ebabaa103340f7bfdebb"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_G#3_vl2_rr1.wav",
+        "size": 164732,
+        "sha256": "2c2421eb53249b6ef30c7b9c95340463651db79004a37af6fe0d42b6c5f593d4"
+      },
+      {
+        "file": "Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_G#4_vl2_rr2.wav",
+        "size": 148712,
+        "sha256": "25bd8f16f787f3bf9935f79295608275586ec3ef00a75aab0a930d40a2dd5174"
+      }
+    ]
+  },
+  "mtg": {
+    "commit": "b494d256549b3d088fdec176ce82867f8a1f58b2",
+    "files": [
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_f_01.flac",
+        "size": 354846,
+        "sha256": "5fe13e59a67e865495d294e31b5ddcabe1c281932ff15036128aa961c06b9be4"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_f_02.flac",
+        "size": 433665,
+        "sha256": "a508028fd4ea7ef7880103bd582200ce320d74cd66229b69e2c1b9e2e0fa5ede"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_f_03.flac",
+        "size": 376024,
+        "sha256": "5db09c12fe330bb33bd3aff21c55c2e0d4e47b666252869eb0cdd86c48341ba4"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_f_04.flac",
+        "size": 414794,
+        "sha256": "bc58f49911208b91aba9afd19b01a03f79d47ecbeadb60afb5c1d8d94790a8d2"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_f_05.flac",
+        "size": 344738,
+        "sha256": "bff98235b4b6c2415dea4a9b4e2c657de024ef5e5b516b15a4713b0c82984a7f"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_f_06.flac",
+        "size": 380586,
+        "sha256": "395f9320ad66095e9a99f64eefff3cca8a4aa797e19c3c489a31b8c43e998ab9"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_f_07.flac",
+        "size": 445522,
+        "sha256": "b73dc4847241d0cb06cf94402c5e1e96e3acd965014a27598f5992141c047e9b"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_f_08.flac",
+        "size": 409020,
+        "sha256": "f612a72103298b5c05e04ad7302724efb6078d58bf2b273d673a5e869168f4e9"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_f_09.flac",
+        "size": 401498,
+        "sha256": "bbb248d86c45c32c0058ae2ee90a139233c54852c3fda8b99ff555813b49ee2e"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_f_10.flac",
+        "size": 395711,
+        "sha256": "15ab5c7a32ca8ca5b80666e6e70ea5041f070ee991fed443a370651e33434c5d"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_f_11.flac",
+        "size": 356456,
+        "sha256": "3fcb4be0a1a85f1eb94cb9163bf08d944c996a8a4c185fefbd724d6d1f0e81aa"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_f_12.flac",
+        "size": 375130,
+        "sha256": "1d11088f7ba7ebd2d9af7efd84fe5bbaac373847d79254bb6c8ed7943e402eec"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_f_13.flac",
+        "size": 366530,
+        "sha256": "1a58da68fad1d6760a90065fe4b3a8ca473b15f7d40a0dbbf6fbe6281bb74b58"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_f_14.flac",
+        "size": 381082,
+        "sha256": "4b2fa2937ff3cceb4f32298605f9a35c6aead51df6831032380fe1d4d6bafff9"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_f_15.flac",
+        "size": 362587,
+        "sha256": "74a9cf28f41efc4a3e45a07aeb8362ff03753cd93d589cb932332515fc787bb2"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_f_16.flac",
+        "size": 365893,
+        "sha256": "1aeeff2f0a08308fd446ab084195f3eac71d24500ec98cc41f679563791fbebc"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_f_17.flac",
+        "size": 338184,
+        "sha256": "b39c7315d1f7c1c2f67d63915c9e4b725a941eb20be8bf3ce1b23eba870e46f5"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_f_18.flac",
+        "size": 384823,
+        "sha256": "07bd00e40c90e8ff9dec35aa930708ef1d80544e7baddd0df879a6901106e099"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_f_19.flac",
+        "size": 372489,
+        "sha256": "e74beab9a74098328b303b07ae68e527d372e101b319a3f5969887b403af1f10"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_f_20.flac",
+        "size": 356883,
+        "sha256": "bed74e628e8e2a78f822743cf6e48cb6c4c6ae8ef26542b454163ab6b572c5f8"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_f_21.flac",
+        "size": 384678,
+        "sha256": "1adb84514d49b7f2a574ce938a7c52dc1895995674a8d522d706f9490e146c23"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_f_22.flac",
+        "size": 395348,
+        "sha256": "2faecb74e6d362acce875975ce30aa7d883cc3c480f0064fedbac2f7a8ced7bb"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_f_23.flac",
+        "size": 427067,
+        "sha256": "1d33e764b9353d7792fa565b37792a9f6ac2d4419213437a9d7bb6abe7c5ae31"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_f_24.flac",
+        "size": 398800,
+        "sha256": "cb5dc5f7a5a6c5a6750a3d024ab009680c8aa3ea6154498dad8d8110e3667ca7"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_f_25.flac",
+        "size": 377680,
+        "sha256": "99243d3c9894f138d12694f8f49d952c4c032b27bab6dd9987a96839faf150a7"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_f_26.flac",
+        "size": 392103,
+        "sha256": "d7ecc9f552a2dd1cc8123c6d517b7e0e21fb5c54b668323619e2e33b7213715a"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_f_27.flac",
+        "size": 359702,
+        "sha256": "80d7b9bb5dd0c9b83f1d8e11dc8821bece10ea1698335933949f977949e1e88d"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_f_28.flac",
+        "size": 365808,
+        "sha256": "9a53c3d1ebca3a5cc2ac5ec53e77dce37bbdddcc66a28aec659c98c8169437e2"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_f_29.flac",
+        "size": 383792,
+        "sha256": "35ad9f24e304e97f970e76f197790f34aeb03bf4caf73eeb22919b9bd0508f49"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_f_30.flac",
+        "size": 395647,
+        "sha256": "99081ee9775400d2533e229d7afbfb40ab696ceddf4fa24e34f77dc78bee2706"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_f_31.flac",
+        "size": 412058,
+        "sha256": "23c03e8a5ca4bd1d87aefab98424e15fb40eee1d7610d216ffcc2bb6b8857229"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_f_32.flac",
+        "size": 395555,
+        "sha256": "dea499f1231820370fa99fe9ebde5ef28fc32ac3bd82abd9775a3d3da34ee30f"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_f_33.flac",
+        "size": 368193,
+        "sha256": "4c9a005e6ea8defa2eb0fd4b5661ced3152b27d8c09842ac4e054d1b2ce5447f"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_p_01.flac",
+        "size": 350383,
+        "sha256": "8cc1ac257b5a006a90b378116122e01c78fe66102bc299e5fb88c37294d35c67"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_p_02.flac",
+        "size": 364858,
+        "sha256": "7f0586b8e0354e12a0164234c237348c03f2790e7aa248b046ef514d3c1d0962"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_p_03.flac",
+        "size": 312740,
+        "sha256": "f3362bf5d6e24f7e1a7f2b991e842e1d56b5543d9e4aefb6f59f6e7f455f95e5"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_p_04.flac",
+        "size": 323576,
+        "sha256": "88a0b7b0c98bf0ccd065c9157d4b64d97a443de80b4294dcaa45ecff57c56286"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_p_05.flac",
+        "size": 335486,
+        "sha256": "c54a970ff65854e9675011f58ecd424412a097c776373a97f75d826bc6356d29"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_p_06.flac",
+        "size": 335283,
+        "sha256": "443b7f74c7669144b52a204fbf58f19e12e94fde758245fe70eda106d7386d88"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_p_07.flac",
+        "size": 338613,
+        "sha256": "d625d8b5d2d776796a7ea72dcf32c45c43046530273cc68ef3611cb43a25f4b4"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_p_08.flac",
+        "size": 348381,
+        "sha256": "8d18d3085979f8c98b2850e85a69e2c2a90fdc0b7fa0e1f7f396534be9badeb4"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_p_09.flac",
+        "size": 373436,
+        "sha256": "12a4400b1029c168e7731b4da9f712371009fca5e026ef8faa586b98e6d9f66b"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_p_10.flac",
+        "size": 369143,
+        "sha256": "56ac4c09069edadfd4de47c484e6cd5391b2b7c08953b503dc2029ffc98cb3a8"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_p_11.flac",
+        "size": 392272,
+        "sha256": "9ea6faf3f9ee92bab5d4614b2c8375c76019bdbcf700b8f2934b361e22491998"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_p_12.flac",
+        "size": 401691,
+        "sha256": "3ebfff6d217b3f6beeb4fa467dbad18ded0333756d36dbd2b4b8a8f98f620db9"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_p_13.flac",
+        "size": 382563,
+        "sha256": "2da337647705134bc6ef16df6587ce49ae9ef7fb1fa9e4317a2cb6e1a85f5843"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_p_14.flac",
+        "size": 353040,
+        "sha256": "31549d2471dbdeff9377a01ff20d28ea91a0855852765babab452250db509f74"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_p_15.flac",
+        "size": 344403,
+        "sha256": "2b2ca2f711384bb8a4948df1e772a348d2333355493e2c060771e00f0656bd5e"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_p_16.flac",
+        "size": 353900,
+        "sha256": "7839d807f2ad2c24539ddc8f67c2c63b317a6d383f41cf125240a75cd967b37e"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_p_17.flac",
+        "size": 344309,
+        "sha256": "b776e4232bd1cb0938161611e7d93d7179105c5d101a7eb6162e61d2398bc0ba"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_p_18.flac",
+        "size": 345407,
+        "sha256": "382d6940fd2b03938aab4e9a0bc5bd175a6d4a2c24a7bcc84050a658df8ebede"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_p_19.flac",
+        "size": 343147,
+        "sha256": "ebf3b4f9e1d5eefdb7c29c5905b90b49ddf905adc7ea23a65b371b987081f914"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_p_20.flac",
+        "size": 320080,
+        "sha256": "8e4b7aad16b6dbad28be18a04a2a7b17c5581432084a8a8a119c56122cc581b0"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_p_21.flac",
+        "size": 328679,
+        "sha256": "a61da3785ef26e3be695be7f9acd86f26fd7e08cf2e9d583b21ee27c57e5a2b9"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_p_22.flac",
+        "size": 348369,
+        "sha256": "334c16e72d43938c4a7f533e8a757dbdba0a23cc587b555d367832a9dfd560a8"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_p_23.flac",
+        "size": 359199,
+        "sha256": "436347484428358590c29c71f5299010ae51cd90053910523b7cfe0369a8acf1"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_p_24.flac",
+        "size": 390288,
+        "sha256": "0891c9f1b95d311b61df1ed57af41cf98e6bcd0df5f2134fe951dde8ed794059"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_p_25.flac",
+        "size": 412720,
+        "sha256": "22a2cd4e0dcdd8863f4dabbddb04421f76751c1ffdc72194482e5ce76e45fc46"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_p_26.flac",
+        "size": 392630,
+        "sha256": "6bbf541b7767e35be43245d399512275f2da3ef9a0b89575bd56ec26bc0b4614"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_p_27.flac",
+        "size": 345735,
+        "sha256": "c14969d8e6cdf74f6a1ceab4cc11510fe9af57e98a95a9d78f6b6218e995d634"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_p_28.flac",
+        "size": 368613,
+        "sha256": "a5a298e1498a838530a76f144293305c82ac646d2a2bf62d35b47a11598cc089"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_p_29.flac",
+        "size": 357470,
+        "sha256": "64852322e84512093550406ff0a5ba6a3ec3bd39d638695bf7450e71fd8c328e"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_p_30.flac",
+        "size": 363786,
+        "sha256": "d2fe31b48fb558da114e8075c737125f8aae6d0bfee2b7b9713c99a83d44e1a2"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_p_31.flac",
+        "size": 370291,
+        "sha256": "c9dcafde8868e3d36844accd6aecc107a3b77ad0812ed0ad63846f0394f7cdf4"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_p_32.flac",
+        "size": 361070,
+        "sha256": "181eb063cd7c23801b1c497e00d2c3ed27d19b74f5d683bd657b21f68a6338c0"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/alt_p_33.flac",
+        "size": 353922,
+        "sha256": "5075e6b8986e561073e949a6c02bbc09f6c9f66d83fd36d9d8401f6fcef74420"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_f_01.flac",
+        "size": 346319,
+        "sha256": "98efbcb7d1f61db1d078b52d9b0fb4267dc336bb0f883fbb890c14bb8b3f5186"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_f_02.flac",
+        "size": 292141,
+        "sha256": "2ac5d38abe224965a771cadb94ca7709c7619faa6df2d26ca9e2bc888027da5b"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_f_03.flac",
+        "size": 294035,
+        "sha256": "717f57d5437e647515bc3ec90378dabb448833e6b47c37aa144c39fa9d7f13ea"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_f_04.flac",
+        "size": 320969,
+        "sha256": "7716eb2d116f07890c8b6b01ab6d5f902c08680e52c61a83187fd81c34774b65"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_f_05.flac",
+        "size": 295952,
+        "sha256": "74421eae9a956075b5997cc10d10b11c2227960e74650376be54dbd7534aaca8"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_f_06.flac",
+        "size": 288763,
+        "sha256": "c476b525f634ca1caeb26eb60a8b5627b78041c3305dc8ef24562a27b25b9131"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_f_07.flac",
+        "size": 289684,
+        "sha256": "7ec7979ebb4929807f93b62e18c938d527524d077b04cf0241d2db08c7c7c26b"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_f_08.flac",
+        "size": 277945,
+        "sha256": "2714069c5f481f6d1b2d93f151b4e0fb65836ae4a57d55ca4660e3b65b8de6c1"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_f_09.flac",
+        "size": 288549,
+        "sha256": "0d69941fc7a65593edb15e5431174063cbe50d3c44f53a5445fc8651a2f430af"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_f_10.flac",
+        "size": 285855,
+        "sha256": "ec43ede99229533635c9513e03678d6ef23e5ff9b92f7fc9fb2a52bfeaa7c9b2"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_f_11.flac",
+        "size": 297519,
+        "sha256": "24054df1758ca1d147c49d111fc691f03abf626b1e70ac4398bfefc9ca88763b"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_f_12.flac",
+        "size": 306446,
+        "sha256": "e775c1a171c5b0635cd262e26fceee6295d6a5e320ae8c7650918865a411d7f8"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_f_13.flac",
+        "size": 188554,
+        "sha256": "8ff3df0cb80931b6e9e89ce175e5f24a472ecf39d9db46bae63363fda1f540e7"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_f_14.flac",
+        "size": 199633,
+        "sha256": "bec1f29d58e308fde4fe163eb3fe24c72327ced7cecc1500ddd5869f98be45ba"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_f_15.flac",
+        "size": 187117,
+        "sha256": "0eac7e587bfe63c5ab7b75646e7faa448792035e6e676dfe00ba006a454bf31a"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_f_16.flac",
+        "size": 168808,
+        "sha256": "c5b330f40b5e2b82840108a3ce1756f5a51c94e0c19f5d856bb644db0af69c32"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_f_17.flac",
+        "size": 166523,
+        "sha256": "0c3475ce8710397fd4557bb5f5c300328d2658ef1987ff6140d586864f1eb015"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_f_18.flac",
+        "size": 184270,
+        "sha256": "941eaea81c14d5645a62ef2155f2ea7d588dd6a1ff448284d3ae5f84bf7cd097"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_f_19.flac",
+        "size": 180824,
+        "sha256": "39674b60fdd42258c74cfc901e81382d3ef235659f6a51bf1464ac6a5e97903d"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_f_20.flac",
+        "size": 178379,
+        "sha256": "0a34eb04b28aeac10e26b015849f59e6f7da7e4d9ba1d8f74a61fa2eb900efb2"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_f_21.flac",
+        "size": 177462,
+        "sha256": "03cd1c47cf95536fe4cc1fba1a46b669ddc84f01d4a79692a47642b25194d3f9"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_f_22.flac",
+        "size": 202785,
+        "sha256": "b12fa061db9d4373be43d1b70fef284ebd45b428485c7de11ba17d5467bd37a6"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_f_23.flac",
+        "size": 178469,
+        "sha256": "4038ac3aae5cc60ecf9beeb1e53180512ea4e0091811eba43b0688401746d334"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_f_24.flac",
+        "size": 160779,
+        "sha256": "0cae84285f2ffc23f98771d9ee303861089979856d0c3354941c16115df90a41"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_f_25.flac",
+        "size": 161425,
+        "sha256": "0fdf2016c9220e7bce78f3c5429079c5ed6bd8217d40203ebab39c859469939d"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_f_26.flac",
+        "size": 150926,
+        "sha256": "46f50247c62230c46b7c5288ceeae3b13e2df2aa959852b5fd24c20a14c8c56f"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_f_27.flac",
+        "size": 151537,
+        "sha256": "2726081bd540a4f26d0ba3a81238930a6d84b926d1a3cc6378f4a40312da961e"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_f_28.flac",
+        "size": 159971,
+        "sha256": "7b3969ae7a29a296bef776f9823fecc32fc6278e436e0a5033da10a1f5b2a7d2"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_f_29.flac",
+        "size": 157182,
+        "sha256": "ed32dc0231bdaff4cef5f0ff33ee10040c895ae314f4d31ff008774e8ade845a"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_f_30.flac",
+        "size": 163823,
+        "sha256": "6794ddd287cd6f01cba5b15d3e635b566bc7a5731c1835987b98136f2a482726"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_f_31.flac",
+        "size": 159050,
+        "sha256": "5b9e34c8deef57e1173e251ff1d0c4c6a167ea54f23d242bbc84d440863286d6"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_f_32.flac",
+        "size": 156753,
+        "sha256": "dd3786b1893c8f57e8fc0ddb00f059738261f730658cd47cc00009ce52069105"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_f_33.flac",
+        "size": 151178,
+        "sha256": "4cfd94e1cbe9ef4ab9c03f4eb060843bddc428fc80396ed51fdf148ecf35bb96"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_f_34.flac",
+        "size": 150011,
+        "sha256": "b191c3c291381df453445d1a7f86628b00e31669187e167a7c23493b02f7fabd"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_m_01.flac",
+        "size": 209978,
+        "sha256": "7ab31b81fc2b8f820e8c8e65b425b20f2d27844e92c82f66a64cccf775446dfb"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_m_02.flac",
+        "size": 181554,
+        "sha256": "e0e9a7df834b93a13597f6aac4510de5fa024890b4e6df3658e8705b45f6b98e"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_m_03.flac",
+        "size": 185493,
+        "sha256": "6af74c7294da41cd992d20dba636ad760334f2030a6729f0ae19d22c3bd21e0d"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_m_04.flac",
+        "size": 190314,
+        "sha256": "954bf9ab85435c64152421a96f4948dedd82ef3b62be67a7fcffccba42458652"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_m_05.flac",
+        "size": 210329,
+        "sha256": "c62192b948d983e53a94d25927fcd796c8c7d91a586da924128d630966b87b0e"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_m_06.flac",
+        "size": 200642,
+        "sha256": "a551636c9a488e2a118f340ac535d1740333485584dcdd27f92a53adb42cba11"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_m_07.flac",
+        "size": 191601,
+        "sha256": "f9429e87afe14112e38dedffd4649e36c0e6e0c8cfd877e7a3ada577aed554ad"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_m_08.flac",
+        "size": 190001,
+        "sha256": "12c9c01b13bafaffb71fa3a758227541604d3b894df375e4a732cf8a7bb6c9e2"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_m_09.flac",
+        "size": 179747,
+        "sha256": "e2569d604e7a71226bfcf7e4425f629c90c40661511844da427c1011dfcd33a3"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_m_10.flac",
+        "size": 223666,
+        "sha256": "42fb7d338a7a977a1977f66e6314bc2c921194cdbd2b85591e6d0700de79549f"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_m_11.flac",
+        "size": 213529,
+        "sha256": "27250d7d31661b0cc2e39886c03a7b4590fb41cc1b627bd27137397daee68761"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_m_12.flac",
+        "size": 190646,
+        "sha256": "1f4ea593b2e0aa9e04397a6f3927444ea1688e551d345d787fde7bc0597910f8"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_m_13.flac",
+        "size": 193236,
+        "sha256": "83d870a61a0878d0ccab8c91c7d1d809b0c68d3c8911ec5d35be3a98c1edc9e4"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_m_14.flac",
+        "size": 181696,
+        "sha256": "343c82eb40bc1dc9537a0041673f36f45bbdcfe8e9571e906d10b6558b6098db"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_m_15.flac",
+        "size": 224938,
+        "sha256": "fc40d2fcd01fee7ec381c88af7237da7365c282b4d5f6a063b620ce2d02f738c"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_m_16.flac",
+        "size": 236879,
+        "sha256": "a30f5a2e72c1f385434b3d4501267c627cdad124b4f47b47e27023524c31b448"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_m_17.flac",
+        "size": 211893,
+        "sha256": "d9c32fa61c91fd83232ef3721f27e4f2328537c30c5ef6d6e7b0fc54310e3b2a"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_m_18.flac",
+        "size": 237962,
+        "sha256": "c0d1ed9f762a96ca005679e0318ee0f29edf3c19b03c91107bfa58b1c6dac072"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_m_19.flac",
+        "size": 205190,
+        "sha256": "01bb494ed227a480e03177e35267e39616679b9bc5711ca71c366f185d3b024e"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_m_20.flac",
+        "size": 239393,
+        "sha256": "fc1ac29e743b2357a324cf0cb2e9b8ccfe18ce186c7bce33b2b15c02e5ac2302"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_m_21.flac",
+        "size": 181947,
+        "sha256": "c7dd3ff04f54600747927f3cdad2b9372f4fca30260be48bac802f080e452663"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_m_22.flac",
+        "size": 186083,
+        "sha256": "0469604cbabd3a8ef3cf4c89e3dbfffb00e397240c51cd2991c960d694eb5d66"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_m_23.flac",
+        "size": 183707,
+        "sha256": "1fc56455a035ad290852bf8cc9c720e3780b561ef3ee8c081527997b67caa39b"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_m_24.flac",
+        "size": 172046,
+        "sha256": "38b03fc0f806cce91a41c8fdf9e60f8835dbd23e6acbdabb904ad1c16bb97fb6"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_m_25.flac",
+        "size": 167028,
+        "sha256": "05de45c35fe9488606ad708ea50cfa6e6aa3a05d03ee356fd69de7b67a3aebe4"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_m_26.flac",
+        "size": 209807,
+        "sha256": "6da556ff9d8ad2fd2847f099da15f2995b29b862acf195c553efd7cca4868787"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_m_27.flac",
+        "size": 214207,
+        "sha256": "0fd697758726fd6cd2bfedcfb73f2b2c178ec7a1cb8ad69678342991d82f6950"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_m_28.flac",
+        "size": 195020,
+        "sha256": "acaafbb22b8c6c4485864f3d371f930929ba1224f83cfefe9b4b72f6d24c7807"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_m_29.flac",
+        "size": 188906,
+        "sha256": "6330d107cd1a87c7b396c585e5b07a8ef641c9e91e21c2d1536223349619537f"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_m_30.flac",
+        "size": 193972,
+        "sha256": "d9514c78bd495c11add417a9e4d01cda7cc631d6984817a37150780f05e3b86c"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_m_31.flac",
+        "size": 228503,
+        "sha256": "d00e9496aae5976c12e5fafe252bd1b2c62c8f61c301a90e9eb6207781b65fb8"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_m_32.flac",
+        "size": 215324,
+        "sha256": "d00ed292bb78ab4419511b339570f95f8d03b2271052432649d16b3a4d541783"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_m_33.flac",
+        "size": 197927,
+        "sha256": "9f3edb621bf92a21e5f3b5b49fa277382a1b6f1dfbe3b747a8e1c3dcc2e86b9d"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_m_34.flac",
+        "size": 217204,
+        "sha256": "f347f5afd8e3e0fd2819d041d4c40b590fd33be3437bd93bb9ce684b9bfacc10"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_p_02.flac",
+        "size": 151502,
+        "sha256": "5c6b496bf367f5791608a3a060cdbdf0cf148629a91708bcd27b5bf94e6ea8b2"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_p_04.flac",
+        "size": 263793,
+        "sha256": "a9947dd312eae3c0c9e11af3f17a411b287c53ead52d94d7e56603156400806d"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_p_05.flac",
+        "size": 202240,
+        "sha256": "8b9849aa9ccf6cfdb5417abb355559677ad6d579c7b45f81ae94f5565f33548a"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_p_06.flac",
+        "size": 190673,
+        "sha256": "42594543d51a4e284539106155ffe122e535026b5222935d95040cfa8bbc50ca"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_p_07.flac",
+        "size": 203150,
+        "sha256": "dbcd67311a7950e6a7594324774f8f80a445d4c4646a584513cb96650b0be124"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_p_08.flac",
+        "size": 202096,
+        "sha256": "f806c1242bd726699b57d1ef3f189261a6f84538c182adb7545125fd4b70bbad"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_p_09.flac",
+        "size": 204057,
+        "sha256": "9d589610e493b2777ffeafc5ad0f18137c14052cd16528fa2503b423057f3c18"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_p_10.flac",
+        "size": 183970,
+        "sha256": "c8f26d011e4dbd93e8eddee88c1f85cb27fefe793bb1a565b1818d97ef990bd8"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_p_11.flac",
+        "size": 192065,
+        "sha256": "618629a8223a975a37d4c427c6f7d993e2f6ea1974177a37111d5f6240525bec"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_p_12.flac",
+        "size": 199206,
+        "sha256": "735e03fde51769fe05eebcd0eb9635928f1c17c7d645402f8b1fa249ca3c51b3"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_p_13.flac",
+        "size": 189826,
+        "sha256": "772eb02ca7d0405a6cfd4fc4db84d04c442e11449621bd28e9d0d7c5e2898585"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_p_14.flac",
+        "size": 189958,
+        "sha256": "2182dfb9614d57da4dd75d5d19785c03f20b7afc08b55cf48d5667fdada2a66d"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_p_15.flac",
+        "size": 236344,
+        "sha256": "3d1fed107a043664c7d5b0cf03239ce0f04d602fdeba67a7956b19eff03f7ae8"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_p_16.flac",
+        "size": 198392,
+        "sha256": "c2528ddb2416cd6b1153ed83a669af10593b2b2434a947d1bf88d0f0ac98320e"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_p_17.flac",
+        "size": 187544,
+        "sha256": "a53d6c871c4a30140b3f61539af86d85442e01f472f213879b106bfa5b2092ac"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_p_18.flac",
+        "size": 206556,
+        "sha256": "411ecaa1783267fa11a8b92ceaa31d2717fcf90414ce31577a348a72a0544c72"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_p_19.flac",
+        "size": 194709,
+        "sha256": "7b4b1739bcbac4c41b1f2cff4fd8376afee86eb2a309ca59ceb0a37b375886af"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_p_20.flac",
+        "size": 182640,
+        "sha256": "ea972747fb2f8a45458abb208d19b5281e9d997af6eefe2ff4bdae0bc969c2a7"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_p_21.flac",
+        "size": 185648,
+        "sha256": "535a72aad8d5b6eb63fd64fac4a48db5598ad7a0760f487a9239f23e99ef7041"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_p_22.flac",
+        "size": 185442,
+        "sha256": "a6a7824ce9760c9f6acc6a0aa422b9f742cf79ec70e78deaa67cf98f7649742e"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_p_23.flac",
+        "size": 189634,
+        "sha256": "0e7100f394a51507f022ede978e38849931dc7f58ed9083860139e414f6fa17e"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_p_24.flac",
+        "size": 186943,
+        "sha256": "3c9fd7573da4b8e17a9e9fefedd205debbcd865d6217d2fc7978473aadefbc69"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_p_25.flac",
+        "size": 172283,
+        "sha256": "07c4c5750e731a1bfb24289ed53d9942e2b532931b6e8132ad31ebdbcce6d94e"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_p_26.flac",
+        "size": 207558,
+        "sha256": "1c259168b2688c5056e05b31906c22d04d2c7104c131d6b3a03e2505be74a800"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_p_27.flac",
+        "size": 190636,
+        "sha256": "cfb21766f830d9d6665364784f0ea52d1a24b3434cead578ef3afedd7db41a7e"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_p_28.flac",
+        "size": 187348,
+        "sha256": "06611ab28f438abfa781fa2630df8c891bc7ca0067ea690aeea11d6f46d0b860"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_p_29.flac",
+        "size": 173937,
+        "sha256": "0ba9f84354e623e37e859858f0fab43db45b3f3136a21f0be39e802d297b2c49"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_p_30.flac",
+        "size": 187084,
+        "sha256": "a1fefdb2ad3fdf2c0565cc51ed1685bb83764ad9b4342108b532f2d92fd3ebad"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_p_31.flac",
+        "size": 171353,
+        "sha256": "0586aa14fce4451b19331db7ae3d6bf8a94ee78a10ffb0f20435a9d32e7dd7e3"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_p_32.flac",
+        "size": 190399,
+        "sha256": "637141371f8bea349ff5ce926bc39167859ed1fa6deb824de90d3196bcfc5e8c"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_p_33.flac",
+        "size": 188541,
+        "sha256": "f6c636a8af6bb3714ef297b6b01d6a93cc9c40d3c4ce5fd514de4a5f2cfa57b9"
+      },
+      {
+        "file": "MTG Solo Saxophones/Samples/bar_p_34.flac",
+        "size": 193132,
+        "sha256": "aaa033ca041355bb622999841c55958cde791172f9de5b096519160b1b931422"
+      }
+    ],
+    "maps": {
+      "alt_f": "15302458d2613ddbed35b1a7eadf7f66fcaf262492574fee5a772574e9d99faf",
+      "alt_p": "d874194c09b78365b22df802cea93630ea81d7a17c3a6aab40b0a84329e6eb67",
+      "bar_f": "c4766ac131ad19d8fb8679b97f24e91b5d80b6d0446cd72c51e0af9bfe21dce0",
+      "bar_m": "baaeef3e67fab7de1569c68bdb673fa53915fa1e800c968313dbaaab28575d85",
+      "bar_p": "673ec00a4f79000c75810a349211db32cc643cc65d70161d4bcc3aabe2ad4ffb"
+    }
+  }
+}

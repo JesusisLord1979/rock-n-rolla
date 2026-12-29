@@ -16,6 +16,7 @@ const entrances={
   groove:[17,23,45,15],floor:[15,38,34,13],ballad:[57,7,31,5]
 };
 const groups={
+  jump_blues:['horn','combo'],early_rnb_club:['soul','band'],paleo_doowop:['soul','ballad'],
   piano_rag:['piano','recital'],jazz_combo:['horn','combo'],jazz_modal:['horn','combo'],
   blues_acoustic:['open','porch'],blues_electric:['guitar','band'],bluegrass:['open','porch'],
   folk:['open','porch'],country:['open','band'],twang:['guitar','band'],rockabilly:['guitar','band'],

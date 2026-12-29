@@ -91,7 +91,7 @@ test('Canonical aliases, prompt and saved primary style map to one ID without lo
   assert.equal(read(doc).song.spec.genreId,'garage_rock');
 });
 test('Compatible kit coverage is checked before either worker receives the track',()=>{
- const track={silent:false,events:[36,38,69,70,73,74].map(pitch=>({pitch}))};
+ const track={silent:false,separatePercussion:false,events:[36,38,69,70,73,74].map(pitch=>({pitch}))};
  assert(!kitCovers('acousticKit',track));
  assert(kitCovers('latinKit',track));
  const song=composeFullSong({primaryStyleId:'zydeco',tempoFeel:'mid',soundMode:'auto',structure:'simple'},135);

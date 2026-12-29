@@ -43,6 +43,7 @@ export function inspectPresets(data) {
 
 export async function auditBanks(root = new URL('../../', import.meta.url)) {
   const manifest = JSON.parse(await readFile(new URL('assets/soundfonts/manifest.json', root)));
+  let bytes=0;
   const presets = new Set(), banks = new Set();
   for (const bank of manifest.banks) {
     if (!bank.id || bank.bank_id !== bank.id || banks.has(bank.id)) throw new Error('Duplicate or missing bank ID ' + bank.id);
@@ -60,6 +61,7 @@ export async function auditBanks(root = new URL('../../', import.meta.url)) {
     const data = await readFile(new URL(bank.path,root));
     if (data.length !== bank.size_compressed_bytes || data.length !== bank.sizeBytes ||
         createHash('sha256').update(data).digest('hex') !== bank.sha256) throw new Error('Bank checksum/size mismatch: ' + bank.id);
+    bytes+=data.length;
     const rows = inspectPresets(data);
     if (rows.length !== bank.instruments.length) throw new Error('Preset count mismatch: ' + bank.id);
     rows.forEach((row,i) => {
@@ -69,6 +71,7 @@ export async function auditBanks(root = new URL('../../', import.meta.url)) {
       presets.add(key);
     });
   }
+  if(banks.size!==24||bytes>100_000_000)throw Error('SoundFont budget: '+banks.size+' banks, '+bytes+' bytes');
   for(const [id,[name,program,,label,,,,msb=0]] of Object.entries(specialistBanks)) {
     const entry=manifest.banks.find(b=>b.id===name.toLowerCase() && b.path===bankPath(id));
     if(!entry?.instruments.some(i=>i.msb===msb && i.lsb===0 && i.patch===program && (!msb||i.name===label))) {
@@ -83,6 +86,13 @@ export async function auditBanks(root = new URL('../../', import.meta.url)) {
     const perf=buildPerformance(composeGenreSong(entry.id,30109));
     const bindings=bindRoutes(perf.routes,manifest);
     checkKit(bindings.drums?.id,perf.tracks.drums);
+    if(entry.releaseTier==='launch'&&entry.id!=='surf_rock'){
+      if(!bindings.lead||!bindings.chords||bindings.bass?.id!=='uprightBass'||
+         !['acousticKit','brushKit'].includes(bindings.drums?.id))throw Error(entry.id+' unexpected GM routing');
+      for(const stem of Object.values(perf.tracks))for(const v of stem.voices||[]){
+        if(!bindings[v.id]||(v.id==='harp'&&v.patch.program!==22))throw Error(entry.id+' missing '+v.id);
+      }
+    }
     for(const [role,track] of Object.entries(perf.tracks)){
       if(track.silent)continue;
       const {bankMSB,bankLSB,program}=track.patch;

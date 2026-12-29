@@ -39,7 +39,7 @@ test('Spotlight windows survive comp, pocket and roots writers and note length v
  }
 });
 test('Unknown hits are reported and skipped. An incompatible imported kit is recovered without mutating the project',()=>{
- const old=composeGenreSong('zydeco',31,{...simple,routeDrums:'acousticKit'});
+ const old=composeGenreSong('zydeco',31,{...simple,blueprintVersion:25,routeDrums:'acousticKit'});
  const p=preparePerformance(old,buildPerformance);
  assert(p.notice);assert.equal(old.spec.routeDrums,'acousticKit');assert.equal(p.song.spec.routeDrums,'auto');
  p.song.sections[0].drumEvents.push({type:'nonsense',step8:0,velocity:.4});

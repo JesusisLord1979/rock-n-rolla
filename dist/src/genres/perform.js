@@ -10,7 +10,9 @@ import pockets from './archetypes/pockets.json' with {type:'json'};
 // engine. It returns the same score that MIDI, WAV and section editing consume.
 import {composeSymbolicSection, resolveEffectiveDNA, SCALES, hashStr, mulberry32} from '../composer.js';
 import {architecture} from '../arrangement.js';
-import {performBand} from '../players.js';
+import {writeEnsemble,finishVoices} from './idioms/ensemble.js';
+import {roots} from './idioms/profiles.js';
+import {performBand,lineup} from '../players.js';
 import {applyRootsPlaying} from './roots_playing.js';
 
 const fields = {lead:'leadEvents',comp:'compEvents',bass:'bassEvents',drums:'drumEvents'};
@@ -142,7 +144,8 @@ function musicianScore(spec,role,key,fallback) {
   const player=spec.players?.[role==='comp'?'chords':role]??{};
   const serviceKey={technicalAbility:'Technical Ability',stageEnergy:'Stage Energy',creativeFlair:'Creative Flair',chemicalStability:'Chemical Stability'}[key];
   const get = stats => stats?.[key] ?? stats?.[serviceKey];
-  const n=Number(get(player)??get(player.attributes)??get(spec.musician)??get(spec.musician?.attributes)??get(spec)??fallback);
+  const tier=key==='technicalAbility'?{raw:35,working:72,tight:95}[spec.tightness]:null;
+  const n=Number(get(player)??get(player.attributes)??get(spec.musician)??get(spec.musician?.attributes)??get(spec)??tier??fallback);
   return Number.isFinite(n)?clamp(n,0,100):fallback;
 }
 function shapePlaying(sec,profile,spec,tonic,progress) {
@@ -168,6 +171,9 @@ function shapePlaying(sec,profile,spec,tonic,progress) {
     const energy=musicianScore(spec,role,'stageEnergy',50)/100;
     const stability=musicianScore(spec,role,'chemicalStability',75)/100;
     const jitter=clamp(15-(ability-35)*13/60,1,24)*(1+fatigue*progress)*(1+(1-stability)*.12);
+    const strength=spec.blueprintVersion>=26 && spec.tightness!=null;
+    const spread=strength?clamp((110-ability)/38,.32,2.2):1;
+    const tuning=mulberry32(hashStr(sec.seed+'/intonation/'+(spec.takeSeed??0)));
     const flair=musicianScore(spec,role,'creativeFlair',50);
     const shared=role==='drums'||role==='bass'?chemistry*.7:chemistry*.2;
     const pocketSeed=sec.seed+'/pocket/'+role+'/'+(spec.take??0);
@@ -187,10 +193,14 @@ function shapePlaying(sec,profile,spec,tonic,progress) {
       if (role==='drums' && event.ghost && random()>(ability+50)/140)return false;
       const error=((touch()*2-1)*(1-shared)+phase*shared)*jitter;
       event.offsetMs=+(profile.groove.timingMs[role]+(event.pocketMs??0)+error-4*(energy-.5)*2).toFixed(2);
-      const velocity=event.velocity*velocityScale+(energy-.5)*24+(touch()*2-1)*profile.groove.velocityJitter-fatigue*progress*10-(1-morale)*4;
+      const velocity=event.velocity*velocityScale+(energy-.5)*24+(touch()*2-1)*profile.groove.velocityJitter*spread-fatigue*progress*10-(1-morale)*4;
       event.velocity=clamp(velocity,...target.velocity)/velocityScale;
       if(event.duration8)event.duration8=clamp(event.duration8*(1-.14*(energy-.5)),.04,sec.gridEighths-event.step8);
       if(role==='lead' && Number.isFinite(event.midi)){
+        if(strength)event.intonationCents=+((tuning()*2-1)*clamp((100-ability)*.29,1,26)).toFixed(2);
+        // The dedicated writers already resolve modal mixture and passing
+        // tones. Retuning their notes here would erase the borrowed degrees.
+        if(spec.blueprintVersion>=26&&roots[spec.genreId])return true;
         if(previous!=null){
           let n=event.midi;
           while(n-previous>profile.harmony.maxLeap && n-12>=previous-profile.harmony.maxLeap)n-=12;
@@ -239,18 +249,39 @@ export function performGenre(spec, masterSeed, profile, family) {
   const tonic=spec.key!=null&&spec.key!=='auto'?((Number(spec.key)%12)+12)%12:modern?autoKey(spec,seedText,family):(dna.defaultKey??dna.primaryStyle.tonic);
   if(!Number.isInteger(tonic))throw new RangeError('Invalid tonic');
   const [num,den]=spec.meter.split('/').map(Number);
+  const launch=spec.blueprintVersion>=26&&roots[spec.genreId];
+  if(launch){
+    if(spec.soundMode!=='base'){
+      if(spec.flavor==='west_side'){dna.lead='hollow_guitar';dna.comp='grand';}
+      if(spec.topVoice==='jazz')dna.lead='hollow_guitar';
+      if(spec.flavor==='swamp')dna.drums='jazz_ride_brush_kit';
+    }
+    dna.chords=profile.harmony.progression.map(c=>c.slice());
+    if(spec.beatUnit===3)dna.swing=0;
+    else if(spec.flavor==='bounce')dna.swing=.36;
+    else if(spec.flavor==='swamp')dna.swing=.436;
+  }
   const sourceMeter=['4/4','3/4','6/8'].includes(spec.meter)?spec.meter:'4/4';
   const baseSpec={...spec,meter:sourceMeter};
-  const plans=sourcePlans(baseSpec,dna,profile,seed).map(p=>modern?openPlan(p):p);
-  const sections=plans.map((p,i)=>composeSymbolicSection(p.key,i,plans.length,baseSpec,dna,tonic,
+  const plans=launch?null:sourcePlans(baseSpec,dna,profile,seed).map(p=>modern?openPlan(p):p);
+  const sections=launch?writeEnsemble(spec,seed,tonic,profile,forms[spec.structure]):plans.map((p,i)=>composeSymbolicSection(p.key,i,plans.length,baseSpec,dna,tonic,
     spec.sectionSeeds?.[i]??hashStr(seed+'::sec::'+i+'::'+p.key),seed,plans));
-  const song=performBand({version:APP_VERSION,seed,sourceSeed:seedText,spec:structuredClone(spec),effDNA:dna,tonic,bpm:spec.bpm,meter:sourceMeter,
-    sections,totalBars:sections.reduce((s,x)=>s+x.bars,0)},SCALES);
+  const chart={version:APP_VERSION,seed,sourceSeed:seedText,spec:structuredClone(spec),effDNA:dna,tonic,bpm:spec.bpm,meter:sourceMeter,
+    sections,totalBars:sections.reduce((s,x)=>s+x.bars,0)};
+  const song=launch?{...chart,players:lineup(spec)}:performBand(chart,SCALES);
   song.genreMix=Object.fromEntries(Object.entries(profile.instrumentation).filter(([,v])=>!v.silent).map(([role,v])=>
     [role==='comp'?'chords':role,{gainDb:v.gainDb,pan:v.pan,velocity:[...v.velocity]}]));
   song.meter=spec.meter;
   song.totalEighths=song.totalBars*num*8/den;
-  song.durationSec=+(song.totalEighths*30/spec.bpm).toFixed(3);
+  song.durationSec=+(song.totalEighths*(launch?60/spec.beatUnit:30)/spec.bpm).toFixed(3);
+  if(launch){
+    for(const [i,sec] of sections.entries()){
+      shapePlaying(sec,profile,spec,tonic,i/Math.max(1,sections.length-1));
+      listenToBand(sec,profile,spec.bandChemistry);
+      finishVoices(sec);
+    }
+    return song;
+  }
   const rareRoll=mulberry32(hashStr(seed+'/rare'));
   const occurrence=profile.arrangement.rare[Math.floor(rareRoll()*profile.arrangement.rare.length)];
   const chance=clamp(occurrence.probability+(musicianScore(spec,'lead','creativeFlair',50)-50)/1000,.1,.2);

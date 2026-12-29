@@ -1,3 +1,4 @@
+import {meters} from './meter.js';
 // Draft 2020-12 schema. The dependency-free checker below implements the keywords
 // used here so the browser, game export, build, and unit tests share one contract.
 const number = (minimum, maximum) => ({ type: 'number', minimum, maximum });
@@ -25,7 +26,7 @@ export const GENRE_SCHEMA = {
       lead: voice, comp: voice, bass: voice, drums: { oneOf: [silent, voice] }, accent: voice
     }, roles),
     groove: object({
-      meter: enumeration('4/4', '3/4', '6/8', '5/4', '7/8', '12/8'),
+      meter: enumeration(...meters),
       bpm: object({min: integer(30, 320), default: integer(30, 320), max: integer(30, 320)}),
       subdivision: enumeration('straight_8th', 'swung_8th', 'straight_16th', 'swung_16th', 'shuffle', 'half_time', 'double_time'),
       swing: number(0.5, 0.75), timingMs: object(eachRole(number(-50, 50))),
@@ -43,7 +44,7 @@ export const GENRE_SCHEMA = {
       forbidden: array(string)
     }),
     dsp: object({
-      era: enumeration('horn','disc','mono','basement','early','tape','glass','war','modern'),
+      era: enumeration('horn','disc','mono','basement','early','tape','glass','war','modern','chess_mono_54','jump_club_52','atlantic_king_52','doowop_hall_53'),
       highPassHz: number(0, 1000), lowPassHz: number(1000, 24000),
       bus: enumeration('mono','stereo'), surface: {type:'boolean'}, targetLufs: {const:-14},
       room: string, amp: string

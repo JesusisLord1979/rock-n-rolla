@@ -50,7 +50,7 @@ function makeTempoAndMeterEvents(perf) {
       tick: 0,
       order: 1,
       type: "meta",
-      bytes: [0xff, 0x58, 0x04, perf.meterNum & 0xff, perf.meterDenPow & 0xff, 24, 8]
+      bytes: [0xff, 0x58, 0x04, perf.meterNum & 0xff, perf.meterDenPow & 0xff, perf.beatUnit===3?36:24, 8]
     }
   ];
 }
