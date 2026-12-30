@@ -278,13 +278,17 @@ export function createSpessaAudioEngine(config = {}) {
               if(second.length!==bundle.length) throw Error("Unaligned performance stems");
               Object.assign(bundle.stems, second.stems);
               Object.assign(bundle.actualPresets, second.actualPresets);
+              if(second.leadReplies)bundle.leadReplies=second.leadReplies;
+              if(second.laneInserts)bundle.laneInserts={...bundle.laneInserts,...second.laneInserts};
+              parts[1]=null;
               bundle.renderTimeMs = +(performance.now()-started).toFixed(1);
             }
             if(Object.values(perf.tracks).some(t=>!t.silent && t.noteCount>0) &&
-               !Object.values(bundle.stems).some(s=>s.peak>1e-5)) throw Error("Silent render");
+               !Object.values(bundle.stems).some(s=>s.peak>1e-5)&&
+               !Object.values(bundle.leadReplies||{}).some(s=>s.peak>1e-5)) throw Error("Silent render");
             bundle.routes=entries;
             const guard=()=>{if(activeRender?.jobId!==jobId) throw Object.assign(Error('Obsolete capture'),{code:'RENDER_CANCELED'});};
-            await processRecordedRig(bundle,perf,config.assetBaseUrl,guard,controller.signal);
+            await processRecordedRig(bundle,perf,config.assetBaseUrl,guard,controller.signal,options);
             guard();
             bundle.renderTimeMs=+(performance.now()-started).toFixed(1);
           } catch (error) { fail(error); return; }
@@ -297,6 +301,7 @@ export function createSpessaAudioEngine(config = {}) {
         w.addEventListener("message",onMsg);
         try {
           w.postMessage({type:"render", jobId, performance:perf, options:{
+            isolateLead:!!perf.studio?.genreId,
             roles:groups[i], routes:entries, terminateOnCancel:false, sampleRate:options.sampleRate || DEFAULT_SAMPLE_RATE,
             releaseSec:typeof options.releaseSec==="number"?options.releaseSec:DEFAULT_RELEASE_SEC
           }});

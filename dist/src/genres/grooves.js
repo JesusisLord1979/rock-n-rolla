@@ -126,6 +126,7 @@ export function listenToBand(sec, profile, chemistry) {
   for(const [role,events,scale] of [['bass',sec.bassEvents,290],['comp',sec.compEvents,460]]){
     const [lo,hi]=profile.instrumentation[role].velocity;
     for(const note of events){
+      if(note.responseVoice==='oohsPad'||note.targetVelocity!=null)continue;
       const key=Math.round(note.step8*96), hit=drums.get(key);
       const partnered=hit && (role==='bass')===(hit.type==='kick');
       let accent=1;

@@ -1,11 +1,11 @@
-"""Package RC1 from the repository, with a second independent ZIP for legacy listening."""
+"""Package RC2 from the repository, with a second independent ZIP for legacy listening."""
 import argparse
 import hashlib
 import subprocess
 import zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-TITLE='Song_Workshop_v026_RC1'
+TITLE='Song_Workshop_v026_RC2'
 LIMIT=99_900_000
 
 
@@ -59,7 +59,7 @@ def main():
     releases={}
     for title,selection in [(TITLE,main_files),(TITLE+'_Listening',older)]:
         releases[title+'.zip']=bundle(out,title,selection,hashes)
-    (out/'v026.sha256').write_bytes(listing(releases))
+    (out/(TITLE+'.sha256')).write_bytes(listing(releases))
     print(listing(releases).decode(),end='')
 
 

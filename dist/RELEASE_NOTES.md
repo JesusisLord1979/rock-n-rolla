@@ -1,12 +1,21 @@
-# Song Workshop 0.26.0 RC1 · Cluster 1A
+# Song Workshop 0.26.0 RC2 · Cluster 1A
 
-This candidate follows [Current Lines at afcd21a](https://github.com/JesusisLord1979/rock-n-rolla/commit/afcd21ac39c69e8e02a6421bbbc5d76b24c5892e). Human recognition is still pending. The 361-style acoustic reports farther down this file are historical results for v0.25.
+This candidate follows [Cluster 1A RC1](https://github.com/JesusisLord1979/rock-n-rolla/commit/0a5be9318c4e1aee590d7553bf0458a0a3ec555b). Human recognition is still pending. The 361-style acoustic reports farther down this file are historical results for v0.25.
 
 ## First listen
 
 Try **Launch Core** and use **Sessions 90–105** to compare nine variations. Try 90 for the Hohner through a small tweed-style drive and speaker, 95 for the low honking tenor, 99 for the Deluxe guitar and 102 for brushes and a tenor bridge. The [session sheet](blueprints/cluster_1a.md) covers the four arrangements. Surf rock stays in Launch Core. The four Cluster 1B writers remain outside this release.
 
-Choose **Raw Beginner**, **Working Band** or **Tight Studio** to change timing, velocity spread and intonation. The game can also supply per-player attributes. Use **Recording** to switch the lead or comping SoundFont. The modeled B3 Drawbar has a rotating speaker. Its horn and drum turn at different speeds. Alto and baritone use the recorded MTG bank. The two tenor articulations come from separate recordings. Jazz electric and bullet harp answer each other on independent MIDI channels. The [instrument credits](licenses/soundfonts/recorded/CLUSTER_1A.md) distinguish recorded and modeled sources.
+Choose **Raw Beginner**, **Working Band** or **Tight Studio** to change timing, velocity spread and intonation. The game can also supply per-player attributes. Use **Recording** to switch the lead or comping SoundFont. The modeled B3 Drawbar has a rotating speaker. Its horn and drum turn at different speeds. Alto and baritone use the recorded MTG bank. The two tenor articulations come from separate recordings. Direct electric and bullet harp answer each other on independent MIDI channels. The [instrument credits](licenses/soundfonts/recorded/CLUSTER_1A.md) distinguish recorded and modeled sources.
+
+## Changes since RC1
+
+* Chicago Blues trades two- and four-bar harp and guitar phrases. The mic drive and 79 ms slapback stay with the harp even when the guitar leads. The guitar has its own presence lift, Deluxe amp and cabinet. The harp uses recorded vibrato only on long endings. Bends, slides, short rakes and muted strokes follow the active instrument.
+* Jump Blues straightens the ride at higher tempos. Listen for a late skip, strong pedal hat, softer ghost notes and a short walking-bass gate. Piano octaves roll through solo breaks. Brass and sax punch together in the closing shout.
+* Early R&B leaves room after guitar double-stops. The piano rolls in triplets, claps sit behind the chorus snare and a tenor scoop crosses into the returning chorus. A 5 kHz cut follows the Deluxe before the speaker.
+* Doo-Wop adds a selectable lead and an optional three-part backing arrangement using GeneralUser GS Voice Oohs. The backing voices enter separately, swell and fade on CC11, then fall silent through the tenor bridge. The ribbon filter and modeled hall act on that part alone.
+* A piano or organ substitution cancels lead bends and detuning. Automatic guitar and bullet-mic inserts now follow the actual patch. Player ability takes priority over a manual skill setting, then the preset (42, 78 or 96).
+* The listening page can score all twelve responses without Web Crypto. It retains answers if scoring needs a retry. Offline installation includes the panel and supports byte-range playback of the clips.
 
 ## Engine changes
 
@@ -17,9 +26,13 @@ Choose **Raw Beginner**, **Working Band** or **Tight Studio** to change timing, 
 
 ## Release evidence
 
-[The four-style matrix](tests/reports/v026-cluster1a.json) covers 40 eight-bar masters, ten seeded takes per style. All measured −14 LUFS to the meter's reported precision. The closest of the 60 within-round comparisons measured 2.195 against a 0.28 minimum. Mean fingerprints gave a closest distance of 2.628. These are objective measurements of the sampled passages. They cannot establish genre recognition or mobile-device performance.
+[The four-style matrix](tests/reports/v026-cluster1a.json) covers 40 eight-bar masters, ten seeded takes per style. All measured −14 LUFS to the meter's reported precision. The closest of the 60 within-round comparisons measured 1.554 against a 0.28 minimum. Mean fingerprints gave a closest distance of 2.411. These are objective measurements of the sampled passages. They cannot establish genre recognition or mobile-device performance.
 
-Run `npm run build:pages`, `npm run test:catalog`, `npm run test:26`, `npm run test:pages` and `node tests/catalog_sweep.mjs` from the Workshop source folder. See the [browser matrix](tests/reports/v026-pillar2.json) and [guitar probe](tests/reports/v026-guitar.json). To generate a first-section preview use `node scripts/session_clip.mjs 95 tenor.wav`.
+The regenerated scores for Sessions 01–29 matched the v0.19 fixtures. A second check rendered Sessions 01, 20 and 29 and compared the instrument presets, Float32 PCM and WAV files byte for byte. The 361-style sweep exercised 2,888 arrangements. Those are score and routing checks. The 40 acoustic measurements cover just the four styles above.
+
+The browser panel was exercised with Web Crypto enabled and disabled over local HTTP. It preserved all twelve choices and comments after a forced scoring error. Direct file navigation was blocked by the managed browser. On-device Safari and Bluetooth playback still need a hardware check.
+
+Run `npm run build:pages`, `npm run test:catalog`, `npm run test:26`, `npm run test:pages` and `node tests/catalog_sweep.mjs` from the Workshop source folder. See the [browser matrix](tests/reports/v026-pillar2.json) and [guitar probe](tests/reports/v026-guitar.json). To generate a first-section preview use `node scripts/session_clip.mjs 95 tenor.wav`. Add `--full` to keep the entire mono master, including the release tail.
 
 Open **Feedback → Cluster 1A sound check** to label twelve 4.8-second excerpts. Copy the report for review. The recognition target is all four styles in under five seconds apiece. Keep this release marked RC until a human listener has completed the test. The five longer listening sessions below concern the older catalog.
 

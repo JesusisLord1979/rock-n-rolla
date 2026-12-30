@@ -1,5 +1,5 @@
 import {createTitlePicker} from './project/titles.js';
-import {APP_VERSION} from './constants.js';
+import {APP_VERSION,performanceLevel} from './constants.js';
 import {createPlayback} from './project/playback.js';
 import {bindFeedback} from './project/feedback.js';
 import {readCabinetImpulse, applyCabinet, validateImpulse} from './project/cabinet.ts';
@@ -189,15 +189,14 @@ function commitSound(patch){
  return spec;
 }
 const playerDefaults={...soundDefaults,tightness:'working',bandChemistry:75,morale:100,fatigue:0,stageEnergy:50,creativeFlair:50,chemicalStability:75,garageCircuit:"starve",garagePart:"low",garageDepth:100,session18:"auto",mode17:"era",wear17:"off",level17:"era",rate17:"48000",technique:"auto",arrangementFlavor:"auto",leadGear:"",rhythmGear:"",amp:"auto",cab:"auto",fingering:"fretted",interplay:"auto",recording:"auto",bandId:"",take:"studio",performanceSkill:78,inspire:"",complexity:50,songwriting:70,takeSeed:0};
-// Keep the older three-position Musicians control and the front-panel
-// tightness selector in agreement, including projects saved before v0.26.
-const performanceLevel={raw:42,working:78,tight:96};
+// Show the tier closest to a manually chosen skill without rounding that score.
 function tightnessFor(skill){return skill<60?'raw':skill>=90?'tight':'working'}
 function loadBand(spec){
   spec=normalizeRecording(spec);
   state.manualMeter=!!spec.manualMeter;
   state.presetFlavor=spec.flavor;
-  state.topVoice=spec.topVoice;
+  state.topVoice=spec.topVoice??'auto';
+  state.backingVoices=spec.backingVoices!==false;
   state.tempoFeel=spec.tempoFeel??'auto';
   state.lockBpm=spec.lockBpm??state.tempoFeel==='manual';
   state.blueprintVersion=spec.blueprintVersion;
@@ -207,7 +206,7 @@ function loadBand(spec){
   for(const [k,value] of Object.entries(playerDefaults)){
     state[k]=(k==="performanceSkill"?spec.performance:k==="inspire"?spec.cards?.[0]:spec[k])??value;
   }
-  if(!spec.tightness)state.tightness=tightnessFor(state.performanceSkill);
+  if(!spec.tightness||spec.performance!=null)state.tightness=tightnessFor(state.performanceSkill);
   if(spec.tightness&&spec.performance==null)state.performanceSkill=performanceLevel[state.tightness];
 }
 const state = {
@@ -618,7 +617,8 @@ function buildCurrentSpec() {
     ...(cabinetImpulse ? {cabinetImpulse} : {}),
     ...(neuralRack.rig ? {neuralAmp:neuralRack.rig} : {}),
     ...(genreMode ? {genreDNA: true,genreId:canonicalId,tightness:state.tightness,
-      ...(fixedTempo()&&state.presetFlavor?{flavor:state.presetFlavor,topVoice:state.topVoice}:{}),
+      ...(fixedTempo()&&state.presetFlavor?{flavor:state.presetFlavor}:{}),
+      ...(canonicalId==='doo_wop'?{topVoice:state.topVoice,backingVoices:state.backingVoices}:{}),
       bandChemistry:state.bandChemistry, fatigue:state.fatigue, morale:state.morale, stageEnergy:state.stageEnergy,
       creativeFlair:state.creativeFlair,chemicalStability:state.chemicalStability} : {}),
     instrumental: true,
@@ -1325,6 +1325,9 @@ function renderStyles() {
 }
 
 function syncControlsFromState() {
+  $('dooChoices').hidden=!(genreMode&&canonicalId==='doo_wop'&&!(state.blueprintVersion<=25));
+  $('dooLead').value=state.topVoice??'auto';
+  $('dooBacking').checked=state.backingVoices!==false;
   $('surfChoice').hidden=(canonicalId||state.subgenre)!=='surf_rock';
   syncSurfScale();
   syncSpring();
@@ -1433,6 +1436,14 @@ document.querySelectorAll(".prompt-chip").forEach(ch => {
   });
 });
 
+$('dooLead').onchange=()=>{
+  state.topVoice=$('dooLead').value;
+  state.leadGear=$('leadGear').value='';
+  state.library17=$('library17').value='auto';
+  $('patch16').value='';
+  changeTake();
+};
+$('dooBacking').onchange=()=>{state.backingVoices=$('dooBacking').checked;changeTake()};
 $('releaseTier').onchange=()=>{
   $('genreSelect').disabled=$('releaseTier').value==='launch';
   $('genreSelect').value='';$('findGenre').value='';renderStyles();
@@ -1502,11 +1513,22 @@ function displayCatalog(song){
  const rec=song.spec.recording==='auto'?medium(song.spec.year,!!song.spec.eraMode):song.spec.recording||'digital';
  studioDisplay(song,rec);
  const patches=state.stemBundle?.actualPresets;
- setText('signal16',patches&&p?['lead','chords','bass','drums'].map(role=>role+' · '+(p.tracks[role].silent?'silent':patches[role])).join('   /   '):'Preparing instrument routing…');
- const rig=p?.studio;
- const fallbackNote=state.stemBundle?.ampNotice?state.stemBundle.ampNotice+' / ':
-   rig?.autoDeluxe?'Deluxe Reverb · +5 dB / ':rig?.amp==='harp_tweed'?'Bullet mic · tweed / ':neuralRack.bypassed?'SIMD unavailable · Deluxe bypassed / ':'';
- setText('captureStatus',rig?fallbackNote+[
+ const rig=p?.studio,lanes=state.stemBundle?.laneInserts;
+ const signal=['lead','chords','bass','drums'].map(role=>{
+   const names=[patches?.[role],...(p?.tracks[role].voices??[]).map(v=>patches?.[v.id])].filter(Boolean);
+   return role+' · '+(p?.tracks[role].silent?'silent':names.join(' + ')||'rest');
+ });
+ setText('signal16',patches&&p?signal.join('   /   '):'Preparing instrument routing…');
+ const inserts=[];
+ if(state.stemBundle?.ampNotice)inserts.push(state.stemBundle.ampNotice);
+ else if(neuralRack.bypassed)inserts.push('SIMD unavailable · Deluxe bypassed');
+ if(lanes?.lead?.includes('harp_tweed'))inserts.push('Harp · bullet mic, tweed and slapback');
+ if(lanes?.lead?.includes('deluxe.nam'))inserts.push('Guitar · Deluxe Reverb '+(rig?.genreId==='chicago_blues'&&rig.flavor!=='west_side'?'+5.5 dB':'+8 dB'));
+ if(lanes?.direct?.includes('deluxe.nam'))inserts.push('Guitar reply · Deluxe Reverb +5.5 dB');
+ if(lanes?.harp?.includes('harp_tweed'))inserts.push('Harp reply · bullet mic, tweed and slapback');
+ if(lanes?.oohsPad)inserts.push('Backing oohs · ribbon and hall');
+ setText('captureStatus',rig?[
+   ...inserts,
    rig.spring?'AKG spring · '+Math.round(rig.spring*100)+'%':'Spring off',
    cabinetImpulse?cabinetImpulse.name:rig.capture&&rig.capture!=='off'?'Vintage '+rig.capture.toUpperCase():'Amp cabinet'
  ].join('  /  '):'');
@@ -1668,28 +1690,32 @@ async function renderWithLead(perf,opts,seq,scoring=false){
      capture:ir||state.cabCapture==='off'?'off':old.capture==='uk'?'uk':'us',
      spring:state.springSend==='off'?0:state.springSend==='manual'?old.spring:old.spring||.22}};
  }
+ opts={...opts,skipResponseAmp:scoring};
+ if(ir||neuralRack.rig&&!neuralRack.bypassed)opts.leadInsert=async bundle=>{
+   const cabinet=perf.studio.capture;
+   const external=cabinet && cabinet!=='off';
+   if (scoring && neuralRack.rig&&!neuralRack.bypassed)return;
+   if (neuralRack.rig && !neuralRack.bypassed && seq===renderSeq){
+     bundle.stems.lead=await neuralRack.render(bundle.stems.lead,bundle.sampleRate,!!ir||external);
+     if(!ir && external && seq===renderSeq)
+       bundle.stems.lead=await capturedStem(bundle.stems.lead,bundle.sampleRate,'vintage-'+cabinet+'.wav',perf.studio,undefined,signal);
+   }
+   if (ir && seq===renderSeq) bundle.stems.lead=await applyCabinet(bundle.stems.lead,bundle.sampleRate,ir,signal);
+ };
  const local=selected16();
  let bundle;
  if(local && special && !perf.tracks.lead.silent){
    const routes={...perf.routes};delete routes.lead;
    const backing={...perf,tracks:{...perf.tracks,lead:{...perf.tracks.lead,silent:true}}};
    const [base,extra]=await Promise.all([
-     engine.renderPerformance(backing,{...opts,routes}),
+     engine.renderPerformance(backing,{...opts,leadInsert:undefined,routes}),
      special.renderPerformance(specialistPerformance(perf,local),{...opts,routes:{}})
    ]);
    if(extra.actualPresets.lead!==local.name||!extra.stems.lead.peak)throw Error('Local lead preset unavailable.');
    base.stems.lead=extra.stems.lead;base.actualPresets.lead=extra.actualPresets.lead;
    bundle=base;
  }else bundle=await engine.renderPerformance(perf,opts);
- const cabinet=perf.studio.capture;
- const external=cabinet && cabinet!=='off';
- if (scoring && neuralRack.rig&&!neuralRack.bypassed)return bundle;
- if (neuralRack.rig && !neuralRack.bypassed && seq===renderSeq){
-   bundle.stems.lead=await neuralRack.render(bundle.stems.lead,bundle.sampleRate,!!ir||external);
-   if(!ir && external && seq===renderSeq)
-     bundle.stems.lead=await capturedStem(bundle.stems.lead,bundle.sampleRate,'vintage-'+cabinet+'.wav',perf.studio,undefined,signal);
- }
- if (ir && seq===renderSeq) bundle.stems.lead=await applyCabinet(bundle.stems.lead,bundle.sampleRate,ir,signal);
+
  return bundle;
 }
 
@@ -1731,11 +1757,11 @@ for(const k of Object.keys(playerDefaults)){
      state.performanceSkill=performanceLevel[state.tightness];
      $('performance').value=String(state.performanceSkill);
    }
-   if(k==='performanceSkill')$('tightness').value=state.tightness=tightnessFor(state.performanceSkill);
    if(input.type==='number'){
      state[k]=Math.round(clamp(state[k],0,100));
      input.value=state[k];
    }
+   if(k==='performanceSkill')$('tightness').value=state.tightness=tightnessFor(state.performanceSkill);
    if(k==='surfVoice'){
      state.mode='auto';state.surfChart='auto';
      state.leadGear='';state.rhythmGear='';state.amp='auto';state.technique='auto';
@@ -1856,9 +1882,9 @@ $('genreProfileBtn').onclick = () => {
  const id=genrePicker.value;
  const range=genreTempo(id);
  const lock=state.lockBpm && state.bpm>=range.min && state.bpm<=range.max;
- const spec=createGenreSpec(id,{seed:state.seed,tightness:state.tightness,...(lock?{bpm:state.bpm,tempoFeel:'manual'}:{})});
+ const spec=createGenreSpec(id,{seed:state.seed,tightness:state.tightness,performance:state.performanceSkill,...(lock?{bpm:state.bpm,tempoFeel:'manual'}:{})});
 
- return loadRecipe({...spec,...(roots[id]?{mode:'auto'}:{}),genreDNA:true,style:spec.primaryStyleId,seed:state.seed,rate17:state.rate17,
+ return loadRecipe({...spec,...(roots[id]?{mode:'auto'}:{}),...(id==='doo_wop'?{topVoice:'auto'}:{}),genreDNA:true,style:spec.primaryStyleId,seed:state.seed,rate17:state.rate17,
    level17:'match',mode17:'era',wear17:spec.surface?'on':'off'},false);
 };
 const refreshEditor=bindScoreEditor({

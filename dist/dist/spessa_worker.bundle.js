@@ -786,7 +786,7 @@
     let page = 0;
     const blockSizes = link[27 + link[26] + 28];
     while (readBinaryString(link, 4, page) === "OggS") {
-      const position = readLittleEndian(link, 4, page + 6);
+      const position2 = readLittleEndian(link, 4, page + 6);
       const segments = link.subarray(page + 27, page + 27 + link[page + 26]);
       page += 27 + segments.length;
       let pagePoints = 0;
@@ -802,9 +802,9 @@
         packet = 0;
       }
       if (pagePoints === 0) continue;
-      length = points + Math.min(pagePoints, position - lastPosition >>> 0);
+      length = points + Math.min(pagePoints, position2 - lastPosition >>> 0);
       points += pagePoints;
-      lastPosition = position;
+      lastPosition = position2;
     }
     return Math.min(length, lastPosition);
   }
@@ -7449,17 +7449,17 @@
     * @param position The position in the waveform (0-63).
     * @returns The value in range of -127 to 127.
     */
-    static getWaveform(waveform, position) {
-      position &= 63;
+    static getWaveform(waveform, position2) {
+      position2 &= 63;
       switch (waveform & 3) {
         default:
-          return SINE_TABLE$1[position];
+          return SINE_TABLE$1[position2];
         case 1:
-          return (position < 32 ? 0 : 255) - position * 4;
+          return (position2 < 32 ? 0 : 255) - position2 * 4;
         case 2:
-          return position < 32 ? 127 : -127;
+          return position2 < 32 ? 127 : -127;
         case 3:
-          return RANDOM_TABLE[position];
+          return RANDOM_TABLE[position2];
       }
     }
     /**
@@ -13387,18 +13387,18 @@ Destination: ${this.destinationName}`;
     * @param frames The amount of sample points to advance.
     * @returns The new position, Infinity if the sample has ended.
     */
-    advance(preset, position, frames) {
+    advance(preset, position2, frames) {
       const layout = this.layouts[preset];
       if (!layout) return Infinity;
-      position += frames;
+      position2 += frames;
       if (layout.playLoopEnd > layout.playLoopStart) {
-        if (position >= layout.playLoopEnd) {
+        if (position2 >= layout.playLoopEnd) {
           const length = layout.playLoopEnd - layout.playLoopStart;
-          position = layout.playLoopStart + (position - layout.playLoopStart) % length;
+          position2 = layout.playLoopStart + (position2 - layout.playLoopStart) % length;
         }
-        return position;
+        return position2;
       }
-      return position >= layout.length ? Infinity : position;
+      return position2 >= layout.length ? Infinity : position2;
     }
     /**
     * Converts a position in a preset's sample to the position in the source sample.
@@ -13406,23 +13406,23 @@ Destination: ${this.destinationName}`;
     * @param position The position in the preset's sample.
     * @returns The source position and if it is played backwards.
     */
-    toSource(preset, position) {
+    toSource(preset, position2) {
       const layout = this.layouts[preset];
       if (!layout) return {
         position: 0,
         backwards: false
       };
       let backwards = false;
-      if (layout.loopType === TrackerLoopTypes.pingPong && position >= layout.loopEnd) {
+      if (layout.loopType === TrackerLoopTypes.pingPong && position2 >= layout.loopEnd) {
         backwards = true;
-        position = layout.loopEnd - this.pingPongTail - (position - layout.loopEnd);
+        position2 = layout.loopEnd - this.pingPongTail - (position2 - layout.loopEnd);
       }
       if (layout.variant === TrackerSampleVariants.reverse) {
-        position = layout.sourceLength - 1 - position;
+        position2 = layout.sourceLength - 1 - position2;
         backwards = !backwards;
       }
       return {
-        position: Math.max(0, position),
+        position: Math.max(0, position2),
         backwards
       };
     }
@@ -13433,15 +13433,15 @@ Destination: ${this.destinationName}`;
     * @param backwards If the source sample is played backwards.
     * @returns The position in the preset's sample.
     */
-    fromSource(preset, position, backwards) {
+    fromSource(preset, position2, backwards) {
       const layout = this.layouts[preset];
       if (!layout) return 0;
       if (layout.variant === TrackerSampleVariants.reverse) {
-        position = layout.sourceLength - 1 - position;
+        position2 = layout.sourceLength - 1 - position2;
         backwards = !backwards;
       }
-      if (backwards && layout.loopType === TrackerLoopTypes.pingPong && position > layout.loopStart && position <= layout.loopEnd - this.pingPongTail) position = layout.loopEnd + (layout.loopEnd - this.pingPongTail - position);
-      return this.advance(preset, Math.max(0, position), 0);
+      if (backwards && layout.loopType === TrackerLoopTypes.pingPong && position2 > layout.loopStart && position2 <= layout.loopEnd - this.pingPongTail) position2 = layout.loopEnd + (layout.loopEnd - this.pingPongTail - position2);
+      return this.advance(preset, Math.max(0, position2), 0);
     }
     /**
     * Writes the sound bank.
@@ -14951,8 +14951,8 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
           break;
         case ProTrackerEffects.arpeggio:
           if (param) {
-            const position = this.speed - this.tick;
-            channel.setArpeggio(param, position > 16 ? 2 : position === 16 ? 0 : position % 3);
+            const position2 = this.speed - this.tick;
+            channel.setArpeggio(param, position2 > 16 ? 2 : position2 === 16 ? 0 : position2 % 3);
           }
           break;
         case FastTrackerEffects.globalVolumeSlide:
@@ -15019,20 +15019,20 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
       if (sample.vibratoDepth > 0 && sample.vibratoRate > 0) {
         let depth = sample.vibratoDepth;
         if (sample.vibratoSweep > 0 && channel.keyOn) depth *= Math.min(1, ++channel.autoVibratoTicks / sample.vibratoSweep);
-        const position = channel.autoVibratoPosition = channel.autoVibratoPosition + sample.vibratoRate & 255;
+        const position2 = channel.autoVibratoPosition = channel.autoVibratoPosition + sample.vibratoRate & 255;
         let value;
         switch (sample.vibratoType) {
           default:
-            value = -AUTO_VIBRATO_SINE[position];
+            value = -AUTO_VIBRATO_SINE[position2];
             break;
           case 1:
-            value = position & 128 ? 64 : -64;
+            value = position2 & 128 ? 64 : -64;
             break;
           case 2:
-            value = (64 - (position >> 1) & 127) - 64;
+            value = (64 - (position2 >> 1) & 127) - 64;
             break;
           case 3:
-            value = (64 + (position >> 1) & 127) - 64;
+            value = (64 + (position2 >> 1) & 127) - 64;
         }
         channel.autoVibratoDelta = value * depth / 64;
       } else channel.autoVibratoDelta = 0;
@@ -15322,9 +15322,9 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
         const offset = readLittleEndian(binary, 2, parapointers + instrumentCount * 2 + p * 2) * 16;
         if (offset === 0) continue;
         const end = offset + readLittleEndian(binary, 2, offset);
-        let position = offset + 2;
-        for (let row = 0; row < 64 && position < end; ) {
-          const what = binary[position++];
+        let position2 = offset + 2;
+        for (let row = 0; row < 64 && position2 < end; ) {
+          const what = binary[position2++];
           if (what === 0) {
             row++;
             continue;
@@ -15335,15 +15335,15 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
           let effect = 0;
           let param = 0;
           if (what & 32) {
-            const value = binary[position++];
-            instrument = binary[position++];
+            const value = binary[position2++];
+            instrument = binary[position2++];
             if (value === 254) note = 253;
             else if (value < 254) note = Math.min(120, (value >> 4) * 12 + (value & 15) + 1);
           }
-          if (what & 64) volume = Math.min(64, binary[position++]) + 16;
+          if (what & 64) volume = Math.min(64, binary[position2++]) + 16;
           if (what & 128) {
-            effect = binary[position++];
-            param = binary[position++];
+            effect = binary[position2++];
+            param = binary[position2++];
           }
           const channel = channelMap[what & 31];
           if (channel >= 0) pattern.setCell(row, channel, note, instrument, volume, effect, param);
@@ -15740,11 +15740,11 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     const blockSize = is16Bit ? COMPRESSED_BLOCK_16_BIT : COMPRESSED_BLOCK_8_BIT;
     const signShift = 32 - sampleBits;
     const scale = 1 / (1 << sampleBits - 1);
-    let position = offset;
+    let position2 = offset;
     let written = 0;
-    while (written < length && position + 2 <= binary.length) {
-      const blockEnd = Math.min(binary.length, position + 2 + readLittleEndian(binary, 2, position));
-      let bitPosition = (position + 2) * 8;
+    while (written < length && position2 + 2 <= binary.length) {
+      const blockEnd = Math.min(binary.length, position2 + 2 + readLittleEndian(binary, 2, position2));
+      let bitPosition = (position2 + 2) * 8;
       const bitEnd = blockEnd * 8;
       const blockLength = Math.min(blockSize, length - written);
       let width = baseWidth;
@@ -15790,11 +15790,11 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
         data[written++] = (doubleDelta ? doubleDeltaValue : delta) * scale;
         decoded++;
       }
-      position = blockEnd;
+      position2 = blockEnd;
     }
     return {
       data,
-      end: position
+      end: position2
     };
   }
   function readPCM(binary, offset, length, is16Bit, signed, bigEndian, delta) {
@@ -15880,13 +15880,13 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     let end;
     if (isCompressed2) {
       const doubleDelta = (conversion & 4) !== 0;
-      let position = dataOffset;
+      let position2 = dataOffset;
       for (let c = 0; c < (isStereo ? 2 : 1); c++) {
-        const decoded = decompressSample(binary, position, Math.min(length, (binary.length - position) * 8), is16Bit, doubleDelta);
+        const decoded = decompressSample(binary, position2, Math.min(length, (binary.length - position2) * 8), is16Bit, doubleDelta);
         channels.push(decoded.data);
-        position = decoded.end;
+        position2 = decoded.end;
       }
-      end = position;
+      end = position2;
     } else if (!is16Bit && conversion === CONVERSION_ADPCM) {
       channels.push(decodeADPCM(binary, dataOffset, Math.max(0, Math.min(length, (binary.length - dataOffset - 16) * 2))));
       end = dataOffset + 16 + Math.ceil(length / 2);
@@ -16530,26 +16530,26 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
       frequency = this.applyVibrato(ch, frequency, firstTick);
       const sample = ch.sample;
       if (samplePlaying && sample?.vibratoDepth && sample.vibratoRate) {
-        const position = ch.autoVibratoPos & 255;
+        const position2 = ch.autoVibratoPos & 255;
         ch.autoVibratoDepth = Math.min(sample.vibratoDepth * 256, ch.autoVibratoDepth + sample.vibratoSweep);
         const depth = Math.trunc(ch.autoVibratoDepth / 256);
         ch.autoVibratoPos = ch.autoVibratoPos + sample.vibratoRate & 255;
         let delta;
         switch (sample.vibratoType) {
           default:
-            delta = SINE_TABLE[position];
+            delta = SINE_TABLE[position2];
             break;
           case 1:
-            delta = 64 - Math.trunc((position + 1) / 2);
+            delta = 64 - Math.trunc((position2 + 1) / 2);
             break;
           case 2:
-            delta = position < 128 ? 64 : 0;
+            delta = position2 < 128 ? 64 : 0;
             break;
           case 3:
             delta = this.random7() - 64;
             break;
           case 4:
-            delta = Math.trunc((position + 1) / 2) - 64;
+            delta = Math.trunc((position2 + 1) / 2) - 64;
         }
         delta = Math.trunc(delta * depth / 64);
         frequency *= Math.pow(2, delta / 768);
@@ -16594,20 +16594,20 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     * @returns The song properties that need the rest of the file, undefined if there are no song extensions.
     */
     readExtensions(binary, offset, instrumentCount) {
-      const readCode = (position) => {
-        const code = readBinaryString(binary, 4, position);
+      const readCode = (position2) => {
+        const code = readBinaryString(binary, 4, position2);
         return code[3] + code[2] + code[1] + code[0];
       };
-      const isText = (position) => {
+      const isText = (position2) => {
         let anyLetter = false;
         for (let i2 = 0; i2 < 4; i2++) {
-          const byte = binary[position + i2];
+          const byte = binary[position2 + i2];
           if (byte >= 128) return false;
           anyLetter ||= (byte & 96) !== 0;
         }
         return anyLetter;
       };
-      const readValue = (position, size) => size > 0 ? readLittleEndian(binary, Math.min(4, size), position) : 0;
+      const readValue = (position2, size) => size > 0 ? readLittleEndian(binary, Math.min(4, size), position2) : 0;
       if (readBinaryString(binary, 4, offset) === "XTPM") {
         offset += 4;
         while (offset + 6 <= binary.length) {
@@ -16802,27 +16802,27 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
       const lastVolume = new Uint8Array(MAX_CHANNELS);
       const lastEffect = new Uint8Array(MAX_CHANNELS);
       const lastParam = new Uint8Array(MAX_CHANNELS);
-      let position = offset + 8;
-      for (let row = 0; row < pattern.rows && position < end; ) {
-        const channelVariable = binary[position++];
+      let position2 = offset + 8;
+      for (let row = 0; row < pattern.rows && position2 < end; ) {
+        const channelVariable = binary[position2++];
         if (channelVariable === 0) {
           row++;
           continue;
         }
         const channel = channelVariable - 1 & 63;
-        if (channelVariable & 128) masks[channel] = binary[position++];
+        if (channelVariable & 128) masks[channel] = binary[position2++];
         const mask = masks[channel];
         let note = 0;
         let instrument = 0;
         let volume = 0;
         let effect = 0;
         let param = 0;
-        if (mask & 1) lastNote[channel] = binary[position++];
-        if (mask & 2) lastInstrument[channel] = binary[position++];
-        if (mask & 4) lastVolume[channel] = binary[position++];
+        if (mask & 1) lastNote[channel] = binary[position2++];
+        if (mask & 2) lastInstrument[channel] = binary[position2++];
+        if (mask & 4) lastVolume[channel] = binary[position2++];
         if (mask & 8) {
-          lastEffect[channel] = binary[position++];
-          lastParam[channel] = binary[position++];
+          lastEffect[channel] = binary[position2++];
+          lastParam[channel] = binary[position2++];
         }
         if (mask & 17) {
           const value = lastNote[channel];
@@ -16949,15 +16949,15 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     * @param position The position (0-255).
     * @returns The value (-64 to 64).
     */
-    getWaveform(waveform, position) {
-      position &= 255;
+    getWaveform(waveform, position2) {
+      position2 &= 255;
       switch (waveform & 3) {
         default:
-          return SINE_TABLE[position];
+          return SINE_TABLE[position2];
         case 1:
-          return 64 - Math.trunc((position + 1) / 2);
+          return 64 - Math.trunc((position2 + 1) / 2);
         case 2:
-          return position < 128 ? 64 : 0;
+          return position2 < 128 ? 64 : 0;
         case 3:
           return this.random7() - 64;
       }
@@ -17472,9 +17472,9 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     * @param ch The channel.
     * @param position The position in the sample.
     */
-    setSamplePosition(ch, position) {
+    setSamplePosition(ch, position2) {
       if (!ch.sample) return;
-      const offset = position >= ch.sample.data.length ? Infinity : this.sampleBank.fromSource(ch.preset, position, ch.reverse);
+      const offset = position2 >= ch.sample.data.length ? Infinity : this.sampleBank.fromSource(ch.preset, position2, ch.reverse);
       ch.sampleOffset = offset;
       if (!ch.trigger && ch.playing) ch.trigger = true;
       if (ch.trigger) ch.samplePosition = offset === Infinity ? 0 : offset;
@@ -17484,10 +17484,10 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     * @param ch The channel.
     * @param position The position in the sample.
     */
-    retrigger(ch, position) {
+    retrigger(ch, position2) {
       ch.trigger = true;
       ch.samplePosition = 0;
-      this.setSamplePosition(ch, position);
+      this.setSamplePosition(ch, position2);
     }
     /**
     * Gets the sound bank variant a channel's sample should play with.
@@ -18121,7 +18121,7 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     incrementEnvelope(ch, state, envelope, isVolume) {
       const points = envelope.points;
       if (!state.enabled || points.length === 0) return;
-      let position = state.position;
+      let position2 = state.position;
       let start;
       let end;
       let endReached = false;
@@ -18133,14 +18133,14 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
         end = points[envelope.loopEnd].tick + 1;
       } else {
         start = end = points[points.length - 1].tick;
-        if (position > end) endReached = true;
+        if (position2 > end) endReached = true;
       }
-      if (position >= end) position = start;
+      if (position2 >= end) position2 = start;
       if (isVolume && endReached) {
         ch.noteFade = true;
         if (points[points.length - 1].value === 0) ch.fadeout = 0;
       }
-      state.position = position + 1;
+      state.position = position2 + 1;
     }
     /**
     * Sets up the resonant filter of a channel. A port of OpenMPT's SetupChannelFilter.
@@ -21301,8 +21301,8 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
   }
   var MODULATION_TAP_LEVEL = 45 / 32;
   var SWEEP_FLOOR = 2 ** -14;
-  function phaserSweep(position) {
-    const r = position / 127;
+  function phaserSweep(position2) {
+    const r = position2 / 127;
     const x2 = r * r;
     return SWEEP_FLOOR + (1 - SWEEP_FLOOR) * x2 * x2;
   }
@@ -22326,9 +22326,9 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     * @param position The position on the depth.
     * @param position2 The position on the second depth.
     */
-    read(line, position = 0, position2 = 0) {
+    read(line, position2 = 0, position22 = 0) {
       if (this.still) return this.first.read(line);
-      const delay = this.base + this.depth * position + this.depth2 * position2;
+      const delay = this.base + this.depth * position2 + this.depth2 * position22;
       const whole = Math.floor(delay);
       if (whole !== this.at) this.move(whole);
       const y = this.first.read(line);
@@ -22514,8 +22514,8 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     * @param position The position on the depth.
     * @param position2 The position on the second depth.
     */
-    read(position = 0, position2 = 0) {
-      return this.changing ? this.mix(position, position2) : this.current.read(this.line, position, position2);
+    read(position2 = 0, position22 = 0) {
+      return this.changing ? this.mix(position2, position22) : this.current.read(this.line, position2, position22);
     }
     apply(read) {
       read.set(this.base, this.depth, this.depth2);
@@ -22530,12 +22530,12 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     * @param position The position on the depth.
     * @param position2 The position on the second depth.
     */
-    mix(position, position2) {
+    mix(position2, position22) {
       const { line } = this;
       const gain = this.fade();
-      const y = this.current.read(line, position, position2);
+      const y = this.current.read(line, position2, position22);
       if (gain === 1) return y;
-      const old = this.previous.read(line, position, position2);
+      const old = this.previous.read(line, position2, position22);
       return old + gain * (y - old);
     }
   };
@@ -23946,8 +23946,8 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     * @param count How many taps to read.
     */
     read(count) {
-      const { taps, output, position, position2 } = this;
-      for (let t = 0; t < count; t++) output[t] = taps[t].read(position[t], position2[t]);
+      const { taps, output, position: position2, position2: position22 } = this;
+      for (let t = 0; t < count; t++) output[t] = taps[t].read(position2[t], position22[t]);
     }
     /**
     * @param x This sample's input to the line.
@@ -24669,18 +24669,18 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     }
     render(inputLeft, inputRight, outputLeft, outputRight, sampleCount) {
       const { eq, line, slow, fast, dry, wet } = this;
-      const { output, position, position2 } = line;
+      const { output, position: position2, position2: position22 } = line;
       for (let i2 = 0; i2 < sampleCount; i2++) {
         const l = eq.processLeft(inputLeft[i2]);
         const r = eq.processRight(inputRight[i2]);
         const p = slow.process();
         const q = fast.process();
-        position[0] = bentTriangle(p);
-        position2[0] = Math.abs(q);
-        position[1] = bentTriangle(wrapPhase(p + 2 / 3));
-        position2[1] = Math.abs(wrapPhase(q + 2 / 3));
-        position[2] = bentTriangle(wrapPhase(p - 2 / 3));
-        position2[2] = Math.abs(wrapPhase(q - 2 / 3));
+        position2[0] = bentTriangle(p);
+        position22[0] = Math.abs(q);
+        position2[1] = bentTriangle(wrapPhase(p + 2 / 3));
+        position22[1] = Math.abs(wrapPhase(q + 2 / 3));
+        position2[2] = bentTriangle(wrapPhase(p - 2 / 3));
+        position22[2] = Math.abs(wrapPhase(q - 2 / 3));
         line.read(3);
         line.write(0.5 * (l + r));
         outputLeft[i2] = l * dry + (output[0] + output[2]) * wet;
@@ -24752,7 +24752,7 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     }
     render(inputLeft, inputRight, outputLeft, outputRight, sampleCount) {
       const { eq, line, lfo, double, dry, amplitude } = this;
-      const { output, position } = line;
+      const { output, position: position2 } = line;
       const wet = this.wet * MODULATION_TAP_LEVEL;
       for (let i2 = 0; i2 < sampleCount; i2++) {
         const l = eq.processLeft(inputLeft[i2]);
@@ -24761,10 +24761,10 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
         const a2 = bentTriangle(p);
         const b = bentTriangle(wrapPhase(p + 2 / 3));
         const c = bentTriangle(wrapPhase(p - 2 / 3));
-        position[0] = a2;
-        position[1] = b;
-        position[2] = c;
-        position[3] = bentTriangle(wrapPhase(double.process() + 0.5));
+        position2[0] = a2;
+        position2[1] = b;
+        position2[2] = c;
+        position2[3] = bentTriangle(wrapPhase(double.process() + 0.5));
         line.read(4);
         line.write(0.5 * (l + r));
         const shared = output[2] * (1 - amplitude * c) + output[3];
@@ -24941,7 +24941,7 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     }
     render(inputLeft, inputRight, outputLeft, outputRight, sampleCount) {
       const { eq, line, lfo, amplitude, leftLead, rightLead, hard } = this;
-      const { output, position } = line;
+      const { output, position: position2 } = line;
       for (let i2 = 0; i2 < sampleCount; i2++) {
         const l = eq.processLeft(inputLeft[i2]);
         const r = eq.processRight(inputRight[i2]);
@@ -24950,8 +24950,8 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
         const pr = wrapPhase(p + rightLead);
         const x2 = hard ? hardPan(pl) : softPan(pl);
         const y = hard ? hardPan(pr) : softPan(pr);
-        position[0] = x2;
-        position[1] = y;
+        position2[0] = x2;
+        position2[1] = y;
         line.read(2);
         line.write(0.5 * (l + r));
         outputLeft[i2] = output[0] * (1 - amplitude * x2);
@@ -43284,8 +43284,8 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     * The direction set at a position that sits on a breakpoint.
     * @param position The position.
     */
-    directionAt(position) {
-      return BREAKPOINTS[Math.round(Math.abs(position) * 15)];
+    directionAt(position2) {
+      return BREAKPOINTS[Math.round(Math.abs(position2) * 15)];
     }
     /**
     * Whether a step from `a` to `b` passes the target in the direction of turning.
@@ -50081,7 +50081,7 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
           }
           let first = Math.floor(cursor - reach) + 1;
           const taps = Math.floor(cursor + reach) - first + 1;
-          let position = (first - cursor) * tableStep + center;
+          let position2 = (first - cursor) * tableStep + center;
           let source2 = sampleData;
           let direction = 1;
           if (first < (isLooping && hasLooped ? loopStart : 0) || first + taps > upperLimit) {
@@ -50096,9 +50096,9 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
           }
           let out = 0;
           for (let k2 = 0; k2 < taps; k2++) {
-            const index = position | 0;
-            out += source2[first] * (table[index] + tableDeltas[index] * (position - index));
-            position += tableStep;
+            const index = position2 | 0;
+            out += source2[first] * (table[index] + tableDeltas[index] * (position2 - index));
+            position2 += tableStep;
             first += direction;
           }
           outputBuffer[i2] = out * gain;
@@ -54736,9 +54736,86 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     stem.peak = peak;
   }
 
+  // src/project/lane_dsp.js
+  function biquad(rate, kind, hz, q = Math.SQRT1_2, db = 0) {
+    const w = 2 * Math.PI * hz / rate, c = Math.cos(w), s = Math.sin(w), a2 = s / (2 * q);
+    const g = 10 ** (db / 40);
+    let a0 = 1 + a2, a1 = -2 * c, a22 = 1 - a2, b0, b1, b2;
+    if (kind === "bell") {
+      b0 = 1 + a2 * g;
+      b1 = -2 * c;
+      b2 = 1 - a2 * g;
+      a0 = 1 + a2 / g;
+      a22 = 1 - a2 / g;
+    } else if (kind === "shelf") {
+      const k2 = 2 * Math.sqrt(g) * a2;
+      b0 = g * (g + 1 + (g - 1) * c + k2);
+      b1 = -2 * g * (g - 1 + (g + 1) * c);
+      b2 = g * (g + 1 + (g - 1) * c - k2);
+      a0 = g + 1 - (g - 1) * c + k2;
+      a1 = 2 * (g - 1 - (g + 1) * c);
+      a22 = g + 1 - (g - 1) * c - k2;
+    } else {
+      const hp = kind === "hp";
+      b0 = b2 = (hp ? 1 + c : 1 - c) * 0.5;
+      b1 = hp ? -2 * b0 : 2 * b0;
+    }
+    b0 /= a0;
+    b1 /= a0;
+    b2 /= a0;
+    a1 /= a0;
+    a22 /= a0;
+    let z1 = 0, z2 = 0;
+    return (x2) => {
+      const y = x2 * b0 + z1;
+      z1 = x2 * b1 - y * a1 + z2;
+      z2 = x2 * b2 - y * a22;
+      return y;
+    };
+  }
+  function ribbonHall(rate) {
+    const hp = biquad(rate, "hp", 220), lp = biquad(rate, "lp", 2900);
+    const lines = [0.0411, 0.0469, 0.0571, 0.0677].map((s) => new Float32Array(Math.round(s * rate) | 1));
+    const gains = lines.map((line) => 10 ** (-3 * line.length / (2.3 * rate)));
+    const damp = 1 - Math.exp(-2 * Math.PI * 4e3 / rate), out = new Float64Array(4);
+    const cursor = new Uint32Array(4);
+    return (x2) => {
+      const dry = lp(hp(x2));
+      let sum = 0;
+      for (let i2 = 0; i2 < 4; i2++) {
+        out[i2] += damp * (lines[i2][cursor[i2]] - out[i2]);
+        sum += out[i2];
+      }
+      for (let i2 = 0; i2 < 4; i2++) {
+        lines[i2][cursor[i2]] = dry * 0.5 + gains[i2] * (out[i2] - 0.5 * sum);
+        if (++cursor[i2] === lines[i2].length) cursor[i2] = 0;
+      }
+      return 0.45 * (dry + 0.17 * (out[0] + out[1] - out[2] - out[3]));
+    };
+  }
+  function createRibbonReturn(rate, sections2 = []) {
+    const windows = sections2.filter((s) => s.key === "bridge").map((s) => [Math.round(s.startSec * rate), Math.round(s.endSec * rate)]);
+    const fade = Math.round(rate * 0.04);
+    let room = ribbonHall(rate), index = 0;
+    return (x2, frame) => {
+      let gap = windows[index];
+      if (!gap) return room(x2);
+      if (frame >= gap[1]) {
+        room = ribbonHall(rate);
+        gap = windows[++index];
+      }
+      if (!gap || frame < gap[0] - fade) return room(x2);
+      if (frame >= gap[0]) return 0;
+      return room(x2) * (gap[0] - frame) / fade;
+    };
+  }
+
   // src/routing.js
   var responses = Object.freeze({
+    direct: { owner: "lead", channel: 3 },
     jazz: { owner: "lead", channel: 3 },
+    // RC1 imports
+    oohsPad: { owner: "chords", channel: 10, instrument: "voice_oohs", gm: true },
     honk: { owner: "lead", channel: 4 },
     harp: { owner: "lead", channel: 7, instrument: "harmonica_chicago_amp" },
     tenor: { owner: "lead", channel: 8 },
@@ -54780,6 +54857,58 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     return Object.keys(entries).filter((k2) => !selectedRoles || selectedRoles.includes(responses[k2]?.owner ?? k2));
   }
 
+  // package.json
+  var package_default = {
+    name: "rock-n-rolla-song-workshop",
+    version: "0.26.0-rc.2",
+    description: "Rock N Rolla Song Workshop \u2014 Cluster 1A",
+    main: "dist/rnr_engine.esm.js",
+    directories: {
+      test: "tests"
+    },
+    scripts: {
+      "build:css": "tailwindcss -i src/styles.css -o dist/styles.css --minify",
+      "build:worker": "esbuild src/spessa_worker.js --bundle --format=iife --outfile=dist/spessa_worker.bundle.js",
+      "build:app": "esbuild src/app.js --bundle --format=iife --outfile=dist/app.bundle.js",
+      "build:engine": "esbuild src/engine.js --bundle --format=esm --outfile=dist/rnr_engine.esm.js",
+      prebuild: "tsc --noEmit && node scripts/audit_banks.mjs",
+      build: "npm run build:css && npm run build:worker && npm run build:app && npm run build:engine && node scripts/build_offline.mjs",
+      "build:pages": "npm run build && node scripts/build_pages.mjs",
+      "test:catalog": "node --test tests/unit/*.test.js tests/unit/*.test.mjs tests/acoustics/features.test.mjs",
+      "test:26": "node tests/cluster1a_browser.mjs ../docs && node tests/guitar26_browser.mjs ../docs && node tests/panel26_browser.mjs ../docs",
+      "test:pages": "node tests/workshop20_browser.mjs ../docs && node tests/offline_install.mjs ../docs",
+      "test:studio": "node tests/editor21_browser.mjs ../docs && node tests/specialists_browser.mjs ../docs && node tests/amp_browser.mjs ../docs",
+      "test:worker": "node tests/worker_cancel.mjs",
+      "audit:genres": "node scripts/audit_genres.mjs",
+      "test:23": "node --test tests/unit/pulse23.test.js && node tests/ui_shell22.mjs ../docs && CHECK_RANK=1 node tests/pulse23_browser.mjs ../docs",
+      "test:22": "node --test tests/unit/routing22.test.js tests/unit/recorded_banks.test.js tests/unit/specialists.test.js tests/unit/*lstm* && node tests/ui_shell22.mjs ../docs && node tests/routing22_browser.mjs ../docs",
+      "test:unit": "node tests/run_acceptance_node.mjs",
+      "test:browser": "node tests/run_acceptance_browser.mjs",
+      "test:25": "node tests/unit/coast.test.js && node tests/coast_browser.mjs ../docs",
+      "audit:audio": "node tests/run_distinctiveness_matrix.mjs --bars 100 --expect src/genres/canonical.json"
+    },
+    keywords: [],
+    author: "",
+    license: "ISC",
+    dependencies: {
+      spessasynth_core: "4.4.16"
+    },
+    devDependencies: {
+      esbuild: "0.28.2",
+      "playwright-core": "1.48.2",
+      tailwindcss: "3.4.17",
+      typescript: "5.9.3"
+    },
+    type: "module"
+  };
+
+  // src/constants.js
+  var APP_VERSION = package_default.version;
+  var RENDERER_VERSION = APP_VERSION + "-spessasynth-core";
+  var performanceLevel = Object.freeze({ raw: 42, working: 78, tight: 96 });
+  var DEFAULT_SAMPLE_RATE = 48e3;
+  var DEFAULT_RELEASE_SEC = 3.2;
+
   // src/instrument_map.js
   var MAPPING_VERSION = "0.19.0-gm-gs";
   var MELODIC_INSTRUMENT_MAP = Object.freeze({
@@ -54808,6 +54937,7 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     acoustic_plucked_string: { bankMSB: 0, bankLSB: 0, program: 25, cc7: 102, expectedName: "Steel Guitar", approximationNote: "GM Steel-String Acoustic Guitar" },
     banjo_5string_mylar: { bankMSB: 0, bankLSB: 0, program: 105, cc7: 104, expectedName: "Banjo", approximationNote: "GM Banjo with Scruggs roll articulation in shared timeline" },
     brass_sax_lead: { bankMSB: 0, bankLSB: 0, program: 66, cc7: 104, expectedName: "Tenor Sax", approximationNote: "GM Tenor Saxophone" },
+    voice_oohs: { bankMSB: 0, bankLSB: 0, program: 53, cc7: 110, expectedName: "Voice Oohs", approximationNote: "Doo-wop backing trio through the ribbon filter" },
     choir_formant_pad: { bankMSB: 0, bankLSB: 0, program: 48, cc7: 88, expectedName: "Fast Strings", approximationNote: "Intentional strings substitution (GM 48) to avoid vocal patches for instrumental material" },
     clavinet_autowah: { bankMSB: 0, bankLSB: 0, program: 7, cc7: 102, expectedName: "Clavinet", approximationNote: "GM Clavinet approximation (without envelope auto-wah filter)" },
     clean_twang_guitar: { bankMSB: 0, bankLSB: 0, program: 27, cc7: 104, expectedName: "Clean Guitar", approximationNote: "GM Clean Electric Guitar" },
@@ -54981,57 +55111,6 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     if (!groups[name]) throw Error("Missing entrance and key pool for " + name);
     if (!source.has(style)) source.set(style, name);
   }
-
-  // package.json
-  var package_default = {
-    name: "rock-n-rolla-song-workshop",
-    version: "0.26.0-rc.1",
-    description: "Rock N Rolla Song Workshop \u2014 Cluster 1A",
-    main: "dist/rnr_engine.esm.js",
-    directories: {
-      test: "tests"
-    },
-    scripts: {
-      "build:css": "tailwindcss -i src/styles.css -o dist/styles.css --minify",
-      "build:worker": "esbuild src/spessa_worker.js --bundle --format=iife --outfile=dist/spessa_worker.bundle.js",
-      "build:app": "esbuild src/app.js --bundle --format=iife --outfile=dist/app.bundle.js",
-      "build:engine": "esbuild src/engine.js --bundle --format=esm --outfile=dist/rnr_engine.esm.js",
-      prebuild: "tsc --noEmit && node scripts/audit_banks.mjs",
-      build: "npm run build:css && npm run build:worker && npm run build:app && npm run build:engine && node scripts/build_offline.mjs",
-      "build:pages": "npm run build && node scripts/build_pages.mjs",
-      "test:catalog": "node --test tests/unit/*.test.js tests/unit/*.test.mjs tests/acoustics/features.test.mjs",
-      "test:26": "node tests/cluster1a_browser.mjs ../docs && node tests/guitar26_browser.mjs ../docs && node tests/panel26_browser.mjs ../docs",
-      "test:pages": "node tests/workshop20_browser.mjs ../docs && node tests/offline_install.mjs ../docs",
-      "test:studio": "node tests/editor21_browser.mjs ../docs && node tests/specialists_browser.mjs ../docs && node tests/amp_browser.mjs ../docs",
-      "test:worker": "node tests/worker_cancel.mjs",
-      "audit:genres": "node scripts/audit_genres.mjs",
-      "test:23": "node --test tests/unit/pulse23.test.js && node tests/ui_shell22.mjs ../docs && CHECK_RANK=1 node tests/pulse23_browser.mjs ../docs",
-      "test:22": "node --test tests/unit/routing22.test.js tests/unit/recorded_banks.test.js tests/unit/specialists.test.js tests/unit/*lstm* && node tests/ui_shell22.mjs ../docs && node tests/routing22_browser.mjs ../docs",
-      "test:unit": "node tests/run_acceptance_node.mjs",
-      "test:browser": "node tests/run_acceptance_browser.mjs",
-      "test:25": "node tests/unit/coast.test.js && node tests/coast_browser.mjs ../docs",
-      "audit:audio": "node tests/run_distinctiveness_matrix.mjs --bars 100 --expect src/genres/canonical.json"
-    },
-    keywords: [],
-    author: "",
-    license: "ISC",
-    dependencies: {
-      spessasynth_core: "4.4.16"
-    },
-    devDependencies: {
-      esbuild: "0.28.2",
-      "playwright-core": "1.48.2",
-      tailwindcss: "3.4.17",
-      typescript: "5.9.3"
-    },
-    type: "module"
-  };
-
-  // src/constants.js
-  var APP_VERSION = package_default.version;
-  var RENDERER_VERSION = APP_VERSION + "-spessasynth-core";
-  var DEFAULT_SAMPLE_RATE = 48e3;
-  var DEFAULT_RELEASE_SEC = 3.2;
 
   // src/genres/aliases.js
   var GENRE_ALIASES = Object.freeze({
@@ -55292,9 +55371,21 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
         right.fill(0);
         synth2.process(left, right, 0, blockSize);
         for (let j = 0; j < blockSize; j++) {
-          layerPeak = Math.max(layerPeak, Math.abs(left[j]), Math.abs(right[j]));
-          mixInto.left[filled + j] += left[j];
-          mixInto.right[filled + j] += right[j];
+          const i2 = filled + j;
+          if (mixInto.mono) {
+            const x2 = (left[j] + right[j]) * 0.5;
+            mixInto.mono[i2] = x2;
+            layerPeak = Math.max(layerPeak, Math.abs(x2));
+          } else if (mixInto.filter) {
+            const y = mixInto.filter((left[j] + right[j]) * 0.5, i2);
+            mixInto.left[i2] += y;
+            mixInto.right[i2] += y;
+            layerPeak = Math.max(layerPeak, Math.abs(y));
+          } else {
+            layerPeak = Math.max(layerPeak, Math.abs(left[j]), Math.abs(right[j]));
+            mixInto.left[i2] += left[j];
+            mixInto.right[i2] += right[j];
+          }
         }
       } else synth2.process(left, right, filled, blockSize);
       filled += blockSize;
@@ -55327,6 +55418,8 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     const trackKeys = options.roles ?? ["lead", "chords", "bass", "drums"];
     const stems = {};
     const actualPresets = {};
+    const leadReplies = {};
+    const laneInserts = {};
     for (const key of trackKeys) {
       if (isCanceled && isCanceled()) return null;
       const tr = performance.tracks[key];
@@ -55354,6 +55447,10 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
           expected = choice.name;
           current = loaded.bank;
           track = patchTrack(track, choice, route.id, key);
+        } else if (part === "oohsPad") {
+          if (track.patch.program !== 53 || track.patch.bankMSB !== 0 || track.patch.bankLSB !== 0)
+            throw Error("Backing voices require GeneralUser GS 0/0/53.");
+          expected = "Voice Oohs";
         } else if (part === "percussion") {
           track = patchTrack(track, track.patch, null, key);
           expected = track.patch.presetName;
@@ -55362,11 +55459,22 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
         }
         const source2 = { ...performance, tracks: { [key]: track } };
         const singleMidi = encodeSingleTrackMIDI(source2, key);
-        const rendered = await renderSingleTrack(current, singleMidi, track.channel, totalSamples, sr, isCanceled, options.progress, stem);
+        const isolate = options.isolateLead && key === "lead" && part !== key;
+        if ((isolate || part === "oohsPad") && !stem) {
+          stem = { left: new Float32Array(totalSamples), right: new Float32Array(totalSamples), peak: 0 };
+        }
+        let target = stem;
+        if (isolate) target = { mono: new Float32Array(totalSamples) };
+        if (part === "oohsPad") {
+          target = { ...stem, filter: createRibbonReturn(sr, performance.sectionTimeline) };
+          laneInserts.oohsPad = ["ribbon", "hall"];
+        }
+        const rendered = await renderSingleTrack(current, singleMidi, track.channel, totalSamples, sr, isCanceled, options.progress, target);
         if (!rendered) return null;
         if (expected && (rendered.actualPresetName !== expected || !rendered.peak))
           throw Error("Invalid or silent " + part + " preset in " + (route?.bankId || "GM") + ": expected " + expected + ", received " + rendered.actualPresetName);
-        if (route?.id === "b3") rotaryCabinet(rendered, sr, part === "lead");
+        if (route?.id === "b3" && rendered.left && rendered.right) rotaryCabinet(rendered, sr, part === "lead");
+        if (isolate) leadReplies[part] = { samples: target.mono, peak: rendered.peak };
         if (!stem) stem = { left: rendered.left, right: rendered.right, peak: rendered.peak };
         actualPresets[part] = rendered.actualPresetName || track.patch.presetName;
       }
@@ -55396,7 +55504,7 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
       }
     }
     const hasAnyNotes = trackKeys.some((k2) => !performance.tracks[k2].silent && performance.tracks[k2].noteCount > 0);
-    const maxPeak = Math.max(...trackKeys.map((key) => stems[key].peak));
+    const maxPeak = Math.max(...trackKeys.map((key) => stems[key].peak), ...Object.values(leadReplies).map((r) => r.peak));
     if (hasAnyNotes && maxPeak <= 1e-5) {
       throw new Error("SpessaSynth render produced unexpected silence on an active song.");
     }
@@ -55413,6 +55521,8 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
       renderTimeMs: Number(elapsed.toFixed(1)),
       sectionTimeline: performance.sectionTimeline,
       actualPresets,
+      ...Object.keys(leadReplies).length ? { leadReplies } : {},
+      ...Object.keys(laneInserts).length ? { laneInserts } : {},
       stems
     };
   }
@@ -55514,6 +55624,7 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
           roles: msg.options?.roles,
           routes,
           loadSpecialist: specialist,
+          isolateLead: msg.options?.isolateLead,
           sampleRate: msg.options?.sampleRate,
           releaseSec: msg.options?.releaseSec,
           isCanceled: msg.options?.terminateOnCancel ? null : () => activeJobId !== jobId
@@ -55523,6 +55634,7 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
           return;
         }
         const transfer = Object.values(bundle.stems).flatMap((s) => [s.left.buffer, s.right.buffer]);
+        for (const reply of Object.values(bundle.leadReplies || {})) transfer.push(reply.samples.buffer);
         activeJobId = null;
         self.postMessage({ type: "render_ok", jobId, bundle }, transfer);
         return;

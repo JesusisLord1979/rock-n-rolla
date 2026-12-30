@@ -35,7 +35,7 @@ textarea{display:block;resize:vertical;margin:.35rem 0 1rem}label,small{font-siz
 <small>Nothing is uploaded. Share your report with the organizer to record this listening check.</small>
 </main>
 <script>
-const deck=[{"name":"024642eedd5e286a3f0acc","answer":"dec61e78334349e2a5ef2f3d983529490b83ca20314699cc757faf000e47c6bd"},{"name":"04ac9aecd70a9ecbb1fb5e","answer":"34ec80eb73033bdb462ace73a7f566efa82b7148b0c85cd6094b5aa415f40bd1"},{"name":"122ade092f6bf6da79849d","answer":"d98c0ca8dea8c931b9e977408a91088081656797e3165394241520471d1be576"},{"name":"3a8010f87461f6aed139d7","answer":"46a0e449ed4e63568850a37161c8739dc684421cd597ba480aef09b1af855e52"},{"name":"3ad426ab14feef851ec16a","answer":"2cf2c975583867cb05d4e81ad3fd6406606ad1578cdc16068bda998835d8baaa"},{"name":"46c39bb92903042eea318b","answer":"15b81010f7e3317c373ec40b9292a448a2bfd732cca98a7228dc428c0d7e722b"},{"name":"483208e36f557cf40c039e","answer":"a3336ebdd75697fe191e12d4e60862bbd54aca90194aaf7f339dc526a1ce81a3"},{"name":"7f6e79d5b814d6cb342008","answer":"de2fe74e8d92666bd2d8903d28d18d71cf9b6211a37d76e560c07203b122d670"},{"name":"b0fc0f9e0c240a1c4bac5d","answer":"7db629bc5f0528d6f53733074de1c14ea6a1a649ea1a257ecc116d5833940018"},{"name":"bb4a2ddb36b065750d39c2","answer":"1d4bd59170a69091909901d65321f7eb46f78160966fc22652a45594d24f8ad4"},{"name":"c5532e57d60f858ae10363","answer":"32cfab55043f7c89a6d393b28727786a28540e0ce18818938f7e0ebb47c9c74d"},{"name":"cb28676fd380d21f3ce847","answer":"4ec5c5daf8526b6198a7cc9644444d8e52e219906f92f3ff82d7041a5f96b99f"}],answers=[],names=['Chicago Blues','Jump Blues','Early R&B','Doo-Wop'];
+const deck=[{"name":"146e86700bd9d2c8bae0e7","answer":"eb690e1ac46dd7d733b7bd0a223642fcc9c5ee6fd54d6ad7d90d866de7249c74"},{"name":"1fbaf8b6683558e2b08740","answer":"458609d7986c72ce66c9d5edf2d8869945c03131d33d962734296bff36d4be34"},{"name":"456aabdd124d3401072f75","answer":"5e35b7e84542faddf4c3c808197366f741533279f925e4d4cbe25f18241edae8"},{"name":"564e3bba58842d8af42a51","answer":"8b9a8d5749b123362f21bfed2d9aee59d9bc95162475853c7b621568f362d324"},{"name":"62f15a82b49696f606600d","answer":"d3a9887bf297a78cbda5fc9868ff8098604d6bf009cfeab898e145d21db867cf"},{"name":"82ef2b6adc3cfcbbe4f586","answer":"07f12645c82c903a0987b7186698198767fd34c942b29b7659a1a40d7b378292"},{"name":"9190b8b500e88103224a75","answer":"9bf6485dd0869ac69ab9710310a0ce47ae0044f33388dc13f2624302598ed89e"},{"name":"bdc6f5aa1eb5de4318db47","answer":"f4ab6ea7a7771fe583a18e619986d7dfe0086d8bf0bca0b12ab172d6ca2ff2f5"},{"name":"c07d6e539f9cd919333c21","answer":"02a887dfcbb9a09bd3e02fdaee04bdd9a820979ea590d3d68918246d35d6ca4e"},{"name":"e05ea94be4dc1735cd5516","answer":"d65c3c138625f78bc8218cd1d072b8edce55c4a6821beb13adccd71c6422b0bd"},{"name":"eb9081e7b3a578ef4217ea","answer":"f657cb6b57ee90b89fdeeab9db17ac1ee850148ae3c90aed804e2c76d9439acc"},{"name":"ec4aaec40a137caa15f188","answer":"fa25a2cb152a69174e963af6757c7d9250f8a927bbaad241f28144be9937230a"}],answers=[],names=['Chicago Blues','Jump Blues','Early R&B','Doo-Wop'];
 const $=id=>document.getElementById(id),player=$('audio');
 for(let i=deck.length-1;i>0;i--){
  const j=Math.floor(Math.random()*(i+1));
@@ -79,34 +79,83 @@ $('play').onclick=async()=>{
   $('play').disabled=false;$('status').textContent='Audio unavailable. Check your connection and retry.';
  }
 };
+// SHA-256 for the local answer labels on LAN / file origins without Web Crypto.
+// The exercise must also work from an extracted folder without loading a module.
+function digestLocal(input){
+ const k=[
+  0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+  0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+  0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+  0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+  0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+  0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+  0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+  0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+ const state=new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
+ const bytes=new Uint8Array(64*Math.ceil((input.length+9)/64));
+ bytes.set(input);bytes[input.length]=128;
+ const view=new DataView(bytes.buffer);
+ view.setUint32(bytes.length-4,input.length*8);
+ const r=(x,n)=>(x>>>n)|(x<<(32-n)),w=new Uint32Array(64);
+ for(let pos=0;pos<bytes.length;pos+=64){
+   for(let i=0;i<16;i++)w[i]=view.getUint32(pos+i*4);
+   for(let i=16;i<64;i++){
+     const u=w[i-15],v=w[i-2];
+     w[i]=w[i-16]+(r(u,7)^r(u,18)^(u>>>3))+w[i-7]+(r(v,17)^r(v,19)^(v>>>10));
+   }
+   let [a,b,c,d,e,f,g,h]=state;
+   for(let i=0;i<64;i++){
+     const t=h+(r(e,6)^r(e,11)^r(e,25))+((e&f)^(~e&g))+k[i]+w[i];
+     const q=(r(a,2)^r(a,13)^r(a,22))+((a&b)^(a&c)^(b&c));
+     h=g;g=f;f=e;e=(d+t)>>>0;d=c;c=b;b=a;a=(t+q)>>>0;
+   }
+   [a,b,c,d,e,f,g,h].forEach((x,i)=>state[i]+=x);
+ }
+ return Array.from(state,n=>n.toString(16).padStart(8,'0')).join('');
+}
 async function digest(value){
- const sum=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));
- return Array.from(new Uint8Array(sum),b=>b.toString(16).padStart(2,'0')).join('');
+ const bytes=new TextEncoder().encode(value);
+ try{
+   if(globalThis.crypto?.subtle){
+     const sum=await globalThis.crypto.subtle.digest('SHA-256',bytes);
+     return Array.from(new Uint8Array(sum),b=>b.toString(16).padStart(2,'0')).join('');
+   }
+ }catch{ /* A restricted origin can expose the API but reject a call. */ }
+ return digestLocal(bytes);
 }
 $('next').onclick=async()=>{
  if(!pick||$('next').disabled)return;
  $('next').disabled=true;
  player.pause();
+ // A failed scoring attempt must not consume an extra response.
+ if(answers.length===deck.length)answers.pop();
  const trial=deck[answers.length];
  answers.push({...pick,trial,note:$('note').value.trim()});
  if(answers.length<deck.length){cue();return}
  $('progress').value=deck.length;
+ try{
  let score=0,fast=0;
  const lines=[];
  for(const {index,seconds,trial,note} of answers){
   const hashes=await Promise.all(names.map((_,i)=>digest(trial.name+'/'+i)));
   const correct=hashes.indexOf(trial.answer);
+  if(correct<0)throw Error('Answer table mismatch');
   if(correct===index){score++;if(seconds<5)fast++}
   lines.push(trial.name.slice(0,7)+' · '+names[index]+' → '+names[correct]+' · '+seconds+' s'+(note?'\n'+note:''));
  }
  $('round').hidden=true;$('result').hidden=false;$('count').textContent='Complete';
  $('score').textContent=score+' of 12 identified';
  $('detail').textContent=fast+' correct in under five seconds. Copy your choices and notes below.';
- $('report').value='Rock N Rolla v0.26 · '+score+'/12 correct · '+fast+'/12 under 5 s\n\n'+lines.join('\n');
+ $('report').value='Rock N Rolla v0.26 RC2 · '+score+'/12 correct · '+fast+'/12 under 5 s\n\n'+lines.join('\n');
  $('copy').onclick=async()=>{
    try{await navigator.clipboard.writeText($('report').value);$('copy').textContent='Copied'}
    catch{$('report').select();$('copy').textContent='Select Copy on your device'}
  };
+ }catch{
+   $('next').disabled=false;
+   $('next').textContent='Retry results';
+   $('status').textContent='Scoring failed. All 12 choices are saved on this page. Tap Retry results.';
+ }
 };
 cue();
 </script>

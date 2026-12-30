@@ -25,25 +25,32 @@ function measure(section,bar,spec,random,motif,tonic) {
     const step=t*u;
     if(t<0||step>=w-.0001)return;
     const note={step8:start+step,velocity:v*(.4+.65*sec.energy),...data};
-    if(len!=null)note.duration8=Math.min(len*u,w-step);
+    // A phrase can sing across the barline. Section edits still own the note.
+    if(len!=null)note.duration8=Math.min(len*u,sec.gridEighths-note.step8);
     if(u===3)note.unswung=true;
     sec[field].push(note);
   };
-  const hit=(t,type,v)=>row('drumEvents',t,null,v,{type});
-  const bass=(t,pitch,len=.94,v=.321)=>row('bassEvents',t,len,v,{midi:clamp(pitch,28,67)});
+  const hit=(t,type,v,detail={})=>row('drumEvents',t,null,v,{type,...detail});
+  const bass=(t,pitch,len=.94,v=.321,detail={})=>row('bassEvents',t,len,v,{midi:clamp(pitch,28,67),...detail});
   const comp=(t,notes,len,v,detail={})=>row('compEvents',t,len,v,{chordMidis:notes,strumMs:1,...detail});
-  const lead=(t,midi,len,v,bendFrom=0,vibrato=0,voice)=>{
+  // Keep the backing trio on the comp staff so edits and stem mutes follow it.
+  const oohs=(t,notes,len,final=false)=>{
+    if(spec.backingVoices===false||sec.key==='bridge'||spec.soundMode==='base')return;
+    comp(t,notes,len,.174,{responseVoice:'oohsPad',finalBloom:final,unswung:true,
+      staggerMs:notes.map((_,i)=>14*i+10*draw(spec.genreId,sec.seed,'backing/'+bar+'/'+i)-5),laybackMs:0,jitterMs:0});
+  };
+  const lead=(t,midi,len,v,bendFrom=0,vibrato=0,voice,detail={})=>{
     if(voice&&spec.soundMode==='base')voice=null;
     // The Special 20 in C speaks from the lower bend range upward.
     const harp=spec.genreId==='chicago_blues'&&(voice==='harp'||!voice&&spec.flavor!=='west_side');
-    const note={midi:clamp(midi,harp?55:45,83),bendFrom:clamp(bendFrom,-2,2),vibrato,pick:false,gateFactor:1.06};
+    const note={midi:clamp(midi,harp?55:45,83),bendFrom:clamp(bendFrom,-2,2),vibrato,pick:false,gateFactor:1.12,...detail};
     if(voice)note.responseVoice=voice;
     row('leadEvents',t,len,v,note);
   };
   const pulse=fn=>{for(let j=0;j<beats;j++)fn(j);};
   const next=at(sec.chords[(bar+1)%sec.bars][0],29);
   return {sec,bar,spec,random,motif,tonic,chord,root,triad,body,base,next,third,fifth,beats,off,pulse,
-    hit,bass,comp,lead,at,answer:bar%2===1,last:bar===sec.bars-1};
+    hit,bass,comp,lead,oohs,at,answer:bar%2===1,last:bar===sec.bars-1};
 }
 
 function phraseBreak(sec){

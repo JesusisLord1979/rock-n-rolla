@@ -1,9 +1,11 @@
 // Exercise the player, feedback form and automatic organ route. The scripted
 // guesses are deliberately all the same and never count as listener evidence.
 import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
 import {testStudio} from './support/local26.mjs';
 import assert from 'node:assert/strict';
-const {base,page,errors,close}=await testStudio(resolve(process.argv[2]??'../docs'));
+const root=resolve(process.argv[2]??'../docs');
+const {base,page,errors,close}=await testStudio(root);
 try{
   await page.goto(base+'probe.html');
   const result=await page.evaluate(async()=>{
@@ -24,8 +26,22 @@ try{
   assert.equal(result.lead,'B3 Drawbar');
   assert.equal(result.keys,'Living Room Piano');
   assert.equal(result.amp,'off');assert(result.stereo&&result.peak>0);
-  await page.goto(base+'listen26/index.html');
-  const trials=new Set();
+  await checkPanel(base+'listen26/index.html');
+  // Chromium normally supplies Web Crypto even to a locally opened file.
+  await page.addInitScript(()=>Object.defineProperty(globalThis,'crypto',{value:undefined}));
+  await checkPanel(base+'listen26/index.html',true);
+  // Managed Chromium builds may disallow file: navigation. Run this
+  // additional transport check where the local file scheme is available.
+  if(process.env.CHECK_FILE_PANEL==='1')
+    await checkPanel(pathToFileURL(resolve(root,'listen26/index.html')).href,true);
+  assert.deepEqual(errors,[]);
+  console.log('PASS mobile and local blind panel mechanics, including scoring retry. Human review still required.');
+}finally{await close()}
+
+async function checkPanel(address,retry=false){
+  await page.goto(address);
+  if(retry)assert(await page.evaluate(()=>globalThis.crypto===undefined));
+  const trials=[];
   for(let i=0;i<12;i++){
     assert(await page.locator('#result').isHidden());
     const choice=page.locator('#choices button').first();
@@ -33,16 +49,39 @@ try{
     await page.click('#play');
     await page.waitForFunction(()=>!document.querySelector('#choices button').disabled);
     const [url,secs]=await page.evaluate(()=>[document.querySelector('audio').src,document.querySelector('audio').duration]);
-    assert(/\/[0-9a-f]+\.wav$/.test(url));assert.equal(secs,4.8);
-    trials.add(url);
+    const match=url.match(/\/([0-9a-f]+)\.wav$/);
+    assert(match);assert.equal(secs,4.8);
+    trials.push(match[1]);
     await choice.click();
     await page.fill('#note','test entry '+i);
+    if(retry&&i===11){
+      // Interrupt scoring once. Do not change the deck or the submitted picks.
+      await page.evaluate(()=>{
+        const original=window.digestLocal;
+        window.digestLocal=()=>{
+          window.digestLocal=original;
+          throw Error('Simulated scoring failure');
+        };
+      });
+    }
     await page.click('#next');
+    if(retry&&i===11){
+      const retryButton=page.getByRole('button',{name:'Retry results'});
+      await retryButton.waitFor({timeout:5000});
+      assert(await page.locator('#result').isHidden());
+      assert.match(await page.innerText('#status'),/12 choices are saved/);
+      assert.equal(await choice.getAttribute('aria-pressed'),'true');
+      assert.equal(await page.inputValue('#note'),'test entry 11');
+      await retryButton.click();
+    }
   }
-  assert.equal(trials.size,12);
+  assert.equal(new Set(trials).size,12);
   await page.waitForSelector('#report');
   assert.match(await page.innerText('#score'),/^3 of 12/);
-  assert.match(await page.inputValue('#report'),/test entry 11/);
-  assert.deepEqual(errors,[]);
-  console.log('PASS mobile blind panel mechanics only. Human review still required.');
-}finally{await close()}
+  const lines=(await page.inputValue('#report')).split('\n').slice(2);
+  assert.equal(lines.length,24);
+  for(const [i,name] of trials.entries()){
+    assert(lines[2*i].startsWith(name.slice(0,7)+' · Chicago Blues → '));
+    assert.equal(lines[2*i+1],'test entry '+i);
+  }
+}

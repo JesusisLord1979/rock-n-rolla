@@ -186,23 +186,23 @@ const ASSETS = [
   ],
   [
     "dist/app.bundle.js",
-    "sha256-PTRxGDzvh2A+vCLO2eTbwYdVKGnB5C8xOzDbf6NYs4I="
+    "sha256-G8EXhlbbb6QrojOrnh4vZSu6Z8X7yFX0yX9QuglOvis="
   ],
   [
     "dist/rnr_engine.esm.js",
-    "sha256-ZIHor7TkO3G9SlTr16OY5Z/gl82yCRFaoH2O0tjwrxw="
+    "sha256-fZLwCma7gKBdy4zzDJHean3VNM87n0Yk/jaRsKoMqI0="
   ],
   [
     "dist/spessa_worker.bundle.js",
-    "sha256-2GryTSvn2UQYpn7IgN13IyX3oaSF41KhaGjStoF8AzE="
+    "sha256-5S97Z8x9jz4dck42xkKolIZ0J6XJnViTC6kRwK8RvRk="
   ],
   [
     "dist/styles.css",
-    "sha256-Xj2pK8Mb9SriAIdJXmlyULbaqoSXEFe1eWlG25QuRBY="
+    "sha256-hIWE6xMlJfwPovZJ+fqL/SAraMxN4w+nnfti6zZSepQ="
   ],
   [
     "index.html",
-    "sha256-yVctBwdaCmRn58FQfC8ngSmzrgXQGKn+R4ovaWDE+Z0="
+    "sha256-Ik6uPRPCO7AF5Tyq8Upqechpvjqe/IPH6mXwXLPMmkY="
   ],
   [
     "licenses/GeneralUser-GS-LICENSE.txt",
@@ -303,13 +303,81 @@ const ASSETS = [
   [
     "licenses/spessasynth_core-LICENSE.txt",
     "sha256-z8d0m5b2O9McPEK1xHG/dWgUBT6EfBDz6wA0F7xSPTA="
+  ],
+  [
+    "listen26/audio/146e86700bd9d2c8bae0e7.wav",
+    "sha256-FG6GcAvZ0si64OeC5pcz2FLSq6puTemO8FsZKujLQMQ="
+  ],
+  [
+    "listen26/audio/1fbaf8b6683558e2b08740.wav",
+    "sha256-H7r4tmg1WOKwh0DlDOlhlRUvrimdSl0PJ7nxxfQwdjY="
+  ],
+  [
+    "listen26/audio/456aabdd124d3401072f75.wav",
+    "sha256-RWqr3RJNNAEHL3XqKnuKjZEK5S9aCDflqVRYFeh+R+o="
+  ],
+  [
+    "listen26/audio/564e3bba58842d8af42a51.wav",
+    "sha256-Vk47uliELYr0KlF1T5EC7Twa2LVVh2rMwuxuRr66k5U="
+  ],
+  [
+    "listen26/audio/62f15a82b49696f606600d.wav",
+    "sha256-YvFagrSWlvYGYA2c4L6TDxk7eVu8uqQxo/wch/RO4RE="
+  ],
+  [
+    "listen26/audio/82ef2b6adc3cfcbbe4f586.wav",
+    "sha256-gu8ratw8/Lvk9YaDZM613VtI5mi2eYoJSiZxsMJVV9o="
+  ],
+  [
+    "listen26/audio/9190b8b500e88103224a75.wav",
+    "sha256-kZC4tQDogQMiSnUm0B2p6tnIJyaFfCWK1MxSjBc0RJs="
+  ],
+  [
+    "listen26/audio/bdc6f5aa1eb5de4318db47.wav",
+    "sha256-vcb1qh613kMY20f1KdisgT9k1KJjL7SBoPBEQ4RXHMU="
+  ],
+  [
+    "listen26/audio/c07d6e539f9cd919333c21.wav",
+    "sha256-wH1uU5+c2RkzPCFg35UCA9YBDtC1wMO5hZUl4Vfy6Aw="
+  ],
+  [
+    "listen26/audio/e05ea94be4dc1735cd5516.wav",
+    "sha256-4F6pS+TcFzXNVRbx/fWm4XZALpQZAPUzQDWz01IvmWk="
+  ],
+  [
+    "listen26/audio/eb9081e7b3a578ef4217ea.wav",
+    "sha256-65CB57OleO9CF+o4Akcy/G1IsKP1wZaMYv8u/o22+8c="
+  ],
+  [
+    "listen26/audio/ec4aaec40a137caa15f188.wav",
+    "sha256-7EquxAoTfKoV8YgoVRLGZ2rggALujoNVyQOheTJJqQo="
+  ],
+  [
+    "listen26/index.html",
+    "sha256-dsmzB48xbyK4Nnc1J/nfqBtrQbJWIADaCSV4nQjEj7U="
   ]
 ];
 const SCOPE = self.registration.scope;
 const PREFIX = 'rnr-workshop:' + encodeURIComponent(SCOPE) + ':';
-const CACHE = PREFIX + '0.26.0-rc.1:6a94e6e4e7aabf383ccfd7bf222e0eea456b2ab8058d9d36d0378a4f4933b056';
+const CACHE = PREFIX + '0.26.0-rc.2:5342ec663a2c05dba0b2d0d00ef3d063bd14804238741aacab494f0aa9323f09';
 const URLS = new Set(ASSETS.map(([path]) => new URL(path, SCOPE).href));
 const INDEX = new URL('index.html', SCOPE).href;
+const PANEL = new URL('listen26/', SCOPE).href;
+// Native media players, including Safari, request byte slices of WAVs.
+async function cached(response,request,key){
+  if(!response)return Response.error();
+  const range=request.headers.get('range');
+  if(!range||!key.endsWith('.wav'))return response;
+  const parts=/^bytes=([0-9]*)-([0-9]*)$/.exec(range);
+  if(!parts||(!parts[1]&&!parts[2]))return response;
+  const bytes=await response.arrayBuffer(),size=bytes.byteLength;
+  const start=parts[1]?+parts[1]:Math.max(0,size-Number(parts[2]));
+  const end=parts[1]&&parts[2]?Math.min(+parts[2],size-1):size-1;
+  if(start>end)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+size}});
+  return new Response(bytes.slice(start,end+1),{status:206,headers:{
+    'Content-Type':'audio/wav','Accept-Ranges':'bytes','Content-Length':String(end-start+1),
+    'Content-Range':'bytes '+start+'-'+end+'/'+size}});
+}
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -343,8 +411,8 @@ self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   url.hash = '';
   url.search = '';
-  const key = event.request.mode === 'navigate' && url.href === SCOPE ? INDEX : url.href;
+  const key = event.request.mode === 'navigate' && url.href === SCOPE ? INDEX : url.href === PANEL ? PANEL+'index.html' : url.href;
   if (!URLS.has(key)) return;
   event.respondWith(caches.open(CACHE).then(cache => cache.match(key)).then(response =>
-    response || Response.error()));
+    cached(response,event.request,key)));
 });

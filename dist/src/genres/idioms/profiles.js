@@ -41,11 +41,11 @@ export const roots={
   doo_wop:{
     era:'doowop_hall_53',year:1953,band:[55,12900],limits:[62,138],meter:'12/8',
     flavors:{ballad:[62,82],bounce:[118,138]},
-    parts:['legato scoop','featured bass','feathered brushes'],
+    parts:['legato scoop and close harmony','featured bass','feathered brushes'],
     contour:'singing arch and held notes',cadence:'I vi IV V7 or I vi ii V7',
-    chart:'1 6m 4 5:7 1 6m 2m 5:7',
-    keys:['verse','verse','bridge','verse'],bars:[8,8,8,8],pocket:[9,7,0,10],
-    forbidden:['synthetic_choir','tenor_outside_bridge','boogie_octaves']
+    chart:'1 6m 4 5:7 1 6m 2m7 5:7',
+    keys:['verse','bridge','outro'],bars:[8,8,4],pocket:[28,0,0,10],
+    forbidden:['unfiltered_choir','oohs_in_bridge','tenor_outside_bridge','boogie_octaves']
   }
 };
 
@@ -53,7 +53,7 @@ export function launchProfile(id,base,bpm,part,voices){
   const r=roots[id];
   const progression=chartFor({tokens:r.chart.split(' ')},0).chords;
   const transitions=progression.map((_,i,a)=>a.map((__,j)=>Number(j===(i+1)%a.length)));
-  const energy={verse:.8,chorus:.96,solo:1,bridge:.84};
+  const energy={verse:.8,chorus:.96,solo:1,bridge:.84,outro:.77};
   const [min,max]=r.limits,[highPassHz,lowPassHz]=r.band;
   const [lead, bass, drums]=r.parts;
   const timingMs=Object.fromEntries(['lead','comp','bass','drums'].map((k,i)=>[k,r.pocket[i]]));
@@ -97,8 +97,10 @@ export function launchSettings(id,seed,tempo,options){
   const extra={};
   if(id==='chicago_blues'||id==='rhythm_and_blues_original')extra.capture=options.capture??'us';
   if(id==='doo_wop'){
-    extra.topVoice=options.topVoice??(pick('top')<.68?'clarinet':'jazz');
-    if(!['clarinet','jazz'].includes(extra.topVoice))throw new RangeError('Unsupported doo-wop top voice');
+    const chosen=options.topVoice;
+    const color=pick('top');
+    extra.topVoice=!chosen||chosen==='auto'?(color<.42?'clarinet':color<.78?'clean':'jazz'):chosen;
+    if(!['clean','clarinet','jazz'].includes(extra.topVoice))throw new RangeError('Unsupported doo-wop top voice');
   }
   if(flavor==='west_side'&&(!options.mode||options.mode==='auto'))extra.mode='aeolian';
   return {flavor,beatUnit,meter,bpm,tempoBand,...extra};

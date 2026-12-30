@@ -56,7 +56,7 @@ export async function renderStudy(engine,id,seed,bars=8,options={}){
   }
   const row={id,seed,bpm:song.bpm,meter:song.meter,flavor:song.spec.flavor,era:bundle.recording,
     lead:perf.routes?.lead||perf.tracks.lead.patch.instrumentId,presets:bundle.actualPresets,
-    routes:perf.routes,inserts:bundle.inserts||[],harpTweed:!!bundle.harpTweed,features:summarize(acc),
+    routes:perf.routes,inserts:bundle.inserts||[],laneInserts:bundle.laneInserts??{},harpTweed:!!bundle.harpTweed,features:summarize(acc),
     lufs:master.metrics.lufs,peak:health.peak,sampleRate:bundle.sampleRate,releaseSec:bundle.releaseSec,pocket,progression};
   return {row,master};
 }

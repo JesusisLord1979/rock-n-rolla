@@ -8,7 +8,7 @@ const styles={
 };
 const limit=(x,a,b)=>Math.min(b,Math.max(a,x));
 const tuning=[40,45,50,55,59,64];
-function position(note,prev,home,connected){
+export function position(note,prev,home,connected){
  let best;
  for(let j=0;j<6;j++){
    const fret=note-tuning[j],string=6-j;

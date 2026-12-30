@@ -10,6 +10,7 @@ import {
 } from "spessasynth_core";
 import {patchTrack,selectSpecialist} from './banks.js';
 import {rotaryCabinet} from './project/rotary.js';
+import {createRibbonReturn} from './project/lane_dsp.js';
 import {renderLanes} from './routing.js';
 import { encodeSingleTrackMIDI } from "./midi.js";
 import { applyRoomDSP } from "./dsp.js";
@@ -97,9 +98,20 @@ async function renderSingleTrack(bank, midiBytes, channel, totalSamples, sampleR
       left.fill(0);right.fill(0);
       synth.process(left,right,0,blockSize);
       for(let j=0;j<blockSize;j++){
-        layerPeak=Math.max(layerPeak,Math.abs(left[j]),Math.abs(right[j]));
-        mixInto.left[filled+j]+=left[j];
-        mixInto.right[filled+j]+=right[j];
+        const i=filled+j;
+        if(mixInto.mono){
+          const x=(left[j]+right[j])*.5;
+          mixInto.mono[i]=x;
+          layerPeak=Math.max(layerPeak,Math.abs(x));
+        }else if(mixInto.filter){
+          const y=mixInto.filter((left[j]+right[j])*.5,i);
+          mixInto.left[i]+=y;mixInto.right[i]+=y;
+          layerPeak=Math.max(layerPeak,Math.abs(y));
+        }else{
+          layerPeak=Math.max(layerPeak,Math.abs(left[j]),Math.abs(right[j]));
+          mixInto.left[i]+=left[j];
+          mixInto.right[i]+=right[j];
+        }
       }
     }else synth.process(left, right, filled, blockSize);
     filled += blockSize;
@@ -145,6 +157,10 @@ export async function renderPerformanceCore(bank, performance, options = {}) {
   const trackKeys = options.roles ?? ["lead", "chords", "bass", "drums"];
   const stems = {};
   const actualPresets = {};
+  // OfflineAudioContext and the cancellable NAM bounce live on the host.
+  // Only answering leads with different inserts need an isolated mono buffer.
+  const leadReplies = {};
+  const laneInserts = {};
 
   for (const key of trackKeys) {
     if (isCanceled && isCanceled()) return null;
@@ -174,6 +190,10 @@ export async function renderPerformanceCore(bank, performance, options = {}) {
         expected=choice.name;
         current=loaded.bank;
         track=patchTrack(track,choice,route.id,key);
+      }else if(part==='oohsPad'){
+        if(track.patch.program!==53||track.patch.bankMSB!==0||track.patch.bankLSB!==0)
+          throw Error('Backing voices require GeneralUser GS 0/0/53.');
+        expected='Voice Oohs';
       }else if(part==='percussion'){
         track=patchTrack(track,track.patch,null,key);
         expected=track.patch.presetName;
@@ -182,12 +202,24 @@ export async function renderPerformanceCore(bank, performance, options = {}) {
       }
       const source={...performance,tracks:{[key]:track}};
       const singleMidi=encodeSingleTrackMIDI(source,key);
-      const rendered=await renderSingleTrack(current,singleMidi,track.channel,totalSamples,sr,isCanceled,options.progress,stem);
+      const isolate=options.isolateLead&&key==='lead'&&part!==key;
+      if((isolate||part==='oohsPad')&&!stem){
+        // An excerpt may start with only the response voice.
+        stem={left:new Float32Array(totalSamples),right:new Float32Array(totalSamples),peak:0};
+      }
+      let target=stem;
+      if(isolate)target={mono:new Float32Array(totalSamples)};
+      if(part==='oohsPad'){
+        target={...stem,filter:createRibbonReturn(sr,performance.sectionTimeline)};
+        laneInserts.oohsPad=['ribbon','hall'];
+      }
+      const rendered=await renderSingleTrack(current,singleMidi,track.channel,totalSamples,sr,isCanceled,options.progress,target);
       if(!rendered)return null;
       if(expected&&(rendered.actualPresetName!==expected||!rendered.peak))
         throw Error('Invalid or silent '+part+' preset in '+(route?.bankId||'GM')+': expected '+expected+', received '+rendered.actualPresetName);
       // Process the drawbar keyboard before mixing in any answering horns.
-      if(route?.id==='b3')rotaryCabinet(rendered,sr,part==='lead');
+      if(route?.id==='b3'&&rendered.left&&rendered.right)rotaryCabinet(rendered,sr,part==='lead');
+      if(isolate)leadReplies[part]={samples:target.mono,peak:rendered.peak};
       if(!stem)stem={left:rendered.left,right:rendered.right,peak:rendered.peak};
       actualPresets[part]=rendered.actualPresetName||track.patch.presetName;
     }
@@ -222,7 +254,7 @@ export async function renderPerformanceCore(bank, performance, options = {}) {
 
   // Never report a successful render for silence on an active song
   const hasAnyNotes = trackKeys.some(k => !performance.tracks[k].silent && performance.tracks[k].noteCount > 0);
-  const maxPeak = Math.max(...trackKeys.map(key => stems[key].peak));
+  const maxPeak = Math.max(...trackKeys.map(key => stems[key].peak),...Object.values(leadReplies).map(r=>r.peak));
   if (hasAnyNotes && maxPeak <= 1e-5) {
     throw new Error("SpessaSynth render produced unexpected silence on an active song.");
   }
@@ -241,6 +273,8 @@ export async function renderPerformanceCore(bank, performance, options = {}) {
     renderTimeMs: Number(elapsed.toFixed(1)),
     sectionTimeline: performance.sectionTimeline,
     actualPresets,
+    ...(Object.keys(leadReplies).length?{leadReplies}:{}),
+    ...(Object.keys(laneInserts).length?{laneInserts}:{}),
     stems
   };
 }

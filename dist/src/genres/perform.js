@@ -1,7 +1,9 @@
 import {phraseParts} from './parts.js';
 import {autoKey,openPlan,playEntrance} from './feel.js';
 import {compGrid} from './meter.js';
-import {APP_VERSION} from '../constants.js';
+import {specialistBanks} from '../banks.js';
+import {MELODIC_INSTRUMENT_MAP} from '../instrument_map.js';
+import {APP_VERSION,performanceLevel,pitchFlexible} from '../constants.js';
 import {phraseByTempo} from '../tempo.js';
 import {fitSection,applyChart,sectionMode} from '../modal.js';
 import {playPocket,listenToBand,hasGrid} from './grooves.js';
@@ -144,7 +146,7 @@ function musicianScore(spec,role,key,fallback) {
   const player=spec.players?.[role==='comp'?'chords':role]??{};
   const serviceKey={technicalAbility:'Technical Ability',stageEnergy:'Stage Energy',creativeFlair:'Creative Flair',chemicalStability:'Chemical Stability'}[key];
   const get = stats => stats?.[key] ?? stats?.[serviceKey];
-  const tier=key==='technicalAbility'?{raw:35,working:72,tight:95}[spec.tightness]:null;
+  const tier=key==='technicalAbility'?(spec.performance??performanceLevel[spec.tightness]):null;
   const n=Number(get(player)??get(player.attributes)??get(spec.musician)??get(spec.musician?.attributes)??get(spec)??tier??fallback);
   return Number.isFinite(n)?clamp(n,0,100):fallback;
 }
@@ -152,6 +154,8 @@ function shapePlaying(sec,profile,spec,tonic,progress) {
   const chemistry=clamp(Number(spec.bandChemistry??75),0,100)/100;
   const fatigue=clamp(Number(spec.fatigue??0),0,100)/100;
   const morale=clamp(Number(spec.morale??100),0,100)/100;
+  const voice=specialistBanks[spec.library17]?.[2]||spec.leadGear||profile.instrumentation.lead.instrument;
+  const flexible=pitchFlexible(MELODIC_INSTRUMENT_MAP[voice]?.program);
   const phase=mulberry32(hashStr(sec.seed+'/shared pulse'))()*2-1;
   const allowed=(SCALES[spec.mode]?.degrees??profile.harmony.pitchClasses);
   const kitRandom=mulberry32(hashStr(sec.seed+'/snare grace'));
@@ -190,14 +194,18 @@ function shapePlaying(sec,profile,spec,tonic,progress) {
     let previous=null;
     const velocityScale={lead:340,comp:460,bass:290,drums:240}[role];
     sec[field]=sec[field].filter(event=>{
+      if(event.responseVoice==='oohsPad')return true;
       if (role==='drums' && event.ghost && random()>(ability+50)/140)return false;
       const error=((touch()*2-1)*(1-shared)+phase*shared)*jitter;
-      event.offsetMs=+(profile.groove.timingMs[role]+(event.pocketMs??0)+error-4*(energy-.5)*2).toFixed(2);
-      const velocity=event.velocity*velocityScale+(energy-.5)*24+(touch()*2-1)*profile.groove.velocityJitter*spread-fatigue*progress*10-(1-morale)*4;
-      event.velocity=clamp(velocity,...target.velocity)/velocityScale;
+      const delta=Number.isFinite(event.jitterMs)?clamp(error,-event.jitterMs,event.jitterMs):error;
+      event.offsetMs=+((event.laybackMs??profile.groove.timingMs[role])+(event.pocketMs??0)+delta-4*(energy-.5)*2).toFixed(2);
+      const dynamic=event.targetVelocity??(event.velocity*velocityScale);
+      const range=event.targetVelocity!=null?2:profile.groove.velocityJitter;
+      const velocity=dynamic+(energy-.5)*24+(touch()*2-1)*range*spread-fatigue*progress*10-(1-morale)*4;
+      event.velocity=(event.targetVelocity!=null?clamp(velocity,1,127):clamp(velocity,...target.velocity))/velocityScale;
       if(event.duration8)event.duration8=clamp(event.duration8*(1-.14*(energy-.5)),.04,sec.gridEighths-event.step8);
       if(role==='lead' && Number.isFinite(event.midi)){
-        if(strength)event.intonationCents=+((tuning()*2-1)*clamp((100-ability)*.29,1,26)).toFixed(2);
+        if(strength&&(event.responseVoice||flexible))event.intonationCents=+((tuning()*2-1)*clamp((100-ability)*.29,1,26)).toFixed(2);
         // The dedicated writers already resolve modal mixture and passing
         // tones. Retuning their notes here would erase the borrowed degrees.
         if(spec.blueprintVersion>=26&&roots[spec.genreId])return true;
@@ -252,12 +260,17 @@ export function performGenre(spec, masterSeed, profile, family) {
   const launch=spec.blueprintVersion>=26&&roots[spec.genreId];
   if(launch){
     if(spec.soundMode!=='base'){
-      if(spec.flavor==='west_side'){dna.lead='hollow_guitar';dna.comp='grand';}
+      if(spec.flavor==='west_side'){dna.lead='clean_twang_guitar';dna.comp='grand';}
       if(spec.topVoice==='jazz')dna.lead='hollow_guitar';
+      if(spec.topVoice==='clean')dna.lead='clean_twang_guitar';
       if(spec.flavor==='swamp')dna.drums='jazz_ride_brush_kit';
     }
     dna.chords=profile.harmony.progression.map(c=>c.slice());
     if(spec.beatUnit===3)dna.swing=0;
+    else if(spec.genreId==='jump_blues'){
+      // At 132 the skip falls at 65% of the beat, straightening to 56% at 168.
+      dna.swing=(.65-clamp(spec.bpm-132,0,36)*.0025-.5)*4;
+    }
     else if(spec.flavor==='bounce')dna.swing=.36;
     else if(spec.flavor==='swamp')dna.swing=.436;
   }

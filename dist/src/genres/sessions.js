@@ -54,7 +54,7 @@ const studies=[
   ['rhythm_and_blues_original','Atlantic Avenue · Guitar Sting',9,127,'guitar_sting',1953],
   ['rhythm_and_blues_original','Meet Me Downstairs · Club Sway',3,111,'gospel_club',1951],
   ['rhythm_and_blues_original','Answer the Bell · Stop Time',7,116,'guitar_sting',1952],
-  ['doo_wop','Church Basement · Clarinet Ballad',10,67,'ballad',1953,'clarinet'],
+  ['doo_wop','Church Basement · Close Harmony',10,74,'ballad',1953,'clean'],
   ['doo_wop','Corner Store · Bass Break',0,133,'bounce',1954,'jazz'],
   ['doo_wop','One Porch Light · Guitar Ballad',5,78,'ballad',1951,'jazz'],
   ['doo_wop','Sidewalk Serenade · Street Bounce',7,120,'bounce',1952,'clarinet']

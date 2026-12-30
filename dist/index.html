@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rock N Rolla — Song Workshop v0.26.0-rc.1 Cluster 1A</title>
+  <title>Rock N Rolla — Song Workshop v0.26.0-rc.2 Cluster 1A</title>
   <link rel="stylesheet" href="dist/styles.css" />
 </head>
 <body class="font-sans text-sm antialiased selection:bg-sky-500/30 selection:text-white">
@@ -15,7 +15,7 @@
   <div class="wrap brand-row">
     <div class="brand"><span class="mark"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-8v6"/></svg></span>
       <div><div class="eyebrow">Rock N Rolla</div><h1>Song Workshop</h1></div>
-      <span class="version">v0.26.0 RC1</span>
+      <span class="version">v0.26.0 RC2</span>
     </div>
     <div class="system"><span id="engineStatusPill">Loading</span><span id="engineStatusText">SpessaSynth</span>
       <button id="retryEngineBtn" class="hidden">Retry</button><div id="offlineTools"></div>
@@ -93,6 +93,15 @@
           <label class="tempo-lock"><input type="checkbox" id="lockBpm"> Lock BPM on Generate</label>
         </div>
       </div>
+      <div class="filters" id="dooChoices" hidden>
+        <label>Melody<select id="dooLead">
+          <option value="auto">Auto · follow song</option>
+          <option value="clean">Clean electric</option>
+          <option value="clarinet">Clarinet</option>
+          <option value="jazz">Jazz guitar</option>
+        </select></label>
+        <label class="tempo-lock"><input id="dooBacking" type="checkbox" checked> Backing oohs</label>
+      </div>
       <div class="filters" id="surfPair">
       <label id="surfChoice" hidden>Surf sound
         <select id="surfVoice">
@@ -151,7 +160,7 @@
     <summary>Band &amp; performance</summary>
     <div id="playersPanel" class="rack">          <label>Band identity<input id="bandId" maxlength="40" placeholder="House band"></label>
           <label>Take<select id="take"><option value="studio">Studio</option><option value="live">Live</option><option value="rehearsal">Rehearsal</option></select></label>
-          <label>Musicians<select id="performance"><option value="42">Rookies</option><option selected value="78">Seasoned</option><option value="96">Virtuosos</option></select></label>
+          <label>Musician skill · 0–100<input id="performance" type="number" min="0" max="100" step="1" value="78"></label>
           <label>Inspiration<select id="inspire"><option value="">Natural</option><option value="riff">Signature riff</option><option value="hook">Recurring hook</option><option value="solo">Solo flourishes</option></select></label>
           <label>Songwriting<select id="songwriting"><option value="32">Unpolished</option><option selected value="70">Experienced</option><option value="96">Expert</option></select></label>
           <label>Complexity<select id="complexity"><option value="15">Sparse</option><option selected value="50">Balanced</option><option value="90">Intricate</option></select></label>

@@ -21,14 +21,14 @@ const server = createServer(async (request, response) => {
   if (!path.startsWith(temp + sep)) { response.writeHead(400).end(); return; }
   try {
     requests.push(url.pathname);
-    const mime = path.endsWith('.js') ? 'text/javascript' : path.endsWith('.css') ? 'text/css' : path.endsWith('.html') ? 'text/html' : path.endsWith('.json') ? 'application/json' : 'application/octet-stream';
+    const mime = path.endsWith('.js') ? 'text/javascript' : path.endsWith('.css') ? 'text/css' : path.endsWith('.html') ? 'text/html' : path.endsWith('.wav') ? 'audio/wav' : path.endsWith('.json') ? 'application/json' : 'application/octet-stream';
     const data = corrupt && path.endsWith('Workshop.sf3') ? Buffer.from('invalid') : await readFile(path);
     response.writeHead(200, { 'content-type': mime, 'cache-control': 'no-store' }).end(data);
   } catch { response.writeHead(404).end(); }
 });
 let browser;
 try {
-  for (const name of ['dist', 'assets', 'licenses', 'index.html']) await cp(join(root, name), join(temp, name), {recursive:true});
+  for (const name of ['dist', 'assets', 'licenses', 'listen26', 'index.html']) await cp(join(root, name), join(temp, name), {recursive:true});
   const initial = await buildOffline(temp);
   assert.deepEqual(await readFile(join(temp, 'sw.js')), await readFile(join(root, 'sw.js')),
     'Shipped worker is stale. Rebuild after changing runtime assets.');
@@ -65,6 +65,16 @@ try {
   await page.locator('#cue18').evaluate(button => button.click());
   await page.waitForFunction(() => RNR_WORKSHOP.state.seed === 183313 && RNR_WORKSHOP.getTransportState().transportState === 'playing');
   await page.evaluate(() => RNR_WORKSHOP.stopPlay());
+  const playback = await page.evaluate(async () => {
+    const panel = await (await fetch('listen26/')).text();
+    const clip = panel.match(/[a-f0-9]{22}/)[0];
+    const path = 'listen26/audio/'+clip+'.wav';
+    const part = await fetch(path, { headers: { Range: 'bytes=0-3' } });
+    const suffix = await fetch(path, { headers: { Range: 'bytes=-2' } });
+    const pastEnd = await fetch(path, { headers: { Range: 'bytes=1000000-' } });
+    return [part.status,await part.text(),suffix.status,(await suffix.arrayBuffer()).byteLength,pastEnd.status];
+  });
+  assert.deepEqual(playback,[206,'RIFF',206,2,416]);
   assert.deepEqual(requests.slice(before), [], 'offline playback contacted the local host');
   await new Promise(resolve => server.listen(port, '127.0.0.1', resolve));
   console.log('Passed disconnected session with direct specialist lead');

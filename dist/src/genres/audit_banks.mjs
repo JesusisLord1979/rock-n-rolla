@@ -90,6 +90,12 @@ export async function auditBanks(root = new URL('../../', import.meta.url)) {
       if(!bindings.lead||!bindings.chords||bindings.bass?.id!=='uprightBass'||
          !['acousticKit','brushKit'].includes(bindings.drums?.id))throw Error(entry.id+' unexpected GM routing');
       for(const stem of Object.values(perf.tracks))for(const v of stem.voices||[]){
+        if(v.id==='oohsPad'){
+          if(entry.id!=='doo_wop'||v.channel!==10||v.patch.program!==53||v.patch.bankMSB!==0||
+             v.patch.bankLSB!==0||!presets.has(patchKey({bank:'generaluser-gs-2.0.3',msb:0,lsb:0,program:53})))
+            throw Error('Invalid backing voice');
+          continue;
+        }
         if(!bindings[v.id]||(v.id==='harp'&&v.patch.program!==22))throw Error(entry.id+' missing '+v.id);
       }
     }

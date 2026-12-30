@@ -102,6 +102,7 @@ async function handle(event) {
       const bundle = await renderPerformanceCore(cachedBank, msg.performance, {
         progress,
         roles: msg.options?.roles, routes, loadSpecialist:specialist,
+        isolateLead:msg.options?.isolateLead,
         sampleRate: msg.options?.sampleRate,
         releaseSec: msg.options?.releaseSec,
         isCanceled: msg.options?.terminateOnCancel ? null : () => activeJobId !== jobId
@@ -115,6 +116,7 @@ async function handle(event) {
       // Transfer fresh Float32Array buffers to main thread (none are retained in worker)
       const transfer = Object.values(bundle.stems).flatMap(s=>[s.left.buffer,s.right.buffer]);
 
+      for(const reply of Object.values(bundle.leadReplies||{}))transfer.push(reply.samples.buffer);
       activeJobId = null;
       self.postMessage({ type: "render_ok", jobId, bundle }, transfer);
       return;

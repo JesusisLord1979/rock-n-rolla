@@ -5,18 +5,12 @@ export function driveCab(data,sr,model,gain,hp,cut,body,depth,bite,garage,extern
  const a=pole(garage?78:hp),b=pole(cut),c=pole(body),d=pole(1550);
  let bass=0,box=0,mid=0,y=0,z=0,prev=0,sag=0,peak=0;
  const harp=model==='harp_tweed';
- const lower=pole(650),upper=pole(2400);
- let chest=0,edge=0,dc=0;
+ let dc=0;
  const delay=new Float64Array(16);
  let head=0;
  function sample(x){
    bass+=a*(x-bass);mid+=d*(x-mid);
-   let u=(x-bass+bite*(x-mid))*gain;
-   if(harp){
-     chest+=lower*(x-bass-chest);
-     edge+=upper*(x-bass-edge);
-     u+=gain*1.65*(edge-chest);
-   }
+   const u=(x-bass+bite*(x-mid))*gain;
    sag+=.00062*(Math.abs(u)-sag);
    const q=u/(1+.17*sag);
    let v=q/Math.sqrt(1+q*q);

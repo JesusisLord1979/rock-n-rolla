@@ -1,3 +1,4 @@
+import {bulletDrive} from './project/lane_dsp.js';
 import {tone19} from './tone19.js';
 import {splitFuzz,garageTank} from "./garage.js";
 import {driveCab,room18,seatPlayers} from "./amp18.js";
@@ -57,12 +58,11 @@ export function printRecord(L,R,sr,id,peak){
 }
 export function bulletHarp(perf){
  const s=perf.studio;
- return !s.bypassLeadAmp && s.amp!=='direct' && !s.legacyDrive &&
-   (['harp_tweed','bullet_harp','tweed_harp'].includes(s.amp) ||
-    (perf.resolvedPrograms.lead?.program===22 && s.genreId==='chicago_blues'));
+ return perf.resolvedPrograms.lead?.program===22 && !s.bypassLeadAmp && s.amp!=='direct' && !s.legacyDrive &&
+   (['harp_tweed','bullet_harp','tweed_harp'].includes(s.amp) || s.genreId==='chicago_blues');
 }
-export const amps={harp_tweed:[13,140,4850,.17],clean:[2,65,6100,.26],combo:[10,104,4070,.05],stack:[35,90,3450,-.15],fuzz:[80,165,2800,.38]};
-export function processRig(bundle,perf){
+export const amps={clean:[2,65,6100,.26],combo:[10,104,4070,.05],stack:[35,90,3450,-.15],fuzz:[80,165,2800,.38]};
+export function processRig(bundle,perf,deferSeat=false){
  if(!perf.studio||bundle.rigApplied)return bundle;
  bundle.rigApplied=true;
  const {amp,cab,recording}=perf.studio;
@@ -87,19 +87,26 @@ export function processRig(bundle,perf){
  bundle.matchLevel=!!perf.studio.matchLevel;
  bundle.surface=!!perf.studio.surface;
  for(const role of ['lead','chords']){
+   if(!bundle.stems[role]?.peak)continue;
    const p=perf.resolvedPrograms[role].program;
    if(role==='lead' && perf.studio.bypassLeadAmp)continue;
-   if(role==='chords' && (perf.studio.ensemble||perf.routes?.chords==='dampedGain'))continue;
-   const harp=role==='lead' && bulletHarp(perf);
-   if(harp)bundle.harpTweed=true;
-   if(!harp && (p<24||p>31||amp==='direct'||(amp==='auto'&&p<26)))continue;
+   // Cluster backing guitars already have their recorded tone. In particular
+   // a lead mic or amp must never process the keyboard or brass replies.
+   if(role==='chords' && (perf.studio.genreId||perf.studio.ensemble||perf.routes?.chords==='dampedGain'))continue;
+   if(role==='lead'&&bulletHarp(perf)){
+     const capture=perf.studio.capture;
+     bulletDrive(bundle.stems.lead,bundle.sampleRate,!!capture&&capture!=='off');
+     bundle.harpTweed=true;
+     continue;
+   }
+   if(p<24||p>31||amp==='direct'||(amp==='auto'&&p<26))continue;
    if(perf.studio.splitFuzz&&role==='lead'&&p>=26){
      splitFuzz(bundle.stems.lead,bundle.sampleRate,perf.studio.garageDepth,cab,perf.studio.garageCircuit);
      bundle.garagePedal=true;
      continue;
    }
    if(perf.studio.splitFuzz&&role==='chords')continue;
-   const model=harp?'harp_tweed':perf.studio.session18&&amp==="auto"&&perf.studio.style==="garage_punk_60s"?"fuzz":amp==='auto'?(p===30?'stack':p===29?'combo':'clean'):amp;
+   const model=perf.studio.session18&&amp==="auto"&&perf.studio.style==="garage_punk_60s"?"fuzz":amp==='auto'?(p===30?'stack':p===29?'combo':'clean'):amp;
    const [gain,hp,lp,bite]=amps[model]||amps.clean;
    const stem=bundle.stems[role], sr=bundle.sampleRate;
    const [cut,body,depth]=({small:[4900,190,.12],open:[6200,140,.2],closed:[3150,95,.45]})[cab]||[lp,125,.24];
@@ -107,7 +114,7 @@ export function processRig(bundle,perf){
    const a=pole(hp),b=pole(cut),c=pole(body),d=pole(1550);
    let peak=0;
    for(const data of [stem.left,stem.right]){
-     if(harp||!perf.studio.legacyDrive){
+     if(!perf.studio.legacyDrive){
        const garage=model==='fuzz'&&perf.studio.style==='garage_punk_60s';
        peak=Math.max(peak,driveCab(data,sr,model,gain,hp,cut,body,depth,bite,garage,role==='lead'&&perf.studio.capture && perf.studio.capture!=='off'));continue;
      }
@@ -134,7 +141,7 @@ export function processRig(bundle,perf){
      // Keep the low body. Push the reed band into a soft, asymmetric knee.
      const pole=hz=>1-Math.exp(-2*Math.PI*hz/bundle.sampleRate);
      const a=pole(810),b=pole(2850),c=pole(45);
-     for(const samples of [stem.left,stem.right]){
+     for(const samples of new Set([stem.left,stem.right])){
        let lo=0,hi=0,dc=0;
        for(let i=0;i<samples.length;i++){
          const x=samples[i];
@@ -157,7 +164,7 @@ export function processRig(bundle,perf){
        garageTank(bundle.stems[role],bundle.sampleRate,role==='lead'&&['trash','bounce','minorDrop','twoChord'].includes(perf.studio.duo)?.75:.34);
    }
  }
- seatPlayers(bundle,perf);
+ if(!deferSeat)seatPlayers(bundle,perf);
  if(/^cuts[0-9]$/.test(perf.studio.duo))tone19(bundle,perf,Number(perf.studio.duo.slice(-1)));
  return bundle;
 }

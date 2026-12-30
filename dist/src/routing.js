@@ -42,7 +42,9 @@ export const defaults={
 // Secondary voices are separate MIDI channels within the existing four stems.
 // The MIDI program stays 22. The local lead and response use recorded reeds.
 export const responses=Object.freeze({
- jazz:{owner:'lead',channel:3},
+ direct:{owner:'lead',channel:3},
+ jazz:{owner:'lead',channel:3}, // RC1 imports
+ oohsPad:{owner:'chords',channel:10,instrument:'voice_oohs',gm:true},
  honk:{owner:'lead',channel:4},
  harp:{owner:'lead',channel:7,instrument:'harmonica_chicago_amp'},
  tenor:{owner:'lead',channel:8},
@@ -57,10 +59,10 @@ function launchPalette(id,spec){
  const west=spec.flavor==='west_side',swamp=spec.flavor==='swamp';
  const palette={bass:'uprightBass',chords:'livingPiano',drums:'acousticKit'};
  switch(id){
-   case 'chicago_blues':return {...palette,lead:west?'jazz':'harp',chords:west?'livingPiano':'clean',drums:swamp?'brushKit':'acousticKit'};
+   case 'chicago_blues':return {...palette,lead:west?'direct':'harp',chords:west?'livingPiano':'clean',drums:swamp?'brushKit':'acousticKit'};
    case 'jump_blues':return {...palette,lead:'tenor'};
    case 'rhythm_and_blues_original':return {...palette,lead:'clean'};
-   case 'doo_wop':return {...palette,lead:spec.topVoice==='jazz'?'jazz':'clarinet',drums:'brushKit'};
+   case 'doo_wop':return {...palette,lead:['jazz','clean'].includes(spec.topVoice)?spec.topVoice:'clarinet',drums:'brushKit'};
  }
 }
 // The recorded kits alias 39/54/56/58 to unrelated sounds. Use the
@@ -158,7 +160,7 @@ export function planBanks(spec,tracks){
  }
  if(auto)for(const role of ['lead','chords']){
    for(const voice of tracks[role].voices||[]){
-     routes[voice.id]=voice.id;
+     if(!responses[voice.id]?.gm)routes[voice.id]=voice.id;
    }
  }
  return routes;

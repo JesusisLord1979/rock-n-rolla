@@ -43,13 +43,23 @@ try{
     assert.equal(r.presets.drums,r.routes.drums==='brushKit'?'Brush Kit':'Muldjord Acoustic');
     if(r.id==='jump_blues'){
       assert.equal(r.presets.honk,'Tenor Honk');assert.equal(r.presets.lead,'Tenor Saxophone');
+      assert.deepEqual(r.laneInserts.honk,['reed_drive']);
     }
-    if(r.id==='rhythm_and_blues_original')assert.deepEqual(r.inserts,['deluxe.nam','vintage-us.wav']);
+    if(r.id==='rhythm_and_blues_original'){
+      assert.deepEqual(r.inserts,['deluxe.nam','vintage-us.wav']);
+      assert.deepEqual(r.laneInserts.lead,['deluxe.nam','lowpass','vintage-us.wav']);
+    }
     if(r.id==='chicago_blues'){
       assert(r.harpTweed&&r.inserts.includes('vintage-us.wav'));
       assert(Object.values(r.presets).includes('Hohner Special 20'));
+      const west=r.flavor==='west_side';
+      assert.deepEqual(r.laneInserts[west?'harp':'lead'],['harp_tweed','vintage-us.wav','slapback']);
+      assert.deepEqual(r.laneInserts[west?'lead':'direct'],['presence','deluxe.nam','vintage-us.wav']);
     }
-    if(r.id==='doo_wop')assert(r.inserts.includes('spring-akg.wav'));
+    if(r.id==='doo_wop'){
+      assert(r.inserts.includes('spring-akg.wav'));
+      assert.deepEqual(r.laneInserts.oohsPad,['ribbon','hall']);
+    }
   }
   for(const file of ['dist/app.bundle.js','dist/spessa_worker.bundle.js','assets/soundfonts/manifest.json'])
     (report.checksums??={})[file]=await digest(file);
@@ -66,6 +76,12 @@ try{
     assert.equal(id,'doo_wop');assert.equal(skill,'raw');
     assert.equal(meter,flavor==='ballad'?'12/8':'4/4');assert.equal(tempo,bpm*(meter==='12/8'?1.5:1));
     assert.equal(presets.tenor,'Tenor Saxophone');assert.equal(presets.drums,'Brush Kit');
+    assert.equal(presets.oohsPad,'Voice Oohs');
+    assert(!await page.locator('#dooChoices').evaluate(el=>el.hidden));
+    await change('dooLead','clean');await ready();
+    assert.equal((await state())[6].lead,'EGuitar Cl. Br. Sm.');
+    await click('dooBacking');await ready();
+    assert.equal((await state())[6].oohsPad,undefined);
     await change('tightness','tight');await ready();
     assert.equal((await state())[2],'tight');
     assert.equal(await page.inputValue('#performance'),'96');
@@ -74,6 +90,11 @@ try{
       const row=await state();
       console.log('Session',session,row);
       assert.equal(row[1],variant);assert.equal(row[8],'ready');
+      if(session===102){
+        assert.equal(row[4],74);
+        assert.equal(row[6].oohsPad,'Voice Oohs');
+        assert.equal(row[6].lead,'EGuitar Cl. Br. Sm.');
+      }
       await click('stopBtn');
     }
     await change('releaseTier','all');

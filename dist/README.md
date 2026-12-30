@@ -1,6 +1,8 @@
-# Rock N Rolla — Song Workshop v0.26.0 RC1 · Cluster 1A
+# Rock N Rolla — Song Workshop v0.26.0 RC2 · Cluster 1A
 
 Choose **Launch Core** to focus on five styles. In **Sessions**, try 90 for bullet-mic harp and guitar, 95 for a honking tenor, 99 for an electric guitar through the Deluxe, and 102 for a brushed ballad. See the [one-page band sheet](blueprints/cluster_1a.md).
+
+Session 102 gives the clean electric melody eight bars to introduce the tune. The tenor takes the next eight alone over piano, bass and brushes. The three backing parts return with the guitar for a four-bar tag. Use **Melody** and **Backing oohs** in Doo-Wop to try a different lead or hear the band without that harmony. The backing parts use filtered GeneralUser GS Voice Oohs.
 
 In **Recording**, use the lead or chord SoundFont menu to select Hohner Special 20, B3 Drawbar, MTG Alto Sax, Tenor sax, Tenor Honk or MTG Baritone Sax. The B3 is a modeled bank with a rotary speaker. The original guitar recordings are unchanged.
 
@@ -66,12 +68,15 @@ node tests/v019_game_regression.mjs
 
 ## Game integration
 
-Pass `library17` for lead and `routeChords` for harmony. The new sound IDs are `harp`, `b3`, `alto`, `honk`, `bari`, `brushKit` and `uprightBass`. `tenor` retains the original sustained tenor. For automatic Jump Blues articulation, leave the lead in Auto and select `flavor: 'honk'`. Chicago uses `south_side`, `swamp` or `west_side`. Pass `tightness: 'raw'`, `'working'` or `'tight'`. A saved song from a previous catalog retains its original blueprint version.
+Pass `library17` for lead and `routeChords` for harmony. The new sound IDs are `harp`, `b3`, `alto`, `honk`, `bari`, `brushKit` and `uprightBass`. `tenor` retains the original sustained tenor. For automatic Jump Blues articulation, leave the lead in Auto and select `flavor: 'honk'`. Chicago uses `south_side`, `swamp` or `west_side`. The three `tightness` settings use 42 for `raw`, 78 for `working` and 96 for `tight`. Use `performance` for an exact value from 0 to 100. A musician's technical ability has first priority. For Doo-Wop, set `topVoice` to `clean`, `jazz`, `clarinet` or `auto` and `backingVoices` to `false` to mute the trio. A saved song from a previous catalog retains its original blueprint version.
 
 ```js
 const jump = composeGenreSong('jump_blues', 9512, {flavor:'honk', tightness:'working'});
+const dooWop = composeGenreSong('doo_wop', 1035, {flavor:'ballad', topVoice:'clean', backingVoices:true});
 const organ = composeGenreSong('soul_jazz', 4262, {library17:'b3', routeChords:'livingPiano'});
 ```
+
+After rendering a Cluster 1A score, inspect `bundle.actualPresets` and `bundle.laneInserts`. For example, in West Side Chicago Blues the Deluxe runs on `lead` and the bullet mic runs on `harp`. The mix still exposes the same four stem faders. In Doo-Wop the filtered backing part follows the chords fader. MIDI exports keep the reply channels and their expression curves. Audio effects require the Workshop rendering chain.
 
 ## Standalone game API
 

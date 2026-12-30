@@ -1,3 +1,11 @@
+# Cluster 1A listening and acoustic checks
+
+Build Pages and use `node tests/acoustics/cluster1a.mjs` to compare the current build to the 12 stored WAVs. Each of 10 rounds renders an eight-bar opening for each of the four styles. The report records the lead, reply inserts, actual SoundFont presets, loudness, peak and four acoustic features. The separation threshold is 0.28. Use `--update` to replace the panel and report with the same seeds after an intentional change, or `--fresh` for another set of 40 takes. Rebuild Pages afterward to update the offline cache and published clips.
+
+For blind listening, open `listen26/index.html` from the Workshop server. Each listener hears three 4.8-second openings per style in shuffled order. Choose the closest style while the clip plays and add a short observation about a part, timing or room detail. At the end, copy the report with the choices, correct answers, times and notes. A listener's result is separate from the browser smoke test, which makes scripted choices.
+
+For labeled examples, `node scripts/session_clip.mjs 102 ballad.wav --full` writes the entire 48 kHz mono mix with its original tail. Omit `--full` for a first-section excerpt. Sessions 90, 95, 99 and 102 cover all four styles.
+
 # Current Lines acoustic checks
 
 Run from the Workshop project root with Node 24 and Chromium. The command sequence below writes new data outside the source directory. The full pass renders many hours of music and needs roughly 1.5 GB of temporary space. Keep the cache and clips together so an interrupted run can resume.

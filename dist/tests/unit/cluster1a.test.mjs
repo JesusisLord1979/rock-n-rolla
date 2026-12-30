@@ -43,7 +43,13 @@ for(const [id,profile] of Object.entries(roots))test(id+' · ten seeded performa
     assert.equal(voices.chords,id==='chicago_blues'&&flavor!=='west_side'?'clean':'livingPiano');
     const bindings=bindRoutes(voices,manifest);
     for(const t of Object.values(p.tracks)){
-      for(const voice of t.voices??[])assert(bindings[voice.id]);
+      for(const voice of t.voices??[]){
+        if(voice.id==='oohsPad'){
+          const {bankMSB,bankLSB,program,resolved}=voice.patch;
+          assert.equal(id,'doo_wop');
+          assert.deepEqual([bankMSB,bankLSB,program,resolved],[0,0,53,true]);
+        }else assert(bindings[voice.id]);
+      }
       assert(t.events.every(e=>Number.isFinite(e.tick)&&e.tick>=0&&e.tick<=p.endTick));
     }
     assert(pitches(p.tracks.bass).every(n=>n>=28&&n<=67));
@@ -65,9 +71,9 @@ for(const [id,profile] of Object.entries(roots))test(id+' · ten seeded performa
       }
     }
     if(id==='chicago_blues'){
-      assert(bulletHarp(p));assert.equal(p.studio.capture,'us');
-      assert.equal(voices.lead,flavor==='west_side'?'jazz':'harp');
-      assert.equal(flavor==='west_side'?voices.harp:voices.jazz,flavor==='west_side'?'harp':'jazz');
+      assert.equal(bulletHarp(p),flavor!=='west_side');assert.equal(p.studio.capture,'us');
+      assert.equal(voices.lead,flavor==='west_side'?'direct':'harp');
+      assert.equal(flavor==='west_side'?voices.harp:voices.direct,flavor==='west_side'?'harp':'direct');
       if(flavor!=='west_side')assert.equal(p.resolvedPrograms.lead.program,22);
       else assert(s.sections[0].tokens.includes('b6:7'));
     }
@@ -87,14 +93,14 @@ for(const [id,profile] of Object.entries(roots))test(id+' · ten seeded performa
       assert(s.sections[0].tokens.includes('4m')&&s.sections[0].tokens.includes('#4dim'));
     }
     if(id==='doo_wop'){
-      assert(['clarinet','jazz'].includes(voices.lead));
+      assert(['clarinet','jazz','clean'].includes(voices.lead));
       assert.equal(voices.tenor,'tenor');
       assert.notEqual(p.resolvedPrograms.lead.program,48);
       assert(leads.some(e=>e.responseVoice==='tenor'));
       assert(s.sections.some(x=>x.bassBreaks?.length));
       for(const sec of s.sections){
         assert(sec.leadEvents.every(e=>(e.responseVoice==='tenor')===(sec.key==='bridge')));
-        assert(sec.compEvents.every(e=>Math.min(...e.chordMidis)>=52));
+        assert(sec.compEvents.every(e=>Math.min(...e.chordMidis)>=52||(e.strumMs===45&&e.chordMidis.length===5&&sec.key==='outro')));
       }
     }
   }
@@ -128,7 +134,7 @@ test('Tightness changes the pocket within the same chart, and player stats take 
   const raw=get('raw'),normal=get('working'),tight=get('tight');
   assert(deviation(raw)>deviation(normal)&&deviation(normal)>deviation(tight));
   assert.deepEqual(raw.sections.map(x=>x.chords),tight.sections.map(x=>x.chords));
-  assert.equal(deviation(get('raw',{players:{lead:{technicalAbility:95}}})),deviation(tight));
+  assert.equal(deviation(get('raw',{players:{lead:{technicalAbility:96}}})),deviation(tight));
   assert.throws(()=>get('unknown'));
 });
 
@@ -145,7 +151,20 @@ test('Saved eight-bar masters cover ten seeds per genre with measurable separati
     for(const r of group){
       assert(r.peak>0&&r.peak<1&&r.sampleRate===48000&&Math.abs(r.lufs+14)<=.5);
       assert.equal(r.presets.bass,'Upright Bass');
-      if(id==='jump_blues')assert.equal(r.presets.honk,'Tenor Honk');
+      if(id==='jump_blues'){
+        assert.equal(r.presets.honk,'Tenor Honk');
+        assert.deepEqual(r.laneInserts.honk,['reed_drive']);
+      }
+      if(id==='chicago_blues'){
+        const west=r.flavor==='west_side';
+        assert.deepEqual(r.laneInserts[west?'harp':'lead'],['harp_tweed','vintage-us.wav','slapback']);
+        assert.deepEqual(r.laneInserts[west?'lead':'direct'],['presence','deluxe.nam','vintage-us.wav']);
+      }
+      if(id==='rhythm_and_blues_original')assert.deepEqual(r.laneInserts.lead,['deluxe.nam','lowpass','vintage-us.wav']);
+      if(id==='doo_wop'){
+        assert.deepEqual(r.laneInserts.oohsPad,['ribbon','hall']);
+        assert.equal(r.presets.oohsPad,'Voice Oohs');
+      }
       if(id==='chicago_blues')assert(Object.values(r.presets).includes('Hohner Special 20')&&r.harpTweed);
     }
   }

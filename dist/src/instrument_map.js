@@ -29,6 +29,7 @@ export const MELODIC_INSTRUMENT_MAP = Object.freeze({
   acoustic_plucked_string: { bankMSB: 0, bankLSB: 0, program: 25, cc7: 102, expectedName: "Steel Guitar",        approximationNote: "GM Steel-String Acoustic Guitar" },
   banjo_5string_mylar:     { bankMSB: 0, bankLSB: 0, program: 105, cc7: 104, expectedName: "Banjo",              approximationNote: "GM Banjo with Scruggs roll articulation in shared timeline" },
   brass_sax_lead:          { bankMSB: 0, bankLSB: 0, program: 66, cc7: 104, expectedName: "Tenor Sax",           approximationNote: "GM Tenor Saxophone" },
+  voice_oohs: {bankMSB:0,bankLSB:0,program:53,cc7:110,expectedName:"Voice Oohs",approximationNote:"Doo-wop backing trio through the ribbon filter"},
   choir_formant_pad:       { bankMSB: 0, bankLSB: 0, program: 48, cc7: 88,  expectedName: "Fast Strings",        approximationNote: "Intentional strings substitution (GM 48) to avoid vocal patches for instrumental material" },
   clavinet_autowah:        { bankMSB: 0, bankLSB: 0, program: 7,  cc7: 102, expectedName: "Clavinet",            approximationNote: "GM Clavinet approximation (without envelope auto-wah filter)" },
   clean_twang_guitar:      { bankMSB: 0, bankLSB: 0, program: 27, cc7: 104, expectedName: "Clean Guitar",        approximationNote: "GM Clean Electric Guitar" },
