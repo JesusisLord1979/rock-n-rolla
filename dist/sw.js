@@ -114,7 +114,7 @@ const ASSETS = [
   ],
   [
     "assets/soundfonts/manifest.json",
-    "sha256-mQYZSRlCz9F0m+1ZkyPPTd9/AXqku+lTbVlJ6aG2NKU="
+    "sha256-JYZ8hPW8I+PLdEWdN1Ydvk4ztEUmxKizewuL7xblBLY="
   ],
   [
     "assets/soundfonts/specialist/archtop_mic.sf3",
@@ -130,7 +130,7 @@ const ASSETS = [
   ],
   [
     "assets/soundfonts/specialist/chicago_harp.sf3",
-    "sha256-jF0bqfU5+9QS++XC1zeRQv71M4yDLZlwOCErCTDa5JI="
+    "sha256-cstEob9w5pDoQD4oBaP0itxOVRVMvREl8IfmWnDv/6E="
   ],
   [
     "assets/soundfonts/specialist/classical_acoustic.sf3",
@@ -185,16 +185,36 @@ const ASSETS = [
     "sha256-iVLM+uhLjuWhQ8UyDtkK6ZuLxADAqRrdBDV8tU93Y1E="
   ],
   [
+    "chicago/a.wav",
+    "sha256-pi1pBgcfBr/4j3CMUVoV/1nvVmOJz5lpdaTTDuRiN2I="
+  ],
+  [
+    "chicago/b.wav",
+    "sha256-7BnyMu5/GpdY8A/CTvrLETZZJFn4q929Mfe0Q3Rdhgk="
+  ],
+  [
+    "chicago/c.wav",
+    "sha256-JIEWD1tPg+KC4vKVAnwmVg6rwr0VZUEg26nFmS+ARDo="
+  ],
+  [
+    "chicago/d.wav",
+    "sha256-hmNBGoKl6RyMDCLbTTBKE9XPZkM0+pNExxdDwSkObDQ="
+  ],
+  [
+    "chicago/index.html",
+    "sha256-F49hOBFUIP55fwAV6+YmdB4F4pXGz3vqDG+0sUuYh5s="
+  ],
+  [
     "dist/app.bundle.js",
-    "sha256-G8EXhlbbb6QrojOrnh4vZSu6Z8X7yFX0yX9QuglOvis="
+    "sha256-PTOykUuWcvatkV0KADtEqWQKbBEVnfY1XSykTQ35DE0="
   ],
   [
     "dist/rnr_engine.esm.js",
-    "sha256-fZLwCma7gKBdy4zzDJHean3VNM87n0Yk/jaRsKoMqI0="
+    "sha256-PopAqA09pVcaZnkZk+whGs9yDeZ+LjgErPm3/tlKw0c="
   ],
   [
     "dist/spessa_worker.bundle.js",
-    "sha256-5S97Z8x9jz4dck42xkKolIZ0J6XJnViTC6kRwK8RvRk="
+    "sha256-r2QtThdMBhsiuOUzXUXdL9Mg3/dA4wvngddJXhm9eTY="
   ],
   [
     "dist/styles.css",
@@ -202,7 +222,7 @@ const ASSETS = [
   ],
   [
     "index.html",
-    "sha256-Ik6uPRPCO7AF5Tyq8Upqechpvjqe/IPH6mXwXLPMmkY="
+    "sha256-aiv/1Oeunhn320cQpr4KHifyvKA35FpWIseRXc77qSg="
   ],
   [
     "licenses/GeneralUser-GS-LICENSE.txt",
@@ -274,7 +294,7 @@ const ASSETS = [
   ],
   [
     "licenses/soundfonts/recorded/CLUSTER_1A.md",
-    "sha256-cZzd2wcYg1Ztc6Qtw0innUGal3adniT3QgpbCWqbfFE="
+    "sha256-9SnbcVAQ17DgF/n8CDg4eP2Xpq/loMp0T8+bfIps9YE="
   ],
   [
     "licenses/soundfonts/recorded/ELECTRIC_PIANOS.md",
@@ -305,64 +325,64 @@ const ASSETS = [
     "sha256-z8d0m5b2O9McPEK1xHG/dWgUBT6EfBDz6wA0F7xSPTA="
   ],
   [
-    "listen26/audio/146e86700bd9d2c8bae0e7.wav",
-    "sha256-FG6GcAvZ0si64OeC5pcz2FLSq6puTemO8FsZKujLQMQ="
+    "listen26/audio/0d4c445c9320fadabc5b61.wav",
+    "sha256-DUxEXJMg+tq8W2GWsK1S5bxHbjbZ08Bc16oBRnhPawo="
   ],
   [
-    "listen26/audio/1fbaf8b6683558e2b08740.wav",
-    "sha256-H7r4tmg1WOKwh0DlDOlhlRUvrimdSl0PJ7nxxfQwdjY="
+    "listen26/audio/125585e0783d4ddc32aaa9.wav",
+    "sha256-ElWF4Hg9Tdwyqqk+51V3ePVAVYI1nTc+tQj1Y6PhAUM="
   ],
   [
-    "listen26/audio/456aabdd124d3401072f75.wav",
-    "sha256-RWqr3RJNNAEHL3XqKnuKjZEK5S9aCDflqVRYFeh+R+o="
+    "listen26/audio/1360391cf2eac10c0928c6.wav",
+    "sha256-E2A5HPLqwQwJKMZ02Mgs+Xx4ocTqk/y3CNw6Uj9pxXQ="
   ],
   [
-    "listen26/audio/564e3bba58842d8af42a51.wav",
-    "sha256-Vk47uliELYr0KlF1T5EC7Twa2LVVh2rMwuxuRr66k5U="
+    "listen26/audio/2b03cf1b2c1e0822a85781.wav",
+    "sha256-KwPPGyweCCKoV4FSv4SDubJbaImAVc98WAgJrJGzmjc="
   ],
   [
-    "listen26/audio/62f15a82b49696f606600d.wav",
-    "sha256-YvFagrSWlvYGYA2c4L6TDxk7eVu8uqQxo/wch/RO4RE="
+    "listen26/audio/4b2e693155e96536a4b64f.wav",
+    "sha256-Sy5pMVXpZTaktk9fDhM3ShlkTA4DFf531TpkuOE8+vs="
   ],
   [
-    "listen26/audio/82ef2b6adc3cfcbbe4f586.wav",
-    "sha256-gu8ratw8/Lvk9YaDZM613VtI5mi2eYoJSiZxsMJVV9o="
+    "listen26/audio/646db6761327e8497a2d52.wav",
+    "sha256-ZG22dhMn6El6LVIP0GJBXR9qvzYtFoCsE/QBXps9u8g="
   ],
   [
-    "listen26/audio/9190b8b500e88103224a75.wav",
-    "sha256-kZC4tQDogQMiSnUm0B2p6tnIJyaFfCWK1MxSjBc0RJs="
+    "listen26/audio/689d756e2cc846e6b44b59.wav",
+    "sha256-aJ11bizIRua0S1motmVtPB6ClFg9Op3VWAQ1cM8cXbQ="
   ],
   [
-    "listen26/audio/bdc6f5aa1eb5de4318db47.wav",
-    "sha256-vcb1qh613kMY20f1KdisgT9k1KJjL7SBoPBEQ4RXHMU="
+    "listen26/audio/73f3279e2cbed2a4d118ee.wav",
+    "sha256-c/Mnniy+0qTRGO65FWuLi585hgFQEnuUs9vhWRr2m34="
   ],
   [
-    "listen26/audio/c07d6e539f9cd919333c21.wav",
-    "sha256-wH1uU5+c2RkzPCFg35UCA9YBDtC1wMO5hZUl4Vfy6Aw="
+    "listen26/audio/8277e45123f3d8b8d622cb.wav",
+    "sha256-gnfkUSPz2LjWIsu/aCV/s3JwV5TXtkvjp1aEyl5BaJM="
   ],
   [
-    "listen26/audio/e05ea94be4dc1735cd5516.wav",
-    "sha256-4F6pS+TcFzXNVRbx/fWm4XZALpQZAPUzQDWz01IvmWk="
+    "listen26/audio/8ca7f1a360015b4b9f3b2f.wav",
+    "sha256-jKfxo2ABW0ufOy8/vaNEkVSVGxVMabrS7EA9souYYFQ="
   ],
   [
-    "listen26/audio/eb9081e7b3a578ef4217ea.wav",
-    "sha256-65CB57OleO9CF+o4Akcy/G1IsKP1wZaMYv8u/o22+8c="
+    "listen26/audio/dc7f162b777c2d812dd411.wav",
+    "sha256-3H8WK3d8LYEt1BH5/GzcQTXVXYYDXH1PeZMCmgFP3Zc="
   ],
   [
-    "listen26/audio/ec4aaec40a137caa15f188.wav",
-    "sha256-7EquxAoTfKoV8YgoVRLGZ2rggALujoNVyQOheTJJqQo="
+    "listen26/audio/e7d306a1744f436b6db13e.wav",
+    "sha256-59MGoXRPQ2ttsT5hsWDFIMSqfbWZhkNXooiiPQSyPKM="
   ],
   [
     "listen26/index.html",
-    "sha256-dsmzB48xbyK4Nnc1J/nfqBtrQbJWIADaCSV4nQjEj7U="
+    "sha256-csOQaeXzXTrp/8an5HIWdph5/7gyeQAIow6/lIQRV6w="
   ]
 ];
 const SCOPE = self.registration.scope;
 const PREFIX = 'rnr-workshop:' + encodeURIComponent(SCOPE) + ':';
-const CACHE = PREFIX + '0.26.0-rc.2:5342ec663a2c05dba0b2d0d00ef3d063bd14804238741aacab494f0aa9323f09';
+const CACHE = PREFIX + '0.26.0-rc.3:9493a46482e658e2ec3e89f20d039e56718570bc83d2eec7b8550b56c0a0af6f';
 const URLS = new Set(ASSETS.map(([path]) => new URL(path, SCOPE).href));
 const INDEX = new URL('index.html', SCOPE).href;
-const PANEL = new URL('listen26/', SCOPE).href;
+const PANELS = ['listen26/','chicago/'].map(path=>new URL(path, SCOPE).href);
 // Native media players, including Safari, request byte slices of WAVs.
 async function cached(response,request,key){
   if(!response)return Response.error();
@@ -411,7 +431,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   url.hash = '';
   url.search = '';
-  const key = event.request.mode === 'navigate' && url.href === SCOPE ? INDEX : url.href === PANEL ? PANEL+'index.html' : url.href;
+  const key = event.request.mode === 'navigate' && url.href === SCOPE ? INDEX : PANELS.includes(url.href) ? url.href+'index.html' : url.href;
   if (!URLS.has(key)) return;
   event.respondWith(caches.open(CACHE).then(cache => cache.match(key)).then(response =>
     cached(response,event.request,key)));

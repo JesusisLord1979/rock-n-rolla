@@ -856,7 +856,7 @@ function refreshAllViews() {
   syncDrumOptions($('routeDrums'),state.performance?.tracks.drums);
   const activeStyle=genreMode&&gameStyles.has(canonicalId)?pickerName(gameStyles.get(canonicalId)):getStyleById(state.subgenre).name.replace(/\s*\(\d{4}\)$/,'');
   setText('genreProfileStatus',state.song?.spec.flavor?
-    ({south_side:'South Side heavy',swamp:'Swamp shuffle',west_side:'West Side minor',boogie:'Boogie piano',honk:'Honking tenor',gospel_club:'Gospel club',guitar_sting:'Guitar sting',ballad:'Gospel ballad',bounce:'Street-corner bounce'})[state.song.spec.flavor]+
+    ({smokestack:'Smokestack · Train shuffle',spoonful:'Spoonful · Stop time',darlin:'Darlin’ · Bounce',boogie:'Boogie piano',honk:'Honking tenor',gospel_club:'Gospel club',guitar_sting:'Guitar sting',ballad:'Gospel ballad',bounce:'Street-corner bounce'})[state.song.spec.flavor]+
     (state.song.spec.beatUnit===3?' · dotted-quarter pulse':' · quarter-note pulse'):genreMode?'Career catalog · 361 styles with band dynamics':'Archived arrangement · Generate creates a new catalog song');
   const song = state.song;
   if (!song) return;
@@ -1523,7 +1523,7 @@ function displayCatalog(song){
  if(state.stemBundle?.ampNotice)inserts.push(state.stemBundle.ampNotice);
  else if(neuralRack.bypassed)inserts.push('SIMD unavailable · Deluxe bypassed');
  if(lanes?.lead?.includes('harp_tweed'))inserts.push('Harp · bullet mic, tweed and slapback');
- if(lanes?.lead?.includes('deluxe.nam'))inserts.push('Guitar · Deluxe Reverb '+(rig?.genreId==='chicago_blues'&&rig.flavor!=='west_side'?'+5.5 dB':'+8 dB'));
+ if(lanes?.lead?.includes('deluxe.nam'))inserts.push('Guitar · Deluxe Reverb '+(rig?.genreId==='chicago_blues'?'+5.5 dB':'+8 dB'));
  if(lanes?.direct?.includes('deluxe.nam'))inserts.push('Guitar reply · Deluxe Reverb +5.5 dB');
  if(lanes?.harp?.includes('harp_tweed'))inserts.push('Harp reply · bullet mic, tweed and slapback');
  if(lanes?.oohsPad)inserts.push('Backing oohs · ribbon and hall');

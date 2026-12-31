@@ -10,7 +10,7 @@ const guitar=e=>!e.responseVoice;
 const shapes=(e,root)=>[...e.dyad,e.midi].map(n=>(n-root)%12);
 
 for(const [flavor,meter] of [['gospel_club','12/8'],['guitar_sting','4/4']]){
-  test(meter+' guitar calls leave the second half of the bar to the brass',()=>{
+  test(meter+' two-bar guitar calls alternate with a separate brass answer',()=>{
     const phrases=new Set(),counts=new Set(),intervals=new Set();
     for(let seed=1;seed<=12;seed++){
       const s=song(flavor,seed),[verse,chorus]=s.sections,u=s.spec.beatUnit;
@@ -23,17 +23,21 @@ for(const [flavor,meter] of [['gospel_club','12/8'],['guitar_sting','4/4']]){
       for(let bar=0;bar<verse.stopBars[0];bar++){
         const events=measure(verse,bar,'leadEvents');
         const call=events.filter(guitar),reply=events.filter(e=>e.responseVoice);
-        counts.add(call.length);
-        const end=call.at(-1).step8+call.at(-1).duration8;
-        const rest=((bar+1)*verse.eighthsPerBar-end)/u;
-        assert(rest>=1.5&&rest<=2);
-        assert(reply.length&&reply.every(e=>e.step8>=end));
+        if(bar%4<2){
+          counts.add(call.length);
+          assert.equal(reply.length,0);
+          assert(call.every(e=>!e.bendFrom||(e.bendFrom>=-1&&e.bendFrom<=-.5)));
+          assert((call.at(-1).step8+call.at(-1).duration8)<(bar+1)*verse.eighthsPerBar);
+        }else{
+          assert.equal(call.length,0);
+          assert(reply.length&&reply.every(e=>e.responseVoice.startsWith('brass')));
+        }
       }
-      for(const [sec,beat] of [[verse,1],[chorus,3]]){
+      for(const sec of [verse,chorus]){
         const slides=sec.leadEvents.filter(e=>e.bendShape==='slide');
         assert(slides.length>0);
         for(const e of slides){
-          assert.equal(e.step8%sec.eighthsPerBar,beat*u+u-1);
+          assert([2*u-1,3*u-1].includes(e.step8%sec.eighthsPerBar));
           assert.equal(e.dyad.length,1);
           intervals.add(e.midi-e.dyad[0]);
           assert(e.bendFrom>=-1&&e.bendFrom<=-.5&&e.bendMs===76&&e.dyadMs>e.bendMs);

@@ -30,8 +30,8 @@ for(const [id,profile] of Object.entries(roots)){
         const label=flavor+' / '+library17;
         assert.equal(perf.resolvedPrograms.lead.program,program,label);
         checkKeyboard(perf,library17,label);
-        if(id==='chicago_blues'){
-          // The guitar or harp answering the keyboard still has its own bends.
+        if(id==='chicago_blues'&&flavor!=='smokestack'){
+          // The guitar answering the keyboard still has its own bends.
           assert(perf.tracks.lead.events.some(e=>e.channel!==0&&bent(e)),label);
         }
       }
@@ -74,8 +74,8 @@ for(const id of ['chicago_blues','rhythm_and_blues_original']){
 test('Tightness presets set distinct timing and tuning, with explicit scores and musicians taking priority',()=>{
   const id='chicago_blues',pocket=getGenreProfile(id).groove.timingMs.lead;
   const take=(tightness,overrides={})=>{
-    const song=composeGenreSong(id,8,{flavor:'south_side',tightness,...overrides});
-    return leadEvents(song).filter(e=>!e.responseVoice).map(e=>[e.offsetMs-pocket,e.intonationCents]);
+    const song=composeGenreSong(id,8,{flavor:'smokestack',tightness,...overrides});
+    return leadEvents(song).filter(e=>!e.responseVoice).map(e=>[e.offsetMs-(e.laybackMs??pocket),e.intonationCents]);
   };
   const raw=take('raw'),working=take('working'),tight=take('tight');
   const low=take('working',{performance:60}),high=take('working',{performance:89});

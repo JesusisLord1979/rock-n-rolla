@@ -17,7 +17,7 @@ async function filesBelow(root, directory) {
 
 export async function buildOffline(root) {
   // Include shipped runtime assets only. Full-length regression masters live in tests/.
-  const files = ['index.html', ...await filesBelow(root, 'dist'), ...await filesBelow(root, 'assets'), ...await filesBelow(root, 'licenses'), ...await filesBelow(root, 'listen26')].sort();
+  const files = ['index.html', ...await filesBelow(root, 'dist'), ...await filesBelow(root, 'assets'), ...await filesBelow(root, 'licenses'), ...await filesBelow(root, 'listen26'), ...await filesBelow(root, 'chicago')].sort();
   const assets = [];
   for (const path of files) {
     const data = await readFile(join(root, path));
@@ -32,7 +32,7 @@ const PREFIX = 'rnr-workshop:' + encodeURIComponent(SCOPE) + ':';
 const CACHE = PREFIX + '${APP_VERSION}:${id}';
 const URLS = new Set(ASSETS.map(([path]) => new URL(path, SCOPE).href));
 const INDEX = new URL('index.html', SCOPE).href;
-const PANEL = new URL('listen26/', SCOPE).href;
+const PANELS = ['listen26/','chicago/'].map(path=>new URL(path, SCOPE).href);
 // Native media players, including Safari, request byte slices of WAVs.
 async function cached(response,request,key){
   if(!response)return Response.error();
@@ -81,7 +81,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   url.hash = '';
   url.search = '';
-  const key = event.request.mode === 'navigate' && url.href === SCOPE ? INDEX : url.href === PANEL ? PANEL+'index.html' : url.href;
+  const key = event.request.mode === 'navigate' && url.href === SCOPE ? INDEX : PANELS.includes(url.href) ? url.href+'index.html' : url.href;
   if (!URLS.has(key)) return;
   event.respondWith(caches.open(CACHE).then(cache => cache.match(key)).then(response =>
     cached(response,event.request,key)));

@@ -52,9 +52,9 @@ try{
     if(r.id==='chicago_blues'){
       assert(r.harpTweed&&r.inserts.includes('vintage-us.wav'));
       assert(Object.values(r.presets).includes('Hohner Special 20'));
-      const west=r.flavor==='west_side';
-      assert.deepEqual(r.laneInserts[west?'harp':'lead'],['harp_tweed','vintage-us.wav','slapback']);
-      assert.deepEqual(r.laneInserts[west?'lead':'direct'],['presence','deluxe.nam','vintage-us.wav']);
+      const train=r.flavor==='smokestack';
+      assert.deepEqual(r.laneInserts.lead,['harp_tweed','vintage-us.wav','slapback']);
+      assert.deepEqual(r.laneInserts.direct,train?undefined:['presence','deluxe.nam','vintage-us.wav']);
     }
     if(r.id==='doo_wop'){
       assert(r.inserts.includes('spring-akg.wav'));
@@ -85,7 +85,7 @@ try{
     await change('tightness','tight');await ready();
     assert.equal((await state())[2],'tight');
     assert.equal(await page.inputValue('#performance'),'96');
-    for(const [session,variant] of [[90,'south_side'],[95,'honk'],[99,'guitar_sting'],[102,'ballad']]){
+    for(const [session,variant] of [[90,'smokestack'],[91,'spoonful'],[92,'darlin'],[93,'spoonful'],[95,'honk'],[99,'guitar_sting'],[102,'ballad']]){
       await change('song18',String(session-1));await click('cue18');await ready();
       const row=await state();
       console.log('Session',session,row);

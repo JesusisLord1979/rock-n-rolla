@@ -205,7 +205,16 @@ function shapePlaying(sec,profile,spec,tonic,progress) {
       event.velocity=(event.targetVelocity!=null?clamp(velocity,1,127):clamp(velocity,...target.velocity))/velocityScale;
       if(event.duration8)event.duration8=clamp(event.duration8*(1-.14*(energy-.5)),.04,sec.gridEighths-event.step8);
       if(role==='lead' && Number.isFinite(event.midi)){
-        if(strength&&(event.responseVoice||flexible))event.intonationCents=+((tuning()*2-1)*clamp((100-ability)*.29,1,26)).toFixed(2);
+        if(strength&&(event.responseVoice||flexible)){
+          const own=event.responseVoice;
+          const source=own?specialistBanks[own]?.[2]:voice;
+          const program=MELODIC_INSTRUMENT_MAP[source]?.program;
+          const wind=program===22||(program>=56&&program<=71);
+          if(!roots[spec.genreId]||pitchFlexible(program)){
+            const spreadCents=roots[spec.genreId]&&wind?clamp(.45+(100-ability)*.035,.45,2.5):clamp((100-ability)*.29,1,26);
+            event.intonationCents=+((tuning()*2-1)*spreadCents).toFixed(2);
+          }
+        }
         // The dedicated writers already resolve modal mixture and passing
         // tones. Retuning their notes here would erase the borrowed degrees.
         if(spec.blueprintVersion>=26&&roots[spec.genreId])return true;
@@ -260,10 +269,8 @@ export function performGenre(spec, masterSeed, profile, family) {
   const launch=spec.blueprintVersion>=26&&roots[spec.genreId];
   if(launch){
     if(spec.soundMode!=='base'){
-      if(spec.flavor==='west_side'){dna.lead='clean_twang_guitar';dna.comp='grand';}
       if(spec.topVoice==='jazz')dna.lead='hollow_guitar';
       if(spec.topVoice==='clean')dna.lead='clean_twang_guitar';
-      if(spec.flavor==='swamp')dna.drums='jazz_ride_brush_kit';
     }
     dna.chords=profile.harmony.progression.map(c=>c.slice());
     if(spec.beatUnit===3)dna.swing=0;
@@ -272,7 +279,7 @@ export function performGenre(spec, masterSeed, profile, family) {
       dna.swing=(.65-clamp(spec.bpm-132,0,36)*.0025-.5)*4;
     }
     else if(spec.flavor==='bounce')dna.swing=.36;
-    else if(spec.flavor==='swamp')dna.swing=.436;
+    else if(spec.genreId==='chicago_blues')dna.swing=spec.flavor==='spoonful'?.28:.56;
   }
   const sourceMeter=['4/4','3/4','6/8'].includes(spec.meter)?spec.meter:'4/4';
   const baseSpec={...spec,meter:sourceMeter};

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Four openings · Song Workshop</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0a171b;color:#edf6f4;font:16px/1.48 system-ui,sans-serif;color-scheme:dark}
+main{max-width:590px;margin:auto;padding:clamp(18px,5vw,38px)}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{font-size:.78rem;letter-spacing:.095em;color:#81dbc9;font-weight:700}
+h1,h2,p{margin:0}h1{font-size:clamp(2.1rem,8vw,3.1rem);letter-spacing:-.046em;line-height:1.1;margin:1.1rem 0 .55rem}
+p{color:#b6c9cd}section{margin-top:1.4rem;padding:clamp(16px,4vw,24px);border-radius:18px;background:#11262b;border:1px solid #25434a}
+audio{display:block;width:100%;margin:6px 0 1rem}
+label{display:block;margin:1rem 0 .35rem;font-weight:650}
+button,select,textarea{font:inherit;color:inherit;border:1px solid #497077;background:#0b1d21;border-radius:10px;padding:11px;width:100%}
+textarea{resize:vertical}button{cursor:pointer;width:auto;font-weight:700;padding:11px 17px}
+button:disabled{opacity:.45;cursor:default}button.primary{color:#102426;background:#8ce4ce;border-color:transparent}
+footer{margin-top:1rem}a{color:#a2dfd6}small{display:block;color:#a6c5c4;margin-top:1rem}
+#message{color:#ffcb86}#report{margin-top:1rem;line-height:1.45}
+progress{display:block;accent-color:#80dbc7;width:100%;height:6px;margin:1rem 0}
+:focus-visible{outline:3px solid #ffcb86;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<header><span>SONG WORKSHOP</span><span id="counter"></span></header>
+<progress max="4" value="1" aria-label="Progress"></progress>
+<h1>Four openings</h1>
+<p>Listen for 4.8 seconds. Pick the groove and flag any pitch clash. A groove can appear more than once.</p>
+<section id="trial">
+<audio controls preload="auto" playsinline aria-label="Unlabeled opening"></audio>
+<label for="groove">Which groove do you hear?</label>
+<select id="groove"><option value="">Choose a groove</option><option>Rolling train shuffle</option><option>Stop-time stomp</option><option>12-bar bounce</option><option>Unsure</option></select>
+<label for="pitch">How do the pitches sit together?</label>
+<select id="pitch"><option value="">Choose an impression</option><option>In tune</option><option>Harp sounds flat or sharp</option><option>Guitar sounds flat or sharp</option><option>Parts clash</option><option>Unsure</option></select>
+<label for="notes">Notes <span style="font-weight:400">(optional)</span></label>
+<textarea id="notes" rows="2" placeholder="When did it happen? Which part stood out?"></textarea>
+<p role="status" id="message"></p>
+<footer><button id="back">Back</button><button class="primary" id="next">Next clip</button></footer>
+</section>
+<section hidden id="result">
+<h2 id="summary"></h2>
+<textarea id="report" aria-label="Results" rows="11" readonly></textarea>
+<footer><button id="again">Shuffle again</button><button class="primary" id="copy">Copy notes</button></footer>
+</section>
+<small>Answers stay on this device. Copy your notes before leaving. &nbsp; <a href="../index.html">Open Studio</a></small>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const audio=document.querySelector('audio');
+const takes=[['a',92,'A · 128 BPM',3],['b',90,'E · 112 BPM',1],['c',93,'G · 82 BPM',2],['d',91,'E · 86 BPM',2]];
+for(let i=takes.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [takes[i],takes[j]]=[takes[j],takes[i]];
+}
+let index=0;
+const rows=takes.map(()=>({groove:'',pitch:'',notes:'',heard:false}));
+function update(){
+  $('back').disabled=index===0;
+  const row=rows[index];
+  $('next').disabled=!(row.heard&&row.groove&&row.pitch);
+}
+function openTake(){
+  audio.pause();
+  $('counter').textContent='CLIP '+(index+1)+' / 4';
+  document.querySelector('progress').value=index+1;
+  $('message').textContent='';
+  $('next').textContent=index===3?'Reveal sessions':'Next clip';
+  for(const key of ['groove','pitch','notes'])$(key).value=rows[index][key];
+  audio.src=takes[index][0]+'.wav';
+  update();
+}
+audio.onended=()=>{rows[index].heard=true;update()};
+audio.onerror=()=>{$('message').textContent='The clip could not load. Check the four WAVs beside this page and reload.'};
+for(const key of ['groove','pitch','notes'])$(key).oninput=()=>{
+  rows[index][key]=$(key).value;update();
+};
+$('back').onclick=()=>{index--;openTake()};
+$('next').onclick=()=>{
+  if(index<3){index++;openTake();return}
+  audio.pause();
+  $('trial').hidden=true;
+  $('result').hidden=false;
+  $('counter').textContent='RESULTS';
+  let correct=0;
+  const details=takes.map(([,number,info,answer],i)=>{
+    const actual=$('groove').options[answer].text;
+    const {groove,pitch,notes}=rows[i];
+    if(groove===actual)correct++;
+    return ['Clip '+(i+1)+' · Session '+number+' · '+info,actual,'Heard '+groove,'Pitch · '+pitch,notes.trim()].filter(Boolean).join('\n');
+  });
+  $('summary').textContent=correct+' of 4 grooves identified';
+  $('report').value=['Workshop 0.26 RC3 · Chicago Blues',$('summary').textContent,...details].join('\n\n');
+};
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('report').value);$('copy').textContent='Copied'}
+  catch{$('report').focus();$('report').select();$('copy').textContent='Select and copy'}
+};
+$('again').onclick=()=>location.reload();
+openTake();
+</script>
+</body>
+</html>

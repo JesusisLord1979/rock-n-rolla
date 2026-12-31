@@ -1,102 +1,97 @@
-import {speak} from './chicago_phrases.js';
+import {speak,turnPiano} from './chicago_phrases.js';
 
-// The rhythm player frets the low line under a stationary high tonic.
-// In the last chorus, squeeze the fifth in before the final band hit.
-function turnaround({comp,base,tonic,at,bar,off,sec,third,beats,random},ascending){
-  const floor=at(tonic,40),pedal=floor+24;
-  if(bar===10){
-    const walk=ascending?[12,14,16,17]:[12,10,9,8];
-    walk.forEach((n,j)=>comp(j,[floor+n,pedal],j===3?.49:.8,.182,{strumMs:5}));
-    if(sec.tokens[11]!=='5:7')comp(3+off,[floor+(ascending?19:7),pedal],.3,.186);
-  }else{
-    const bass=base+12;
-    comp(0,[floor+(ascending?19:7),pedal],1.29,.204,{strumMs:8});
-    comp(1+off,[bass+third,bass+10,bass+14],.49,.21,{upstroke:true,slideFrom:-1,slideMs:68});
-    if(random()<.61)comp(beats-1,[bass,bass+7],.49,.16,{muted:true});
-  }
-}
+const changes='1:7 1:7 1:7 1:7 4:7 4:7 1:7 1:7 5:7 4:7 1:7 5:7'.split(' ');
+const vamp=['1:7'];
 
-function backing(data,plan){
-  const {bar,root,tonic,at,body,third,fifth,base,next,off,beats,pulse,hit,bass,comp,final,random}=data;
-  const {stop,west,swamp,vamp,solo,roll}=plan;
-  const turn=!west&&!swamp&&!vamp&&bar>=10&&beats>=4&&!final;
-  const rise=roll('turnaround/'+data.sec.index)<.36;
-  const reach=bar%4===2||random()<.46;
-  const shell=!swamp&&!west&&root!==tonic&&(bar===4||bar===8||random()<.63);
-  // A little more space under the soloist, even at the same tempo.
-  const bright=solo?.165:.196;
+// Keep the low line on a playable string, folding the low seventh up when
+// the player would otherwise need to go below the open sixth string.
+function train({sec,bar,root,at,hit,pulse,bass,comp,random,off,beats,final}){
+  const low=at(root,40),upright=at(root,30);
+  const figure=[0,0,3,0,random()<.42?5:7,3,0,-2];
   pulse(j=>{
-    if(stop&&j>=2||final&&j>0)return;
-    const down=j%2===0;
-    if(down)hit(j,'kick',swamp?.227:west?.327:.382);
-    else hit(j,swamp?'rim':'snare',swamp?.233:west?.342:.416);
-    if(final){
-      bass(j,base,beats-.2,.338);
-      comp(j,west?body:[base+12,base+19,base+24],beats-.19,.202,{strumMs:17});
-      return;
-    }
-    if(stop){
-      bass(j,base+(j?fifth:0),.47,.358);
-      comp(j,[base+12,base+19],.42,.231,{muted:true,strumMs:7});
-      return;
-    }
-    if(swamp){
-      if(down){
-        bass(j,base+(j?fifth:0),1.52,.325);
-        hit(j,'ride',.138);
-        comp(j+off,[base+12,base+19],.38,.162,{muted:true,upstroke:true});
-      }else if(random()<.42)hit(j+off,'rim',.119);
-      return;
-    }
-    hit(j,'ride',down?.231:.192);
-    if(!down||!west&&random()<.51)hit(j+off,'ride',.146);
-    const walk=[0,third,fifth,west?10:9];
-    const move=bar%4===3&&j===3&&base!==next;
-    const target=move?next+Math.sign(base-next):base+walk[j%4];
-    bass(j,target,down?.98:.84,down?.343:.292);
-    if(west){
-      // Wide, slow piano answers. Keep the minor third clear below the
-      // guitarist, then bring the keys forward during the guitar's rest.
-      if(j===0)comp(j,body,bar%4===0?2.36:1.63,.149,{strumMs:18});
-      else if(j===2)comp(j+off,body.slice(1),1.13,.137,{strumMs:4});
-      if(bar===5&&j===3)comp(j+off,[at(root+third,61)],.27,.182);
-    }else if(!turn){
-      const low=base+12;
-      if(shell&&j===0){
-        comp(j,[low+third,low+10,low+14],.78,.216,{strumMs:7,slideFrom:-1,slideMs:76});
-        return;
-      }
-      const top=down?(reach&&j===2?10:7):9;
-      const dyad=[low,low+top];
-      comp(j,dyad,down?.68:.44,down?bright:.154,{muted:!down,strumMs:6});
-      if(!down&&random()<(solo?.31:.65))comp(j+off,dyad,.25,.132,{muted:true,upstroke:true});
+    if(final&&j>0)return;
+    const back=j%2;
+    hit(j,back?'snare':'kick',back?.375:.36,{laybackMs:back?15:5,jitterMs:3});
+    if(!back)bass(j,upright,final?beats-.16:1.44,.34);
+    if(final){comp(0,[low,low+7],beats-.23,.199);return;}
+    const metal=sec.key==='solo'?'ride':'hihat_closed';
+    hit(j,metal,back?.228:.19,{laybackMs:6});
+    hit(j+off,metal,.144,{laybackMs:10});
+    if(back)bass(j+off,upright+(j===1?-2:3),.29,.225);
+    for(const [k,t] of [j,j+off].entries()){
+      const degree=figure[(j*2+k)%8];
+      const pitch=at(low+degree,40);
+      const accent=k&&back&&bar%4>=2&&random()<.28;
+      comp(t,accent?[pitch,low+12,low+19]:[pitch],k?.29:.55,k?.147:.19,
+        {strumMs:accent?7:1,muted:!!k,upstroke:!!k,
+          ...(degree===3?{curl:.28}:{}),laybackMs:2,jitterMs:3});
     }
   });
-  if(turn)turnaround(data,rise);
 }
 
+// The rhythm section takes the first half of the measure. Leave the
+// second half silent under the answer, including on the turnaround.
+function stomp({sec,bar,root,at,hit,comp,bass,beats,off,final,motif}){
+  const low=at(root,40),upright=at(root,28);
+  const long=bar%2===0;
+  const phrase=long?[[0,0],[off,3],[1,5],[1+off,3]]:
+    motif('pickup')<.5?[[0,0],[1,-2],[1+off,0]]:[[0,-2],[off,0]];
+  (sec.stopBars??=[]).push(bar);
+  hit(0,'kick',.427,{targetVelocity:109});
+  if(final){
+    bass(0,upright,1.5,.354);
+    comp(0,[low,low+7],1.46,.215);
+    return;
+  }
+  hit(1,'snare',.417,{targetVelocity:108,laybackMs:17});
+  if(bar%4===0)hit(0,'ride',.128);
+  for(const [t,n] of phrase){
+    const length=t===0?.36:.213;
+    const lock={laybackMs:6,jitterMs:1.5,muted:true};
+    bass(t,at(upright+n,28),length,.344,{...lock,targetVelocity:t?91:108});
+    comp(t,[at(low+n,40)],length,.212,{...lock,targetVelocity:t?83:102});
+  }
+  // A dry unaccompanied backbeat near the end of the singer's breath.
+  if(long&&beats>=4&&bar%4!==2)hit(3,'snare',.358,{laybackMs:17});
+}
+
+// Sixths are part of the rhythm figure. No ninth voicing or moving
+// chromatic line underneath the change to IV or V.
+function bounce({bar,root,at,hit,comp,bass,pulse,off,beats,sec,final}){
+  const low=at(root,40),upright=at(root,28);
+  const line=[0,4,7,9,10,9,7,4];
+  const stop=!final&&(bar===0||bar===10);
+  if(stop)(sec.stopBars??=[]).push(bar);
+  pulse(j=>{
+    if((stop&&j>=2)||(final&&j>0))return;
+    const back=j%2===1;
+    hit(j,back?'snare':'kick',back?.412:.35,{laybackMs:back?8:0});
+    hit(j,sec.key==='solo'?'ride':'hihat_closed',back?.218:.152);
+    if(!final)hit(j+off,'hihat_closed',.137);
+    for(const [i,t] of [j,j+off].entries()){
+      if(final&&i)continue;
+      bass(t,upright+line[(2*j+i)%8],final?beats-.3:i?.32:.5,i?.248:.335);
+      const interval=back?9:7;
+      comp(t,[low,low+interval],final?beats-.3:i?.26:.43,i?.139:.196,
+        {muted:!final&&!!i,upstroke:!!i,strumMs:5});
+    }
+  });
+}
+
+const rhythm={smokestack:train,spoonful:stomp,darlin:bounce};
 export function chicago(spec,roll){
-  const swamp=spec.flavor==='swamp',west=spec.flavor==='west_side';
-  const drone=swamp||!west&&roll('vamp')<.27;
-  const trade=spec.structure==='simple'||roll('trade')<.57?2:4;
-  const soloHandoff=roll('handoff')<.48;
-  const quick=roll('quick change')<.44;
+  const style=spec.flavor;
   return {
-    home:west?'1m7':'1:7',
-    chart(key){
-      if(west)return '1m7 4m7 1m7 1m7 4m7 4m7 1m7 1m7 b6:7 5:7 1m7 5:7'.split(' ');
-      if(drone&&key!=='solo')return ['1:7'];
-      return ['1:7',quick?'4:7':'1:7',...'1:7 1:7 4:7 4:7 1:7 1:7 5:7 4:7 1:7 5:7'.split(' ')];
-    },
-    play(data){
-      const {sec,bar,final}=data;
-      const solo=sec.key==='solo',handoff=solo&&soloHandoff;
-      const response=!final&&(handoff||Math.floor(bar/trade)%2===1);
-      const stop=!final&&!swamp&&!west&&!solo&&(bar===3||bar===9&&roll('stop/'+sec.index)<.48);
-      if(stop)(sec.stopBars??=[]).push(bar);
-      const plan={solo,west,swamp,vamp:drone&&!solo,roll,trade,handoff,response,stop};
-      backing(data,plan);
-      speak(data,plan);
+    home:'1:7',
+    ...(style==='spoonful'?{bars:[8,8,8]}:{}),
+    chart:()=>style==='darlin'?changes:vamp,
+    play(ctx){
+      rhythm[style](ctx);
+      speak(ctx,style);
+      if(!ctx.final&&ctx.spec.soundMode!=='base'){
+        if(style==='darlin'&&ctx.bar>=10)turnPiano(ctx,false);
+        if(style==='spoonful'&&ctx.bar%4===3&&roll('keys/'+ctx.sec.index)<.63)turnPiano(ctx,true);
+      }
     }
   };
 }

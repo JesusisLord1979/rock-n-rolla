@@ -57,12 +57,28 @@ export function chordSlide(controls,channel,start,gate,amount,ms,tps){
   for(let i=0;i<=8;i++)wheel(controls,channel,start+Math.round(i*ticks/8),amount*(1-i/8)**2);
 }
 
+export function chordCurl(controls,channel,start,gate,amount){
+  for(let i=0;i<=12;i++){
+    wheel(controls,channel,start+Math.round((gate-1)*i/12),limit(amount,0,.35)*Math.sin(Math.PI*i/12));
+  }
+}
+
+// CC11 is per channel. Always restore the next attack, even for a short
+// answer following a long fade. Finish before the next note-on.
+function breath(controls,channel,start,span,harp,sustain){
+  cc(controls,channel,start,11,harp?105:74);
+  if(harp&&!sustain)return;
+  for(let i=0;i<=16;i++){
+    const u=i/16,t=harp?.63+.37*u:u;
+    const value=harp?80+25*Math.cos(Math.PI*u):74+31*Math.sin(Math.PI*u);
+    cc(controls,channel,start+(span-1)*t,11,value);
+  }
+}
+
 function envelope(shape,t,duration,attack,amount){
   const ease=u=>1-(1-limit(u,0,1))**2.2;
   switch(shape){
-    case 'dip':return amount*Math.sin(Math.PI*limit((t/duration-.19)/.67,0,1))**2;
-    case 'fall':return amount*ease((t/duration-.61)/.39);
-    case 'blue3':return limit(Math.abs(amount),.35,.5)*ease(t/attack);
+    case 'blue3':return limit(Math.abs(amount),.25,.35)*ease(t/attack);
     case 'hold':return -2*(1-ease(t/attack));
     default:return amount*(1-ease(t/attack));
   }
@@ -81,7 +97,14 @@ export function phraseBends(notes,controls,channel,tps,program,song){
     const span=n.endTick-start,duration=span/tps;
     if(!flexible)continue;
     if(guitar)guitarTouch(plan,n,plan.actions.at(-1),tps,extras);
+    if(harp||(program>=56&&program<=71))n.detune=limit(n.detune||0,-.025,.025);
+    if(program===66&&n.breathSwell)breath(controls,channel,start,span,false,true);
     if(harp){
+      n.pitch=limit(n.pitch,60,79);
+      n.bendShape='scoop';
+      n.bendFrom=n.bendFrom&&n.pitch>60?limit(n.bendFrom,-.5,-.35):0;
+      n.bendMs=limit(n.bendMs??86,65,110);
+      breath(controls,channel,start,span,true,duration>=.5);
       // Layer 97+ contains a real vibrato. Keep the wheel still after its
       // initial approach. A quick reed change should never trigger this layer.
       const sustained=n.harpVib&&span>=960;
@@ -98,7 +121,7 @@ export function phraseBends(notes,controls,channel,tps,program,song){
     const delay=Math.max(.17,attack+.048);
     const rate=n.vibratoHz??(guitar?6.16:5.25);
     const depth=harp||n.modulate?0:n.vibrato;
-    const continuous=depth||shape==='dip'||shape==='fall';
+    const continuous=!!depth;
     const secs=continuous?duration:attack;
     const steps=continuous?Math.ceil(secs/.012):n.bendFrom?10:1;
     for(let j=0;j<=steps;j++){

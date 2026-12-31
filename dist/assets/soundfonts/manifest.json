@@ -2339,56 +2339,6 @@
       "provenanceFile": "licenses/soundfonts/recorded/CLUSTER_1A.md"
     },
     {
-      "bank_id": "chicago_harp",
-      "filename": "chicago_harp.sf3",
-      "size_compressed_bytes": 2383456,
-      "sha256": "8c5d1ba9f539fbd412fbe5c2d7379142fef5338c832d997038212b0930dae492",
-      "instruments": [
-        {
-          "name": "Hohner Special 20",
-          "msb": 66,
-          "lsb": 0,
-          "patch": 22
-        }
-      ],
-      "id": "chicago_harp",
-      "path": "assets/soundfonts/specialist/chicago_harp.sf3",
-      "name": "Hohner Special 20",
-      "author": "Versilian Studios / VCSL",
-      "source_upstream": "https://github.com/sgossner/VCSL",
-      "commit_or_version": "7f9e4b50cf48d03092cbcb8091c77bc67cd81409",
-      "version": "0.26.0",
-      "sizeBytes": 2383456,
-      "license": "CC0-1.0",
-      "licenseFile": "licenses/soundfonts/recorded/CC0-1.0.txt",
-      "provenanceFile": "licenses/soundfonts/recorded/CLUSTER_1A.md"
-    },
-    {
-      "bank_id": "b3_drawbar",
-      "filename": "b3_drawbar.sf3",
-      "size_compressed_bytes": 490138,
-      "sha256": "e14ad356a4334199a0e522af534dc184481765f83fb95e89ebe0e0fff848c425",
-      "instruments": [
-        {
-          "name": "B3 Drawbar",
-          "msb": 67,
-          "lsb": 0,
-          "patch": 16
-        }
-      ],
-      "id": "b3_drawbar",
-      "path": "assets/soundfonts/specialist/b3_drawbar.sf3",
-      "name": "B3 Drawbar",
-      "author": "Roberto / FreePats",
-      "source_upstream": "https://freepats.zenvoid.org/Organ/DrawbarOrganEmulation/DrawbarOrganEmulation-SFZ-20190712.tar.xz",
-      "commit_or_version": "2019-07-12",
-      "version": "0.26.0",
-      "sizeBytes": 490138,
-      "license": "CC0-1.0",
-      "licenseFile": "licenses/soundfonts/recorded/CC0-1.0.txt",
-      "provenanceFile": "licenses/soundfonts/recorded/CLUSTER_1A.md"
-    },
-    {
       "bank_id": "tenor_honk",
       "filename": "tenor_honk.sf3",
       "size_compressed_bytes": 435144,
@@ -2442,6 +2392,56 @@
       "sizeBytes": 7906314,
       "license": "CC-BY-4.0",
       "licenseFile": "licenses/soundfonts/recorded/CC-BY-4.0.txt",
+      "provenanceFile": "licenses/soundfonts/recorded/CLUSTER_1A.md"
+    },
+    {
+      "bank_id": "chicago_harp",
+      "filename": "chicago_harp.sf3",
+      "size_compressed_bytes": 2469640,
+      "sha256": "72cb44a1bf70e690e8403e2805a3f48adc4e55154cbd1125f087e65a70efffa1",
+      "instruments": [
+        {
+          "name": "Hohner Special 20",
+          "msb": 66,
+          "lsb": 0,
+          "patch": 22
+        }
+      ],
+      "id": "chicago_harp",
+      "path": "assets/soundfonts/specialist/chicago_harp.sf3",
+      "name": "Hohner Special 20",
+      "author": "Versilian Studios / VCSL",
+      "source_upstream": "https://github.com/sgossner/VCSL",
+      "commit_or_version": "7f9e4b50cf48d03092cbcb8091c77bc67cd81409",
+      "version": "0.26.0",
+      "sizeBytes": 2469640,
+      "license": "CC0-1.0",
+      "licenseFile": "licenses/soundfonts/recorded/CC0-1.0.txt",
+      "provenanceFile": "licenses/soundfonts/recorded/CLUSTER_1A.md"
+    },
+    {
+      "bank_id": "b3_drawbar",
+      "filename": "b3_drawbar.sf3",
+      "size_compressed_bytes": 490138,
+      "sha256": "e14ad356a4334199a0e522af534dc184481765f83fb95e89ebe0e0fff848c425",
+      "instruments": [
+        {
+          "name": "B3 Drawbar",
+          "msb": 67,
+          "lsb": 0,
+          "patch": 16
+        }
+      ],
+      "id": "b3_drawbar",
+      "path": "assets/soundfonts/specialist/b3_drawbar.sf3",
+      "name": "B3 Drawbar",
+      "author": "Roberto / FreePats",
+      "source_upstream": "https://freepats.zenvoid.org/Organ/DrawbarOrganEmulation/DrawbarOrganEmulation-SFZ-20190712.tar.xz",
+      "commit_or_version": "2019-07-12",
+      "version": "0.26.0",
+      "sizeBytes": 490138,
+      "license": "CC0-1.0",
+      "licenseFile": "licenses/soundfonts/recorded/CC0-1.0.txt",
       "provenanceFile": "licenses/soundfonts/recorded/CLUSTER_1A.md"
     }
   ]

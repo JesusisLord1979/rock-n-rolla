@@ -8,9 +8,13 @@ const output = fileURLToPath(new URL('../../docs/', import.meta.url));
 
 // GitHub Pages supports main /docs. Publish only the static runtime and notices.
 await mkdir(output, {recursive:true});
-for (const name of ['index.html', 'sw.js', 'dist', 'assets', 'licenses', 'package.json', 'listen', 'listen26', 'blueprints']) {
+for (const name of ['index.html', 'sw.js', 'dist', 'assets', 'licenses', 'package.json', 'listen', 'listen26', 'chicago', 'blueprints']) {
   // The iOS download distributes the older 30-second panel separately.
   if(name==='listen'&&!(await readdir(project)).includes('listen'))continue;
+  if(name==='chicago'){
+    const files=await readdir(join(project,name));
+    if(files.sort().join(',')!=='a.wav,b.wav,c.wav,d.wav,index.html')throw Error('Incomplete Chicago blind check');
+  }
   if(name==='listen'||name==='listen26'){
     // Opaque WAV names change with each panel. Never publish evaluation
     // keys or leave old samples in circulation across listening rounds.

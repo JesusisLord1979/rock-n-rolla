@@ -77,6 +77,15 @@ function upright(ctx,slow,turn,feature,stop,split){
   const pitch=n=>at(n,39);
   const pluck=(t,m,len,v)=>bass(t,m,len,v/290,{targetVelocity:v});
   const base=pitch(root);
+  // In the bounce the low voice takes over after the stop on four
+  // and sets up the bridge on eight. Keep the little climb in E2–C3.
+  if(!slow&&!final&&sec.key!=='bridge'&&beats>=4&&(bar+1)%4===0){
+    (sec.bassPickups??=[]).push(bar);
+    const floor=Math.max(40,Math.min(44,base));
+    pluck(0,base,stop?.57:1.4,85);
+    [2,2+off,3,3+off].forEach((t,i)=>pluck(t,floor+[0,2,4,4][i],i===3?.31:.37,[81,73,79,68][i]));
+    return;
+  }
   if(final||stop){pluck(0,base,stop?.57:beats-.08,85);return;}
   if(feature){
     (sec.bassBreaks??=[]).push(bar);
@@ -125,10 +134,10 @@ function sing(ctx,slow,bridge,stop,turn,dominant,arc){
   const opening=arc>.5?middle:lowNote;
   const atHome=at(chord[0],low);
   function note(t,m,len,v,cry=false,grace=false){
-    const bend=cry?-1-.5*motif('breath'+bar+'/'+t):0;
+    const bend=cry?-.4-.45*motif('breath'+bar+'/'+t):0;
     lead(t,m,len,v,bend,0,voice,{
       ...(cry?{bendShape:'scoop',bendMs:bridge?150:145}:{}),
-      modulate:!grace,laybackMs:bridge?25:28,jitterMs:6,grace
+      breathSwell:bridge&&!grace,modulate:!grace,laybackMs:bridge?25:28,jitterMs:6,grace
     });
   }
   function grace(t,target){
@@ -142,6 +151,24 @@ function sing(ctx,slow,bridge,stop,turn,dominant,arc){
   }
   if(stop){note(0,opening,.52,.238,true);return;}
   const odd=bar%2===1;
+  if(bridge&&beats>=4){
+    // Inhale on the last beat of the long call. Every other call anticipates
+    // the next harmony, allowing a second, longer breath before the reply.
+    if(!odd){
+      note(0,opening,1.24,.241,true);
+      grace(1+off-.16,apex);
+      note(1+off,apex,1.08,.224);
+      if(bar%4===2&&!last){
+        const target=tones(sec.chords[bar+1])[0];
+        note(3+off,target,1.12,.212);
+      }
+    }else{
+      const entry=bar%4===3?2:1;
+      note(entry,middle,1.15,.239,true);
+      if(entry===1)note(2+off,lowNote,.84,.22);
+    }
+    return;
+  }
   if(!odd){
     // Answer the opening's short, low call with a higher sustained phrase.
     // A bridge solo leans into the third or seventh ahead of the return.
@@ -191,7 +218,7 @@ export function doo(spec,roll){
       const {bar,sec,final,tonic,beats,oohs,chord}=ctx;
       const bridge=sec.key==='bridge',tag=sec.key==='outro';
       if(slow&&tag)sec.name='Tag';
-      const feature=!slow&&!bridge&&!final&&bar===sec.bars-2;
+      const feature=!slow&&!bridge&&!final&&bar===5;
       const turn=slow&&!final&&(bar+1)%4===0;
       const stop=!slow&&!bridge&&!final&&bar%8===3;
       const split=slow&&tag&&bar===2&&beats>=4;

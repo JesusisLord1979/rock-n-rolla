@@ -47,7 +47,7 @@
   ["bro_country", "Bro-country", "country", 96, "clean", "0368ce", "modern"],
   ["brooklyn_drill_ny_drill", "Brooklyn drill / NY drill", "drill", 142, "saw", "069b", "modern"],
   ["cajun_modern_revival", "Cajun (modern revival)", "world", 145, "accordion", "246ace", "modern"],
-  ["chicago_blues", "Chicago blues", "blues_electric", 100, "harp", "02468ac", "mono", "launch"],
+  ["chicago_blues", "Chicago blues", "blues_electric", 112, "harp", "02468ac", "mono", "launch"],
   ["chicago_gospel", "Chicago gospel", "gospel", 119, "piano", "468ce", "disc"],
   ["chicago_house_original", "Chicago house (original)", "house", 122, "rhodes", "26ae", "glass"],
   ["chicago_jazz", "Chicago jazz", "jazz_combo", 156, "clar", "48ce", "disc"],

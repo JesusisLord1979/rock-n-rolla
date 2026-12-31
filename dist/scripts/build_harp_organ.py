@@ -10,6 +10,7 @@ from urllib.parse import quote
 
 import numpy as np
 from scipy.io import wavfile
+from scipy.signal import resample
 
 from build_electronic_banks import ROOT, Zone, build
 from build_recorded_banks import BASE, NOTICES, validate, verify
@@ -28,6 +29,30 @@ def read(source):
     return x.astype(float)
 
 
+def pitch(wave,key):
+    """Median fundamental over the recorded sustain, excluding onset and release."""
+    size,fft=8192,32768
+    rate=44100
+    ref=440*2**((key-69)/12)
+    center=ref*fft/rate
+    low,high=round(center*.92),round(center*1.08)
+    taper=np.hanning(size)
+    estimates=[]
+    for frame in np.lib.stride_tricks.sliding_window_view(wave,size)[::size//2]:
+        spec=np.abs(np.fft.rfft(frame*taper,fft))
+        k=low+np.argmax(spec[low:high])
+        if not low<k<high:continue
+        a,b,c=np.log(spec[k-1:k+2]+1e-20)
+        offset=.5*(a-c)/(a-2*b+c) if 2*b>a+c else 0
+        estimates.append((spec[k],1200*np.log2((k+offset)/center)))
+    level,cent=np.array(estimates).T
+    voiced=cent[level>.26*level.max()]
+    crop=max(1,len(voiced)//8)
+    if len(voiced)<6:raise ValueError(f'Missing sustain for {key}')
+    return float(np.median(voiced[crop:-crop]))
+
+
+
 def harmonica(work,download):
     url='https://raw.githubusercontent.com/sgossner/VCSL/'+NOTES['commit']+'/'
     verify(work/'LICENSE',url+'LICENSE',CC0,download)
@@ -36,6 +61,8 @@ def harmonica(work,download):
     with ThreadPoolExecutor(4) as pool:
         list(pool.map(check,NOTES['files']))
     zones=[]
+    calibration=[]
+    soft_g4=None
     for articulation,velocity in [('Soft',(1,65)),('Normal',(66,96)),('Vib',(97,127))]:
         sources={}
         for entry in NOTES['files']:
@@ -43,17 +70,35 @@ def harmonica(work,download):
             if path.parent.name!=articulation:
                 continue
             note=path.stem.split('_')[-1]
-            # VCSL calls middle C C3. Normal lacks G3. Interpolate between
-            # its two neighbours instead of duplicating a velocity layer.
+            # VCSL calls middle C C3. Use the recorded straight G4 for the
+            # missing normal attack instead of stretching neighbouring reeds.
             key=12*(int(note[1])+2)+{'C':0,'E':4,'G':7}[note[0]]
             sources[key]=path
+        if articulation=='Soft':
+            soft_g4=sources[67]
+        if articulation=='Normal':
+            sources.setdefault(67,soft_g4)
         keys=sorted(sources)
         for i,key in enumerate(keys):
-            lo=55 if i==0 else (keys[i-1]+key)//2+1
+            lo=60 if i==0 else (keys[i-1]+key)//2+1
             hi=96 if i==len(keys)-1 else (key+keys[i+1])//2
-            zones.append(Zone(f'Hohner-{articulation}-{key}',key,(lo,hi),velocity,read(work/sources[key]),
+            raw=read(work/sources[key])
+            cents=pitch(raw,key)
+            if abs(cents)>60:raise ValueError(f'Unexpected tuning for {sources[key]}')
+            # Lower a sharp voice by spreading the entire take over more
+            # frames. Retain the attack, natural vibrato and complete release.
+            tuned=resample(raw,round(len(raw)*2**(cents/1200)))
+            after=pitch(tuned,key)
+            if abs(after)>.6:raise ValueError(f'Calibration failed at {key}: {after}')
+            name=f'Hohner-{articulation}-{key}'
+            calibration.append(dict(name=name,source=sources[key].name,root=key,
+                keys=[lo,hi],velocity=velocity,hz=round(440*2**((key-69)/12),4),
+                beforeCents=round(cents,3),afterCents=round(after,3)))
+            zones.append(Zone(name,key,(lo,hi),velocity,tuned,
                               release_tc=-4550,sample_rate=44100,quality=6))
-    assert len(zones)==29
+    assert len(zones)==30 and len({item['source'] for item in calibration})==29
+    report=ROOT/'tests/reports/v026-harp-tuning.json'
+    report.write_text(json.dumps(dict(a4Hz=440,zones=calibration),indent=2)+'\n')
     return zones
 
 
@@ -95,9 +140,13 @@ if __name__=='__main__':
     parser.add_argument('--download',action='store_true')
     args=parser.parse_args()
     rows=[emit('chicago_harp',VCSL,'Versilian Studios / VCSL',NOTES['commit'],'Hohner Special 20',66,22,
-               harmonica(args.cache,args.download),(55,96)),
+               harmonica(args.cache,args.download),(60,96)),
           emit('b3_drawbar',FREEPATS,'Roberto / FreePats','2019-07-12','B3 Drawbar',67,16,
                organ(args.cache,args.download),(33,98))]
+    from check_harp_pitch import audit
+    report=ROOT/'tests/reports/v026-harp-tuning.json'
+    result=audit(BASE/'specialist/chicago_harp.sf3',report,pitch)
+    report.write_text(json.dumps(result,indent=2)+'\n')
     path=BASE/'manifest.json'
     m=json.loads(path.read_text())
     m['banks']=[b for b in m['banks'] if b['id'] not in {r['id'] for r in rows}]+rows

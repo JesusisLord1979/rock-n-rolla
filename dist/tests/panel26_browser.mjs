@@ -26,6 +26,37 @@ try{
   assert.equal(result.lead,'B3 Drawbar');
   assert.equal(result.keys,'Living Room Piano');
   assert.equal(result.amp,'off');assert(result.stereo&&result.peak>0);
+  await page.goto(base+'chicago/index.html');
+  const trials=new Set();
+  await page.setViewportSize({width:375,height:735});
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  for(let i=0;i<4;i++){
+    assert(await page.isDisabled('#next'));
+    assert(!await page.isVisible('#result'));
+    const src=await page.locator('audio').evaluate(async a=>{
+      a.playbackRate=4;
+      await a.play();
+      return a.currentSrc;
+    });
+    trials.add(src);
+    await page.waitForFunction(()=>document.querySelector('audio').ended);
+    assert.equal(await page.locator('audio').evaluate(a=>a.duration),4.8);
+    await page.selectOption('#groove',{label:'Unsure'});
+    await page.selectOption('#pitch',{label:'Unsure'});
+    await page.fill('#notes','Question '+i);
+    if(i===1){
+      await page.click('#back');
+      assert.equal(await page.inputValue('#notes'),'Question 0');
+      await page.click('#next');
+      assert.equal(await page.inputValue('#notes'),'Question 1');
+    }
+    await page.click('#next');
+  }
+  assert.equal(trials.size,4);
+  assert.equal(await page.innerText('#summary'),'0 of 4 grooves identified');
+  const receipt=await page.inputValue('#report');
+  for(const n of [90,91,92,93])assert(receipt.includes('Session '+n));
+  console.log('PASS four Chicago samples, mobile controls, local feedback and reveal');
   await checkPanel(base+'listen26/index.html');
   // Chromium normally supplies Web Crypto even to a locally opened file.
   await page.addInitScript(()=>Object.defineProperty(globalThis,'crypto',{value:undefined}));

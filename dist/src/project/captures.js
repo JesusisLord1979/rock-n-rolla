@@ -173,7 +173,7 @@ export async function processRecordedRig(bundle,perf,base,guard=()=>{},signal,op
         guitarEQ(part.stems.lead,sr,'presence');
         inserts.push('presence');
       }
-      const driveDb=chicago&&settings.flavor!=='west_side'?5.5:8;
+      const driveDb=chicago?5.5:8;
       part.stems.lead=await applyNeuralAmp(part.stems.lead,sr,{preset:'deluxe',driveDb,cabinet:'none'},
         {signal,assetBaseUrl:base?new URL('assets/nam/',base).href:undefined});
       guard();

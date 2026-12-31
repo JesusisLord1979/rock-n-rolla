@@ -1,38 +1,43 @@
-# Song Workshop 0.26.0 RC2 · Cluster 1A
+# Song Workshop 0.26.0 RC3 · Cluster 1A
 
-This candidate follows [Cluster 1A RC1](https://github.com/JesusisLord1979/rock-n-rolla/commit/0a5be9318c4e1aee590d7553bf0458a0a3ec555b). Human recognition is still pending. The 361-style acoustic reports farther down this file are historical results for v0.25.
+This candidate follows [RC2](https://github.com/JesusisLord1979/rock-n-rolla/commit/a140225350cd636eadb5a3f222ae790533c70a05). Human recognition is pending. The 361-style acoustic reports farther down this file describe v0.25.
 
 ## First listen
 
-Try **Launch Core** and use **Sessions 90–105** to compare nine variations. Try 90 for the Hohner through a small tweed-style drive and speaker, 95 for the low honking tenor, 99 for the Deluxe guitar and 102 for brushes and a tenor bridge. The [session sheet](blueprints/cluster_1a.md) covers the four arrangements. Surf rock stays in Launch Core. The four Cluster 1B writers remain outside this release.
+Open **Feedback → Compare four Chicago openings** to hear [four shuffled excerpts](chicago/index.html). Each plays the first 4.8 seconds of a full 48 kHz mono session master. Identify the groove and note any pitch problem before revealing the sessions. Comments stay on your device. The separate twelve-clip panel tests recognition across genres.
 
-Choose **Raw Beginner**, **Working Band** or **Tight Studio** to change timing, velocity spread and intonation. The game can also supply per-player attributes. Use **Recording** to switch the lead or comping SoundFont. The modeled B3 Drawbar has a rotating speaker. Its horn and drum turn at different speeds. Alto and baritone use the recorded MTG bank. The two tenor articulations come from separate recordings. Direct electric and bullet harp answer each other on independent MIDI channels. The [instrument credits](licenses/soundfonts/recorded/CLUSTER_1A.md) distinguish recorded and modeled sources.
+| Session | Key and tempo | Listen for |
+|---|---|---|
+| 90 · Smokestack | E, 112 BPM | A 12/8 pedal with low guitar curls and two open bars after the harp calls |
+| 91 · Spoonful | E, 86 BPM | Bass and guitar hit together, then leave space for the harp and electric guitar |
+| 92 · Darlin’ | A, 128 BPM | A bouncing 12-bar shuffle with chord-relative handoffs and piano triplets |
+| 93 · Midnight Crawl | G, 82 BPM | A second stop-time take in a different register |
 
-## Changes since RC1
+The session titles are reference labels for original arrangements. Old Chicago variant IDs reopen in the nearest tempo window. The three default ranges are 82–94, 104–116 and 124–134 BPM. A manual value in a gap selects the closest boundary.
 
-* Chicago Blues trades two- and four-bar harp and guitar phrases. The mic drive and 79 ms slapback stay with the harp even when the guitar leads. The guitar has its own presence lift, Deluxe amp and cabinet. The harp uses recorded vibrato only on long endings. Bends, slides, short rakes and muted strokes follow the active instrument.
-* Jump Blues straightens the ride at higher tempos. Listen for a late skip, strong pedal hat, softer ghost notes and a short walking-bass gate. Piano octaves roll through solo breaks. Brass and sax punch together in the closing shout.
-* Early R&B leaves room after guitar double-stops. The piano rolls in triplets, claps sit behind the chorus snare and a tenor scoop crosses into the returning chorus. A 5 kHz cut follows the Deluxe before the speaker.
-* Doo-Wop adds a selectable lead and an optional three-part backing arrangement using GeneralUser GS Voice Oohs. The backing voices enter separately, swell and fade on CC11, then fall silent through the tenor bridge. The ribbon filter and modeled hall act on that part alone.
-* A piano or organ substitution cancels lead bends and detuning. Automatic guitar and bullet-mic inserts now follow the actual patch. Player ability takes priority over a manual skill setting, then the preset (42, 78 or 96).
-* The listening page can score all twelve responses without Web Crypto. It retains answers if scoring needs a retry. Offline installation includes the panel and supports byte-range playback of the clips.
+## Changes since RC2
+
+* The 29 CC0 VCSL Hohner takes cover 30 zones. A straight Soft G4 supplies the missing Normal G4 for keys 66–69. Each complete recording is tuned to A=440. The largest absolute median error after Vorbis decoding was 0.064 cent. See the [calibration report](tests/reports/v026-harp-tuning.json).
+* The harmonica stays within C4–G5. A 65–110 ms scoop resolves into the recorded sustain. Expression fades from 105 to 55 on long tails. Midrange compression feeds the tweed drive at gain 6.5. Blue thirds curl by 0.25–0.35 semitone. Wind and brass intonation offsets stay within 2.5 cents in Cluster 1A.
+* Jump Blues introduces a short horn hook in the opening bar. Tenor scoops stop at 0.7 semitone. In Early R&B the guitar has two bars before the brass answer. The gospel piano emphasizes the second and fourth beats in triplets.
+* Doo-Wop uses gentler scoops, low pickups on four and eight, and a breathing tenor bridge. The optional backing voices fall silent in the bridge.
 
 ## Engine changes
 
-* The 24 local SoundFonts total 60,252,482 bytes against a 100 MB budget. All 332 exact preset addresses are checked. The Direct electric guitar matches its v0.25 SHA-256, including the complete decay of each note. The automatic Deluxe speaker chain keeps extra headroom for the cabinet response.
+* The 24 local SoundFonts total 60,338,666 bytes against a 100 MB budget. All 332 exact preset addresses are checked. The Direct electric guitar matches its v0.25 SHA-256, including the complete decay of each note. The automatic Deluxe speaker chain keeps extra headroom for the cabinet response.
 * 6/8 and 12/8 use dotted beats. MIDI tempo, performance time and DAWproject exports agree. Catalog and editor accept 2/4. Standard bass respects the E1 floor. Low metal breakdowns can use a sub range.
 * The recorded stick and brush kits retain their core hits. An independent percussion lane carries claps, tambourines, cowbells, vibraslap and higher hand percussion. The exported drum sequence keeps the original pitches.
 * Four new mono rooms, 48 kHz playback, a 3.2-second release tail and specialist voice routing work through the same SpessaSynth 4.4.16 path in Studio and the game module. The spring impulse is recorded and the added hall is modeled.
 
 ## Release evidence
 
-[The four-style matrix](tests/reports/v026-cluster1a.json) covers 40 eight-bar masters, ten seeded takes per style. All measured −14 LUFS to the meter's reported precision. The closest of the 60 within-round comparisons measured 1.554 against a 0.28 minimum. Mean fingerprints gave a closest distance of 2.411. These are objective measurements of the sampled passages. They cannot establish genre recognition or mobile-device performance.
+[The four-style matrix](tests/reports/v026-cluster1a.json) covers 40 eight-bar masters, ten seeded takes per style. All measured −14 LUFS to the meter's reported precision. The closest of the 60 within-round comparisons measured 1.859 against a 0.28 minimum. The closest genre averages were Jump Blues and Early R&B at 2.693. With normalization across all 40 takes, the three Darlin’ seeds each cleared all ten Jump and all ten Early R&B takes. The respective minimum distances were 2.688 and 1.847. These are objective measurements of the sampled passages. They cannot establish genre recognition or mobile-device performance.
 
-The regenerated scores for Sessions 01–29 matched the v0.19 fixtures. A second check rendered Sessions 01, 20 and 29 and compared the instrument presets, Float32 PCM and WAV files byte for byte. The 361-style sweep exercised 2,888 arrangements. Those are score and routing checks. The 40 acoustic measurements cover just the four styles above.
+The v0.25 Surf Rock comparison uses the archived engine at afcd21a. Section scores and left and right PCM hashes match on the complete fast take and the opening sections of mid and slow takes. At 160 BPM the fast take contained 258 tom hits. Its peak was −2.75 dBFS and the release peak was −27.13 dBFS. The shared master and limiter are unchanged. Run `node tests/surf26_browser.mjs ../docs` to compare with the [reference hashes](tests/reports/v026-surf-reference.json).
 
-The browser panel was exercised with Web Crypto enabled and disabled over local HTTP. It preserved all twelve choices and comments after a forced scoring error. Direct file navigation was blocked by the managed browser. On-device Safari and Bluetooth playback still need a hardware check.
+The browser panel was exercised with Web Crypto enabled and disabled over local HTTP. It preserved all twelve choices and comments after a forced scoring error. On-device Safari and Bluetooth playback still need a hardware check.
 
-Run `npm run build:pages`, `npm run test:catalog`, `npm run test:26`, `npm run test:pages` and `node tests/catalog_sweep.mjs` from the Workshop source folder. See the [browser matrix](tests/reports/v026-pillar2.json) and [guitar probe](tests/reports/v026-guitar.json). To generate a first-section preview use `node scripts/session_clip.mjs 95 tenor.wav`. Add `--full` to keep the entire mono master, including the release tail.
+Run `npm run build:pages`, `npm run test:catalog`, `npm run test:26`, `npm run test:pages` and `node tests/catalog_sweep.mjs` from the Workshop source folder. See the [browser matrix](tests/reports/v026-pillar2.json) and [guitar probe](tests/reports/v026-guitar.json). To generate a first-section preview use `node scripts/session_clip.mjs 95 tenor.wav`. Add `--full` to keep the entire mono master, including the release tail. To rebuild the four Chicago clips, render Sessions 90–93 with `--full` to 90.wav through 93.wav in one scratch directory, then pass that directory to `python3 scripts/chicago_audition.py`. Rebuild Pages afterwards.
 
 Open **Feedback → Cluster 1A sound check** to label twelve 4.8-second excerpts. Copy the report for review. The recognition target is all four styles in under five seconds apiece. Keep this release marked RC until a human listener has completed the test. The five longer listening sessions below concern the older catalog.
 

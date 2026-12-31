@@ -54642,7 +54642,7 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     honk: ["tenor_honk", 66, "brass_sax_lead", "Tenor Honk", 44, 88, "lead", 66],
     alto: ["solo_saxes", 65, "alto_sax", "MTG Alto Sax", 49, 81, "lead", 66],
     bari: ["solo_saxes", 67, "bari_sax", "MTG Baritone Sax", 36, 69, "lead", 66],
-    harp: ["chicago_harp", 22, "harmonica_chicago_amp", "Hohner Special 20", 55, 96, "lead", 66],
+    harp: ["chicago_harp", 22, "harmonica_chicago_amp", "Hohner Special 20", 60, 96, "lead", 66],
     b3: ["b3_drawbar", 16, "hammond_b3_organ", "B3 Drawbar", 33, 98, "lead", 67],
     uprightBass: ["upright_bass", 32, null, "Upright Bass", 28, 67, "bass", 66],
     brushKit: ["brush_kit", 40, null, "Brush Kit", 35, 59, "drums", 128],
@@ -54815,6 +54815,7 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
     direct: { owner: "lead", channel: 3 },
     jazz: { owner: "lead", channel: 3 },
     // RC1 imports
+    livingPiano: { owner: "chords", channel: 11 },
     oohsPad: { owner: "chords", channel: 10, instrument: "voice_oohs", gm: true },
     honk: { owner: "lead", channel: 4 },
     harp: { owner: "lead", channel: 7, instrument: "harmonica_chicago_amp" },
@@ -54860,7 +54861,7 @@ ${this.comment.replaceAll(/ +$/gm, "")}` : ""}`);
   // package.json
   var package_default = {
     name: "rock-n-rolla-song-workshop",
-    version: "0.26.0-rc.2",
+    version: "0.26.0-rc.3",
     description: "Rock N Rolla Song Workshop \u2014 Cluster 1A",
     main: "dist/rnr_engine.esm.js",
     directories: {

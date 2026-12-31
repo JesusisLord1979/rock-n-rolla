@@ -2,11 +2,11 @@
 
 [Open the Workshop](https://jesusislord1979.github.io/rock-n-rolla/) · [Blind listening room](https://jesusislord1979.github.io/rock-n-rolla/listen/)
 
-**v0.26.0 RC2 · Cluster 1A** continues the v0.19 Basement Circuit codebase. Studio has one picker for the 361 game styles. Session recall and project import still understand older arrangements.
+**v0.26.0 RC3 · Cluster 1A** continues the v0.19 Basement Circuit codebase. Studio has one picker for the 361 game styles. Session recall and project import still understand older arrangements.
 
 [Cluster 1A session sheet](docs/blueprints/cluster_1a.md) · [SoundFont sources](dist/licenses/soundfonts/recorded/CLUSTER_1A.md)
 
-Choose **Launch Core** to find Chicago Blues, Jump Blues, Early R&B, Doo-Wop and Surf rock. Try 90 for harp and direct electric guitar, 95 for the honking tenor, 99 for guitar and horn replies, and 102 for a ballad in B♭. Switch **Backing oohs** off and on to compare the arrangement behind the melody. The **Feedback** tab opens the 12-clip blind sound check. Human identification is pending.
+Choose **Launch Core** to find Chicago Blues, Jump Blues, Early R&B, Doo-Wop and Surf rock. Try 90 for the rolling 12/8 harp vamp, 91 and 93 for the stop-time stomp, 92 for a 12-bar shuffle, 95 for the honking tenor, 99 for guitar and horn replies, and 102 for a ballad in B♭. Switch **Backing oohs** off and on to compare the arrangement behind the melody. The **Feedback** tab opens the 12-clip blind sound check and a separate four-clip Chicago test for groove and pitch. Human identification is pending.
 
 Choose **Surf rock**, leave key and tempo on **Auto**, then press **Generate** for another take. Switch between Slow, Mid-tempo and Fast to hear the lead register, rhythm section and harmony change together. Moving the slider sets the current take. **Lock BPM on Generate** carries that tempo forward. In Recording, compare the spring tank, cabinet and era controls. A finished mix uses the native media player at 48 kHz by default.
 

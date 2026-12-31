@@ -13,7 +13,7 @@ export function jump(spec,roll){
     },
     play({bar,sec,random,motif,root,third,fifth,base,next,off,beats,pulse,hit,bass,comp,lead,at,answer,final}){
       const shout=sec.key==='chorus',solo=['bridge','solo'].includes(sec.key);
-      // The front-line take opens with the repeated reed attack. The
+      // The front-line take opens with the syncopated reed hook. The
       // pianist gets more space, with a short horn reply every four bars.
       const honk=solo||bar%4===2||!piano&&bar%4===0;
       const pianoTurn=piano&&(bar%4===1||bar%4===3);
@@ -66,7 +66,7 @@ export function jump(spec,roll){
         for(let k=0;k<8;k++)comp(2+k/4,[top+(k%2)*12],.21,.18,
           {unswung:true,targetVelocity:(k%2?84:75)-k});
         lead(0,sax+third,.66,.244,-.57);
-        lead(1,sax+7,.52,.282,-.8);
+        lead(1,sax+7,.52,.282,-.64);
         return;
       }
       if(punches){
@@ -76,37 +76,36 @@ export function jump(spec,roll){
         for(const [t,n] of riff){
           if(t>=beats)continue;
           const note=at(root+n,53);
-          lead(t,note,.35,.319,-.51,0,'honk',{pocketMs:4});
+          lead(t,note,.35,.319,-.51,0,'honk',{pocketMs:4,bendMs:68});
           lead(t,note,.35,.238,0,0,'brassStab',{pocketMs:4});
         }
         return;
       }
-      if(final){lead(0,sax+12,beats-.28,.321,-.49,.096);return;}
-      if(honk||shout){
-        // A bark on a low fifth or flat seventh, then a breath. The last
-        // phrase changes to the sustained reed with a wide scoop and shake.
+      if(final){lead(0,sax+12,beats-.28,.321,-.49,.15,null,{bendMs:81});return;}
+      if(honk||shout||bar===0){
+        // The front line states a short hook, then answers on the sustained
+        // tenor. Leave a longer gap for the pianist in the boogie take.
         const lowRoot=at(root,44);
-        const note=lowRoot+(motif('honk')<.59?10:7);
-        const bark=(t,pitch,accent,bend)=>lead(t,pitch,accent?.48:.28,
-          accent?.372:.246,bend,0,'honk');
-        if(answer){
-          bark(0,note,true,-.87);
-          bark(1,note,true,-.39);
-          bark(1+off,note,false,-.17);
-          if(bar%4===3)lead(2,note+12,1.53,.334,-1.42,.255);
-          else bark(2+off,lowRoot+third,true,-.63);
-        }else{
-          bark(0,note,true,-1.04);
-          bark(off,note,false,-.29);
-          bark(1,note,true,-.58);
-          if(shout||solo)bark(2,note,true,-.37);
-          lead(2+off,lowRoot+(motif('break')<.48?12:third),1.17,.315,-.97,.19);
+        const fall=motif('honk')<.5;
+        const pitches=fall?[7,10,7]:[3,4,7,9];
+        const times=fall?[0,1,1+off]:[0,off,1,1+off];
+        pitches.forEach((degree,i)=>{
+          const strong=times[i]%1===0;
+          lead(times[i],lowRoot+degree,strong?.45:.28,strong?.355:.261,
+            strong?-.61:-.42,0,'honk',{bendMs:strong?82:66});
+        });
+        if(!piano||solo||shout||!bar){
+          lead(2+off,lowRoot+(answer?10:12),1.21,.315,-.57,.16,null,{bendMs:88});
+        }
+        if(!bar&&!solo&&!shout){
+          lead(2,brass+fifth,.38,.228,0,0,'brassStab');
+          lead(3+off,brass+third,.27,.219,0,0,'brassStab');
         }
       }else if(!pianoTurn){
         const n=motif('top')<.5?12:9;
         lead(0,sax+third,.47,.274,-.44);
         lead(off,sax+7,.3,.238);
-        lead(1,sax+n,.94,.288,-.63,.08);
+        lead(1,sax+n,.94,.288,-.63,.14);
         if(random()<.55)lead(2+off,sax+7,.73,.247);
       }else{
         // The pianist fills the entire gap with octaves and a crushed third.

@@ -29,8 +29,8 @@ function pocket(ctx,gospel,stop){
     if(j===1&&!gospel)hit(j+off,'kick',.252);
     if(j===3)bass(j+off,next+Math.sign(low-next),.29,.229);
     // Leave a breath for the horns at the end of a two-bar sentence.
-    if(j===3&&answer)return;
-    const lift=(shout?6:0)+(gospel?3:0)-(sec.key==='bridge'?7:0);
+    if(j===3&&answer&&!gospel)return;
+    const lift=(shout?6:0)+(gospel?(j%2?7:1):0)-(sec.key==='bridge'?7:0);
     const order=rising?[0,1,2]:[1,2,0];
     for(let i=0;i<3;i++){
       const tone=order[(i+j%2)%3];
@@ -50,15 +50,15 @@ function riff({at,root,third,fifth,lead,off,motif,bar,sec},start){
   const count=2+Math.floor(3*motif('length'));
   const climb=motif('direction')<.5;
   const shout=sec.key==='chorus';
-  const punch=bar%4<2||motif('chop')<.38;
+  const punch=bar<2||motif('chop')<.38;
   if(punch){
     // On I and IV play 3–6–1. The dominant answers with 3–b7–9.
     lead(start,r+high,.33,shout?.309:.286,0,0,null,{dyad:shell,dyadMs:158});
   }else{
-    lead(start,r+(climb?third:12),count===2?.97:.42,.306,climb?-.98:-.43,.072);
+    lead(start,r+(climb?third:12),count===2?.97:.42,.306,climb?-.89:-.55,.072);
   }
   if(count===4)lead(start+off,r+(climb?fifth:inner),.27,.254);
-  if(count>=3)lead(start+1,r+(climb?inner:fifth),.39,.29,climb?-.47:0);
+  if(count>=3)lead(start+1,r+(climb?inner:fifth),.39,.29,climb?-.52:0);
   // A third (6–1 or b7–9), or its wider answer in sixths.
   const wide=motif('strings')<.5;
   const pair=wide?(climb?[fifth,12+third]:[third,12]):(climb?[inner,high]:[third,fifth]);
@@ -70,7 +70,7 @@ function riff({at,root,third,fifth,lead,off,motif,bar,sec},start){
 function horns({lead,root,at,third,fifth,off,bar,sec,random},start,gospel){
   const r=at(root,50);
   const shout=sec.key==='chorus';
-  const swell=bar%4===1||bar%4===3&&random()<(gospel?.72:.39);
+  const swell=bar%4===3&&(bar===3||random()<(gospel?.72:.39));
   if(swell){
     lead(start+off,r+fifth,1.16,.25,0,0,'brassSwell');
     return;
@@ -121,18 +121,16 @@ export function early(spec,roll){
       const stop=nextKey==='chorus'&&(last||longStop&&bar===sec.bars-2);
       if(stop)(sec.stopBars??=[]).push(bar);
       pocket(ctx,gospel,stop);
-      if(final){lead(0,at(root,55)+12,beats-.2,.288,-1.15,.129);return;}
+      if(final){lead(0,at(root,55)+12,beats-.2,.288,-.75,.129);return;}
       if(sec.key==='bridge'){tenor(ctx,stop);return;}
       if(stop){lead(0,at(root,50)+third,.51,.273,0,0,'brassStab');return;}
-      // Reverse the exchange in the chorus. No horn on the first downbeat:
-      // the bridge solo can finish before the section replies.
-      if(sec.key==='chorus'&&beats===4){
-        horns(ctx,0,gospel);
-        if(!last)riff(ctx,2);
-      }else{
-        riff(ctx,0);
-        horns(ctx,2,gospel);
-      }
+      // Two whole bars to the guitarist, two to the section. The stop
+      // before the hook replaces the last answer with a single pickup.
+      const phase=bar%4;
+      if(phase<2){
+        const afterSolo=sec.key==='chorus'&&!bar;
+        riff(ctx,beats>=4&&(phase||afterSolo)?1:0);
+      }else horns(ctx,phase===3&&beats>=4?2:0,gospel);
     }
   };
 }

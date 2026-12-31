@@ -1,0 +1,41 @@
+[
+  {
+    "tempoFeel": "fast",
+    "bpm": 160,
+    "seed": 23456,
+    "score": "9573c5d1c96ac9a0281779d5a7f7fe37be956ec707a2c5223e5e16471c8a7a04",
+    "full": true,
+    "toms": 258,
+    "peak": 0.7290019392967224,
+    "tail": 0.04402299225330353,
+    "spring": true,
+    "left": "bc0d361d48a34d21b947ce8de3991a68e537d620dd934bb840c3491a1d51f8fe",
+    "right": "c429e04de2b315497d28188682c7ef5dc9cacf4b9ff05c3a421c059d14f4e222"
+  },
+  {
+    "tempoFeel": "mid",
+    "bpm": 131,
+    "seed": 23456,
+    "score": "40370a52894149cf551743b0861d13fae390963d37a87e19ad3d2693027dc0c0",
+    "full": false,
+    "toms": 17,
+    "peak": 0.7055408954620361,
+    "tail": 0.15444612503051758,
+    "spring": true,
+    "left": "5dbb9efe0595ed787422fbf40fa7d5aceeeaabdae8eec6326a20b472bb1e6657",
+    "right": "e34ca27caf97df90190f80f5055ce9241c767be4058c4827fcf00fa6f8e07304"
+  },
+  {
+    "tempoFeel": "slow",
+    "bpm": 104,
+    "seed": 23456,
+    "score": "73a0ca5be6fc8c41660f3280c5b60788ff32f2e800ac6ea741e097468e37fc66",
+    "full": false,
+    "toms": 8,
+    "peak": 0.6793855428695679,
+    "tail": 0.170023575425148,
+    "spring": true,
+    "left": "3338415afe1d29664ab0dc87b88f61a336fdd11f1d60e1bd42e54a4cd5cffb56",
+    "right": "e64cfcf5a69f2df0694c3a1704335c1a3bdadda5e17fc4458b7a516ae667a6b4"
+  }
+]

@@ -146,7 +146,7 @@ $('next').onclick=async()=>{
  $('round').hidden=true;$('result').hidden=false;$('count').textContent='Complete';
  $('score').textContent=score+' of 12 identified';
  $('detail').textContent=fast+' correct in under five seconds. Copy your choices and notes below.';
- $('report').value='Rock N Rolla v0.26 RC2 · '+score+'/12 correct · '+fast+'/12 under 5 s\n\n'+lines.join('\n');
+ $('report').value='Rock N Rolla v0.26 RC3 · '+score+'/12 correct · '+fast+'/12 under 5 s\n\n'+lines.join('\n');
  $('copy').onclick=async()=>{
    try{await navigator.clipboard.writeText($('report').value);$('copy').textContent='Copied'}
    catch{$('report').select();$('copy').textContent='Select Copy on your device'}

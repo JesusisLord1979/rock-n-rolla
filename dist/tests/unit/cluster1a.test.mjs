@@ -39,8 +39,8 @@ for(const [id,profile] of Object.entries(roots))test(id+' · ten seeded performa
     assert.deepEqual(s.sections,score(id,seed).sections);
     assert.equal(voices.bass,'uprightBass');
     assert(voices.lead&&voices.chords);
-    assert.equal(voices.drums,id==='doo_wop'||flavor==='swamp'?'brushKit':'acousticKit');
-    assert.equal(voices.chords,id==='chicago_blues'&&flavor!=='west_side'?'clean':'livingPiano');
+    assert.equal(voices.drums,id==='doo_wop'?'brushKit':'acousticKit');
+    assert.equal(voices.chords,id==='chicago_blues'?'clean':'livingPiano');
     const bindings=bindRoutes(voices,manifest);
     for(const t of Object.values(p.tracks)){
       for(const voice of t.voices??[]){
@@ -71,17 +71,18 @@ for(const [id,profile] of Object.entries(roots))test(id+' · ten seeded performa
       }
     }
     if(id==='chicago_blues'){
-      assert.equal(bulletHarp(p),flavor!=='west_side');assert.equal(p.studio.capture,'us');
-      assert.equal(voices.lead,flavor==='west_side'?'direct':'harp');
-      assert.equal(flavor==='west_side'?voices.harp:voices.direct,flavor==='west_side'?'harp':'direct');
-      if(flavor!=='west_side')assert.equal(p.resolvedPrograms.lead.program,22);
-      else assert(s.sections[0].tokens.includes('b6:7'));
+      assert(bulletHarp(p));assert.equal(p.studio.capture,'us');
+      assert.equal(voices.lead,'harp');
+      assert.equal(voices.direct,flavor==='smokestack'?undefined:'direct');
+      assert.equal(p.resolvedPrograms.lead.program,22);
+      assert.deepEqual(new Set(s.sections[0].tokens),new Set(flavor==='darlin'?['1:7','4:7','5:7']:['1:7']));
     }
     if(id==='jump_blues'){
       assert.equal(voices.lead,'tenor');assert.equal(voices.brassStab,'brassStab');
       assert.equal(voices.honk,'honk');
       const barks=leads.filter(e=>e.responseVoice==='honk');
-      assert(barks.length>=12&&barks.some((e,i)=>e.midi===barks[i-1]?.midi&&e.bendFrom<-.5));
+      assert(barks.length>=12&&new Set(barks.slice(0,3).map(e=>e.midi)).size>=2);
+      assert(barks.every(e=>e.bendFrom>=-.7&&e.bendFrom<=-.4));
       assert(p.tracks.lead.voices.some(v=>v.id==='honk'&&v.patch.program===66));
       assert(s.sections[0].compEvents.some(e=>Math.min(...e.chordMidis)<48));
       assert(s.sections[0].drumEvents.some(e=>e.type==='snare'&&e.step8===2));
@@ -156,9 +157,9 @@ test('Saved eight-bar masters cover ten seeds per genre with measurable separati
         assert.deepEqual(r.laneInserts.honk,['reed_drive']);
       }
       if(id==='chicago_blues'){
-        const west=r.flavor==='west_side';
-        assert.deepEqual(r.laneInserts[west?'harp':'lead'],['harp_tweed','vintage-us.wav','slapback']);
-        assert.deepEqual(r.laneInserts[west?'lead':'direct'],['presence','deluxe.nam','vintage-us.wav']);
+        const train=r.flavor==='smokestack';
+        assert.deepEqual(r.laneInserts.lead,['harp_tweed','vintage-us.wav','slapback']);
+        assert.deepEqual(r.laneInserts.direct,train?undefined:['presence','deluxe.nam','vintage-us.wav']);
       }
       if(id==='rhythm_and_blues_original')assert.deepEqual(r.laneInserts.lead,['deluxe.nam','lowpass','vintage-us.wav']);
       if(id==='doo_wop'){
@@ -169,6 +170,17 @@ test('Saved eight-bar masters cover ten seeds per genre with measurable separati
     }
   }
   for(let i=0;i<10;i++)assert(auditPairs(rows.slice(4*i,4*i+4)).passed);
+  // One normalization over the 40 renders. Compare every Chicago bounce
+  // to every Jump and Early R&B take, regardless of their order or seed.
+  const {distanceMatrix}=await import('../../src/qa/features.js');
+  const all=distanceMatrix(rows.map((r,i)=>({id:String(i),features:r.features})));
+  const bounces=rows.filter(r=>r.id==='chicago_blues'&&r.flavor==='darlin');
+  assert(bounces.length);
+  for(const id of ['jump_blues','rhythm_and_blues_original']){
+    const pairs=all.pairs.filter(({a,b})=>[a,b].some(i=>rows[i].flavor==='darlin')&&[a,b].some(i=>rows[i].id===id));
+    assert.equal(pairs.length,10*bounces.length);
+    assert(pairs.every(pair=>pair.pass&&pair.distance>=.28));
+  }
   for(const pair of auditPairs(averages).pairs){
     assert(pair.pass&&pair.distance>=.28&&pair.differentLead);
     assert(pair.bpmDelta>.1&&pair.grooveDelta>.01&&pair.chordDelta>.01);

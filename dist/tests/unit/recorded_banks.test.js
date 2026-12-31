@@ -18,7 +18,7 @@ const expected = [
   ['honk',66,66,44,88,40,[91,127],48000],
   ['alto',66,65,49,81,66,[78,127],48000],
   ['bari',66,67,36,69,102,[54,94,127],48000],
-  ['harp',66,22,55,96,29,[65,96,127],44100],
+  ['harp',66,22,60,96,30,[65,96,127],44100],
   ['b3',67,16,33,98,16,[127],44100],
   ['acousticKit',128, 0,35,59,125,[32,55,79,104,127]]
 ];
@@ -48,7 +48,13 @@ for(const [id,msb,program,lo,hi,count,velocityLimits,rate=24000] of expected){
       }
       assert.deepEqual(layers.map(z=>[z.velRange.min,z.velRange.max]),
         velocityLimits.map((max,i)=>[i?velocityLimits[i-1]+1:1,max]),'velocity gaps or overlaps at key '+key);
-      assert.equal(new Set(layers.map(z=>hashes.get(z))).size,layers.length,'duplicate layers at key '+key);
+      const samples=layers.map(z=>hashes.get(z));
+      if(id==='harp'&&key>=66&&key<=69){
+        // VCSL has no Normal G4. Use its straight G4 at both velocities,
+        // never an extended E4 or a vibrato attack for the normal layer.
+        assert.equal(samples[0],samples[1]);
+        assert.notEqual(samples[1],samples[2]);
+      }else assert.equal(new Set(samples).size,layers.length,'duplicate layers at key '+key);
     }
     if(id==='acousticKit'){
       // The source has no tambourine. Its documented alias is the open hat at key 46.

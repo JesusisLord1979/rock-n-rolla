@@ -44,6 +44,7 @@ export const defaults={
 export const responses=Object.freeze({
  direct:{owner:'lead',channel:3},
  jazz:{owner:'lead',channel:3}, // RC1 imports
+ livingPiano:{owner:'chords',channel:11},
  oohsPad:{owner:'chords',channel:10,instrument:'voice_oohs',gm:true},
  honk:{owner:'lead',channel:4},
  harp:{owner:'lead',channel:7,instrument:'harmonica_chicago_amp'},
@@ -56,10 +57,9 @@ export const clusterRooms=Object.freeze({
  rhythm_and_blues_original:'atlantic_king_52',doo_wop:'doowop_hall_53'
 });
 function launchPalette(id,spec){
- const west=spec.flavor==='west_side',swamp=spec.flavor==='swamp';
  const palette={bass:'uprightBass',chords:'livingPiano',drums:'acousticKit'};
  switch(id){
-   case 'chicago_blues':return {...palette,lead:west?'direct':'harp',chords:west?'livingPiano':'clean',drums:swamp?'brushKit':'acousticKit'};
+   case 'chicago_blues':return {...palette,lead:'harp',chords:'clean'};
    case 'jump_blues':return {...palette,lead:'tenor'};
    case 'rhythm_and_blues_original':return {...palette,lead:'clean'};
    case 'doo_wop':return {...palette,lead:['jazz','clean'].includes(spec.topVoice)?spec.topVoice:'clarinet',drums:'brushKit'};

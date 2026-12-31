@@ -83,9 +83,16 @@ export function guitarEQ(stem,rate,kind){
 // asymmetric stage. Follow the speaker with a subdued mono hallway echo.
 export function bulletDrive(stem,rate,externalCab){
   const mono=stem.left,other=stem.right;
-  const cut=biquad(rate,'hp',195),cup=biquad(rate,'bell',1350,1.13,5);
-  for(let i=0;i<mono.length;i++)mono[i]=cup(cut((mono[i]+other[i])*.5));
-  driveCab(mono,rate,'harp_tweed',13,80,4850,125,.20,.09,false,externalCab);
+  const cut=biquad(rate,'hp',195),cup=biquad(rate,'bell',1350,1.13,3.6);
+  const attack=1-Math.exp(-1/(rate*.007)),release=1-Math.exp(-1/(rate*.08));
+  let level=0;
+  for(let i=0;i<mono.length;i++){
+    const dry=cut((mono[i]+other[i])*.5),mid=cup(dry)-dry;
+    const diff=Math.abs(mid)-level;
+    level+=diff*(diff>0?attack:release);
+    mono[i]=dry+mid/(1+5*level);
+  }
+  driveCab(mono,rate,'harp_tweed',6.5,80,4850,125,.20,.09,false,externalCab);
   const roll=biquad(rate,'lp',4000);
   let peak=0;
   for(let i=0;i<mono.length;i++){

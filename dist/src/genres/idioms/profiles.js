@@ -12,13 +12,13 @@ export const previous={
 
 export const roots={
   chicago_blues:{
-    era:'chess_mono_54',year:1954,band:[55,9600],limits:[78,124],meter:'4/4',
-    flavors:{south_side:[84,112],swamp:[96,118],west_side:[78,104]},
-    parts:['bullet harp and slide','woody shuffle','Chicago backbeat'],
+    era:'chess_mono_54',year:1954,band:[55,9600],limits:[82,134],meter:'4/4',
+    flavors:{smokestack:[104,116],spoonful:[82,94],darlin:[124,134]},
+    parts:['bullet harp and guitar replies','pedal, unison or boogie','Chicago backbeat'],
     contour:'blues calls and slide replies',cadence:'V7 IV7 I7 turnaround',
     chart:'1:7 1:7 1:7 1:7 4:7 4:7 1:7 1:7 5:7 4:7 1:7 5:7',
     keys:['verse','solo','verse'],bars:[12,12,12],pocket:[4,-1,1,5],
-    forbidden:['dry_harp','synth_bass','busy_comp_under_response']
+    forbidden:['dry_harp','synth_bass','busy_comp_under_response','ninth_shells','low_reeds']
   },
   jump_blues:{
     era:'jump_club_52',year:1952,band:[60,11600],limits:[132,168],meter:'4/4',
@@ -75,9 +75,24 @@ export function launchSettings(id,seed,tempo,options){
   const pick=lane=>draw(id,seed??0,lane);
   const choices=Object.keys(r.flavors);
   const forced=options.flavor;
-  if(forced!=null&&forced!=='auto'&&!choices.includes(forced))throw new RangeError('Unknown '+id+' flavor');
   let {bpm,tempoBand}=tempo;
   let flavor;
+  if(id==='chicago_blues'){
+    // Preserve deliberate meter edits. A seed or named session selects a
+    // coherent tempo window. Manual tempos in a gap snap to its nearer edge.
+    const distance=k=>Math.max(0,r.flavors[k][0]-bpm,bpm-r.flavors[k][1]);
+    const nearest=choices.reduce((a,b)=>distance(b)<distance(a)?b:a);
+    const retired=['south_side','swamp','west_side'].includes(forced);
+    if(forced&&forced!=='auto'&&!retired&&!choices.includes(forced))throw new RangeError('Unknown Chicago flavor');
+    flavor=choices.includes(forced)?forced:nearest;
+    tempoBand={spoonful:'slow',smokestack:'mid',darlin:'fast'}[flavor];
+    const [lo,hi]=r.flavors[flavor];
+    if(bpm<lo||bpm>hi)bpm=tempo.tempoFeel==='manual'?Math.min(hi,Math.max(lo,bpm)):
+      lo+Math.floor(pick('variant tempo')*(hi-lo+1));
+    const meter=options.meter??(flavor==='smokestack'?'12/8':'4/4');
+    return {flavor,tempoBand,bpm,meter,beatUnit:['6/8','12/8'].includes(meter)?3:2,capture:options.capture??'us'};
+  }
+  if(forced!=null&&forced!=='auto'&&!choices.includes(forced))throw new RangeError('Unknown '+id+' flavor');
   if(choices.includes(forced)){
     flavor=forced;
     if(tempo.tempoFeel!=='manual'){
@@ -89,19 +104,18 @@ export function launchSettings(id,seed,tempo,options){
     }
   }else{
     const eligible=choices.filter(k=>bpm>=r.flavors[k][0]&&bpm<=r.flavors[k][1]);
-    flavor=eligible[Math.floor(pick('variant')*eligible.length)]??(id==='doo_wop'?(bpm<100?'ballad':'bounce'):'south_side');
+    flavor=eligible[Math.floor(pick('variant')*eligible.length)]??(bpm<100?'ballad':'bounce');
   }
-  const automatic=['west_side','gospel_club','ballad'].includes(flavor)||flavor==='south_side'&&bpm<92?'12/8':'4/4';
+  const automatic=['gospel_club','ballad'].includes(flavor)?'12/8':'4/4';
   const meter=options.meter??automatic;
   const beatUnit=['6/8','12/8'].includes(meter)?3:2;
   const extra={};
-  if(id==='chicago_blues'||id==='rhythm_and_blues_original')extra.capture=options.capture??'us';
+  if(id==='rhythm_and_blues_original')extra.capture=options.capture??'us';
   if(id==='doo_wop'){
     const chosen=options.topVoice;
     const color=pick('top');
     extra.topVoice=!chosen||chosen==='auto'?(color<.42?'clarinet':color<.78?'clean':'jazz'):chosen;
     if(!['clean','clarinet','jazz'].includes(extra.topVoice))throw new RangeError('Unsupported doo-wop top voice');
   }
-  if(flavor==='west_side'&&(!options.mode||options.mode==='auto'))extra.mode='aeolian';
   return {flavor,beatUnit,meter,bpm,tempoBand,...extra};
 }

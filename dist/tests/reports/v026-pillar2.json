@@ -1,83 +1,72 @@
 {
-  "version": "0.26.0-rc.2",
-  "rendererVersion": "0.26.0-rc.2-spessasynth-core",
+  "version": "0.26.0-rc.3",
+  "rendererVersion": "0.26.0-rc.3-spessasynth-core",
   "executionStatus": "CURRENT_RUN",
   "group": "cluster",
   "pilotFingerprints": [
     {
       "id": "chicago_blues",
       "seed": 12345,
-      "bpm": 78,
-      "meter": "12/8",
-      "flavor": "west_side",
+      "bpm": 82,
+      "meter": "4/4",
+      "flavor": "spoonful",
       "era": "chess_mono_54",
-      "lead": "direct",
+      "lead": "harp",
       "presets": {
-        "lead": "EGuitar Bridge Dir.",
-        "harp": "Hohner Special 20",
-        "chords": "Living Room Piano",
+        "lead": "Hohner Special 20",
+        "direct": "EGuitar Bridge Dir.",
+        "chords": "EGuitar Cl. Br. Sm.",
+        "livingPiano": "Living Room Piano",
         "bass": "Upright Bass",
         "drums": "Muldjord Acoustic"
       },
       "routes": {
-        "lead": "direct",
-        "chords": "livingPiano",
+        "lead": "harp",
+        "chords": "clean",
         "bass": "uprightBass",
         "drums": "acousticKit",
-        "harp": "harp"
+        "direct": "direct",
+        "livingPiano": "livingPiano"
       },
       "inserts": [
-        "deluxe.nam",
-        "vintage-us.wav"
+        "vintage-us.wav",
+        "deluxe.nam"
       ],
       "laneInserts": {
         "lead": [
-          "presence",
-          "deluxe.nam",
-          "vintage-us.wav"
-        ],
-        "harp": [
           "harp_tweed",
           "vintage-us.wav",
           "slapback"
+        ],
+        "direct": [
+          "presence",
+          "deluxe.nam",
+          "vintage-us.wav"
         ]
       },
       "harpTweed": true,
       "features": {
-        "centroidHz": 2051.22295513597,
-        "low": 0.09663702127572342,
-        "mid": 0.46503602514744286,
-        "high": 0.4383269535768338,
-        "attacksPerSecond": 7.434375000000001,
-        "ioiEntropy": 2.458563308134426,
-        "pitchClassEntropy": 2.674389562218013,
-        "drumMelodicRms": 0.08526747570837064
+        "centroidHz": 632.2772015403856,
+        "low": 0.6575555688999154,
+        "mid": 0.24658488904202566,
+        "high": 0.09585954205805902,
+        "attacksPerSecond": 3.5875,
+        "ioiEntropy": 3.376961177250452,
+        "pitchClassEntropy": 2.1436492392715105,
+        "drumMelodicRms": 0.08119638810928533
       },
       "lufs": -14,
-      "peak": 0.44551363587379456,
+      "peak": 0.6612025499343872,
       "sampleRate": 48000,
       "releaseSec": 3.2,
       "pocket": {
-        "36@0": 0.1343115124153499,
-        "51@0": 0.09413092550790067,
-        "51@6": 0.07584650112866817,
-        "38@6": 0.13521444695259593,
-        "51@10": 0.05891647855530474,
-        "51@12": 0.09616252821670428,
-        "36@12": 0.12889390519187358,
-        "51@18": 0.0835214446952596,
-        "38@18": 0.13521444695259596,
-        "51@22": 0.057787810383747175
+        "36@0": 0.4479220112878399,
+        "51@0": 0.029245767060030785,
+        "38@6": 0.4417650076962545,
+        "38@18": 0.08106721395587481
       },
       "progression": {
-        "0.3.7.10>0.3.5.8": 0.17142857142857143,
-        "0.3.5.8>0.3.7.10": 0.17142857142857143,
-        "0.3.7.10>0.3.7.10": 0.2,
-        "0.3.5.8>0.3.5.8": 0.08571428571428572,
-        "0.3.7.10>0.3.6.8": 0.08571428571428572,
-        "0.3.6.8>2.5.7.11": 0.08571428571428572,
-        "2.5.7.11>0.3.7.10": 0.14285714285714285,
-        "0.3.7.10>2.5.7.11": 0.05714285714285714
+        "0.4.7.10>0.4.7.10": 0.9999999999999996
       }
     },
     {
@@ -92,8 +81,8 @@
         "lead": "Tenor Saxophone",
         "honk": "Tenor Honk",
         "chords": "Living Room Piano",
-        "brassSwell": "Brass Swell",
         "brassStab": "Brass Stab",
+        "brassSwell": "Brass Swell",
         "bass": "Upright Bass",
         "drums": "Muldjord Acoustic"
       },
@@ -103,8 +92,8 @@
         "bass": "uprightBass",
         "drums": "acousticKit",
         "honk": "honk",
-        "brassSwell": "brassSwell",
-        "brassStab": "brassStab"
+        "brassStab": "brassStab",
+        "brassSwell": "brassSwell"
       },
       "inserts": [],
       "laneInserts": {
@@ -117,17 +106,17 @@
       },
       "harpTweed": false,
       "features": {
-        "centroidHz": 790.1036212097936,
-        "low": 0.19348829557160127,
-        "mid": 0.7445917485101697,
-        "high": 0.06191995591822889,
-        "attacksPerSecond": 22.7125,
-        "ioiEntropy": 1.3585059502275771,
-        "pitchClassEntropy": 3.372036186596897,
-        "drumMelodicRms": 0.26628944849827463
+        "centroidHz": 794.2106490288371,
+        "low": 0.17219391189510477,
+        "mid": 0.7687308751900136,
+        "high": 0.05907521291488172,
+        "attacksPerSecond": 23.12395833333333,
+        "ioiEntropy": 1.3928174868138667,
+        "pitchClassEntropy": 3.3613184666529925,
+        "drumMelodicRms": 0.2513672697419361
       },
       "lufs": -14,
-      "peak": 0.5337258577346802,
+      "peak": 0.5348354578018188,
       "sampleRate": 48000,
       "releaseSec": 3.2,
       "pocket": {
@@ -205,17 +194,17 @@
       },
       "harpTweed": false,
       "features": {
-        "centroidHz": 1809.4107667613314,
-        "low": 0.17898111342652104,
-        "mid": 0.4276585360888507,
-        "high": 0.3933603504846282,
-        "attacksPerSecond": 13.9546875,
-        "ioiEntropy": 1.647751233540738,
-        "pitchClassEntropy": 3.013963113172562,
-        "drumMelodicRms": 0.1443641740693011
+        "centroidHz": 1203.6353376189643,
+        "low": 0.286481695914933,
+        "mid": 0.5164078094564578,
+        "high": 0.1971104946286091,
+        "attacksPerSecond": 13.467187500000001,
+        "ioiEntropy": 1.5700967122250966,
+        "pitchClassEntropy": 3.0297389706371,
+        "drumMelodicRms": 0.1769927731343912
       },
       "lufs": -14,
-      "peak": 0.45926421880722046,
+      "peak": 0.5320103168487549,
       "sampleRate": 48000,
       "releaseSec": 3.2,
       "pocket": {
@@ -284,17 +273,17 @@
       },
       "harpTweed": false,
       "features": {
-        "centroidHz": 620.4521794407425,
-        "low": 0.19623208866556469,
-        "mid": 0.7971007435936114,
-        "high": 0.006667167740824141,
+        "centroidHz": 615.0120177362566,
+        "low": 0.19929361305844845,
+        "mid": 0.7941823906811981,
+        "high": 0.006523996260353443,
         "attacksPerSecond": 7.604166666666667,
         "ioiEntropy": 2.9307886495222966,
         "pitchClassEntropy": 2.953887306871886,
-        "drumMelodicRms": 0.13876038461141005
+        "drumMelodicRms": 0.13745119310046153
       },
       "lufs": -14,
-      "peak": 0.8647946715354919,
+      "peak": 0.8487728238105774,
       "sampleRate": 48000,
       "releaseSec": 3.2,
       "pocket": {
@@ -343,71 +332,71 @@
   ],
   "normalization": {
     "centroidHz": {
-      "mean": 1317.7973806369596,
-      "sd": 621.3589598846311
+      "mean": 811.2838014811108,
+      "sd": 237.0639135133802
     },
     "low": {
-      "mean": 0.16633462973485258,
-      "sd": 0.04077030105840874
+      "mean": 0.3288811974421004,
+      "sd": 0.1944019082091389
     },
     "mid": {
-      "mean": 0.6085967633350187,
-      "sd": 0.16384193159419622
+      "mean": 0.5814764910924238,
+      "sd": 0.22175116828179414
     },
     "high": {
-      "mean": 0.22506860693012876,
-      "sd": 0.19243044479113863
+      "mean": 0.08964231146547581,
+      "sd": 0.06969767963312325
     },
     "attacksPerSecond": {
-      "mean": 12.926432291666666,
-      "sd": 6.231244551523288
+      "mean": 11.945703125,
+      "sd": 7.348074620330785
     },
     "ioiEntropy": {
-      "mean": 2.0989022853562593,
-      "sd": 0.6271194022707041
+      "mean": 2.317666006452928,
+      "sd": 0.8532628944630993
     },
     "pitchClassEntropy": {
-      "mean": 3.0035690422148393,
-      "sd": 0.24834626938903798
+      "mean": 2.8721484958583723,
+      "sd": 0.44763668810255813
     },
     "drumMelodicRms": {
-      "mean": 0.1586703707218391,
-      "sd": 0.06627768422966232
+      "mean": 0.16175190602151854,
+      "sd": 0.06193325754325119
     }
   },
   "pairs": [
     {
-      "a": "chicago_blues",
+      "a": "jump_blues",
       "b": "rhythm_and_blues_original",
-      "distance": 2.2654517488057775,
+      "distance": 2.2388150894587495,
       "axes": [
-        1.0413115472325616,
-        1.1761295361010706,
-        1.3673390455590133,
-        0.8916530359774093
+        1.4616288288840664,
+        0.9408144955816171,
+        0.7407335118606815,
+        1.2008813932579812
       ],
       "pass": true,
-      "bpmDelta": 39,
-      "centroidDeltaHz": 241.8121883746387,
-      "densityDelta": 6.520312499999999,
-      "grooveDelta": 0.11009779411277298,
-      "chordDelta": 1,
+      "bpmDelta": 41,
+      "centroidDeltaHz": 409.4246885901272,
+      "densityDelta": 9.65677083333333,
+      "grooveDelta": 0.3161655926775326,
+      "chordDelta": 0.942857142857143,
       "differentLead": true
     },
     {
       "a": "rhythm_and_blues_original",
       "b": "doo_wop",
-      "distance": 2.4328285068595275,
+      "distance": 2.4247413991396707,
       "axes": [
-        1.8002125385840797,
-        1.6162374128860901,
-        0.2419033974155105,
-        0.08455016983503932
+        1.9629544023051244,
+        1.2608899354595684,
+        0.16944916665953802,
+        0.638454710804058
       ],
       "pass": true,
       "bpmDelta": 44,
-      "centroidDeltaHz": 1188.9585873205888,
-      "densityDelta": 6.350520833333333,
+      "centroidDeltaHz": 588.6233198827077,
+      "densityDelta": 5.8630208333333345,
       "grooveDelta": 0.5882087192229501,
       "chordDelta": 0.5984962406015037,
       "differentLead": false
@@ -415,80 +404,80 @@
     {
       "a": "chicago_blues",
       "b": "doo_wop",
-      "distance": 2.7026301592900617,
+      "distance": 2.7772548651142155,
       "axes": [
-        2.258828962893395,
-        0.5328048982983912,
-        1.1254356481435028,
-        0.8071028661423699
+        1.8236694882247164,
+        0.5348965990886564,
+        1.8100349884966125,
+        0.9083133557425196
       ],
       "pass": true,
-      "bpmDelta": 5,
-      "centroidDeltaHz": 1430.7707756952277,
-      "densityDelta": 0.1697916666666659,
-      "grooveDelta": 0.5952595936794582,
-      "chordDelta": 1,
-      "differentLead": true
-    },
-    {
-      "a": "jump_blues",
-      "b": "rhythm_and_blues_original",
-      "distance": 2.989752921727668,
-      "axes": [
-        1.5432234155233122,
-        1.0459614949135205,
-        1.4418298865742516,
-        1.839612772324449
-      ],
-      "pass": true,
-      "bpmDelta": 41,
-      "centroidDeltaHz": 1019.3071455515378,
-      "densityDelta": 8.757812499999998,
-      "grooveDelta": 0.3161655926775326,
-      "chordDelta": 0.942857142857143,
+      "bpmDelta": 9,
+      "centroidDeltaHz": 17.265183804129038,
+      "densityDelta": 4.0166666666666675,
+      "grooveDelta": 0.5383932870075163,
+      "chordDelta": 0.9999999999999996,
       "differentLead": true
     },
     {
       "a": "jump_blues",
       "b": "doo_wop",
-      "distance": 3.5616969924859285,
+      "distance": 2.8912981645970843,
       "axes": [
-        0.25701727315237033,
-        2.4662252103143008,
-        1.683733283989762,
-        1.9241629421594884
+        0.5414105282787407,
+        1.9633873546722869,
+        0.9101826785202195,
+        1.839336104062039
       ],
       "pass": true,
       "bpmDelta": 85,
-      "centroidDeltaHz": 169.65144176905108,
-      "densityDelta": 15.10833333333333,
+      "centroidDeltaHz": 179.19863129258056,
+      "densityDelta": 15.519791666666663,
       "grooveDelta": 0.7246854769756932,
       "chordDelta": 0.9260918253079505,
       "differentLead": true
     },
     {
       "a": "chicago_blues",
-      "b": "jump_blues",
-      "distance": 4.901077029886169,
+      "b": "rhythm_and_blues_original",
+      "distance": 3.566179970924327,
       "axes": [
-        2.0310097008632493,
-        2.1317393468751415,
-        2.809168932133265,
-        2.731265808301859
+        1.8057716652479316,
+        1.77369087098261,
+        1.9794841551561506,
+        1.5467680665465775
       ],
       "pass": true,
-      "bpmDelta": 80,
-      "centroidDeltaHz": 1261.1193339261765,
-      "densityDelta": 15.278124999999998,
-      "grooveDelta": 0.25965513790099976,
-      "chordDelta": 0.9999999999999998,
+      "bpmDelta": 35,
+      "centroidDeltaHz": 571.3581360785787,
+      "densityDelta": 9.879687500000001,
+      "grooveDelta": 0.611168835112398,
+      "chordDelta": 0.9999999999999997,
+      "differentLead": true
+    },
+    {
+      "a": "chicago_blues",
+      "b": "jump_blues",
+      "distance": 4.9313230369835965,
+      "axes": [
+        1.7693908871758017,
+        2.4976070694866266,
+        2.720217667016832,
+        2.747649459804559
+      ],
+      "pass": true,
+      "bpmDelta": 76,
+      "centroidDeltaHz": 161.93344748845152,
+      "densityDelta": 19.536458333333332,
+      "grooveDelta": 0.7214935415198218,
+      "chordDelta": 0.9999999999999994,
       "differentLead": true
     }
   ],
   "passed": true,
   "checksums": {
-    "dist/app.bundle.js": "1bc1178656db6fa42ba233ab9e1e2f652bba67c5fbc855f4c97f50ba094ebe2b",
-    "dist/spessa_worker.bundle.js": "e52f7b67cc7d8f3e1d724e36c642a894867427a5c99d58930ba911c0af11bd19",
-    "assets/soundfonts/manifest.json": "990619491942cfd1749bed599323cf4ddf7f017aa4bbe9536d5949e9a1b634a5"
+    "dist/app.bundle.js": "3d33b2914b9672f6ad915d0a003b44a9640a6c11159df6355d2ca44d0df90c4d",
+    "dist/spessa_worker.bundle.js": "af642d4e174c061b22b8e5335d45dd2fd320dff740e30be781d7495e19bd7936",
+    "assets/soundfonts/manifest.json": "25867c84f5bc23e3cb74459d37561dbe4e33b44526c4a8b37b0b8bef16e504b6"
   }
 }

@@ -28,7 +28,7 @@ const server = createServer(async (request, response) => {
 });
 let browser;
 try {
-  for (const name of ['dist', 'assets', 'licenses', 'listen26', 'index.html']) await cp(join(root, name), join(temp, name), {recursive:true});
+  for (const name of ['dist', 'assets', 'licenses', 'listen26', 'chicago', 'index.html']) await cp(join(root, name), join(temp, name), {recursive:true});
   const initial = await buildOffline(temp);
   assert.deepEqual(await readFile(join(temp, 'sw.js')), await readFile(join(root, 'sw.js')),
     'Shipped worker is stale. Rebuild after changing runtime assets.');
@@ -66,6 +66,10 @@ try {
   await page.waitForFunction(() => RNR_WORKSHOP.state.seed === 183313 && RNR_WORKSHOP.getTransportState().transportState === 'playing');
   await page.evaluate(() => RNR_WORKSHOP.stopPlay());
   const playback = await page.evaluate(async () => {
+    const chicago=await (await fetch('chicago/')).text();
+    const riff=await fetch('chicago/b.wav',{headers:{Range:'bytes=0-3'}});
+    if(!chicago.includes('Four openings')||riff.status!==206||await riff.text()!=='RIFF')
+      throw Error('Chicago blind check is unavailable offline');
     const panel = await (await fetch('listen26/')).text();
     const clip = panel.match(/[a-f0-9]{22}/)[0];
     const path = 'listen26/audio/'+clip+'.wav';

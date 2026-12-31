@@ -9,8 +9,8 @@ export function draw(id,seed,lane){
 }
 export const feels=['auto','slow','mid','fast','manual'];
 export function tempoBands(id,range){
-  if(id==='chicago_blues'&&range.min===78)
-    return {slow:[78,93],mid:[94,108],fast:[109,118]};
+  if(id==='chicago_blues'&&range.min===82&&range.max===134)
+    return {slow:[82,94],mid:[104,116],fast:[124,134]};
   if(id==='doo_wop'&&range.min===62&&range.max===138)
     return {slow:[62,82],mid:[118,127],fast:[128,138]};
   if(id==='surf_rock')return range.archived?

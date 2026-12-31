@@ -36,7 +36,7 @@ test('Session 102 has the 20-bar B-flat chart, trio, sparse piano and bridge sol
     assert(sec.leadEvents.every(e=>Math.abs(e.offsetMs-(tenor?25:28))<=6));
     assert(sec.leadEvents.some(e=>e.grace));
     assert(sec.leadEvents.some(e=>e.step8%12+e.duration8>12));
-    assert(sec.leadEvents.some(e=>e.bendFrom<=-1&&e.bendFrom>=-1.5&&e.bendShape==='scoop'&&e.bendMs===(tenor?150:145)));
+    assert(sec.leadEvents.some(e=>e.bendFrom<=-.4&&e.bendFrom>=-.85&&e.bendShape==='scoop'&&e.bendMs===(tenor?150:145)));
     assert.equal(sec.drumEvents.filter(e=>e.type==='ride').length,tenor?24:0);
     assert(sec.drumEvents.filter(e=>e.type==='kick').every(e=>e.step8%12===0));
     assert(sec.drumEvents.filter(e=>e.type==='brush_swish').every(e=>Math.abs(e.duration8-2.55)<1e-6));

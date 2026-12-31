@@ -236,7 +236,9 @@ function specForSeed(id,overrides,seed) {
 
   const tempoFeel=legacy?undefined:overrides.tempoFeel??(overrides.bpm==null?'auto':'manual');
   const range=genreTempo(id,{...overrides,tempoFeel});
-  const bpm=overrides.bpm??range.default;
+  let bpm=overrides.bpm??range.default;
+  if(version>=26&&info.id==='chicago_blues'&&['south_side','swamp','west_side'].includes(overrides.flavor)&&Number.isFinite(bpm))
+    bpm=Math.min(range.max,Math.max(range.min,bpm));
   if (!Number.isFinite(bpm) || bpm < range.min || bpm > range.max) throw new RangeError(info.name+' tempo range is '+range.min+'–'+range.max+' BPM');
   const meter=overrides.meter??p.groove.meter;
   if (!meters.includes(meter)) throw new RangeError('Unsupported meter '+meter);

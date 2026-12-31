@@ -42,10 +42,10 @@ const waves = [
 ];
 // Each study fixes a performance, while Generate goes back to seeded variants.
 const studies=[
-  ['chicago_blues','South Side · Bullet Mic',9,100,'south_side',1954],
-  ['chicago_blues','Cypress Road · Swamp Shuffle',4,105,'swamp',1955],
-  ['chicago_blues','West Side · Minor Blues',2,82,'west_side',1955],
-  ['chicago_blues','After Hours · Slow Slide',7,88,'south_side',1954],
+  ['chicago_blues','Smokestack · South Side',4,112,'smokestack',1956],
+  ['chicago_blues','Spoonful · Chess Stomp',4,86,'spoonful',1960],
+  ['chicago_blues',"Howlin' for My Darlin' · Bounce",9,128,'darlin',1959],
+  ['chicago_blues','Spoonful · Midnight Crawl',7,82,'spoonful',1960],
   ['jump_blues','Boogie at the Regent',5,150,'boogie',1953],
   ['jump_blues','Tenor on the Bandstand',10,166,'honk',1951],
   ['jump_blues','Piano at Closing Time',0,136,'boogie',1954],

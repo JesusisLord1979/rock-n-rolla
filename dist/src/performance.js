@@ -1,4 +1,4 @@
-import {backingTrio,phraseBends,chordSlide} from './articulations.js';
+import {backingTrio,phraseBends,chordSlide,chordCurl} from './articulations.js';
 import {pitchFlexible} from './constants.js';
 import {sections as sectionGear} from './genres/archetypes/sections.js';
 import {specialistBanks} from './banks.js';
@@ -329,6 +329,7 @@ export function buildPerformance(song, profile = {}) {
             responseNotes('oohsPad'),trioCtrl,responses.oohsPad.channel);
           return;
         }
+        if(launch&&guitar&&ev.curl)chordCurl(chordsCtrl,1,startTick,gate,ev.curl);
         if(launch&&guitar&&ev.slideFrom)chordSlide(chordsCtrl,1,startTick,gate,ev.slideFrom,ev.slideMs,ticksPerSec);
         if(ev.swell){
           for(const [phase,value] of [[0,64],[.26,91],[.66,120],[.93,98],[1,127]])

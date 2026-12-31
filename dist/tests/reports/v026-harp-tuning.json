@@ -1,0 +1,515 @@
+{
+  "a4Hz": 440,
+  "zones": [
+    {
+      "name": "Hohner-Soft-60",
+      "source": "Hohner-Special20_Soft_C3.wav",
+      "root": 60,
+      "keys": [
+        60,
+        62
+      ],
+      "velocity": [
+        1,
+        65
+      ],
+      "hz": 261.6256,
+      "beforeCents": -0.559,
+      "afterCents": -0.0,
+      "decodedCents": -0.007
+    },
+    {
+      "name": "Hohner-Soft-64",
+      "source": "Hohner-Special20_Soft_E3.wav",
+      "root": 64,
+      "keys": [
+        63,
+        65
+      ],
+      "velocity": [
+        1,
+        65
+      ],
+      "hz": 329.6276,
+      "beforeCents": -0.04,
+      "afterCents": -0.0,
+      "decodedCents": -0.004
+    },
+    {
+      "name": "Hohner-Soft-67",
+      "source": "Hohner-Special20_Soft_G3.wav",
+      "root": 67,
+      "keys": [
+        66,
+        69
+      ],
+      "velocity": [
+        1,
+        65
+      ],
+      "hz": 391.9954,
+      "beforeCents": -0.406,
+      "afterCents": 0.0,
+      "decodedCents": -0.003
+    },
+    {
+      "name": "Hohner-Soft-72",
+      "source": "Hohner-Special20_Soft_C4.wav",
+      "root": 72,
+      "keys": [
+        70,
+        74
+      ],
+      "velocity": [
+        1,
+        65
+      ],
+      "hz": 523.2511,
+      "beforeCents": 0.355,
+      "afterCents": -0.001,
+      "decodedCents": -0.005
+    },
+    {
+      "name": "Hohner-Soft-76",
+      "source": "Hohner-Special20_Soft_E4.wav",
+      "root": 76,
+      "keys": [
+        75,
+        77
+      ],
+      "velocity": [
+        1,
+        65
+      ],
+      "hz": 659.2551,
+      "beforeCents": -0.781,
+      "afterCents": 0.005,
+      "decodedCents": 0.003
+    },
+    {
+      "name": "Hohner-Soft-79",
+      "source": "Hohner-Special20_Soft_G4.wav",
+      "root": 79,
+      "keys": [
+        78,
+        81
+      ],
+      "velocity": [
+        1,
+        65
+      ],
+      "hz": 783.9909,
+      "beforeCents": -0.435,
+      "afterCents": -0.006,
+      "decodedCents": -0.002
+    },
+    {
+      "name": "Hohner-Soft-84",
+      "source": "Hohner-Special20_Soft_C5.wav",
+      "root": 84,
+      "keys": [
+        82,
+        86
+      ],
+      "velocity": [
+        1,
+        65
+      ],
+      "hz": 1046.5023,
+      "beforeCents": -0.851,
+      "afterCents": -0.003,
+      "decodedCents": -0.001
+    },
+    {
+      "name": "Hohner-Soft-88",
+      "source": "Hohner-Special20_Soft_E5.wav",
+      "root": 88,
+      "keys": [
+        87,
+        89
+      ],
+      "velocity": [
+        1,
+        65
+      ],
+      "hz": 1318.5102,
+      "beforeCents": -1.499,
+      "afterCents": 0.003,
+      "decodedCents": -0.003
+    },
+    {
+      "name": "Hohner-Soft-91",
+      "source": "Hohner-Special20_Soft_G5.wav",
+      "root": 91,
+      "keys": [
+        90,
+        93
+      ],
+      "velocity": [
+        1,
+        65
+      ],
+      "hz": 1567.9817,
+      "beforeCents": 0.572,
+      "afterCents": 0.003,
+      "decodedCents": 0.001
+    },
+    {
+      "name": "Hohner-Soft-96",
+      "source": "Hohner-Special20_Soft_C6.wav",
+      "root": 96,
+      "keys": [
+        94,
+        96
+      ],
+      "velocity": [
+        1,
+        65
+      ],
+      "hz": 2093.0045,
+      "beforeCents": -0.961,
+      "afterCents": -0.001,
+      "decodedCents": -0.005
+    },
+    {
+      "name": "Hohner-Normal-60",
+      "source": "Hohner-Special20_Normal_C3.wav",
+      "root": 60,
+      "keys": [
+        60,
+        62
+      ],
+      "velocity": [
+        66,
+        96
+      ],
+      "hz": 261.6256,
+      "beforeCents": 0.407,
+      "afterCents": 0.014,
+      "decodedCents": 0.022
+    },
+    {
+      "name": "Hohner-Normal-64",
+      "source": "Hohner-Special20_Normal_E3.wav",
+      "root": 64,
+      "keys": [
+        63,
+        65
+      ],
+      "velocity": [
+        66,
+        96
+      ],
+      "hz": 329.6276,
+      "beforeCents": 0.114,
+      "afterCents": -0.003,
+      "decodedCents": -0.007
+    },
+    {
+      "name": "Hohner-Normal-67",
+      "source": "Hohner-Special20_Soft_G3.wav",
+      "root": 67,
+      "keys": [
+        66,
+        69
+      ],
+      "velocity": [
+        66,
+        96
+      ],
+      "hz": 391.9954,
+      "beforeCents": -0.406,
+      "afterCents": 0.0,
+      "decodedCents": -0.003
+    },
+    {
+      "name": "Hohner-Normal-72",
+      "source": "Hohner-Special20_Normal_C4.wav",
+      "root": 72,
+      "keys": [
+        70,
+        74
+      ],
+      "velocity": [
+        66,
+        96
+      ],
+      "hz": 523.2511,
+      "beforeCents": -0.326,
+      "afterCents": 0.004,
+      "decodedCents": 0.017
+    },
+    {
+      "name": "Hohner-Normal-76",
+      "source": "Hohner-Special20_Normal_E4.wav",
+      "root": 76,
+      "keys": [
+        75,
+        77
+      ],
+      "velocity": [
+        66,
+        96
+      ],
+      "hz": 659.2551,
+      "beforeCents": -0.715,
+      "afterCents": 0.0,
+      "decodedCents": 0.008
+    },
+    {
+      "name": "Hohner-Normal-79",
+      "source": "Hohner-Special20_Normal_G4.wav",
+      "root": 79,
+      "keys": [
+        78,
+        81
+      ],
+      "velocity": [
+        66,
+        96
+      ],
+      "hz": 783.9909,
+      "beforeCents": -1.252,
+      "afterCents": 0.001,
+      "decodedCents": -0.0
+    },
+    {
+      "name": "Hohner-Normal-84",
+      "source": "Hohner-Special20_Normal_C5.wav",
+      "root": 84,
+      "keys": [
+        82,
+        86
+      ],
+      "velocity": [
+        66,
+        96
+      ],
+      "hz": 1046.5023,
+      "beforeCents": -1.897,
+      "afterCents": 0.005,
+      "decodedCents": 0.003
+    },
+    {
+      "name": "Hohner-Normal-88",
+      "source": "Hohner-Special20_Normal_E5.wav",
+      "root": 88,
+      "keys": [
+        87,
+        89
+      ],
+      "velocity": [
+        66,
+        96
+      ],
+      "hz": 1318.5102,
+      "beforeCents": -2.49,
+      "afterCents": 0.009,
+      "decodedCents": 0.009
+    },
+    {
+      "name": "Hohner-Normal-91",
+      "source": "Hohner-Special20_Normal_G5.wav",
+      "root": 91,
+      "keys": [
+        90,
+        93
+      ],
+      "velocity": [
+        66,
+        96
+      ],
+      "hz": 1567.9817,
+      "beforeCents": 1.669,
+      "afterCents": 0.003,
+      "decodedCents": -0.0
+    },
+    {
+      "name": "Hohner-Normal-96",
+      "source": "Hohner-Special20_Normal_C6.wav",
+      "root": 96,
+      "keys": [
+        94,
+        96
+      ],
+      "velocity": [
+        66,
+        96
+      ],
+      "hz": 2093.0045,
+      "beforeCents": 1.213,
+      "afterCents": 0.001,
+      "decodedCents": -0.002
+    },
+    {
+      "name": "Hohner-Vib-60",
+      "source": "Hohner-Special20_Vib_C3.wav",
+      "root": 60,
+      "keys": [
+        60,
+        62
+      ],
+      "velocity": [
+        97,
+        127
+      ],
+      "hz": 261.6256,
+      "beforeCents": -0.35,
+      "afterCents": 0.085,
+      "decodedCents": 0.064
+    },
+    {
+      "name": "Hohner-Vib-64",
+      "source": "Hohner-Special20_Vib_E3.wav",
+      "root": 64,
+      "keys": [
+        63,
+        65
+      ],
+      "velocity": [
+        97,
+        127
+      ],
+      "hz": 329.6276,
+      "beforeCents": -0.42,
+      "afterCents": 0.02,
+      "decodedCents": 0.014
+    },
+    {
+      "name": "Hohner-Vib-67",
+      "source": "Hohner-Special20_Vib_G3.wav",
+      "root": 67,
+      "keys": [
+        66,
+        69
+      ],
+      "velocity": [
+        97,
+        127
+      ],
+      "hz": 391.9954,
+      "beforeCents": -0.025,
+      "afterCents": -0.003,
+      "decodedCents": -0.003
+    },
+    {
+      "name": "Hohner-Vib-72",
+      "source": "Hohner-Special20_Vib_C4.wav",
+      "root": 72,
+      "keys": [
+        70,
+        74
+      ],
+      "velocity": [
+        97,
+        127
+      ],
+      "hz": 523.2511,
+      "beforeCents": -0.623,
+      "afterCents": -0.031,
+      "decodedCents": -0.035
+    },
+    {
+      "name": "Hohner-Vib-76",
+      "source": "Hohner-Special20_Vib_E4.wav",
+      "root": 76,
+      "keys": [
+        75,
+        77
+      ],
+      "velocity": [
+        97,
+        127
+      ],
+      "hz": 659.2551,
+      "beforeCents": -0.203,
+      "afterCents": 0.026,
+      "decodedCents": 0.034
+    },
+    {
+      "name": "Hohner-Vib-79",
+      "source": "Hohner-Special20_Vib_G4.wav",
+      "root": 79,
+      "keys": [
+        78,
+        81
+      ],
+      "velocity": [
+        97,
+        127
+      ],
+      "hz": 783.9909,
+      "beforeCents": -1.483,
+      "afterCents": -0.019,
+      "decodedCents": -0.017
+    },
+    {
+      "name": "Hohner-Vib-84",
+      "source": "Hohner-Special20_Vib_C5.wav",
+      "root": 84,
+      "keys": [
+        82,
+        86
+      ],
+      "velocity": [
+        97,
+        127
+      ],
+      "hz": 1046.5023,
+      "beforeCents": -1.531,
+      "afterCents": 0.007,
+      "decodedCents": 0.007
+    },
+    {
+      "name": "Hohner-Vib-88",
+      "source": "Hohner-Special20_Vib_E5.wav",
+      "root": 88,
+      "keys": [
+        87,
+        89
+      ],
+      "velocity": [
+        97,
+        127
+      ],
+      "hz": 1318.5102,
+      "beforeCents": -2.912,
+      "afterCents": 0.018,
+      "decodedCents": 0.015
+    },
+    {
+      "name": "Hohner-Vib-91",
+      "source": "Hohner-Special20_Vib_G5.wav",
+      "root": 91,
+      "keys": [
+        90,
+        93
+      ],
+      "velocity": [
+        97,
+        127
+      ],
+      "hz": 1567.9817,
+      "beforeCents": 1.727,
+      "afterCents": 0.004,
+      "decodedCents": 0.004
+    },
+    {
+      "name": "Hohner-Vib-96",
+      "source": "Hohner-Special20_Vib_C6.wav",
+      "root": 96,
+      "keys": [
+        94,
+        96
+      ],
+      "velocity": [
+        97,
+        127
+      ],
+      "hz": 2093.0045,
+      "beforeCents": 0.376,
+      "afterCents": 0.003,
+      "decodedCents": 0.006
+    }
+  ]
+}

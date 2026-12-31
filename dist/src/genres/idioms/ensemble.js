@@ -42,8 +42,8 @@ function measure(section,bar,spec,random,motif,tonic) {
   const lead=(t,midi,len,v,bendFrom=0,vibrato=0,voice,detail={})=>{
     if(voice&&spec.soundMode==='base')voice=null;
     // The Special 20 in C speaks from the lower bend range upward.
-    const harp=spec.genreId==='chicago_blues'&&(voice==='harp'||!voice&&spec.flavor!=='west_side');
-    const note={midi:clamp(midi,harp?55:45,83),bendFrom:clamp(bendFrom,-2,2),vibrato,pick:false,gateFactor:1.12,...detail};
+    const harp=spec.genreId==='chicago_blues'&&(voice==='harp'||!voice);
+    const note={midi:clamp(midi,harp?60:voice==='livingPiano'?40:45,harp?79:83),bendFrom:clamp(bendFrom,-2,2),vibrato,pick:false,gateFactor:1.12,...detail};
     if(voice)note.responseVoice=voice;
     row('leadEvents',t,len,v,note);
   };

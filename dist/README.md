@@ -1,6 +1,8 @@
-# Rock N Rolla — Song Workshop v0.26.0 RC2 · Cluster 1A
+# Rock N Rolla — Song Workshop v0.26.0 RC3 · Cluster 1A
 
-Choose **Launch Core** to focus on five styles. In **Sessions**, try 90 for bullet-mic harp and guitar, 95 for a honking tenor, 99 for an electric guitar through the Deluxe, and 102 for a brushed ballad. See the [one-page band sheet](blueprints/cluster_1a.md).
+Choose **Launch Core** to focus on five styles. In **Sessions**, try 90 for the rolling 12/8 harp vamp, 91 and 93 for stop-time, 92 for a 12-bar bounce, 95 for a honking tenor, 99 for an electric guitar through the Deluxe, and 102 for a brushed ballad. See the [one-page band sheet](blueprints/cluster_1a.md).
+
+Use **Feedback → Compare four Chicago openings** to listen to the shuffled 4.8-second excerpts. Rate the groove and pitch before revealing the takes. Both listening forms work from the locally cached Workshop. The Chicago sessions use original arrangements and the requested session names.
 
 Session 102 gives the clean electric melody eight bars to introduce the tune. The tenor takes the next eight alone over piano, bass and brushes. The three backing parts return with the guitar for a four-bar tag. Use **Melody** and **Backing oohs** in Doo-Wop to try a different lead or hear the band without that harmony. The backing parts use filtered GeneralUser GS Voice Oohs.
 
@@ -76,7 +78,7 @@ const dooWop = composeGenreSong('doo_wop', 1035, {flavor:'ballad', topVoice:'cle
 const organ = composeGenreSong('soul_jazz', 4262, {library17:'b3', routeChords:'livingPiano'});
 ```
 
-After rendering a Cluster 1A score, inspect `bundle.actualPresets` and `bundle.laneInserts`. For example, in West Side Chicago Blues the Deluxe runs on `lead` and the bullet mic runs on `harp`. The mix still exposes the same four stem faders. In Doo-Wop the filtered backing part follows the chords fader. MIDI exports keep the reply channels and their expression curves. Audio effects require the Workshop rendering chain.
+After rendering a Cluster 1A score, inspect `bundle.actualPresets` and `bundle.laneInserts`. For example, in Sessions 91–93 the Deluxe runs on `direct` and the bullet mic runs on `lead`. Session 90 leaves out the answering lead guitar. The mix still exposes the same four stem faders. In Doo-Wop the filtered backing part follows the chords fader. MIDI exports keep the reply channels and their expression curves. Audio effects require the Workshop rendering chain.
 
 ## Standalone game API
 

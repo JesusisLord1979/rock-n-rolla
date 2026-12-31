@@ -1,11 +1,11 @@
-"""Package RC2 from the repository, with a second independent ZIP for legacy listening."""
+"""Package RC3 from the repository, with a second independent ZIP for legacy listening."""
 import argparse
 import hashlib
 import subprocess
 import zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-TITLE='Song_Workshop_v026_RC2'
+TITLE='Song_Workshop_v026_RC3'
 LIMIT=99_900_000
 
 

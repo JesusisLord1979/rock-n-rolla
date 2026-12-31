@@ -14,7 +14,7 @@ export const specialistBanks={
  honk:['tenor_honk',66,'brass_sax_lead','Tenor Honk',44,88,'lead',66],
  alto:['solo_saxes',65,'alto_sax','MTG Alto Sax',49,81,'lead',66],
  bari:['solo_saxes',67,'bari_sax','MTG Baritone Sax',36,69,'lead',66],
- harp:['chicago_harp',22,'harmonica_chicago_amp','Hohner Special 20',55,96,'lead',66],
+ harp:['chicago_harp',22,'harmonica_chicago_amp','Hohner Special 20',60,96,'lead',66],
  b3:['b3_drawbar',16,'hammond_b3_organ','B3 Drawbar',33,98,'lead',67],
  uprightBass:['upright_bass',32,null,'Upright Bass',28,67,'bass',66],
  brushKit:['brush_kit',40,null,'Brush Kit',35,59,'drums',128],
